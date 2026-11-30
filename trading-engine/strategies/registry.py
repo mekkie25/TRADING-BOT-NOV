@@ -11,11 +11,15 @@ candles, facts, instrument spec, parameters, variant and timeframe to `evaluate`
 
 import importlib
 import inspect
+import math
+
+import pandas as pd
 from typing import Callable, Dict, List, Optional
 
 from broker.instrument_specs import get_instrument_spec
 from engine.models import Signal
 from strategies.base import BarContext
+from data.timeframes import TIMEFRAME_LENGTHS
 from strategies.context import build_market_facts
 
 # strategy id -> module that holds its evaluate() function
@@ -42,6 +46,22 @@ STRATEGY_MODULES: Dict[str, str] = {
 }
 
 DEFAULT_TIMEFRAME = "M5"
+
+# Each candle, a strategy is shown only the most recent candles instead of the whole history.
+# The window is the longer of LOOKBACK_DAYS and MIN_LOOKBACK_BARS. The bar floor keeps the
+# 200-period moving average fully settled (older candles carry about 2e-9 of its weight).
+# Strategies listed in FULL_HISTORY_STRATEGIES genuinely need every candle so far.
+LOOKBACK_DAYS = 7
+MIN_LOOKBACK_BARS = 2000
+FULL_HISTORY_STRATEGIES = {"all_time_high"}
+
+
+def lookback_bars_for(strategy_id: str, timeframe: str) -> Optional[int]:
+    """How many recent candles the strategy is shown; None means the full history."""
+    if strategy_id in FULL_HISTORY_STRATEGIES:
+        return None
+    minutes = pd.Timedelta(TIMEFRAME_LENGTHS[timeframe.upper()]).total_seconds() / 60
+    return max(MIN_LOOKBACK_BARS, math.ceil(LOOKBACK_DAYS * 1440 / minutes))
 
 
 def _module(strategy_id: str):
@@ -78,6 +98,7 @@ class EvaluateStrategy:
         variant: Optional[str] = None,
         symbols: Optional[List[str]] = None,
         parameters: Optional[Dict[str, object]] = None,
+        lookback_bars: Optional[int] = -1,
     ) -> None:
         self._evaluate = _evaluate_function(strategy_id)
         self._accepted = set(inspect.signature(self._evaluate).parameters)
@@ -94,13 +115,18 @@ class EvaluateStrategy:
         self.symbols = symbols or ["EURUSD"]
         self.variant = variant or default_variant_for(strategy_id)
         self.parameters = parameters or {}
+        # -1 means "use the default window for this strategy"; None means the full history.
+        self.lookback_bars = (
+            lookback_bars_for(strategy_id, self.timeframe) if lookback_bars == -1 else lookback_bars
+        )
 
     def on_bar(self, ctx: BarContext) -> Optional[Signal]:
         spec = get_instrument_spec(ctx.symbol)
-        facts = build_market_facts(ctx.df, self.timeframe, ctx.current_time, spec)
+        candles = ctx.df if self.lookback_bars is None else ctx.df.tail(self.lookback_bars)
+        facts = build_market_facts(candles, self.timeframe, ctx.current_time, spec)
 
         arguments = {
-            "candles": ctx.df,
+            "candles": candles,
             "facts": facts,
             "instrument_spec": spec,
             "parameters": self.parameters,

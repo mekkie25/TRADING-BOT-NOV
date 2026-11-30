@@ -17,9 +17,16 @@ from data.data_quality import inspect_candle_data
 from data.live_feed_hub import LiveFeedHub
 from data.live_feed_manager import live_feed_manager
 from engine.simulator import BacktestConfig as SimulatorConfig
+from engine.parallel_signals import (
+    BacktestCancelled,
+    PrecomputedSignals,
+    default_worker_count,
+    find_signals,
+)
 from engine.simulator import BacktestSimulator
 from strategies.registry import (
     STRATEGY_MODULES,
+    EvaluateStrategy,
     build_strategy,
     default_variant_for,
     variants_for,
@@ -77,9 +84,9 @@ app.add_middleware(
 BACKTESTS = {}
 JOBS = {}
 
-# The simulator replays about 11 ms per candle, so very long runs are refused with a clear
-# message instead of leaving the screen waiting for many minutes.
-MAX_BACKTEST_CANDLES = 8000
+# Strategies take roughly 20-40 ms per candle to evaluate, spread over several CPU cores.
+# 400,000 candles is about 5.5 years of M5; longer runs are refused with a clear message.
+MAX_BACKTEST_CANDLES = 400000
 
 
 class BacktestCostRequest(BaseModel):
@@ -288,17 +295,15 @@ def get_saved_backtests():
         })
     return summaries
 
-class BacktestCancelled(Exception):
-    """Raised inside the simulation when the person presses Cancel."""
-
-
 class ProgressStrategy:
     """Wraps a strategy so the job can report progress and be cancelled.
 
     It forwards every call to the real strategy unchanged; it only counts candles.
     """
 
-    def __init__(self, inner, total_candles, job):
+    def __init__(self, inner, total_candles, job, start_percent=0, label="Replaying candles"):
+        self._start = start_percent
+        self._label = label
         self._inner = inner
         self._total = max(int(total_candles), 1)
         self._job = job
@@ -306,14 +311,16 @@ class ProgressStrategy:
         self.name = inner.name
         self.timeframe = inner.timeframe
         self.symbols = inner.symbols
+        self.needs_candles = getattr(inner, "needs_candles", True)
 
     def on_bar(self, ctx):
         if self._job.get("_cancel"):
             raise BacktestCancelled()
         self._seen += 1
         if self._seen % 20 == 0 or self._seen == self._total:
-            self._job["progressPercent"] = min(99, int(100 * self._seen / self._total))
-            self._job["currentStep"] = f"Replaying candles {self._seen:,} of {self._total:,}"
+            span = 99 - self._start
+            self._job["progressPercent"] = min(99, self._start + int(span * self._seen / self._total))
+            self._job["currentStep"] = f"{self._label} {self._seen:,} of {self._total:,}"
         return self._inner.on_bar(ctx)
 
 
@@ -434,13 +441,39 @@ def _simulate_and_store(job, result_id, started_at, req, strategy, df, data_qual
         commission_per_lot_per_side=req.costs.commissionPerLot,
         slippage_pips=req.costs.slippagePips,
     )
+    replay = None
+    progress_strategy = ProgressStrategy(strategy, len(df), job)
+    if isinstance(strategy, EvaluateStrategy):
+        # Find every signal first, on several CPU cores (0-90%), then replay them (90-99%).
+        replay = PrecomputedSignals(strategy.name, strategy.timeframe, strategy.symbols)
+        progress_strategy = ProgressStrategy(
+            replay, len(df), job, start_percent=90, label="Replaying trades, candle"
+        )
     sim = BacktestSimulator(
         df=df,
-        strategy=ProgressStrategy(strategy, len(df), job),
+        strategy=progress_strategy,
         starting_balance=req.startingBalance,
         risk_percent=req.riskPerTradePercent,
         config=config,
     )
+    if replay is not None:
+        workers = default_worker_count()
+
+        def report_search(done, total):
+            job["progressPercent"] = int(90 * done / total)
+            job["currentStep"] = f"Finding signals: part {done} of {total} ({workers} CPU cores)"
+
+        job["currentStep"] = f"Finding signals on {workers} CPU cores..."
+        replay.signals = find_signals(
+            sim.df,
+            strategy.name,
+            strategy.timeframe,
+            strategy.variant,
+            strategy.symbols[0],
+            workers=workers,
+            on_progress=report_search,
+            should_cancel=lambda: bool(job.get("_cancel")),
+        )
     backtest = sim.run()
 
     formatted_trades = []

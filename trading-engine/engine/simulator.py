@@ -502,8 +502,13 @@ class BacktestSimulator:
 
             self._record_equity(candle_close_time, float(candle["close"]))
 
+            # Copying the whole history every candle is slow on long runs, so a strategy that
+            # replays saved signals (and never reads the candles) is given a view instead.
+            candles_so_far = self.df.iloc[: index + 1]
+            if getattr(self.strategy, "needs_candles", True):
+                candles_so_far = candles_so_far.copy()
             context = BarContext(
-                df=self.df.iloc[: index + 1].copy(),
+                df=candles_so_far,
                 current_time=candle_close_time,
                 symbol=self.symbol,
             )
