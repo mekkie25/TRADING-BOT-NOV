@@ -4,6 +4,12 @@ A strategy's signals depend only on the candles, never on the account balance or
 trades (the simulator asks about every candle and simply skips signals that arrive while a
 trade is open). So the signal search can be split into slices and run in parallel, and the
 simulator then replays the saved signals with identical results.
+
+Saved market facts: before deciding anything, every strategy builds the same market facts
+for each candle, and that is almost all of the run time. The facts are built once per
+timeframe, saved on this computer (see engine/facts_cache.py) and reused by every later run,
+so a run only does the strategy's own decision. The first run on new candles builds
+whatever is missing; progress counts both the building and the signal search.
 """
 
 import os
@@ -13,14 +19,19 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from typing import Callable, Dict, List, Optional
+from typing import Callable, Dict, List, Optional, Tuple
 
 import pandas as pd
 
 from data.timeframes import TIMEFRAME_LENGTHS
+from engine import facts_cache
 from engine.models import Signal
+from strategies.registry import lookback_bars_for
 
 ENGINE_ROOT = Path(__file__).resolve().parent.parent
+
+# Saved facts make each candle cheap, so fewer, larger slices waste less time starting workers.
+CACHED_CHUNKS_PER_WORKER = 2
 
 
 class BacktestCancelled(Exception):
@@ -45,6 +56,49 @@ def default_worker_count() -> int:
     return max(1, (os.cpu_count() or 2) - 1)
 
 
+def _run_jobs(
+    jobs: List[Tuple[str, List[str]]],
+    workers: int,
+    scratch: str,
+    should_cancel: Optional[Callable[[], bool]],
+    on_job_done: Callable[[], None],
+) -> None:
+    """Run worker processes (module, arguments), at most `workers` at a time."""
+    waiting = list(enumerate(jobs))
+    running = []  # (process, error file handle, error path)
+    try:
+        while waiting or running:
+            if should_cancel is not None and should_cancel():
+                raise BacktestCancelled()
+            while waiting and len(running) < workers:
+                number, (module, arguments) = waiting.pop(0)
+                error_path = Path(scratch) / f"{module.rsplit('.', 1)[-1]}_{number}.err"
+                error_handle = open(error_path, "wb")
+                process = subprocess.Popen(
+                    [sys.executable, "-m", module, *arguments],
+                    cwd=str(ENGINE_ROOT),
+                    stdout=subprocess.DEVNULL,
+                    stderr=error_handle,
+                )
+                running.append((process, error_handle, error_path))
+            time.sleep(0.1)
+            for item in list(running):
+                process, error_handle, error_path = item
+                code = process.poll()
+                if code is None:
+                    continue
+                error_handle.close()
+                running.remove(item)
+                if code != 0:
+                    lines = error_path.read_text(errors="replace").strip().splitlines()
+                    raise RuntimeError(lines[-1] if lines else f"worker exited with {code}")
+                on_job_done()
+    finally:
+        for process, error_handle, _ in running:
+            process.kill()
+            error_handle.close()
+
+
 def find_signals(
     candles: pd.DataFrame,
     strategy_id: str,
@@ -55,65 +109,66 @@ def find_signals(
     on_progress: Optional[Callable[[int, int], None]] = None,
     should_cancel: Optional[Callable[[], bool]] = None,
     chunks_per_worker: int = 6,
+    use_cache: bool = True,
+    cache_root=None,
 ) -> Dict[object, Signal]:
     """Return {candle close time: Signal} for every candle where the strategy signals."""
     workers = workers or default_worker_count()
     total = len(candles)
-    chunk_count = max(1, min(total, workers * chunks_per_worker))
-    edges = [round(i * total / chunk_count) for i in range(chunk_count + 1)]
-    slices = [(edges[i], edges[i + 1]) for i in range(chunk_count) if edges[i + 1] > edges[i]]
     length = TIMEFRAME_LENGTHS[timeframe.upper()]
     close_times = [stamp.to_pydatetime() + length for stamp in candles["time"]]
+    lookback = lookback_bars_for(strategy_id, timeframe) if use_cache else None
 
     with tempfile.TemporaryDirectory(prefix="signal_search_") as folder:
         candles_path = str(Path(folder) / "candles.parquet")
         candles.to_parquet(candles_path)
 
-        waiting = list(enumerate(slices))
-        running = []  # (slice number, process, output path, error file handle)
-        finished: Dict[int, str] = {}
-        try:
-            while waiting or running:
-                if should_cancel is not None and should_cancel():
-                    raise BacktestCancelled()
-                while waiting and len(running) < workers:
-                    number, (start, end) = waiting.pop(0)
-                    output_path = str(Path(folder) / f"slice_{number}.pkl")
-                    error_path = Path(folder) / f"slice_{number}.err"
-                    error_handle = open(error_path, "wb")
-                    process = subprocess.Popen(
-                        [
-                            sys.executable, "-m", "engine.signal_worker",
-                            candles_path, output_path, strategy_id, timeframe.upper(),
-                            variant or "-", symbol, str(start), str(end),
-                        ],
-                        cwd=str(ENGINE_ROOT),
-                        stdout=subprocess.DEVNULL,
-                        stderr=error_handle,
-                    )
-                    running.append((number, process, output_path, error_handle, error_path))
-                time.sleep(0.1)
-                for item in list(running):
-                    number, process, output_path, error_handle, error_path = item
-                    code = process.poll()
-                    if code is None:
-                        continue
-                    error_handle.close()
-                    running.remove(item)
-                    if code != 0:
-                        lines = error_path.read_text(errors="replace").strip().splitlines()
-                        raise RuntimeError(lines[-1] if lines else f"signal worker exited with {code}")
-                    finished[number] = output_path
-                    if on_progress is not None:
-                        on_progress(len(finished), len(slices))
-        finally:
-            for _, process, _, error_handle, _ in running:
-                process.kill()
-                error_handle.close()
+        plan = None
+        build_list: List[Tuple[str, List[str]]] = []
+        if lookback is not None:
+            plan = facts_cache.make_plan(
+                candles, symbol, timeframe, lookback, workers=workers, cache_root=cache_root
+            )
+            build_list = facts_cache.build_jobs(plan, candles_path, symbol, timeframe, lookback)
+            chunks_per_worker = min(chunks_per_worker, CACHED_CHUNKS_PER_WORKER)
+
+        chunk_count = max(1, min(total, workers * chunks_per_worker))
+        edges = [round(i * total / chunk_count) for i in range(chunk_count + 1)]
+        slices = [(edges[i], edges[i + 1]) for i in range(chunk_count) if edges[i + 1] > edges[i]]
+
+        steps_total = len(build_list) + len(slices)
+        steps_done = [0]
+
+        def step_done() -> None:
+            steps_done[0] += 1
+            if on_progress is not None:
+                on_progress(steps_done[0], steps_total)
+
+        if build_list:
+            _run_jobs(build_list, workers, folder, should_cancel, step_done)
+            plan = facts_cache.make_plan(
+                candles, symbol, timeframe, lookback, workers=workers, cache_root=cache_root
+            )
+            if plan.ranges:
+                raise RuntimeError("Saved market facts are still incomplete after building them.")
+
+        jobs: List[Tuple[str, List[str]]] = []
+        outputs: List[str] = []
+        for number, (start, end) in enumerate(slices):
+            output_path = str(Path(folder) / f"slice_{number}.pkl")
+            arguments = [
+                candles_path, output_path, strategy_id, timeframe.upper(),
+                variant or "-", symbol, str(start), str(end),
+            ]
+            if plan is not None:
+                arguments += [str(lookback), str(plan.folder), ",".join(plan.parts_for(start, end))]
+            jobs.append(("engine.signal_worker", arguments))
+            outputs.append(output_path)
+        _run_jobs(jobs, workers, folder, should_cancel, step_done)
 
         signals: Dict[object, Signal] = {}
-        for number in sorted(finished):
-            with open(finished[number], "rb") as handle:
+        for output_path in outputs:
+            with open(output_path, "rb") as handle:
                 for index, signal in pickle.load(handle).items():
                     signals[close_times[index]] = signal
         return signals

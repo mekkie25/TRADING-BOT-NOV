@@ -2,6 +2,10 @@
 
 It reads the candles, asks the strategy about every candle in its slice exactly the way
 the simulator would (same candles, same time, same symbol) and saves the signals it finds.
+
+When three extra arguments are given (LOOKBACK FOLDER PARTS) it uses the saved market
+facts instead of rebuilding them on every candle: it loads the named parts from the facts
+cache folder and only runs the strategy's own decision.
 """
 
 import pickle
@@ -10,12 +14,14 @@ import sys
 import pandas as pd
 
 from data.timeframes import TIMEFRAME_LENGTHS
+from engine import facts_cache
 from strategies.base import BarContext
 from strategies.registry import build_strategy
 
 
 def main(arguments):
-    candles_path, output_path, strategy_id, timeframe, variant, symbol, start, end = arguments
+    candles_path, output_path, strategy_id, timeframe, variant, symbol, start, end = arguments[:8]
+    saved = arguments[8:]
     candles = pd.read_parquet(candles_path)
     strategy = build_strategy(
         strategy_id,
@@ -23,17 +29,35 @@ def main(arguments):
         None if variant == "-" else variant,
         symbol,
     )
-    length = TIMEFRAME_LENGTHS[timeframe.upper()]
     found = {}
-    for index in range(int(start), int(end)):
-        context = BarContext(
-            df=candles.iloc[: index + 1],
-            current_time=candles["time"].iloc[index].to_pydatetime() + length,
-            symbol=symbol,
-        )
-        signal = strategy.on_bar(context)
-        if signal is not None:
-            found[index] = signal
+
+    if saved:
+        lookback = int(saved[0])
+        if strategy.lookback_bars != lookback:
+            raise RuntimeError(
+                f"Saved market facts were built with a window of {lookback} candles, "
+                f"but {strategy_id} uses {strategy.lookback_bars}."
+            )
+        names = [name for name in saved[2].split(",") if name]
+        facts_by_time = facts_cache.load_parts(saved[1], names)
+        t, _, _ = facts_cache.candle_table(candles, lookback)
+        for index in range(int(start), int(end)):
+            window = candles.iloc[max(0, index + 1 - lookback) : index + 1]
+            signal = strategy.evaluate_with_facts(window, facts_by_time[int(t[index])], symbol)
+            if signal is not None:
+                found[index] = signal
+    else:
+        length = TIMEFRAME_LENGTHS[timeframe.upper()]
+        for index in range(int(start), int(end)):
+            context = BarContext(
+                df=candles.iloc[: index + 1],
+                current_time=candles["time"].iloc[index].to_pydatetime() + length,
+                symbol=symbol,
+            )
+            signal = strategy.on_bar(context)
+            if signal is not None:
+                found[index] = signal
+
     with open(output_path, "wb") as handle:
         pickle.dump(found, handle)
 

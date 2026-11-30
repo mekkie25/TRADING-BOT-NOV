@@ -7,6 +7,9 @@ that object for ANY evaluate-style strategy, so no strategy file has to change.
 The adapter does not alter any strategy's logic: it builds the market facts exactly
 the way the existing strategy classes do (Grabber, Asia fade, ...) and hands the
 candles, facts, instrument spec, parameters, variant and timeframe to `evaluate`.
+
+`evaluate_with_facts` does the same hand-over with facts that were built earlier
+(the saved market facts), so a backtest can skip rebuilding them on every candle.
 """
 
 import importlib
@@ -120,11 +123,7 @@ class EvaluateStrategy:
             lookback_bars_for(strategy_id, self.timeframe) if lookback_bars == -1 else lookback_bars
         )
 
-    def on_bar(self, ctx: BarContext) -> Optional[Signal]:
-        spec = get_instrument_spec(ctx.symbol)
-        candles = ctx.df if self.lookback_bars is None else ctx.df.tail(self.lookback_bars)
-        facts = build_market_facts(candles, self.timeframe, ctx.current_time, spec)
-
+    def _run(self, candles: pd.DataFrame, facts, spec) -> Optional[Signal]:
         arguments = {
             "candles": candles,
             "facts": facts,
@@ -136,6 +135,20 @@ class EvaluateStrategy:
         if "timeframe" in self._accepted:
             arguments["timeframe"] = self.timeframe
         return self._evaluate(**arguments)
+
+    def on_bar(self, ctx: BarContext) -> Optional[Signal]:
+        spec = get_instrument_spec(ctx.symbol)
+        candles = ctx.df if self.lookback_bars is None else ctx.df.tail(self.lookback_bars)
+        facts = build_market_facts(candles, self.timeframe, ctx.current_time, spec)
+        return self._run(candles, facts, spec)
+
+    def evaluate_with_facts(self, candles: pd.DataFrame, facts, symbol: str) -> Optional[Signal]:
+        """Same decision as on_bar, using market facts that were built and saved earlier.
+
+        `candles` must be the same window on_bar would use (the most recent
+        `lookback_bars` candles up to and including the current one).
+        """
+        return self._run(candles, facts, get_instrument_spec(symbol))
 
 
 def build_strategy(
