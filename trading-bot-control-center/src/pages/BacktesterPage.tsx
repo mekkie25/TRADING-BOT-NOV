@@ -47,6 +47,15 @@ const ACCOUNT_TYPES: BrokerAccountType[] = [
   'Zero Commission',
 ];
 
+// Shows run time as "5.2 s" under a minute, then "2:07 min".
+function formatElapsed(ms: number): string {
+  const seconds = Math.max(0, ms) / 1000;
+  if (seconds < 60) return `${seconds.toFixed(1)} s`;
+  const minutes = Math.floor(seconds / 60);
+  const rest = Math.floor(seconds % 60);
+  return `${minutes}:${String(rest).padStart(2, '0')} min`;
+}
+
 export function BacktesterPage() {
   const [strategies, setStrategies] = useState<Strategy[]>([]);
   const [availablePairs, setAvailablePairs] = useState<ForexPair[]>([]);
@@ -87,6 +96,11 @@ export function BacktesterPage() {
   const [job, setJob] = useState<BacktestJobStatus | null>(null);
   const pollTimerRef = useRef<number | null>(null);
 
+  // Run timer: counts up while a backtest runs, then stays on screen as the final time.
+  const [elapsedMs, setElapsedMs] = useState(0);
+  const runStartRef = useRef<number | null>(null);
+  const clockTimerRef = useRef<number | null>(null);
+
   const stopPolling = useCallback(() => {
     if (pollTimerRef.current !== null) {
       window.clearInterval(pollTimerRef.current);
@@ -94,8 +108,39 @@ export function BacktesterPage() {
     }
   }, []);
 
+  const startClock = useCallback(() => {
+    if (clockTimerRef.current !== null) {
+      window.clearInterval(clockTimerRef.current);
+      clockTimerRef.current = null;
+    }
+    runStartRef.current = Date.now();
+    setElapsedMs(0);
+    clockTimerRef.current = window.setInterval(() => {
+      if (runStartRef.current !== null) {
+        setElapsedMs(Date.now() - runStartRef.current);
+      }
+    }, 200);
+  }, []);
+
+  const stopClock = useCallback(() => {
+    if (clockTimerRef.current !== null) {
+      window.clearInterval(clockTimerRef.current);
+      clockTimerRef.current = null;
+    }
+    if (runStartRef.current !== null) {
+      setElapsedMs(Date.now() - runStartRef.current);
+      runStartRef.current = null;
+    }
+  }, []);
+
   useEffect(() => {
-    return () => stopPolling();
+    return () => {
+      stopPolling();
+      if (clockTimerRef.current !== null) {
+        window.clearInterval(clockTimerRef.current);
+        clockTimerRef.current = null;
+      }
+    };
   }, [stopPolling]);
 
   const loadInitialData = useCallback(async () => {
@@ -218,6 +263,7 @@ export function BacktesterPage() {
     }
 
     stopPolling();
+    startClock();
     try {
       const initialJob = await api.startBacktest(config);
       setJob(initialJob);
@@ -228,6 +274,7 @@ export function BacktesterPage() {
           setJob(updated);
           if (updated.status === 'completed' && updated.resultId) {
             stopPolling();
+            stopClock();
             const [res, saved] = await Promise.all([
               api.getBacktestResult(updated.resultId),
               api.getSavedBacktests(),
@@ -237,13 +284,16 @@ export function BacktesterPage() {
             setCompareResults(null);
           } else if (updated.status === 'cancelled' || updated.status === 'failed') {
             stopPolling();
+            stopClock();
           }
         } catch (err) {
           stopPolling();
+          stopClock();
           setFormError(err instanceof Error ? err.message : 'Backtest polling error');
         }
       }, 450);
     } catch (err) {
+      stopClock();
       setFormError(err instanceof Error ? err.message : 'Failed to start backtest');
     }
   };
@@ -251,6 +301,7 @@ export function BacktesterPage() {
   const handleCancelBacktest = async () => {
     if (!job) return;
     stopPolling();
+    stopClock();
     try {
       const cancelled = await api.cancelBacktestJob(job.jobId);
       setJob(cancelled);
@@ -260,6 +311,15 @@ export function BacktesterPage() {
   };
 
   const isRunning = job?.status === 'running' || job?.status === 'queued';
+
+  const timerLabel =
+    job?.status === 'completed'
+      ? 'Finished in'
+      : job?.status === 'cancelled'
+      ? 'Cancelled after'
+      : job?.status === 'failed'
+      ? 'Failed after'
+      : 'Elapsed time';
 
   const inputClass =
     'w-full rounded-lg border border-slate-300 bg-slate-50 dark:border-slate-700/80 dark:bg-[#0B0F17] px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-blue-500 focus:outline-none';
@@ -628,6 +688,12 @@ export function BacktesterPage() {
                     }`}
                     style={{ width: `${job.progressPercent}%` }}
                   />
+                </div>
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-slate-500 dark:text-slate-400">{timerLabel}</span>
+                  <span className="font-mono font-semibold text-slate-800 dark:text-slate-100 tabular-nums">
+                    {formatElapsed(elapsedMs)}
+                  </span>
                 </div>
               </div>
             )}
