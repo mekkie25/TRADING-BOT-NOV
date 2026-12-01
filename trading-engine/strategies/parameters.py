@@ -27,14 +27,17 @@ CHOICES: Dict[str, List[str]] = {
 }
 
 # One-line help shown next to a setting.
+# The backtester's simulator always sets the stop and target as sl_multiple / tp_multiple times its own
+# ATR(14). It ignores sl_mode, tp_mode, fixed_stop, fixed_target and structural stops (engine/simulator.py),
+# so the hints say so rather than letting a change look like it did something.
 HINTS: Dict[str, str] = {
-    "sl_mode": "How the stop loss is set. fixed_stop only applies when this is 'fixed'.",
-    "tp_mode": "How the target is set. fixed_target only applies when this is 'fixed'.",
-    "sl_multiple": "Stop distance as a multiple of the average candle size (volatility_scaled mode).",
-    "tp_multiple": "Target distance as a multiple of the average candle size (volatility_scaled mode).",
-    "fixed_stop": "Stop distance in pips or points. Only used when sl_mode is 'fixed'.",
-    "fixed_target": "Target distance in pips or points. Only used when tp_mode is 'fixed'.",
-    "structural_buffer_acs": "Extra room past a structural stop, in average candle sizes.",
+    "sl_mode": "NOT USED by the backtester yet: stops are always sl_multiple x ATR(14), whatever this says.",
+    "tp_mode": "NOT USED by the backtester yet: targets are always tp_multiple x ATR(14), whatever this says.",
+    "sl_multiple": "Stop distance = this x ATR(14). The backtester uses this.",
+    "tp_multiple": "Target distance = this x ATR(14). The backtester uses this.",
+    "fixed_stop": "NOT USED by the backtester yet (see sl_mode).",
+    "fixed_target": "NOT USED by the backtester yet (see tp_mode).",
+    "structural_buffer_acs": "NOT USED by the backtester yet: structural stops are ignored.",
 }
 
 

@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 from broker.ctrader_symbol_specs import build_ctrader_forex_spec
 from broker.lot_sizing import calculate_lot_size
+from analytics.backtest_analysis import analyse_backtest, empty_analysis
 from data import bar_store
 from data.data_quality import inspect_candle_data
 from data.live_feed_hub import LiveFeedHub
@@ -541,14 +542,36 @@ def _simulate_and_store(job, result_id, started_at, req, strategy, df, data_qual
         )
     backtest = sim.run()
 
+    # Fill the analysis tabs (market conditions, MAE/MFE, stop/target grid, grades, robustness).
+    # A failure here must never lose the backtest itself, so it is reported instead of raised.
+    job["progressPercent"] = 99
+    job["currentStep"] = "Analysing trades..."
+    try:
+        analysis = analyse_backtest(
+            backtest.trades,
+            replay.signals if replay is not None else {},
+            sim.df,
+            sim._atr_values,
+            sim.timeframe,
+            config,
+            req.startingBalance,
+            req.riskPerTradePercent,
+        )
+    except Exception as error:
+        analysis = empty_analysis()
+        analysis["assumptions"] = [
+            f"Trade analysis could not be completed: {type(error).__name__}: {error}"
+        ]
+
     formatted_trades = []
     for trade in backtest.trades:
+        details = analysis["tradeDetails"].get(trade.id, {})
         formatted_trades.append(
             {
                 "id": trade.id,
                 "pair": trade.symbol,
                 "direction": trade.direction.value,
-                "setupGrade": "N/A",
+                "setupGrade": details.get("setupGrade", "N/A"),
                 "entryPrice": trade.entry_price,
                 "exitPrice": trade.exit_price,
                 "stopLoss": trade.sl_price,
@@ -562,11 +585,11 @@ def _simulate_and_store(job, result_id, started_at, req, strategy, df, data_qual
                 "currency": "USD",
                 "strategyId": req.strategyId,
                 "strategyName": strategy.name,
-                "marketConditions": {},
+                "marketConditions": details.get("marketConditions", {}),
                 "notes": trade.exit_reason,
                 "tags": [],
-                "maeR": 0.0,
-                "mfeR": 0.0,
+                "maeR": details.get("maeR", 0.0),
+                "mfeR": details.get("mfeR", 0.0),
                 "commission": round(trade.commission, 2),
                 "swap": 0.0,
             }
@@ -633,7 +656,9 @@ def _simulate_and_store(job, result_id, started_at, req, strategy, df, data_qual
         "strategyName": strategy.name,
         "createdAt": started_at.isoformat(),
         "prototypeStatus": "unverified",
-        "assumptions": backtest.assumptions + extra_assumptions + [
+        "assumptions": [
+            line for line in backtest.assumptions if "are not implemented" not in line
+        ] + extra_assumptions + analysis["assumptions"] + [
             f"Data quality ({data_quality.status}): {data_quality.summary}"
         ],
         "dataQuality": data_quality.to_dict(),
@@ -687,26 +712,11 @@ def _simulate_and_store(job, result_id, started_at, req, strategy, df, data_qual
             ],
         },
         "trades": formatted_trades,
-        "marketConditions": {
-            "byVolatility": [],
-            "byStructure": [],
-            "bySession": [],
-            "byDayOfWeek": [],
-            "byTimeOfDay": [],
-            "byWeek": [],
-            "byMonth": [],
-        },
-        "slTpOptimizer": {"slMultiples": [], "tpMultiples": [], "cells": [], "optimalByVolatility": []},
-        "maeMfe": [],
-        "setupGrades": [],
-        "robustness": {
-            "walkForwardFolds": [],
-            "monteCarloDistribution": [],
-            "monteCarloMaxDd95Percent": 0,
-            "monteCarloRuinProbabilityPercent": 0,
-            "overallStabilityLabel": "N/A",
-            "parameterStability": [],
-        },
+        "marketConditions": analysis["marketConditions"],
+        "slTpOptimizer": analysis["slTpOptimizer"],
+        "maeMfe": analysis["maeMfe"],
+        "setupGrades": analysis["setupGrades"],
+        "robustness": analysis["robustness"],
     }
 
     if job.get("_cancel"):
