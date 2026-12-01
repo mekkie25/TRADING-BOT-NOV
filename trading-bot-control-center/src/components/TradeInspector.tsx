@@ -3,7 +3,9 @@ import { X } from 'lucide-react';
 import type {
   BacktestCandle,
   BacktestResult,
+  BacktestTradeCandles,
   JournalTrade,
+  TradeKeyLevelId,
 } from '../types';
 import { api } from '../services/api';
 import { formatCurrency, formatPairPrice } from '../utils/formatters';
@@ -25,20 +27,20 @@ export function TradeInspector({
   onSelectTrade,
   onClose,
 }: TradeInspectorProps) {
-  const [candles, setCandles] = useState<BacktestCandle[] | null>(null);
+  const [candleData, setCandleData] = useState<BacktestTradeCandles | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    setCandles(null);
+    setCandleData(null);
     setError(null);
     setLoading(true);
 
     api.getBacktestTradeCandles(result.id, trade.id).then(
       (response) => {
         if (!active) return;
-        setCandles(response.candles);
+        setCandleData(response);
         setLoading(false);
       },
       (requestError: unknown) => {
@@ -140,14 +142,14 @@ export function TradeInspector({
           Could not load this trade&apos;s candles. {error}
         </p>
       )}
-      {!loading && !error && candles?.length === 0 && (
+      {!loading && !error && candleData?.candles.length === 0 && (
         <p role="alert" className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
           No candles were returned for this trade. The local history may not contain this time period.
         </p>
       )}
-      {!loading && !error && candles && candles.length > 0 && (
+      {!loading && !error && candleData && candleData.candles.length > 0 && (
         <TradeCandleChart
-          candles={candles}
+          data={candleData}
           timeframe={result.config.timeframe}
           trade={trade}
         />
@@ -249,14 +251,22 @@ function TradeDetail({
 }
 
 function TradeCandleChart({
-  candles,
+  data,
   timeframe,
   trade,
 }: {
-  candles: BacktestCandle[];
+  data: BacktestTradeCandles;
   timeframe: BacktestResult['config']['timeframe'];
   trade: JournalTrade;
 }) {
+  const {
+    candles,
+    keyLevels,
+    asiaRange,
+    missingLevels,
+    sweepMarkers,
+    sweepNote,
+  } = data;
   const width = 1000;
   const height = 410;
   const left = 82;
@@ -266,7 +276,7 @@ function TradeCandleChart({
   const plotWidth = width - left - right;
   const plotHeight = height - top - bottom;
   const outcomeColor = trade.pnl > 0 ? '#16a34a' : trade.pnl < 0 ? '#dc2626' : '#64748b';
-  const levels = [
+  const tradeLevels = [
     { label: 'Target', value: trade.takeProfit, color: '#16a34a', dash: '6 4' },
     { label: 'Stop', value: trade.stopLoss, color: '#dc2626', dash: '6 4' },
     { label: 'Entry', value: trade.entryPrice, color: '#2563eb', dash: '3 3' },
@@ -274,7 +284,10 @@ function TradeCandleChart({
   ].filter((level) => Number.isFinite(level.value));
   const prices = [
     ...candles.flatMap((candle) => [candle.high, candle.low]),
-    ...levels.map((level) => level.value),
+    ...tradeLevels.map((level) => level.value),
+    ...keyLevels.map((level) => level.price),
+    ...(asiaRange ? [asiaRange.high, asiaRange.low] : []),
+    ...sweepMarkers.flatMap((marker) => [marker.sweepPrice, marker.reclaimPrice]),
   ];
   const rawMin = Math.min(...prices);
   const rawMax = Math.max(...prices);
@@ -289,6 +302,13 @@ function TradeCandleChart({
   const exitIndex = findCandleIndex(candles, trade.closedAt, true);
   const candleWidth = Math.max(2, Math.min(12, (plotWidth / candles.length) * 0.58));
   const ticks = Array.from({ length: 5 }, (_, index) => maxPrice - (priceRange * index) / 4);
+  const levelColors: Record<TradeKeyLevelId, string> = {
+    asia_high: '#0f766e',
+    asia_low: '#0891b2',
+    previous_day_high: '#7c3aed',
+    previous_day_low: '#a21caf',
+    previous_day_equilibrium: '#475569',
+  };
 
   return (
     <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-2 dark:border-slate-800 dark:bg-slate-900/50 sm:p-3">
@@ -303,7 +323,7 @@ function TradeCandleChart({
       <svg
         viewBox={`0 0 ${width} ${height}`}
         role="img"
-        aria-label={`${trade.pair} ${timeframe} candles with entry, stop, target, and exit marks`}
+        aria-label={`${trade.pair} ${timeframe} candles with trade levels, strategy key levels, sweep markers, and trade times`}
         className="mt-2 h-auto w-full"
       >
         {ticks.map((price, index) => {
@@ -317,6 +337,27 @@ function TradeCandleChart({
             </g>
           );
         })}
+        {asiaRange && asiaRange.high > asiaRange.low && (
+          <g>
+            <rect
+              x={left}
+              y={yForPrice(asiaRange.high)}
+              width={plotWidth}
+              height={yForPrice(asiaRange.low) - yForPrice(asiaRange.high)}
+              fill="#14b8a6"
+              fillOpacity="0.08"
+            />
+            <text
+              x={left + 8}
+              y={yForPrice(asiaRange.high) + 14}
+              fill="#0f766e"
+              fontSize="10"
+              fontWeight="600"
+            >
+              Asia range
+            </text>
+          </g>
+        )}
         <line x1={left} x2={left} y1={top} y2={height - bottom} stroke="#94a3b8" />
         <line x1={left} x2={width - right} y1={height - bottom} y2={height - bottom} stroke="#94a3b8" />
 
@@ -353,7 +394,35 @@ function TradeCandleChart({
           );
         })}
 
-        {levels.map((level) => {
+        {keyLevels.map((level) => {
+          const color = levelColors[level.id];
+          const y = yForPrice(level.price);
+          return (
+            <g key={level.id}>
+              <line
+                x1={left}
+                x2={width - right}
+                y1={y}
+                y2={y}
+                stroke={color}
+                strokeWidth="1"
+                strokeDasharray="2 4"
+              />
+              <text
+                x={width - right - 4}
+                y={y - 4}
+                textAnchor="end"
+                fill={color}
+                fontSize="10"
+                fontWeight="600"
+              >
+                {level.shortLabel}
+              </text>
+            </g>
+          );
+        })}
+
+        {tradeLevels.map((level) => {
           const y = yForPrice(level.value);
           return (
             <g key={level.label}>
@@ -375,6 +444,41 @@ function TradeCandleChart({
                 fontWeight="600"
               >
                 {level.label}
+              </text>
+            </g>
+          );
+        })}
+
+        {sweepMarkers.map((marker, index) => {
+          const candleIndex = findCandleIndex(candles, marker.sweepTime, false);
+          const x = xForIndex(candleIndex);
+          const sweepY = yForPrice(marker.sweepPrice);
+          const reclaimY = yForPrice(marker.reclaimPrice);
+          const labelX = Math.min(width - right - 100, Math.max(left + 4, x + 7));
+          return (
+            <g key={`${marker.boundary}-${marker.sweepTime}-${index}`}>
+              <title>
+                {`${marker.label} sweep at ${formatUtc(marker.sweepTime)}; the candle closed back inside at ${formatUtc(marker.reclaimTime)}.`}
+              </title>
+              <line
+                x1={x}
+                x2={x}
+                y1={sweepY}
+                y2={reclaimY}
+                stroke="#ea580c"
+                strokeWidth="1.5"
+                strokeDasharray="3 3"
+              />
+              <path
+                d={`M ${x} ${sweepY - 5} l 5 5 l -5 5 l -5 -5 z`}
+                fill="#ea580c"
+              />
+              <circle cx={x} cy={reclaimY} r="3.5" fill="#fff7ed" stroke="#ea580c" strokeWidth="2" />
+              <text x={labelX} y={Math.max(top + 13, sweepY - 7)} fill="#c2410c" fontSize="10" fontWeight="600">
+                Sweep
+              </text>
+              <text x={labelX} y={Math.min(height - bottom - 3, reclaimY + 13)} fill="#c2410c" fontSize="10" fontWeight="600">
+                Back inside
               </text>
             </g>
           );
@@ -429,7 +533,7 @@ function TradeCandleChart({
       </svg>
 
       <div className="grid grid-cols-1 gap-2 px-2 pb-1 text-[10px] sm:grid-cols-2 lg:grid-cols-4">
-        {levels.map((level) => (
+        {tradeLevels.map((level) => (
           <div key={`legend-${level.label}`} className="flex items-start gap-2">
             <span className="mt-1 h-0.5 w-4 shrink-0" style={{ backgroundColor: level.color }} />
             <p className="text-slate-700 dark:text-slate-300">
@@ -444,9 +548,51 @@ function TradeCandleChart({
             </p>
           </div>
         ))}
+        {keyLevels.map((level) => (
+          <div key={`legend-${level.id}`} className="flex items-start gap-2">
+            <span
+              className="mt-1 h-0 w-4 shrink-0 border-t border-dotted"
+              style={{ borderColor: levelColors[level.id] }}
+            />
+            <p className="text-slate-700 dark:text-slate-300">
+              <span className="font-semibold">
+                {level.label}: {formatPairPrice(level.price, trade.pair)}.
+              </span>{' '}
+              {level.description}
+            </p>
+          </div>
+        ))}
+        {asiaRange && (
+          <div className="flex items-start gap-2">
+            <span className="mt-0.5 h-3 w-4 shrink-0 rounded-sm border border-teal-600 bg-teal-500/10" />
+            <p className="text-slate-700 dark:text-slate-300">
+              <span className="font-semibold">Asia range.</span>{' '}
+              The shaded area between the strategy&apos;s Asia high and Asia low.
+            </p>
+          </div>
+        )}
+        {sweepMarkers.length > 0 && (
+          <div className="flex items-start gap-2">
+            <span className="mt-1 h-0.5 w-4 shrink-0 bg-orange-600" />
+            <p className="text-slate-700 dark:text-slate-300">
+              <span className="font-semibold">Sweep and return.</span>{' '}
+              The candle wick crossed the Asia boundary and its close returned inside, using the strategy&apos;s sweep rule.
+            </p>
+          </div>
+        )}
         <p className="text-slate-500 dark:text-slate-400 sm:col-span-2 lg:col-span-4">
           Green candles closed above their open; red candles closed below their open. The trade result color marks its entry and exit.
         </p>
+        {missingLevels.length > 0 && (
+          <p className="text-amber-700 dark:text-amber-300 sm:col-span-2 lg:col-span-4">
+            Missing levels: {missingLevels.join(', ')} could not be calculated from the available candles.
+          </p>
+        )}
+        {sweepNote && (
+          <p className="text-slate-600 dark:text-slate-300 sm:col-span-2 lg:col-span-4">
+            {sweepNote}
+          </p>
+        )}
       </div>
     </div>
   );

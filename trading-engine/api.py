@@ -5,7 +5,7 @@ import tempfile
 import time
 from contextlib import asynccontextmanager
 from dataclasses import asdict
-from datetime import datetime, timezone
+from datetime import datetime, time as datetime_time, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Literal, Optional, Tuple
 
@@ -16,12 +16,15 @@ import numpy as np
 import pandas as pd
 from broker.ctrader_symbol_specs import build_ctrader_forex_spec
 from broker.lot_sizing import calculate_lot_size
+from broker.instrument_specs import get_instrument_spec
 from analytics.backtest_analysis import analyse_backtest, empty_analysis
 from data import bar_store, synthesizer
 from data.data_quality import inspect_candle_data
 from data.live_feed_hub import LiveFeedHub
 from data.live_feed_manager import live_feed_manager
 from data.timeframes import TIMEFRAME_LENGTHS
+from knowledge.asia_levels import SAST
+from knowledge.operational_definitions import close_back_rejection
 from engine.simulator import BacktestConfig as SimulatorConfig
 from engine.parallel_signals import (
     BacktestCancelled,
@@ -38,6 +41,7 @@ from strategies.registry import (
     default_variant_for,
     variants_for,
 )
+from strategies.context import build_market_facts
 from strategies.validation_trivial import ValidationTrivial
 from pydantic import BaseModel, Field
 import uuid
@@ -58,6 +62,14 @@ PAIR_DISPLAY_NAMES = {
     "US30": "US30",
     "NAS100": "NAS100",
 }
+
+ASIA_FADE_LEVEL_LABELS = [
+    "Asia high",
+    "Asia low",
+    "Previous-day high",
+    "Previous-day low",
+    "Previous-day equilibrium",
+]
 
 
 def _feed_for(symbol: str):
@@ -750,6 +762,11 @@ def _simulate_and_store(
                 "strategyId": req.strategyId,
                 "strategyName": strategy.name,
                 "signalReason": "; ".join(signal_reasons) if signal_reasons else None,
+                "signalTime": (
+                    trade.signal_time.isoformat()
+                    if trade.signal_time is not None
+                    else None
+                ),
                 "marketConditions": details.get("marketConditions", {}),
                 "notes": trade.exit_reason,
                 "exitReason": trade.exit_reason,
@@ -990,8 +1007,25 @@ def get_backtest_trade_candles(backtest_id: str, trade_id: str):
         raise HTTPException(status_code=422, detail="This trade is missing a valid entry or exit time.")
 
     candle_length = pd.Timedelta(TIMEFRAME_LENGTHS[timeframe])
-    window_start = entry_time - candle_length * 40
+    chart_start = entry_time - candle_length * 40
     window_end = exit_time + candle_length * 20
+    result_config = result.get("config", {})
+    strategy_id = trade.get("strategyId") or result_config.get("strategyId")
+    inspector_details = {
+        "keyLevels": [],
+        "asiaRange": None,
+        "missingLevels": [],
+        "sweepMarkers": [],
+        "sweepNote": None,
+    }
+    data_start = chart_start
+    signal_time = pd.to_datetime(trade.get("signalTime"), utc=True, errors="coerce")
+    if strategy_id == "asia_fade":
+        if pd.isna(signal_time):
+            inspector_details["missingLevels"] = list(ASIA_FADE_LEVEL_LABELS)
+        else:
+            previous_utc_day_start = signal_time.normalize() - pd.Timedelta(days=1)
+            data_start = min(chart_start, previous_utc_day_start)
     padding = max(candle_length * 2, pd.Timedelta(hours=2))
     store_path = bar_store.store_path(symbol)
     if not store_path.is_file():
@@ -1004,7 +1038,7 @@ def get_backtest_trade_candles(backtest_id: str, trade_id: str):
         store_path,
         columns=bar_store.COLUMNS,
         filters=[
-            ("time", ">=", (window_start - padding).to_pydatetime()),
+            ("time", ">=", (data_start - padding).to_pydatetime()),
             ("time", "<=", (window_end + padding).to_pydatetime()),
         ],
     )
@@ -1015,10 +1049,28 @@ def get_backtest_trade_candles(backtest_id: str, trade_id: str):
         )
 
     candles = synthesizer.build(minute_candles, timeframe)
-    candles = candles[
-        (candles["time"] >= window_start) & (candles["time"] <= window_end)
+    if strategy_id == "asia_fade" and not pd.isna(signal_time):
+        completed_at_signal = candles.loc[
+            candles["time"] + candle_length <= signal_time
+        ].reset_index(drop=True)
+        if completed_at_signal.empty:
+            inspector_details["missingLevels"] = list(ASIA_FADE_LEVEL_LABELS)
+        else:
+            inspector_details, asia_session_start = _asia_fade_inspector_details(
+                completed_at_signal,
+                timeframe,
+                signal_time.to_pydatetime(),
+                symbol,
+                str(trade.get("direction", "")),
+                str(result_config.get("variant") or "sweep_reclaim"),
+                result_config.get("parameters", {}),
+            )
+            chart_start = min(chart_start, asia_session_start)
+
+    chart_candles = candles[
+        (candles["time"] >= chart_start) & (candles["time"] <= window_end)
     ].reset_index(drop=True)
-    if candles.empty:
+    if chart_candles.empty:
         raise HTTPException(
             status_code=404,
             detail=f"No {timeframe} candles are available around this {symbol} trade.",
@@ -1028,6 +1080,7 @@ def get_backtest_trade_candles(backtest_id: str, trade_id: str):
         "tradeId": trade_id,
         "pair": symbol,
         "timeframe": timeframe,
+        **inspector_details,
         "candles": [
             {
                 "time": candle["time"].isoformat(),
@@ -1037,9 +1090,158 @@ def get_backtest_trade_candles(backtest_id: str, trade_id: str):
                 "close": float(candle["close"]),
                 "volume": float(candle["volume"]),
             }
-            for _, candle in candles.iterrows()
+            for _, candle in chart_candles.iterrows()
         ],
     }
+
+
+def _asia_fade_inspector_details(
+    candles: pd.DataFrame,
+    timeframe: str,
+    signal_time: datetime,
+    symbol: str,
+    direction: str,
+    variant: str,
+    parameters: Dict[str, Any],
+):
+    facts = build_market_facts(
+        candles,
+        timeframe,
+        signal_time,
+        get_instrument_spec(symbol),
+    )
+    level_definitions = (
+        (
+            "asia_high",
+            "Asia high",
+            "Asia H",
+            facts.asia.high,
+            "Highest high recorded during the Asia session used by Asia Fade.",
+        ),
+        (
+            "asia_low",
+            "Asia low",
+            "Asia L",
+            facts.asia.low,
+            "Lowest low recorded during the Asia session used by Asia Fade.",
+        ),
+        (
+            "previous_day_high",
+            "Previous-day high",
+            "PDH",
+            facts.previous_day.high,
+            "Highest observed price during the previous UTC day.",
+        ),
+        (
+            "previous_day_low",
+            "Previous-day low",
+            "PDL",
+            facts.previous_day.low,
+            "Lowest observed price during the previous UTC day.",
+        ),
+        (
+            "previous_day_equilibrium",
+            "Previous-day equilibrium",
+            "PD EQ",
+            facts.previous_day.equilibrium,
+            "The 50% midpoint of the previous UTC day's high and low.",
+        ),
+    )
+    key_levels = []
+    missing_levels = []
+    for level_id, label, short_label, price, description in level_definitions:
+        if price is None:
+            missing_levels.append(label)
+            continue
+        key_levels.append(
+            {
+                "id": level_id,
+                "label": label,
+                "shortLabel": short_label,
+                "price": float(price),
+                "description": description,
+            }
+        )
+
+    asia_range = (
+        {"high": float(facts.asia.high), "low": float(facts.asia.low)}
+        if facts.asia.high is not None and facts.asia.low is not None
+        else None
+    )
+    session_date = facts.asia.session_date or signal_time.astimezone(SAST).date().isoformat()
+    asia_session_start = datetime.combine(
+        datetime.fromisoformat(session_date).date(),
+        datetime_time(1, 0),
+        tzinfo=SAST,
+    ).astimezone(timezone.utc)
+
+    sweep_markers = []
+    sweep_note = None
+    if facts.asia.high is None or facts.asia.low is None:
+        pass
+    elif facts.average_candle_size is None:
+        sweep_note = "Sweep could not be checked because average candle size is unavailable."
+    else:
+        settings = parameters if isinstance(parameters, dict) else {}
+        window_candles = int(settings.get("rejection_window_candles", 2))
+        minimum_sweep_acs = float(settings.get("sweep_minimum_acs", 0.1))
+        maximum_sweep_acs = float(settings.get("sweep_maximum_acs", 2.0))
+        if variant == "second_candle_confirmation":
+            sweep_window = candles.iloc[-window_candles - 1 : -1]
+        else:
+            sweep_window = candles.tail(window_candles)
+
+        if direction == "BUY":
+            boundary_id = "asia_low"
+            boundary_label = "Asia low"
+            boundary_price = float(facts.asia.low)
+            sweep_direction = "bullish"
+        else:
+            boundary_id = "asia_high"
+            boundary_label = "Asia high"
+            boundary_price = float(facts.asia.high)
+            sweep_direction = "bearish"
+
+        for candle_index, candle in sweep_window.iterrows():
+            single_candle = sweep_window.loc[[candle_index]]
+            if close_back_rejection(
+                single_candle,
+                boundary_price,
+                sweep_direction,
+                facts.average_candle_size,
+                minimum_sweep_acs=minimum_sweep_acs,
+                maximum_sweep_acs=maximum_sweep_acs,
+                window_candles=window_candles,
+            ):
+                candle_time = candle["time"].isoformat()
+                sweep_markers.append(
+                    {
+                        "boundary": boundary_id,
+                        "label": boundary_label,
+                        "sweepTime": candle_time,
+                        "sweepPrice": float(
+                            candle["low"] if sweep_direction == "bullish" else candle["high"]
+                        ),
+                        "reclaimTime": (
+                            candle["time"] + pd.Timedelta(TIMEFRAME_LENGTHS[timeframe])
+                        ).isoformat(),
+                        "reclaimPrice": float(candle["close"]),
+                    }
+                )
+                break
+        if not sweep_markers:
+            sweep_note = "No sweep of the Asia high or low was found before this entry."
+
+    return (
+        {
+            "keyLevels": key_levels,
+            "asiaRange": asia_range,
+            "missingLevels": missing_levels,
+            "sweepMarkers": sweep_markers,
+            "sweepNote": sweep_note,
+        },
+        pd.Timestamp(asia_session_start),
+    )
 
 
 @app.delete("/api/backtests/{backtest_id}")

@@ -278,11 +278,40 @@ export interface BacktestCandle {
   volume: number;
 }
 
+export type TradeKeyLevelId =
+  | 'asia_high'
+  | 'asia_low'
+  | 'previous_day_high'
+  | 'previous_day_low'
+  | 'previous_day_equilibrium';
+
+export interface TradeKeyLevel {
+  id: TradeKeyLevelId;
+  label: string;
+  shortLabel: string;
+  price: number;
+  description: string;
+}
+
+export interface TradeSweepMarker {
+  boundary: 'asia_high' | 'asia_low';
+  label: string;
+  sweepTime: string;
+  sweepPrice: number;
+  reclaimTime: string;
+  reclaimPrice: number;
+}
+
 export interface BacktestTradeCandles {
   tradeId: string;
   pair: ForexPair;
   timeframe: Timeframe;
   candles: BacktestCandle[];
+  keyLevels: TradeKeyLevel[];
+  asiaRange: { high: number; low: number } | null;
+  missingLevels: string[];
+  sweepMarkers: TradeSweepMarker[];
+  sweepNote: string | null;
 }
 
 export interface CapitalTransaction {
