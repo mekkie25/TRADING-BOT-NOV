@@ -502,7 +502,7 @@ export const api = {
     if (USE_MOCK) {
       await delay(200);
       const now = new Date().toISOString();
-      const basePrices: Record<ForexPair, number> = {
+      const basePrices: Partial<Record<ForexPair, number>> = {
         EURUSD: 1.0846,
         GBPUSD: 1.2684,
         USDJPY: 154.35,
@@ -510,7 +510,10 @@ export const api = {
         USDZAR: 18.125,
         AUDUSD: 0.6485,
       };
-      const entry = basePrices[payload.pair] ?? 1.0;
+      const entry = basePrices[payload.pair];
+      if (entry === undefined) {
+        throw new Error(`Mock entry price is not configured for ${payload.pair}.`);
+      }
       const pos: OpenPosition = {
         id: `pos-man-${Date.now().toString().slice(-4)}`,
         pair: payload.pair,

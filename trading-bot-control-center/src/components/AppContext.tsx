@@ -167,19 +167,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     void refreshGlobalState();
   }, [refreshGlobalState]);
 
-  // Increment uptime locally every second while Running
-  useEffect(() => {
-    if (botStatus?.state !== 'Running') return;
-    const timer = window.setInterval(() => {
-      setBotStatus((prev) =>
-        prev && prev.state === 'Running'
-          ? { ...prev, uptimeSeconds: prev.uptimeSeconds + 1 }
-          : prev
-      );
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [botStatus?.state]);
-
   const setBotStatusDirect = useCallback((status: BotStatusInfo) => {
     setBotStatus(status);
   }, []);

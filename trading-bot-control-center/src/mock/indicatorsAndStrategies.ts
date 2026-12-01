@@ -7,6 +7,9 @@ export const AVAILABLE_PAIRS: ForexPair[] = [
   'XAUUSD',
   'USDZAR',
   'AUDUSD',
+  'NAS100',
+  'US30',
+  'BTCUSD',
 ];
 
 export const MOCK_INDICATORS: Indicator[] = [

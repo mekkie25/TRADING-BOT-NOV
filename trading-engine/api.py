@@ -1,9 +1,13 @@
 import threading
+import subprocess
+import sys
+import tempfile
+import time
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
@@ -45,6 +49,8 @@ PAIR_DISPLAY_NAMES = {
     "EURUSD": "EUR/USD",
     "GBPUSD": "GBP/USD",
     "USDJPY": "USD/JPY",
+    "AUDUSD": "AUD/USD",
+    "USDZAR": "USD/ZAR",
     "XAUUSD": "XAU/USD",
     "BTCUSD": "BTC/USD",
     "DAX": "DAX (German 30)",
@@ -118,6 +124,7 @@ class BacktestRequest(BaseModel):
     riskPerTradePercent: float = Field(gt=0, le=100)
     brokerAccountType: str = "Standard"
     costs: BacktestCostRequest = Field(default_factory=BacktestCostRequest)
+    exitMode: Literal["strategy", "atr_comparison"] = "strategy"
 
 
 class LotSizingRequest(BaseModel):
@@ -364,6 +371,8 @@ def _run_name(req: "BacktestRequest", strategy, changed: Dict[str, object]) -> s
         parts.append(str(variant))
     if changed:
         parts.append(describe_changes(changed))
+    if req.exitMode == "atr_comparison":
+        parts.append("ATR comparison")
     if req.dataPart == "tuning":
         parts.append("tuning part")
     elif req.dataPart == "final_check":
@@ -371,10 +380,161 @@ def _run_name(req: "BacktestRequest", strategy, changed: Dict[str, object]) -> s
     return " · ".join(parts)[:120]
 
 
-def _run_backtest_job(job, result_id, started_at, req, strategy, df, data_quality, run_name, changed):
+def _refresh_candles(symbol: str, job: dict) -> None:
+    job["currentStep"] = f"Refreshing {symbol} history from cTrader..."
+    command = [
+        sys.executable,
+        "-m",
+        "data.downloader",
+        "sync",
+        "--only",
+        symbol,
+    ]
+    with tempfile.TemporaryFile(mode="w+t", encoding="utf-8") as output:
+        process = subprocess.Popen(
+            command,
+            cwd=Path(__file__).parent,
+            stdout=output,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+        started = time.monotonic()
+        while process.poll() is None:
+            if job.get("_cancel"):
+                process.terminate()
+                try:
+                    process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+                raise BacktestCancelled()
+            if time.monotonic() - started > 1200:
+                process.terminate()
+                try:
+                    process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+                raise RuntimeError("cTrader history refresh exceeded the 20-minute limit.")
+            time.sleep(0.25)
+        if process.returncode != 0:
+            output.seek(max(0, output.tell() - 2000))
+            detail = output.read().strip()
+            raise RuntimeError(
+                f"cTrader history refresh failed with exit code {process.returncode}."
+                + (f" {detail}" if detail else "")
+            )
+
+
+def _load_backtest_candles(req: "BacktestRequest", symbol: str, job: dict):
+    years = {"1y": 1, "2y": 2, "5y": 5, "10y": 10}
+    if req.strategyId == "validation_trivial":
+        data_file = Path(__file__).parent / "data" / "EURUSD_H1.parquet"
+        if not data_file.exists():
+            raise RuntimeError(f"Local candle data not found: {data_file.name}")
+        frame = pd.read_parquet(data_file)
+    else:
+        _refresh_candles(symbol, job)
+        if job.get("_cancel"):
+            raise BacktestCancelled()
+        if bar_store.load_m1(symbol).empty:
+            raise RuntimeError(
+                f"No {symbol} candles were returned by cTrader. Check symbol availability and data access."
+            )
+        try:
+            frame = bar_store.load_candles(symbol, req.timeframe.upper())
+        except ValueError as error:
+            raise RuntimeError(str(error)) from error
+
+    if req.historyLength in years:
+        time_column = "time" if "time" in frame.columns else "timestamp"
+        timestamps = pd.to_datetime(frame[time_column], utc=True, errors="coerce")
+        latest_time = timestamps.max()
+        cutoff = latest_time - pd.Timedelta(days=365 * years[req.historyLength])
+        if timestamps.min() > cutoff + pd.Timedelta(days=1):
+            raise RuntimeError(
+                f"The local data does not contain the requested {req.historyLength} history."
+            )
+        frame = frame.loc[timestamps >= cutoff].reset_index(drop=True)
+
+    if req.dataPart != "all":
+        split = int(len(frame) * (100 - req.finalCheckPercent) / 100)
+        if split < 1 or split >= len(frame):
+            raise RuntimeError("Not enough candles to split into tuning and final-check parts.")
+        frame = frame.iloc[:split] if req.dataPart == "tuning" else frame.iloc[split:]
+        frame = frame.reset_index(drop=True)
+
+    if len(frame) > MAX_BACKTEST_CANDLES:
+        raise RuntimeError(
+            f"This run would replay {len(frame):,} candles; the current limit is "
+            f"{MAX_BACKTEST_CANDLES:,}."
+        )
+
+    data_quality = inspect_candle_data(frame, req.timeframe)
+    if data_quality.has_errors:
+        raise RuntimeError(
+            "Candle data has structural quality errors; simulation was not run: "
+            + data_quality.summary
+        )
+    return frame, data_quality
+
+
+def _simulator_config(req: "BacktestRequest", symbol: str) -> SimulatorConfig:
+    if req.strategyId == "validation_trivial":
+        return SimulatorConfig(
+            spread_pips=req.costs.spreadPips,
+            commission_per_lot_per_side=req.costs.commissionPerLot,
+            slippage_pips=req.costs.slippagePips,
+            exit_mode=req.exitMode,
+        )
+
+    symbol_info = _feed_for(symbol).get_symbol_info()
+    account_facts = live_feed_manager.get_account_facts()
+    if symbol_info is None or account_facts is None:
+        raise RuntimeError(
+            f"Fresh cTrader account and {symbol} specifications are unavailable; "
+            "connect the selected cTrader environment and retry."
+        )
     try:
+        broker_spec = build_ctrader_forex_spec(
+            symbol_info,
+            account_facts["depositAssetId"],
+        )
+    except ValueError as error:
+        raise RuntimeError(
+            f"Cannot safely calculate {symbol} trade value from cTrader specifications: {error}"
+        ) from error
+
+    if symbol_info.pip_position < 0:
+        raise RuntimeError(f"cTrader returned an invalid pip position for {symbol}.")
+    pip_size = 10.0 ** (-symbol_info.pip_position)
+    units_per_lot = broker_spec.units_per_lot
+    if units_per_lot <= 0 or pip_size <= 0:
+        raise RuntimeError(f"cTrader returned invalid contract values for {symbol}.")
+
+    return SimulatorConfig(
+        pip_size=pip_size,
+        pip_value_per_lot=broker_spec.price_value_per_lot * pip_size,
+        spread_pips=req.costs.spreadPips,
+        commission_per_lot_per_side=req.costs.commissionPerLot,
+        slippage_pips=req.costs.slippagePips,
+        minimum_lots=broker_spec.minimum_volume_units / units_per_lot,
+        lot_step=broker_spec.volume_step_units / units_per_lot,
+        maximum_lots=broker_spec.maximum_volume_units / units_per_lot,
+        exit_mode=req.exitMode,
+    )
+
+
+def _run_backtest_job(job, result_id, started_at, req, strategy, run_name, changed):
+    try:
+        symbol = req.pairs[0].upper()
+        df, data_quality = _load_backtest_candles(req, symbol, job)
+        if job.get("_cancel"):
+            raise BacktestCancelled()
+        config = _simulator_config(req, symbol)
         _simulate_and_store(
-            job, result_id, started_at, req, strategy, df, data_quality, run_name, changed
+            job, result_id, started_at, req, strategy, df, data_quality,
+            run_name, changed, config,
         )
     except BacktestCancelled:
         pass  # the cancel route already marked the job as cancelled
@@ -392,8 +552,36 @@ def start_backtest(req: BacktestRequest):
 
     if req.strategyId != "validation_trivial" and req.strategyId not in STRATEGY_MODULES:
         raise HTTPException(status_code=400, detail=f"Unknown strategy: {req.strategyId}.")
-    if [pair.upper() for pair in req.pairs] != ["EURUSD"]:
-        raise HTTPException(status_code=400, detail="This prototype supports EURUSD only.")
+    symbols = [pair.strip().upper() for pair in req.pairs]
+    if len(symbols) != 1:
+        raise HTTPException(
+            status_code=400,
+            detail="Run one instrument per backtest. Select only one symbol.",
+        )
+    symbol = symbols[0]
+    if symbol not in (
+        "EURUSD",
+        "GBPUSD",
+        "USDJPY",
+        "XAUUSD",
+        "USDZAR",
+        "AUDUSD",
+        "NAS100",
+        "US30",
+        "BTCUSD",
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "Backtesting is currently available for EURUSD, GBPUSD, USDJPY, "
+                "XAUUSD, USDZAR, AUDUSD, NAS100, US30, and BTCUSD."
+            ),
+        )
+    if req.strategyId == "validation_trivial" and symbol != "EURUSD":
+        raise HTTPException(
+            status_code=400,
+            detail="validation_trivial is a EURUSD-only simulator test strategy.",
+        )
     if req.strategyId == "validation_trivial" and req.timeframe.upper() != "H1":
         raise HTTPException(status_code=400, detail="validation_trivial supports H1 data only.")
     if req.currency.upper() != "USD":
@@ -424,88 +612,35 @@ def start_backtest(req: BacktestRequest):
 
     if req.strategyId == "validation_trivial":
         strategy = ValidationTrivial()
-        data_file = Path(__file__).parent / "data" / "EURUSD_H1.parquet"
-        if not data_file.exists():
-            raise HTTPException(status_code=404, detail=f"Local candle data not found: {data_file.name}")
-        df = pd.read_parquet(data_file)
     else:
         try:
-            strategy = build_strategy(req.strategyId, req.timeframe, req.variant, "EURUSD")
+            strategy = build_strategy(req.strategyId, req.timeframe, req.variant, symbol)
         except ValueError as error:
             raise HTTPException(status_code=400, detail=str(error)) from error
         if changed:
             strategy.parameters = dict(changed)
-        if bar_store.load_m1("EURUSD").empty:
-            raise HTTPException(
-                status_code=404,
-                detail="No stored EURUSD candles were found. Run the candle downloader first.",
-            )
-        try:
-            df = bar_store.load_candles("EURUSD", req.timeframe.upper())
-        except ValueError as error:
-            raise HTTPException(status_code=400, detail=str(error)) from error
-    if req.historyLength in years:
-        time_column = "time" if "time" in df.columns else "timestamp"
-        timestamps = pd.to_datetime(df[time_column], utc=True, errors="coerce")
-        latest_time = timestamps.max()
-        cutoff = latest_time - pd.Timedelta(days=365 * years[req.historyLength])
-        if timestamps.min() > cutoff + pd.Timedelta(days=1):
-            raise HTTPException(
-                status_code=400,
-                detail=f"The local data does not contain the requested {req.historyLength} history.",
-            )
-        df = df.loc[timestamps >= cutoff].reset_index(drop=True)
-
-    if req.dataPart != "all":
-        # Tuning part = the first candles; final check = the last candles, kept untouched.
-        split = int(len(df) * (100 - req.finalCheckPercent) / 100)
-        if split < 1 or split >= len(df):
-            raise HTTPException(status_code=400, detail="Not enough candles to split into two parts.")
-        df = df.iloc[:split] if req.dataPart == "tuning" else df.iloc[split:]
-        df = df.reset_index(drop=True)
-
-    if len(df) > MAX_BACKTEST_CANDLES:
-        raise HTTPException(
-            status_code=400,
-            detail=(
-                f"This run would replay {len(df):,} candles; the limit for now is "
-                f"{MAX_BACKTEST_CANDLES:,}. Choose a larger timeframe (H1 or H4) or a shorter history."
-            ),
-        )
-
-    data_quality = inspect_candle_data(df, req.timeframe)
-    if data_quality.has_errors:
-        raise HTTPException(
-            status_code=422,
-            detail={
-                "message": "Candle data has structural quality errors; simulation was not run.",
-                "dataQuality": data_quality.to_dict(),
-            },
-        )
 
     run_name = _run_name(req, strategy, changed)
     job = {
         "jobId": job_id,
         "status": "running",
         "progressPercent": 0,
-        "currentStep": "Starting simulation...",
+        "currentStep": "Queued: waiting to refresh cTrader history",
         "startedAt": started_at.isoformat(),
     }
     JOBS[job_id] = job
     threading.Thread(
         target=_run_backtest_job,
-        args=(job, result_id, started_at, req, strategy, df, data_quality, run_name, changed),
+        args=(job, result_id, started_at, req, strategy, run_name, changed),
         daemon=True,
     ).start()
     return _public_job(job)
 
 
-def _simulate_and_store(job, result_id, started_at, req, strategy, df, data_quality, run_name, changed):
-    config = SimulatorConfig(
-        spread_pips=req.costs.spreadPips,
-        commission_per_lot_per_side=req.costs.commissionPerLot,
-        slippage_pips=req.costs.slippagePips,
-    )
+def _simulate_and_store(
+    job, result_id, started_at, req, strategy, df, data_quality, run_name, changed, config,
+):
+    symbol = req.pairs[0].upper()
     replay = None
     progress_strategy = ProgressStrategy(strategy, len(df), job)
     if isinstance(strategy, EvaluateStrategy):
@@ -519,6 +654,7 @@ def _simulate_and_store(job, result_id, started_at, req, strategy, df, data_qual
         strategy=progress_strategy,
         starting_balance=req.startingBalance,
         risk_percent=req.riskPerTradePercent,
+        symbol=symbol,
         config=config,
     )
     if replay is not None:
@@ -659,7 +795,28 @@ def _simulate_and_store(job, result_id, started_at, req, strategy, df, data_qual
         "assumptions": [
             line for line in backtest.assumptions if "are not implemented" not in line
         ] + extra_assumptions + analysis["assumptions"] + [
-            f"Data quality ({data_quality.status}): {data_quality.summary}"
+            f"Data quality ({data_quality.status}): {data_quality.summary}",
+            (
+                "Candles were refreshed incrementally from the cTrader environment configured locally "
+                "before this run. The downloader rechecks a recent overlap to repair gaps; it does not "
+                "download the full history again."
+                if req.strategyId != "validation_trivial"
+                else "validation_trivial uses the local simulator-test dataset, not broker history."
+            ),
+            (
+                "Position sizing uses current cTrader contract/volume specifications and is allowed only "
+                "when the symbol quote asset matches the account deposit currency. Starting balance, "
+                "spread, commission, and slippage remain the values selected for this run; historical "
+                "variable spreads, commission schedules, swaps, and margin are not modeled."
+                if req.strategyId != "validation_trivial"
+                else "This simulator-test strategy uses prototype EURUSD sizing values."
+            ),
+            (
+                "Exit levels follow each strategy's selected fixed, structural, or average-candle-size "
+                "rules."
+                if req.exitMode == "strategy"
+                else "Exit levels use the simulator's ATR(14) comparison mode, overriding strategy exits."
+            ),
         ],
         "dataQuality": data_quality.to_dict(),
         "config": {
@@ -670,13 +827,27 @@ def _simulate_and_store(job, result_id, started_at, req, strategy, df, data_qual
             "parameters": changed,
             "dataPart": req.dataPart,
             "finalCheckPercent": req.finalCheckPercent,
-            "pairs": ["EURUSD"],
+            "pairs": [symbol],
             "timeframe": req.timeframe.upper(),
             "historyLength": req.historyLength,
             "startingBalance": req.startingBalance,
             "currency": "USD",
             "leverage": req.leverage,
             "riskPerTradePercent": req.riskPerTradePercent,
+            "exitMode": req.exitMode,
+            "executionSpec": (
+                None
+                if req.strategyId == "validation_trivial"
+                else {
+                    "symbol": symbol,
+                    "pipSize": config.pip_size,
+                    "unitsPerLot": config.pip_value_per_lot / config.pip_size,
+                    "pipValuePerLot": config.pip_value_per_lot,
+                    "minimumLots": config.minimum_lots,
+                    "lotStep": config.lot_step,
+                    "maximumLots": config.maximum_lots,
+                }
+            ),
             "brokerAccountType": req.brokerAccountType,
             "costs": {
                 "spreadPips": req.costs.spreadPips,
@@ -752,6 +923,13 @@ def cancel_job(job_id: str):
 @app.get("/api/backtests/{backtest_id}")
 def get_backtest_result(backtest_id: str):
     return BACKTESTS.get(backtest_id, {})
+
+@app.delete("/api/backtests/{backtest_id}")
+def delete_backtest(backtest_id: str):
+    if backtest_id not in BACKTESTS:
+        raise HTTPException(status_code=404, detail=f"Backtest {backtest_id} not found.")
+    del BACKTESTS[backtest_id]
+    return {"deleted": True, "id": backtest_id}
 
 if __name__ == "__main__":
     import uvicorn

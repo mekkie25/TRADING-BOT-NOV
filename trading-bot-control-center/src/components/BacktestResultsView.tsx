@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import {
   Area,
   AreaChart,
@@ -17,10 +17,14 @@ import {
   YAxis,
   ZAxis,
 } from 'recharts';
-import { AlertTriangle, Download } from 'lucide-react';
+import { AlertTriangle, Download, Printer } from 'lucide-react';
 import type { BacktestResult, ConditionBreakdownItem } from '../types';
 import { GradeBadge } from './GradeBadge';
 import { useAppContext } from './AppContext';
+import {
+  downloadCompactBacktestJson,
+  printBacktestReport,
+} from '../utils/backtestExports';
 import {
   exportTradesToCsv,
   formatCurrency,
@@ -67,7 +71,11 @@ const CONDITION_DIMENSIONS: Array<{ key: ConditionDimension; label: string }> = 
   { key: 'byMonth', label: 'Month' },
 ];
 
-export function BacktestResultsView({ result }: { result: BacktestResult }) {
+export const BacktestResultsView = memo(function BacktestResultsView({
+  result,
+}: {
+  result: BacktestResult;
+}) {
   const { theme } = useAppContext();
   const isDark = theme === 'dark';
 
@@ -84,9 +92,14 @@ export function BacktestResultsView({ result }: { result: BacktestResult }) {
   const [conditionDim, setConditionDim] = useState<ConditionDimension>('byVolatility');
   const [heatmapMetric, setHeatmapMetric] = useState<'expectancyR' | 'netReturnPercent' | 'profitFactor'>('expectancyR');
   const [tradePage, setTradePage] = useState(1);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   const currency = result.config.currency;
   const ov = result.overview;
+  const { winningMaeMfe, losingMaeMfe } = useMemo(() => ({
+    winningMaeMfe: result.maeMfe.filter((point) => point.outcome === 'win'),
+    losingMaeMfe: result.maeMfe.filter((point) => point.outcome === 'loss'),
+  }), [result.maeMfe]);
 
   return (
     <div className="space-y-5">
@@ -98,35 +111,75 @@ export function BacktestResultsView({ result }: { result: BacktestResult }) {
             {result.strategyName} · {result.config.pairs.join(', ')} · {result.config.timeframe} · {result.config.historyLength} · Risk {result.config.riskPerTradePercent}%
           </p>
         </div>
-        <div className="flex items-center gap-6 text-right">
-          <div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">Net Profit</p>
-            <p
-              className={`font-mono text-sm font-bold tabular-nums ${
-                ov.netProfit >= 0
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : 'text-red-600 dark:text-red-400'
-              }`}
-            >
-              {formatCurrency(ov.netProfit, currency, { signed: true })} ({ov.netReturnPercent >= 0 ? '+' : ''}
-              {ov.netReturnPercent.toFixed(1)}%)
-            </p>
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          <div className="flex items-center gap-6 text-right">
+            <div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Net Profit</p>
+              <p
+                className={`font-mono text-sm font-bold tabular-nums ${
+                  ov.netProfit >= 0
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-red-600 dark:text-red-400'
+                }`}
+              >
+                {formatCurrency(ov.netProfit, currency, { signed: true })} ({ov.netReturnPercent >= 0 ? '+' : ''}
+                {ov.netReturnPercent.toFixed(1)}%)
+              </p>
+            </div>
+            <div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Expectancy</p>
+              <p
+                className={`font-mono text-sm font-bold tabular-nums ${
+                  ov.expectancyR >= 0
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-red-600 dark:text-red-400'
+                }`}
+              >
+                {ov.expectancyR >= 0 ? '+' : ''}
+                {ov.expectancyR.toFixed(2)}R
+              </p>
+            </div>
           </div>
-          <div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">Expectancy</p>
-            <p
-              className={`font-mono text-sm font-bold tabular-nums ${
-                ov.expectancyR >= 0
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : 'text-red-600 dark:text-red-400'
-              }`}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setExportError(null);
+                try {
+                  printBacktestReport(result);
+                } catch (error) {
+                  setExportError(error instanceof Error ? error.message : 'Could not open the PDF report.');
+                }
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 whitespace-nowrap"
             >
-              {ov.expectancyR >= 0 ? '+' : ''}
-              {ov.expectancyR.toFixed(2)}R
-            </p>
+              <Printer className="h-3.5 w-3.5" />
+              Export PDF
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setExportError(null);
+                try {
+                  downloadCompactBacktestJson(result);
+                } catch (error) {
+                  setExportError(error instanceof Error ? error.message : 'Could not download the compact JSON file.');
+                }
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 whitespace-nowrap"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Compact JSON
+            </button>
           </div>
         </div>
       </div>
+
+      {exportError && (
+        <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+          {exportError}
+        </p>
+      )}
 
       {result.prototypeStatus === 'unverified' && (
         <div
@@ -517,12 +570,12 @@ export function BacktestResultsView({ result }: { result: BacktestResult }) {
                   <Legend />
                   <Scatter
                     name="Winning Trades"
-                    data={result.maeMfe.filter((p) => p.outcome === 'win')}
+                    data={winningMaeMfe}
                     fill="#10B981"
                   />
                   <Scatter
                     name="Losing Trades"
-                    data={result.maeMfe.filter((p) => p.outcome === 'loss')}
+                    data={losingMaeMfe}
                     fill="#EF4444"
                   />
                 </ScatterChart>
@@ -570,12 +623,12 @@ export function BacktestResultsView({ result }: { result: BacktestResult }) {
                   <Legend />
                   <Scatter
                     name="Winning Trades"
-                    data={result.maeMfe.filter((p) => p.outcome === 'win')}
+                    data={winningMaeMfe}
                     fill="#10B981"
                   />
                   <Scatter
                     name="Losing Trades"
-                    data={result.maeMfe.filter((p) => p.outcome === 'loss')}
+                    data={losingMaeMfe}
                     fill="#EF4444"
                   />
                 </ScatterChart>
@@ -980,7 +1033,7 @@ export function BacktestResultsView({ result }: { result: BacktestResult }) {
       )}
     </div>
   );
-}
+});
 
 function MarketConditionsTab({
   items,

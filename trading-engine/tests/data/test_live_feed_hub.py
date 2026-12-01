@@ -135,6 +135,8 @@ BROKER_SYMBOLS = (
     ("USDJPY", 3),
     ("XAUUSD", 4),
     ("BTCUSD", 5),
+    ("AUDUSD", 9),
+    ("USDZAR", 10),
     ("GER40", 6),
     ("US30", 7),
     ("NAS100", 8),
@@ -151,7 +153,7 @@ def sent_requests(client, name):
 
 
 class OneConnectionTests(unittest.TestCase):
-    """All eight instruments share one cTrader connection and one login."""
+    """All ten instruments share one cTrader connection and one login."""
 
     def start_hub(self, **environment):
         patcher = patch.dict(os.environ, valid_environment(**environment), clear=True)
@@ -185,7 +187,7 @@ class OneConnectionTests(unittest.TestCase):
         event.ask = bid + 10
         return make_message(event)
 
-    def test_hub_covers_all_eight_instruments_and_only_one_reads_the_account(self):
+    def test_hub_covers_all_ten_instruments_and_only_one_reads_the_account(self):
         hub = self.start_hub()
 
         self.assertEqual(sorted(hub.symbols), sorted(WATCHED_INSTRUMENTS))
@@ -199,7 +201,7 @@ class OneConnectionTests(unittest.TestCase):
         with self.assertRaises(KeyError):
             hub.get("DOGEUSD")
 
-    def test_starting_all_eight_instruments_creates_exactly_one_client(self):
+    def test_starting_all_ten_instruments_creates_exactly_one_client(self):
         self.start_hub()
 
         self.assertEqual(self.client_class.call_count, 1)
@@ -223,12 +225,12 @@ class OneConnectionTests(unittest.TestCase):
         spot_requests = sent_requests(self.client, "ProtoOASubscribeSpotsReq")
         self.assertEqual(
             sorted(request.symbolId[0] for request in spot_requests),
-            [1, 2, 3, 4, 5, 6, 7, 8],
+            [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
         )
         self.assertTrue(all(request.subscribeToSpotTimestamp for request in spot_requests))
         trendbar_requests = sent_requests(self.client, "ProtoOASubscribeLiveTrendbarReq")
-        self.assertEqual(len(trendbar_requests), 16)
-        for symbol_id in range(1, 9):
+        self.assertEqual(len(trendbar_requests), 20)
+        for symbol_id in range(1, 11):
             periods = {r.period for r in trendbar_requests if r.symbolId == symbol_id}
             self.assertEqual(periods, {ProtoOATrendbarPeriod.M1, ProtoOATrendbarPeriod.M5})
 
@@ -265,10 +267,10 @@ class OneConnectionTests(unittest.TestCase):
         self.log_in_and_list_symbols()
         self.assertEqual(hub.get("DAX").get_snapshot()["connectionState"], "Connecting")
 
-        for _ in range(23):
+        for _ in range(29):
             self.feed._on_message(self.client, make_message(ProtoOASubscribeSpotsRes()))
         self.feed._on_message(self.client, make_message(ProtoOASubscribeLiveTrendbarRes()))
-        # cTrader answers 24 times (3 for each of the 8 instruments). All 24 have arrived.
+        # cTrader answers 30 times (3 for each of the 10 instruments). All 30 have arrived.
         for symbol in WATCHED_INSTRUMENTS:
             self.assertEqual(hub.get(symbol).get_snapshot()["connectionState"], "Connected")
 
@@ -327,9 +329,9 @@ class OneConnectionTests(unittest.TestCase):
         self.assertEqual(hub.get("DAX").get_snapshot()["connectionState"], "Error")
         self.assertIn("DAX", hub.get("DAX").get_snapshot()["message"])
         spot_requests = sent_requests(self.client, "ProtoOASubscribeSpotsReq")
-        self.assertEqual(len(spot_requests), 7)
-        # 7 instruments x 3 answers = 21 answers.
-        for _ in range(20):
+        self.assertEqual(len(spot_requests), 9)
+        # 9 available instruments x 3 answers = 27 answers.
+        for _ in range(26):
             self.feed._on_message(self.client, make_message(ProtoOASubscribeSpotsRes()))
         self.feed._on_message(self.client, make_message(ProtoOASubscribeLiveTrendbarRes()))
         self.assertEqual(hub.get("EURUSD").get_snapshot()["connectionState"], "Connected")

@@ -7,6 +7,7 @@ class InstrumentSpecTests(unittest.TestCase):
     def test_documented_price_distances_use_instrument_units(self):
         self.assertAlmostEqual(get_instrument_spec("EURUSD").price_distance(30, "pips"), 0.003)
         self.assertAlmostEqual(get_instrument_spec("XAUUSD").price_distance(50, "pips"), 5.0)
+        self.assertAlmostEqual(get_instrument_spec("AUDUSD").price_distance(10, "pips"), 0.001)
         self.assertEqual(get_instrument_spec("US30").price_distance(40, "points"), 40.0)
         self.assertEqual(get_instrument_spec("DAX").price_distance(1, "points"), 1.0)
 

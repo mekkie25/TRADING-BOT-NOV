@@ -25,6 +25,8 @@ class BacktestConfig:
     atr_period: int = 14
     minimum_lots: float = 0.01
     lot_step: float = 0.01
+    maximum_lots: Optional[float] = None
+    exit_mode: str = "atr_comparison"
 
 
 @dataclass
@@ -102,6 +104,13 @@ class BacktestSimulator:
         for name, value in positive_values.items():
             if not math.isfinite(value) or value <= 0:
                 raise ValueError(f"{name} must be a positive finite number")
+        if config.maximum_lots is not None and (
+            not math.isfinite(config.maximum_lots)
+            or config.maximum_lots < config.minimum_lots
+        ):
+            raise ValueError("maximum_lots must be finite and at least minimum_lots")
+        if config.exit_mode not in ("strategy", "atr_comparison"):
+            raise ValueError("exit_mode must be 'strategy' or 'atr_comparison'")
 
         non_negative_values = {
             "spread_pips": config.spread_pips,
@@ -192,7 +201,9 @@ class BacktestSimulator:
         if self.config.spread_pips > signal.max_spread_pips:
             self._record_skipped_signal(signal, signal_time, "spread_above_strategy_limit")
             return None
-        if signal.sl_atr_multiple <= 0 or signal.tp_atr_multiple <= 0:
+        if self.config.exit_mode == "atr_comparison" and (
+            signal.sl_atr_multiple <= 0 or signal.tp_atr_multiple <= 0
+        ):
             self._record_skipped_signal(signal, signal_time, "invalid_atr_multiple")
             return None
 
@@ -206,17 +217,67 @@ class BacktestSimulator:
             self.config.spread_pips,
             self.config.slippage_pips,
         )
-        stop_distance = atr * signal.sl_atr_multiple
-        target_distance = atr * signal.tp_atr_multiple
+        if self.config.exit_mode == "atr_comparison":
+            stop_distance = atr * signal.sl_atr_multiple
+            target_distance = atr * signal.tp_atr_multiple
+            if direction == Direction.BUY:
+                stop_loss = entry_mid - stop_distance
+                take_profit = entry_mid + target_distance
+            else:
+                stop_loss = entry_mid + stop_distance
+                take_profit = entry_mid - target_distance
+            trade_sl_mode = trade_tp_mode = "atr_comparison"
+        else:
+            if signal.sl_mode == "structural":
+                stop_loss = signal.structural_stop_price or signal.stop_loss_price
+                if stop_loss is None:
+                    self._record_skipped_signal(signal, signal_time, "structural_stop_unavailable")
+                    return None
+            elif signal.sl_mode in ("fixed", "volatility_scaled"):
+                stop_distance = signal.stop_distance
+                if stop_distance is None or not math.isfinite(stop_distance) or stop_distance <= 0:
+                    self._record_skipped_signal(signal, signal_time, "strategy_stop_distance_unavailable")
+                    return None
+                stop_loss = (
+                    entry_mid - stop_distance
+                    if direction == Direction.BUY
+                    else entry_mid + stop_distance
+                )
+            else:
+                self._record_skipped_signal(signal, signal_time, "unsupported_strategy_stop_mode")
+                return None
+
+            if signal.tp_mode == "structural":
+                take_profit = signal.structural_target_price or signal.take_profit_price
+                if take_profit is None:
+                    self._record_skipped_signal(signal, signal_time, "structural_target_unavailable")
+                    return None
+            elif signal.tp_mode in ("fixed", "volatility_scaled"):
+                target_distance = signal.target_distance
+                if target_distance is None or not math.isfinite(target_distance) or target_distance <= 0:
+                    self._record_skipped_signal(signal, signal_time, "strategy_target_distance_unavailable")
+                    return None
+                take_profit = (
+                    entry_mid + target_distance
+                    if direction == Direction.BUY
+                    else entry_mid - target_distance
+                )
+            else:
+                self._record_skipped_signal(signal, signal_time, "unsupported_strategy_target_mode")
+                return None
+            trade_sl_mode = signal.sl_mode
+            trade_tp_mode = signal.tp_mode
 
         if direction == Direction.BUY:
-            stop_loss = entry_mid - stop_distance
-            take_profit = entry_mid + target_distance
-        elif direction == Direction.SELL:
-            stop_loss = entry_mid + stop_distance
-            take_profit = entry_mid - target_distance
+            valid_levels = stop_loss < entry_mid < take_profit
         else:
-            raise ValueError(f"Unsupported signal direction: {direction}")
+            valid_levels = take_profit < entry_mid < stop_loss
+        if not valid_levels:
+            self._record_skipped_signal(signal, signal_time, "stop_or_target_not_valid_at_entry")
+            return None
+
+        stop_distance = abs(entry_mid - stop_loss)
+        target_distance = abs(take_profit - entry_mid)
 
         if stop_loss <= 0 or take_profit <= 0:
             self._record_skipped_signal(signal, signal_time, "invalid_stop_or_target")
@@ -237,6 +298,12 @@ class BacktestSimulator:
         risk_cash = self.equity * self.risk_percent / 100
         raw_lots = risk_cash / stop_risk_per_lot
         lots = math.floor(raw_lots / self.config.lot_step + 1e-12) * self.config.lot_step
+        if self.config.maximum_lots is not None:
+            maximum_lots = (
+                math.floor(self.config.maximum_lots / self.config.lot_step + 1e-12)
+                * self.config.lot_step
+            )
+            lots = min(lots, maximum_lots)
         lots = round(lots, 8)
         if lots < self.config.minimum_lots:
             self._record_skipped_signal(signal, signal_time, "minimum_lot_exceeds_risk_budget")
@@ -255,6 +322,10 @@ class BacktestSimulator:
             signal_time=signal_time,
             entry_mid_price=entry_mid,
             risk_cash=risk_cash,
+            sl_mode=trade_sl_mode,
+            tp_mode=trade_tp_mode,
+            stop_distance=stop_distance,
+            target_distance=target_distance,
         )
         self.open_trade = trade
         return trade

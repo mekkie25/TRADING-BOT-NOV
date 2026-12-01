@@ -20,6 +20,8 @@ WATCHED_INSTRUMENTS = (
     "NAS100",
     "GBPUSD",
     "USDJPY",
+    "AUDUSD",
+    "USDZAR",
     "XAUUSD",
     "BTCUSD",
     "DAX",

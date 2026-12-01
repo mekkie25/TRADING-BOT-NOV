@@ -36,7 +36,18 @@ import pandas as pd
 from . import bar_store
 
 PRICE_SCALE = 100000.0
-WANTED = ("BTCUSD", "XAUUSD", "DAX", "EURUSD", "USDJPY", "GBPUSD", "US30", "NAS100")
+WANTED = (
+    "BTCUSD",
+    "XAUUSD",
+    "DAX",
+    "EURUSD",
+    "USDJPY",
+    "GBPUSD",
+    "AUDUSD",
+    "USDZAR",
+    "US30",
+    "NAS100",
+)
 # Brokers name instruments differently. Names are compared ignoring case, dots, slashes and spaces.
 ALIASES = {
     "BTCUSD": ["BTCUSD", "BTCUSDT", "BITCOIN"],
@@ -45,10 +56,12 @@ ALIASES = {
     "EURUSD": ["EURUSD"],
     "USDJPY": ["USDJPY"],
     "GBPUSD": ["GBPUSD"],
+    "AUDUSD": ["AUDUSD"],
+    "USDZAR": ["USDZAR"],
     "US30": ["US30", "DJ30", "DJI30", "WS30", "DOW30", "USA30", "US30CASH", "DOWJONES"],
     "NAS100": ["NAS100", "US100", "USTEC", "NDX100", "NASDAQ100", "USTECH", "NAS100CASH", "USA100", "NASDAQ"],
 }
-SEARCH_HINTS = ("BTC", "XAU", "GOLD", "GER", "DE30", "DE40", "DAX", "EURUSD", "USDJPY", "GBPUSD",
+SEARCH_HINTS = ("BTC", "XAU", "GOLD", "GER", "DE30", "DE40", "DAX", "EURUSD", "USDJPY", "GBPUSD", "AUDUSD", "USDZAR",
                 "US30", "DJ", "WS30", "NAS", "US100", "USTEC", "NDX")
 REQUEST_DELAY_SECONDS = 0.25   # cTrader allows about 5 history requests per second
 CHUNK_DAYS = 3.0

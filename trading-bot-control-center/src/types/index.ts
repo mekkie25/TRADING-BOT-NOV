@@ -10,7 +10,10 @@ export type ForexPair =
   | 'USDJPY'
   | 'XAUUSD'
   | 'USDZAR'
-  | 'AUDUSD';
+  | 'AUDUSD'
+  | 'NAS100'
+  | 'US30'
+  | 'BTCUSD';
 
 export type TradeDirection = 'BUY' | 'SELL';
 export type SetupGrade = 'A++' | 'A+' | 'A' | 'B' | 'Bad';
@@ -314,6 +317,16 @@ export interface BacktestConfig {
   id?: string;
   name?: string;
   strategyId: string;
+  exitMode?: 'strategy' | 'atr_comparison';
+  executionSpec?: {
+    symbol: string;
+    pipSize: number;
+    unitsPerLot: number;
+    pipValuePerLot: number;
+    minimumLots: number;
+    lotStep: number;
+    maximumLots: number | null;
+  } | null;
   pairs: ForexPair[];
   timeframe: Timeframe;
   historyLength: HistoryLength;

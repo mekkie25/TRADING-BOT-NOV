@@ -52,13 +52,16 @@ class OneShotStrategy:
     timeframe = "H1"
     symbols = ["EURUSD"]
 
-    def __init__(self, direction):
+    def __init__(self, direction, signal=None):
         self.direction = direction
+        self.signal = signal
         self.calls = []
 
     def on_bar(self, ctx):
         self.calls.append((len(ctx.df), ctx.df.iloc[-1]["time"], ctx.current_time))
         if len(ctx.df) == SIGNAL_BAR_INDEX + 1:
+            if self.signal is not None:
+                return self.signal
             return Signal(
                 direction=self.direction,
                 sl_atr_multiple=1.0,
@@ -82,14 +85,14 @@ def make_candles(later_bars):
     )
 
 
-def run_backtest(direction, later_bars):
-    strategy = OneShotStrategy(direction)
+def run_backtest(direction, later_bars, signal=None, config=CONFIG):
+    strategy = OneShotStrategy(direction, signal)
     simulator = BacktestSimulator(
         df=make_candles(later_bars),
         strategy=strategy,
         starting_balance=STARTING_BALANCE,
         risk_percent=RISK_PERCENT,
-        config=CONFIG,
+        config=config,
     )
     return simulator.run(), strategy
 
@@ -164,6 +167,77 @@ class KnownAnswerTests(unittest.TestCase):
         for position, (rows_seen, last_bar_time, current_time) in enumerate(strategy.calls):
             self.assertEqual(rows_seen, position + 1)
             self.assertEqual(current_time, last_bar_time.to_pydatetime() + timedelta(hours=1))
+
+    def test_strategy_mode_uses_fixed_signal_distances(self):
+        signal = Signal(
+            direction=Direction.BUY,
+            sl_mode="fixed",
+            tp_mode="fixed",
+            stop_distance=0.0015,
+            target_distance=0.002,
+        )
+        result, _ = run_backtest(
+            Direction.BUY,
+            [(1.1010, 1.1030, 1.1005, 1.1025)],
+            signal=signal,
+            config=BacktestConfig(exit_mode="strategy"),
+        )
+
+        trade = result.trades[0]
+        self.assertAlmostEqual(trade.sl_price, 1.0985, places=8)
+        self.assertAlmostEqual(trade.tp_price, 1.1020, places=8)
+        self.assertEqual((trade.sl_mode, trade.tp_mode), ("fixed", "fixed"))
+        self.assertEqual(trade.exit_reason, "take_profit")
+
+    def test_strategy_mode_uses_structural_levels(self):
+        signal = Signal(
+            direction=Direction.SELL,
+            sl_mode="structural",
+            tp_mode="structural",
+            structural_stop_price=1.1015,
+            structural_target_price=1.0980,
+        )
+        result, _ = run_backtest(
+            Direction.SELL,
+            [(1.0990, 1.0995, 1.0975, 1.0980)],
+            signal=signal,
+            config=BacktestConfig(exit_mode="strategy"),
+        )
+
+        trade = result.trades[0]
+        self.assertAlmostEqual(trade.sl_price, 1.1015, places=8)
+        self.assertAlmostEqual(trade.tp_price, 1.0980, places=8)
+        self.assertEqual((trade.sl_mode, trade.tp_mode), ("structural", "structural"))
+        self.assertEqual(trade.exit_reason, "take_profit")
+
+    def test_strategy_mode_skips_missing_structural_stop(self):
+        signal = Signal(
+            direction=Direction.BUY,
+            sl_mode="structural",
+            tp_mode="fixed",
+            target_distance=0.002,
+        )
+        result, _ = run_backtest(
+            Direction.BUY,
+            [],
+            signal=signal,
+            config=BacktestConfig(exit_mode="strategy"),
+        )
+
+        self.assertEqual(result.total_trades, 0)
+        self.assertTrue(
+            any(item["reason"] == "structural_stop_unavailable" for item in result.skipped_signals)
+        )
+
+    def test_broker_maximum_lot_limit_is_respected(self):
+        result, _ = run_backtest(
+            Direction.BUY,
+            [(1.1010, 1.1050, 1.1005, 1.1045)],
+            config=BacktestConfig(maximum_lots=0.25),
+        )
+
+        self.assertEqual(result.total_trades, 1)
+        self.assertAlmostEqual(result.trades[0].size_lots, 0.25, places=8)
 
 
 if __name__ == "__main__":

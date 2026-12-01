@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import {
   CartesianGrid,
   Legend,
@@ -57,6 +57,17 @@ const ACCOUNT_TYPES: BrokerAccountType[] = [
   'Standard',
   'Zero Commission',
 ];
+const BACKTEST_INSTRUMENTS: ForexPair[] = [
+  'EURUSD',
+  'GBPUSD',
+  'USDJPY',
+  'XAUUSD',
+  'USDZAR',
+  'AUDUSD',
+  'NAS100',
+  'US30',
+  'BTCUSD',
+];
 
 // Shows run time as "5.2 s" under a minute, then "2:07 min".
 function formatElapsed(ms: number): string {
@@ -66,6 +77,28 @@ function formatElapsed(ms: number): string {
   const rest = Math.floor(seconds % 60);
   return `${minutes}:${String(rest).padStart(2, '0')} min`;
 }
+
+const BacktestElapsedTimer = memo(function BacktestElapsedTimer({
+  startedAt,
+  stoppedAt,
+}: {
+  startedAt: number;
+  stoppedAt: number | null;
+}) {
+  const [now, setNow] = useState(Date.now);
+
+  useEffect(() => {
+    if (stoppedAt !== null) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 250);
+    return () => window.clearInterval(timer);
+  }, [stoppedAt]);
+
+  return (
+    <span className="font-mono font-semibold text-slate-800 dark:text-slate-100 tabular-nums">
+      {formatElapsed((stoppedAt ?? now) - startedAt)}
+    </span>
+  );
+});
 
 // Text shown for the settings a saved run changed, for example "fixed_stop=20, sl_mode=fixed".
 function describeSettings(extras: RunExtras): string {
@@ -98,10 +131,12 @@ export function BacktesterPage() {
   const [comparing, setComparing] = useState(false);
 
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const [config, setConfig] = useState<BacktestConfig>({
     name: '',
     strategyId: '',
+    exitMode: 'strategy',
     pairs: ['EURUSD'],
     timeframe: 'H1',
     historyLength: '1y',
@@ -130,51 +165,32 @@ export function BacktesterPage() {
   const [job, setJob] = useState<BacktestJobStatus | null>(null);
   const pollTimerRef = useRef<number | null>(null);
 
-  // Run timer: counts up while a backtest runs, then stays on screen as the final time.
-  const [elapsedMs, setElapsedMs] = useState(0);
-  const runStartRef = useRef<number | null>(null);
-  const clockTimerRef = useRef<number | null>(null);
+  const [runTiming, setRunTiming] = useState<{
+    startedAt: number;
+    stoppedAt: number | null;
+  } | null>(null);
 
   const stopPolling = useCallback(() => {
     if (pollTimerRef.current !== null) {
-      window.clearInterval(pollTimerRef.current);
+      window.clearTimeout(pollTimerRef.current);
       pollTimerRef.current = null;
     }
   }, []);
 
   const startClock = useCallback(() => {
-    if (clockTimerRef.current !== null) {
-      window.clearInterval(clockTimerRef.current);
-      clockTimerRef.current = null;
-    }
-    runStartRef.current = Date.now();
-    setElapsedMs(0);
-    clockTimerRef.current = window.setInterval(() => {
-      if (runStartRef.current !== null) {
-        setElapsedMs(Date.now() - runStartRef.current);
-      }
-    }, 200);
+    setRunTiming({ startedAt: Date.now(), stoppedAt: null });
   }, []);
 
   const stopClock = useCallback(() => {
-    if (clockTimerRef.current !== null) {
-      window.clearInterval(clockTimerRef.current);
-      clockTimerRef.current = null;
-    }
-    if (runStartRef.current !== null) {
-      setElapsedMs(Date.now() - runStartRef.current);
-      runStartRef.current = null;
-    }
+    setRunTiming((timing) =>
+      timing && timing.stoppedAt === null
+        ? { ...timing, stoppedAt: Date.now() }
+        : timing
+    );
   }, []);
 
   useEffect(() => {
-    return () => {
-      stopPolling();
-      if (clockTimerRef.current !== null) {
-        window.clearInterval(clockTimerRef.current);
-        clockTimerRef.current = null;
-      }
-    };
+    return stopPolling;
   }, [stopPolling]);
 
   const loadInitialData = useCallback(async () => {
@@ -189,7 +205,7 @@ export function BacktesterPage() {
         api.getSavedBacktests(),
       ]);
       setStrategies(strats);
-      setAvailablePairs(pairs);
+      setAvailablePairs(pairs.filter((pair) => BACKTEST_INSTRUMENTS.includes(pair)));
       setSavedRuns(saved);
 
       if (strats.length > 0) {
@@ -281,27 +297,54 @@ export function BacktesterPage() {
   };
 
   const handleDeleteBacktest = async () => {
-    if (!deleteTargetId) return;
+    const id = deleteTargetId;
+    if (!id) return;
+    const runToRestore = savedRuns.find((run) => run.id === id);
+    const resultToRestore = activeResult?.id === id ? activeResult : null;
+    const compareResultToRestore = compareResults?.some((result) => result.id === id)
+      ? compareResults
+      : null;
+    const wasSelectedForCompare = compareIds.includes(id);
+    setDeleteTargetId(null);
+    setDeleteError(null);
+    setSavedRuns((prev) => prev.filter((run) => run.id !== id));
+    setCompareIds((prev) => prev.filter((selectedId) => selectedId !== id));
+    if (resultToRestore) setActiveResult(null);
+    if (compareResults?.some((result) => result.id === id)) {
+      setCompareResults(null);
+    }
+
     try {
-      await api.deleteBacktest(deleteTargetId);
-      setSavedRuns((prev) => prev.filter((r) => r.id !== deleteTargetId));
-      setCompareIds((prev) => prev.filter((x) => x !== deleteTargetId));
-      if (activeResult?.id === deleteTargetId) {
-        setActiveResult(null);
+      await api.deleteBacktest(id);
+    } catch (err) {
+      if (runToRestore) {
+        setSavedRuns((prev) =>
+          prev.some((run) => run.id === id)
+            ? prev
+            : [...prev, runToRestore].sort(
+                (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+              )
+        );
       }
-    } finally {
-      setDeleteTargetId(null);
+      if (resultToRestore) {
+        setActiveResult((current) => current ?? resultToRestore);
+      }
+      if (compareResultToRestore) {
+        setCompareResults((current) => current ?? compareResultToRestore);
+      }
+      if (wasSelectedForCompare) {
+        setCompareIds((current) =>
+          current.includes(id) || current.length >= 2 ? current : [...current, id]
+        );
+      }
+      setDeleteError(
+        err instanceof Error ? `Could not delete backtest: ${err.message}` : 'Could not delete backtest.'
+      );
     }
   };
 
   const togglePair = (pair: ForexPair) => {
-    setConfig((prev) => {
-      const exists = prev.pairs.includes(pair);
-      const next = exists
-        ? prev.pairs.filter((p) => p !== pair)
-        : [...prev.pairs, pair];
-      return { ...prev, pairs: next };
-    });
+    setConfig((prev) => ({ ...prev, pairs: [pair] }));
   };
 
   // --- Strategy settings helpers ---
@@ -359,7 +402,7 @@ export function BacktesterPage() {
       return;
     }
     if (config.pairs.length === 0) {
-      setFormError('Select at least one forex pair.');
+      setFormError('Select an instrument.');
       return;
     }
     if (!Number.isFinite(config.startingBalance) || config.startingBalance < 100) {
@@ -386,10 +429,21 @@ export function BacktesterPage() {
       const initialJob = await api.startBacktest(payload);
       setJob(initialJob);
 
-      pollTimerRef.current = window.setInterval(async () => {
+      const pollStatus = async () => {
+        if (pollTimerRef.current === null) return;
         try {
           const updated = await api.getBacktestJobStatus(initialJob.jobId);
-          setJob(updated);
+          if (pollTimerRef.current === null) return;
+          setJob((current) =>
+            current &&
+            current.jobId === updated.jobId &&
+            current.status === updated.status &&
+            current.progressPercent === updated.progressPercent &&
+            current.currentStep === updated.currentStep &&
+            current.resultId === updated.resultId
+              ? current
+              : updated
+          );
           if (updated.status === 'completed' && updated.resultId) {
             stopPolling();
             stopClock();
@@ -403,12 +457,20 @@ export function BacktesterPage() {
           } else if (updated.status === 'cancelled' || updated.status === 'failed') {
             stopPolling();
             stopClock();
+          } else {
+            pollTimerRef.current = window.setTimeout(() => {
+              void pollStatus();
+            }, 450);
           }
         } catch (err) {
+          if (pollTimerRef.current === null) return;
           stopPolling();
           stopClock();
           setFormError(err instanceof Error ? err.message : 'Backtest polling error');
         }
+      };
+      pollTimerRef.current = window.setTimeout(() => {
+        void pollStatus();
       }, 450);
     } catch (err) {
       stopClock();
@@ -532,6 +594,10 @@ export function BacktesterPage() {
               Executed in Python FastAPI engine (strict bar-by-bar causal evaluation)
             </span>
           </div>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            Each run refreshes the selected instrument's cTrader candle history incrementally. Starting balance,
+            spread, commission and slippage remain run assumptions; variable historical costs and swaps are not available.
+          </p>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {/* Strategy */}
@@ -569,7 +635,7 @@ export function BacktesterPage() {
             {/* Pairs Multi-select */}
             <div className="sm:col-span-2 lg:col-span-3">
               <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5">
-                Pairs ({config.pairs.length} selected)
+                Instrument (select one per run)
               </label>
               <div className="flex flex-wrap gap-2">
                 {availablePairs.map((pair) => {
@@ -745,6 +811,27 @@ export function BacktesterPage() {
               Test Setup
             </p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div>
+                <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+                  Stop / target model
+                </label>
+                <select
+                  value={config.exitMode ?? 'strategy'}
+                  onChange={(e) =>
+                    setConfig((c) => ({
+                      ...c,
+                      exitMode: e.target.value as BacktestConfig['exitMode'],
+                    }))
+                  }
+                  className={`${inputClass} py-1.5 px-2.5`}
+                >
+                  <option value="strategy">Strategy fixed / structural / ACS</option>
+                  <option value="atr_comparison">ATR(14) comparison</option>
+                </select>
+                <p className="mt-1 text-[10px] text-slate-400 dark:text-slate-500">
+                  Strategy mode uses the selected strategy's own exit rules. ATR comparison overrides them.
+                </p>
+              </div>
               {settingsInfo && settingsInfo.variants.length > 0 && (
                 <div>
                   <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
@@ -988,9 +1075,13 @@ export function BacktesterPage() {
                 </div>
                 <div className="flex items-center justify-between text-[11px]">
                   <span className="text-slate-500 dark:text-slate-400">{timerLabel}</span>
-                  <span className="font-mono font-semibold text-slate-800 dark:text-slate-100 tabular-nums">
-                    {formatElapsed(elapsedMs)}
-                  </span>
+                  {runTiming && (
+                    <BacktestElapsedTimer
+                      key={runTiming.startedAt}
+                      startedAt={runTiming.startedAt}
+                      stoppedAt={runTiming.stoppedAt}
+                    />
+                  )}
                 </div>
               </div>
             )}
@@ -1027,6 +1118,11 @@ export function BacktesterPage() {
             )
           }
         >
+          {deleteError && (
+            <p role="alert" className="mb-3 text-xs text-red-600 dark:text-red-400">
+              {deleteError}
+            </p>
+          )}
           <div className="max-h-[420px] overflow-y-auto space-y-2.5 pr-1">
             {savedRuns.map((run) => {
               const isSelected = activeResult?.id === run.id && !compareResults;
@@ -1063,7 +1159,10 @@ export function BacktesterPage() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => setDeleteTargetId(run.id)}
+                      onClick={() => {
+                        setDeleteError(null);
+                        setDeleteTargetId(run.id);
+                      }}
                       className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-red-600 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-red-400 transition-colors"
                       aria-label={`Delete ${run.name}`}
                     >

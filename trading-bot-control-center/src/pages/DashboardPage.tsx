@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { memo, useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   Area,
   AreaChart,
@@ -44,6 +44,34 @@ import {
 } from '../utils/formatters';
 
 type EquityRange = '1D' | '1W' | '1M' | 'ALL';
+
+const BotUptime = memo(function BotUptime({
+  seconds,
+  running,
+}: {
+  seconds: number;
+  running: boolean;
+}) {
+  const [uptimeSeconds, setUptimeSeconds] = useState(seconds);
+
+  useEffect(() => {
+    setUptimeSeconds(seconds);
+  }, [seconds]);
+
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setInterval(() => {
+      setUptimeSeconds((current) => current + 1);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [running]);
+
+  return (
+    <span className="font-mono font-medium text-slate-800 dark:text-slate-200 tabular-nums">
+      {formatUptime(uptimeSeconds)}
+    </span>
+  );
+});
 
 export function DashboardPage() {
   const {
@@ -324,9 +352,16 @@ export function DashboardPage() {
           <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
             <span>
               Uptime:{' '}
-              <span className="font-mono font-medium text-slate-800 dark:text-slate-200 tabular-nums">
-                {botStatus ? formatUptime(botStatus.uptimeSeconds) : '00:00:00'}
-              </span>
+              {botStatus ? (
+                <BotUptime
+                  seconds={botStatus.uptimeSeconds}
+                  running={botStatus.state === 'Running'}
+                />
+              ) : (
+                <span className="font-mono font-medium text-slate-800 dark:text-slate-200 tabular-nums">
+                  00:00:00
+                </span>
+              )}
             </span>
             <span aria-hidden="true">·</span>
             <span>

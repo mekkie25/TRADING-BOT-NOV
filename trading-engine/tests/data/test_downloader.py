@@ -74,12 +74,37 @@ class PureHelperTests(unittest.TestCase):
         self.assertEqual(list(frame.columns), bar_store.COLUMNS)
 
     def test_instrument_names_are_matched_to_broker_names(self):
-        broker = {"GER40": 1, "GOLD": 2, "US30.cash": 3, "USTEC": 4, "EURUSD": 5, "BTCUSD": 6, "AUDCAD": 7}
-        resolved, missing = resolve_symbols(broker, ["DAX", "XAUUSD", "US30", "NAS100", "EURUSD", "BTCUSD", "USDJPY"])
+        broker = {
+            "GER40": 1,
+            "GOLD": 2,
+            "US30.cash": 3,
+            "USTEC": 4,
+            "EURUSD": 5,
+            "BTCUSD": 6,
+            "AUDUSD": 7,
+            "USDZAR": 8,
+            "AUDCAD": 9,
+        }
+        resolved, missing = resolve_symbols(
+            broker,
+            [
+                "DAX",
+                "XAUUSD",
+                "US30",
+                "NAS100",
+                "EURUSD",
+                "BTCUSD",
+                "USDJPY",
+                "AUDUSD",
+                "USDZAR",
+            ],
+        )
         self.assertEqual(resolved["DAX"], ("GER40", 1))
         self.assertEqual(resolved["XAUUSD"], ("GOLD", 2))
         self.assertEqual(resolved["US30"], ("US30.cash", 3))
         self.assertEqual(resolved["NAS100"], ("USTEC", 4))
+        self.assertEqual(resolved["AUDUSD"], ("AUDUSD", 7))
+        self.assertEqual(resolved["USDZAR"], ("USDZAR", 8))
         self.assertEqual(missing, ["USDJPY"])
 
     def test_names_can_be_overridden(self):
