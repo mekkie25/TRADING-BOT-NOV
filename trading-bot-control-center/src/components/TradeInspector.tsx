@@ -1,0 +1,499 @@
+import { useEffect, useState } from 'react';
+import { X } from 'lucide-react';
+import type {
+  BacktestCandle,
+  BacktestResult,
+  JournalTrade,
+} from '../types';
+import { api } from '../services/api';
+import { formatCurrency, formatPairPrice } from '../utils/formatters';
+
+interface TradeInspectorProps {
+  result: BacktestResult;
+  trade: JournalTrade;
+  tradeIndex: number;
+  tradeCount: number;
+  onSelectTrade: (tradeId: string) => void;
+  onClose: () => void;
+}
+
+export function TradeInspector({
+  result,
+  trade,
+  tradeIndex,
+  tradeCount,
+  onSelectTrade,
+  onClose,
+}: TradeInspectorProps) {
+  const [candles, setCandles] = useState<BacktestCandle[] | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setCandles(null);
+    setError(null);
+    setLoading(true);
+
+    api.getBacktestTradeCandles(result.id, trade.id).then(
+      (response) => {
+        if (!active) return;
+        setCandles(response.candles);
+        setLoading(false);
+      },
+      (requestError: unknown) => {
+        if (!active) return;
+        setError(
+          requestError instanceof Error
+            ? requestError.message
+            : 'The trade candles could not be loaded.'
+        );
+        setLoading(false);
+      }
+    );
+
+    return () => {
+      active = false;
+    };
+  }, [result.id, trade.id]);
+
+  const isWin = trade.pnl > 0;
+  const isLoss = trade.pnl < 0;
+  const outcome = isWin ? 'Win' : isLoss ? 'Loss' : 'Break-even';
+  const outcomeColor = isWin
+    ? 'text-emerald-700 dark:text-emerald-300'
+    : isLoss
+      ? 'text-red-700 dark:text-red-300'
+      : 'text-slate-700 dark:text-slate-300';
+  const signalReason = trade.signalReason?.trim() || 'No reason recorded for this signal';
+
+  return (
+    <section
+      aria-labelledby="trade-inspector-title"
+      className="rounded-xl border border-blue-500/40 bg-white p-4 shadow-sm dark:bg-[#0B0F17] sm:p-5"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h4
+            id="trade-inspector-title"
+            className="text-sm font-bold text-slate-900 dark:text-slate-100"
+          >
+            Trade Inspector
+          </h4>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Review this trade against the stored {result.config.timeframe} candles and its recorded result.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close trade inspector"
+          className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div className={`text-xs font-semibold ${outcomeColor}`}>
+          {outcome}
+          <span className="ml-2 font-normal text-slate-500 dark:text-slate-400">
+            Trade {tradeIndex + 1} of {tradeCount}
+          </span>
+          <p className="mt-0.5 font-normal text-slate-500 dark:text-slate-400">
+            Win, loss, or break-even is based on the saved profit or loss after simulated costs.
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            disabled={tradeIndex <= 0}
+            onClick={() => onSelectTrade(result.trades[tradeIndex - 1].id)}
+            className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            Previous trade
+            <span className="ml-1 block text-[10px] font-normal text-slate-500 dark:text-slate-400">
+              Move to the trade before this one
+            </span>
+          </button>
+          <button
+            type="button"
+            disabled={tradeIndex >= tradeCount - 1}
+            onClick={() => onSelectTrade(result.trades[tradeIndex + 1].id)}
+            className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            Next trade
+            <span className="ml-1 block text-[10px] font-normal text-slate-500 dark:text-slate-400">
+              Move to the trade after this one
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {loading && (
+        <p role="status" className="mt-4 rounded-lg bg-slate-100 px-3 py-2 text-xs text-slate-600 dark:bg-slate-900 dark:text-slate-300">
+          Loading candles from the backtest data store…
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-700 dark:text-red-300">
+          Could not load this trade&apos;s candles. {error}
+        </p>
+      )}
+      {!loading && !error && candles?.length === 0 && (
+        <p role="alert" className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
+          No candles were returned for this trade. The local history may not contain this time period.
+        </p>
+      )}
+      {!loading && !error && candles && candles.length > 0 && (
+        <TradeCandleChart
+          candles={candles}
+          timeframe={result.config.timeframe}
+          trade={trade}
+        />
+      )}
+
+      <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <TradeDetail
+          label="Strategy"
+          value={trade.strategyName || result.strategyName}
+          description="The strategy that produced this simulated trade."
+        />
+        <TradeDetail
+          label="Side"
+          value={trade.direction === 'BUY' ? 'Buy' : 'Sell'}
+          description="Buy seeks a price rise; sell seeks a price fall."
+        />
+        <TradeDetail
+          label="Entry time (UTC)"
+          value={formatUtc(trade.openedAt)}
+          description="The recorded UTC time when the simulator opened the trade."
+        />
+        <TradeDetail
+          label="Entry price"
+          value={formatPairPrice(trade.entryPrice, trade.pair)}
+          description="The recorded price used to open the simulated trade."
+        />
+        <TradeDetail
+          label="Stop loss"
+          value={formatPairPrice(trade.stopLoss, trade.pair)}
+          description="The price where the simulator would close the trade to limit loss."
+        />
+        <TradeDetail
+          label="Take-profit target"
+          value={formatPairPrice(trade.takeProfit, trade.pair)}
+          description="The planned price where the simulator would take profit."
+        />
+        <TradeDetail
+          label="Exit time (UTC)"
+          value={formatUtc(trade.closedAt)}
+          description="The recorded UTC time when the simulator closed the trade."
+        />
+        <TradeDetail
+          label="Exit price"
+          value={formatPairPrice(trade.exitPrice, trade.pair)}
+          description="The recorded price used to close the simulated trade."
+        />
+        <TradeDetail
+          label="Why it exited"
+          value={describeExitReason(trade.exitReason ?? trade.notes)}
+          description="This says whether the stop, target, or end of available data closed it."
+        />
+        <TradeDetail
+          label="Profit or loss"
+          value={formatCurrency(trade.pnl, trade.currency, { signed: true })}
+          description="Money gained or lost after the costs included in this backtest."
+          valueClassName={isWin ? 'text-emerald-700 dark:text-emerald-300' : isLoss ? 'text-red-700 dark:text-red-300' : undefined}
+        />
+        <TradeDetail
+          label="Result in R"
+          value={`${trade.rMultiple > 0 ? '+' : ''}${trade.rMultiple.toFixed(2)}R`}
+          description="R compares the result with the amount initially at risk; +2R is twice that risk."
+          valueClassName={isWin ? 'text-emerald-700 dark:text-emerald-300' : isLoss ? 'text-red-700 dark:text-red-300' : undefined}
+        />
+      </div>
+
+      <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/60">
+        <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+          Why the strategy fired
+        </p>
+        <p className="mt-1 text-sm text-slate-900 dark:text-slate-100">{signalReason}</p>
+        <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+          This uses only the signal&apos;s saved confluence notes. No reason is guessed when none was recorded.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function TradeDetail({
+  label,
+  value,
+  description,
+  valueClassName,
+}: {
+  label: string;
+  value: string;
+  description: string;
+  valueClassName?: string;
+}) {
+  return (
+    <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-slate-900/60">
+      <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{label}</p>
+      <p className={`mt-0.5 break-words font-mono text-sm font-semibold text-slate-900 dark:text-slate-100 ${valueClassName ?? ''}`}>
+        {value}
+      </p>
+      <p className="mt-1 text-[10px] leading-4 text-slate-500 dark:text-slate-400">{description}</p>
+    </div>
+  );
+}
+
+function TradeCandleChart({
+  candles,
+  timeframe,
+  trade,
+}: {
+  candles: BacktestCandle[];
+  timeframe: BacktestResult['config']['timeframe'];
+  trade: JournalTrade;
+}) {
+  const width = 1000;
+  const height = 410;
+  const left = 82;
+  const right = 22;
+  const top = 34;
+  const bottom = 54;
+  const plotWidth = width - left - right;
+  const plotHeight = height - top - bottom;
+  const outcomeColor = trade.pnl > 0 ? '#16a34a' : trade.pnl < 0 ? '#dc2626' : '#64748b';
+  const levels = [
+    { label: 'Target', value: trade.takeProfit, color: '#16a34a', dash: '6 4' },
+    { label: 'Stop', value: trade.stopLoss, color: '#dc2626', dash: '6 4' },
+    { label: 'Entry', value: trade.entryPrice, color: '#2563eb', dash: '3 3' },
+    { label: 'Exit', value: trade.exitPrice, color: outcomeColor, dash: '2 3' },
+  ].filter((level) => Number.isFinite(level.value));
+  const prices = [
+    ...candles.flatMap((candle) => [candle.high, candle.low]),
+    ...levels.map((level) => level.value),
+  ];
+  const rawMin = Math.min(...prices);
+  const rawMax = Math.max(...prices);
+  const rawRange = rawMax - rawMin || Math.max(Math.abs(rawMin) * 0.01, 1);
+  const minPrice = rawMin - rawRange * 0.08;
+  const maxPrice = rawMax + rawRange * 0.08;
+  const priceRange = maxPrice - minPrice;
+  const xForIndex = (index: number) =>
+    left + (candles.length <= 1 ? plotWidth / 2 : (index / (candles.length - 1)) * plotWidth);
+  const yForPrice = (price: number) => top + ((maxPrice - price) / priceRange) * plotHeight;
+  const entryIndex = findCandleIndex(candles, trade.openedAt, false);
+  const exitIndex = findCandleIndex(candles, trade.closedAt, true);
+  const candleWidth = Math.max(2, Math.min(12, (plotWidth / candles.length) * 0.58));
+  const ticks = Array.from({ length: 5 }, (_, index) => maxPrice - (priceRange * index) / 4);
+
+  return (
+    <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-2 dark:border-slate-800 dark:bg-slate-900/50 sm:p-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 px-2">
+        <h5 className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+          {trade.pair} · {timeframe} trade candles
+        </h5>
+        <p className="text-[10px] text-slate-500 dark:text-slate-400">
+          Price is vertical; candle open times are horizontal and shown in UTC.
+        </p>
+      </div>
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label={`${trade.pair} ${timeframe} candles with entry, stop, target, and exit marks`}
+        className="mt-2 h-auto w-full"
+      >
+        {ticks.map((price, index) => {
+          const y = yForPrice(price);
+          return (
+            <g key={`grid-${index}`}>
+              <line x1={left} x2={width - right} y1={y} y2={y} stroke="#94a3b8" strokeOpacity="0.28" />
+              <text x={left - 8} y={y + 4} textAnchor="end" fill="#64748b" fontSize="11">
+                {formatPairPrice(price, trade.pair)}
+              </text>
+            </g>
+          );
+        })}
+        <line x1={left} x2={left} y1={top} y2={height - bottom} stroke="#94a3b8" />
+        <line x1={left} x2={width - right} y1={height - bottom} y2={height - bottom} stroke="#94a3b8" />
+
+        {candles.map((candle, index) => {
+          const x = xForIndex(index);
+          const rising = candle.close >= candle.open;
+          const candleColor = rising ? '#16a34a' : '#dc2626';
+          const bodyTop = yForPrice(Math.max(candle.open, candle.close));
+          const bodyBottom = yForPrice(Math.min(candle.open, candle.close));
+          const bodyHeight = Math.max(1, bodyBottom - bodyTop);
+          return (
+            <g key={`${candle.time}-${index}`}>
+              <title>
+                {`${formatUtc(candle.time)} · O ${formatPairPrice(candle.open, trade.pair)} · H ${formatPairPrice(candle.high, trade.pair)} · L ${formatPairPrice(candle.low, trade.pair)} · C ${formatPairPrice(candle.close, trade.pair)}`}
+              </title>
+              <line
+                x1={x}
+                x2={x}
+                y1={yForPrice(candle.high)}
+                y2={yForPrice(candle.low)}
+                stroke={candleColor}
+                strokeWidth="1.5"
+              />
+              <rect
+                x={x - candleWidth / 2}
+                y={bodyTop}
+                width={candleWidth}
+                height={bodyHeight}
+                fill={candleColor}
+                stroke={candleColor}
+                rx="0.5"
+              />
+            </g>
+          );
+        })}
+
+        {levels.map((level) => {
+          const y = yForPrice(level.value);
+          return (
+            <g key={level.label}>
+              <line
+                x1={left}
+                x2={width - right}
+                y1={y}
+                y2={y}
+                stroke={level.color}
+                strokeWidth="1.5"
+                strokeDasharray={level.dash}
+              />
+              <text
+                x={width - right - 4}
+                y={y - 4}
+                textAnchor="end"
+                fill={level.color}
+                fontSize="10"
+                fontWeight="600"
+              >
+                {level.label}
+              </text>
+            </g>
+          );
+        })}
+
+        {[
+          { label: 'Entry time', index: entryIndex, price: trade.entryPrice },
+          { label: 'Exit time', index: exitIndex, price: trade.exitPrice },
+        ].map((marker) => {
+          const x = xForIndex(marker.index);
+          return (
+            <g key={marker.label}>
+              <line
+                x1={x}
+                x2={x}
+                y1={top}
+                y2={height - bottom}
+                stroke={outcomeColor}
+                strokeWidth="1.5"
+                strokeDasharray="4 4"
+              />
+              <circle cx={x} cy={yForPrice(marker.price)} r="4" fill={outcomeColor} />
+              <text
+                x={Math.min(width - right - 4, Math.max(left + 4, x + 5))}
+                y={top + 13}
+                fill={outcomeColor}
+                fontSize="10"
+                fontWeight="600"
+              >
+                {marker.label}
+              </text>
+            </g>
+          );
+        })}
+
+        {Array.from({ length: 5 }, (_, index) => {
+          const candleIndex = Math.round((index / 4) * (candles.length - 1));
+          const candle = candles[candleIndex];
+          return (
+            <text
+              key={`time-${index}`}
+              x={xForIndex(candleIndex)}
+              y={height - bottom + 19}
+              textAnchor={index === 0 ? 'start' : index === 4 ? 'end' : 'middle'}
+              fill="#64748b"
+              fontSize="10"
+            >
+              {formatUtcTick(candle.time)}
+            </text>
+          );
+        })}
+      </svg>
+
+      <div className="grid grid-cols-1 gap-2 px-2 pb-1 text-[10px] sm:grid-cols-2 lg:grid-cols-4">
+        {levels.map((level) => (
+          <div key={`legend-${level.label}`} className="flex items-start gap-2">
+            <span className="mt-1 h-0.5 w-4 shrink-0" style={{ backgroundColor: level.color }} />
+            <p className="text-slate-700 dark:text-slate-300">
+              <span className="font-semibold">{level.label}: {formatPairPrice(level.value, trade.pair)}.</span>{' '}
+              {level.label === 'Entry'
+                ? 'Price where the simulated trade opened.'
+                : level.label === 'Stop'
+                  ? 'Price set to limit the loss.'
+                  : level.label === 'Target'
+                    ? 'Price set to take profit.'
+                    : 'Price where the simulated trade closed.'}
+            </p>
+          </div>
+        ))}
+        <p className="text-slate-500 dark:text-slate-400 sm:col-span-2 lg:col-span-4">
+          Green candles closed above their open; red candles closed below their open. The trade result color marks its entry and exit.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function findCandleIndex(candles: BacktestCandle[], time: string, exit: boolean): number {
+  const target = new Date(time).getTime();
+  let selected = 0;
+  let selectedDistance = Number.POSITIVE_INFINITY;
+  candles.forEach((candle, index) => {
+    const candleTime = new Date(candle.time).getTime();
+    const distance = exit && candleTime <= target
+      ? target - candleTime
+      : Math.abs(target - candleTime);
+    if (distance < selectedDistance) {
+      selected = index;
+      selectedDistance = distance;
+    }
+  });
+  return selected;
+}
+
+function formatUtc(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Time unavailable';
+  return `${date.toISOString().replace('T', ' ').replace(/\.\d{3}Z$/, ' UTC')}`;
+}
+
+function formatUtcTick(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  return `${date.toISOString().slice(5, 16).replace('T', ' ')}`;
+}
+
+function describeExitReason(reason: string | undefined): string {
+  switch (reason) {
+    case 'take_profit':
+    case 'take_profit_gap':
+      return 'Target hit';
+    case 'stop_loss':
+    case 'stop_loss_gap':
+      return 'Stop hit';
+    case 'stop_loss_both_touched':
+      return 'Stop hit; both stop and target were touched, and the simulator counts the stop first';
+    case 'end_of_data':
+      return 'End of available data';
+    default:
+      return 'Exit reason not recorded';
+  }
+}

@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import {
   Area,
   AreaChart,
@@ -18,9 +18,10 @@ import {
   ZAxis,
 } from 'recharts';
 import { AlertTriangle, Download, Printer } from 'lucide-react';
-import type { BacktestResult, ConditionBreakdownItem } from '../types';
+import type { BacktestResult, ConditionBreakdownItem, JournalTrade } from '../types';
 import { GradeBadge } from './GradeBadge';
 import { useAppContext } from './AppContext';
+import { TradeInspector } from './TradeInspector';
 import {
   downloadCompactBacktestJson,
   printBacktestReport,
@@ -92,14 +93,22 @@ export const BacktestResultsView = memo(function BacktestResultsView({
   const [conditionDim, setConditionDim] = useState<ConditionDimension>('byVolatility');
   const [heatmapMetric, setHeatmapMetric] = useState<'expectancyR' | 'netReturnPercent' | 'profitFactor'>('expectancyR');
   const [tradePage, setTradePage] = useState(1);
+  const [selectedTradeId, setSelectedTradeId] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
 
   const currency = result.config.currency;
   const ov = result.overview;
+  const selectedTradeIndex = result.trades.findIndex((trade) => trade.id === selectedTradeId);
+  const selectedTrade: JournalTrade | null =
+    selectedTradeIndex >= 0 ? result.trades[selectedTradeIndex] : null;
   const { winningMaeMfe, losingMaeMfe } = useMemo(() => ({
     winningMaeMfe: result.maeMfe.filter((point) => point.outcome === 'win'),
     losingMaeMfe: result.maeMfe.filter((point) => point.outcome === 'loss'),
   }), [result.maeMfe]);
+
+  useEffect(() => {
+    setSelectedTradeId(null);
+  }, [result.id]);
 
   return (
     <div className="space-y-5">
@@ -915,7 +924,7 @@ export const BacktestResultsView = memo(function BacktestResultsView({
                 Simulated Backtest Trades ({result.trades.length})
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Chronologically ordered simulated fills including spread, commission, and slippage.
+                Chronologically ordered simulated fills including spread, commission, and slippage. Select a row to inspect its candles and recorded details.
               </p>
             </div>
             <button
@@ -948,7 +957,22 @@ export const BacktestResultsView = memo(function BacktestResultsView({
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800/70">
                 {result.trades.slice((tradePage - 1) * 20, tradePage * 20).map((t) => (
-                  <tr key={t.id} className="hover:bg-slate-100 dark:hover:bg-slate-800/35">
+                  <tr
+                    key={t.id}
+                    onClick={() => setSelectedTradeId(t.id)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        setSelectedTradeId(t.id);
+                      }
+                    }}
+                    tabIndex={0}
+                    aria-label={`Inspect ${t.direction === 'BUY' ? 'buy' : 'sell'} trade in ${t.pair}, opened ${formatDateTime(t.openedAt)}`}
+                    aria-selected={selectedTradeId === t.id}
+                    className={`cursor-pointer hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-inset focus:ring-blue-500 dark:hover:bg-slate-800/35 ${
+                      selectedTradeId === t.id ? 'bg-blue-50 dark:bg-blue-950/30' : ''
+                    }`}
+                  >
                     <td className="py-2 pr-3 font-mono text-[11px] text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap">
                       {formatDateTime(t.openedAt)}
                     </td>
@@ -1005,6 +1029,17 @@ export const BacktestResultsView = memo(function BacktestResultsView({
               </tbody>
             </table>
           </div>
+
+          {selectedTrade && selectedTradeIndex >= 0 && (
+            <TradeInspector
+              result={result}
+              trade={selectedTrade}
+              tradeIndex={selectedTradeIndex}
+              tradeCount={result.trades.length}
+              onSelectTrade={setSelectedTradeId}
+              onClose={() => setSelectedTradeId(null)}
+            />
+          )}
 
           <div className="flex items-center justify-between pt-2 text-xs text-slate-500 dark:text-slate-400">
             <span>

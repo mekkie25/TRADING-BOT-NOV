@@ -4,6 +4,7 @@ import type {
   AppSettings,
   AutoPauseRules,
   BacktestConfig,
+  BacktestTradeCandles,
   BacktestJobStatus,
   BacktestResult,
   BotStatusInfo,
@@ -748,6 +749,18 @@ export const api = {
     }
     // Real FastAPI call replaces mock data
     return requestJson<BacktestResult>(`/api/backtests/${encodeURIComponent(backtestId)}`);
+  },
+
+  async getBacktestTradeCandles(
+    backtestId: string,
+    tradeId: string
+  ): Promise<BacktestTradeCandles> {
+    if (USE_MOCK) {
+      throw new Error('Trade candles are unavailable for mock backtests.');
+    }
+    return requestJson<BacktestTradeCandles>(
+      `/api/backtests/${encodeURIComponent(backtestId)}/trades/${encodeURIComponent(tradeId)}/candles`
+    );
   },
 
   async startBacktest(config: BacktestConfig): Promise<BacktestJobStatus> {

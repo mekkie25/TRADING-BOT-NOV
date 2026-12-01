@@ -259,12 +259,30 @@ export interface JournalTrade {
   durationMinutes: number;
   marketConditions: MarketConditionTags;
   notes: string;
+  signalReason?: string | null;
+  exitReason?: string;
   tags: string[];
   screenshotUrl?: string;
   maeR: number;
   mfeR: number;
   commission: number;
   swap: number;
+}
+
+export interface BacktestCandle {
+  time: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+}
+
+export interface BacktestTradeCandles {
+  tradeId: string;
+  pair: ForexPair;
+  timeframe: Timeframe;
+  candles: BacktestCandle[];
 }
 
 export interface CapitalTransaction {

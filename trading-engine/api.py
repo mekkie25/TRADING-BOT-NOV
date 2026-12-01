@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Literal, Optional
+from typing import Any, Dict, List, Literal, Optional, Tuple
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
@@ -17,10 +17,11 @@ import pandas as pd
 from broker.ctrader_symbol_specs import build_ctrader_forex_spec
 from broker.lot_sizing import calculate_lot_size
 from analytics.backtest_analysis import analyse_backtest, empty_analysis
-from data import bar_store
+from data import bar_store, synthesizer
 from data.data_quality import inspect_candle_data
 from data.live_feed_hub import LiveFeedHub
 from data.live_feed_manager import live_feed_manager
+from data.timeframes import TIMEFRAME_LENGTHS
 from engine.simulator import BacktestConfig as SimulatorConfig
 from engine.parallel_signals import (
     BacktestCancelled,
@@ -184,6 +185,7 @@ def get_live_lot_size(request: LotSizingRequest):
         )
 
     try:
+        # Keep broker/demo/live sizing fail-closed when maxExposure is unknown.
         instrument = build_ctrader_forex_spec(
             symbol_info,
             account_facts["depositAssetId"],
@@ -479,13 +481,19 @@ def _load_backtest_candles(req: "BacktestRequest", symbol: str, job: dict):
     return frame, data_quality
 
 
-def _simulator_config(req: "BacktestRequest", symbol: str) -> SimulatorConfig:
+def _simulator_config(
+    req: "BacktestRequest",
+    symbol: str,
+) -> Tuple[SimulatorConfig, Optional[str]]:
     if req.strategyId == "validation_trivial":
-        return SimulatorConfig(
-            spread_pips=req.costs.spreadPips,
-            commission_per_lot_per_side=req.costs.commissionPerLot,
-            slippage_pips=req.costs.slippagePips,
-            exit_mode=req.exitMode,
+        return (
+            SimulatorConfig(
+                spread_pips=req.costs.spreadPips,
+                commission_per_lot_per_side=req.costs.commissionPerLot,
+                slippage_pips=req.costs.slippagePips,
+                exit_mode=req.exitMode,
+            ),
+            None,
         )
 
     symbol_info = _feed_for(symbol).get_symbol_info()
@@ -499,6 +507,7 @@ def _simulator_config(req: "BacktestRequest", symbol: str) -> SimulatorConfig:
         broker_spec = build_ctrader_forex_spec(
             symbol_info,
             account_facts["depositAssetId"],
+            allow_undocumented_maximum_exposure_for_backtest=True,
         )
     except ValueError as error:
         raise RuntimeError(
@@ -512,7 +521,7 @@ def _simulator_config(req: "BacktestRequest", symbol: str) -> SimulatorConfig:
     if units_per_lot <= 0 or pip_size <= 0:
         raise RuntimeError(f"cTrader returned invalid contract values for {symbol}.")
 
-    return SimulatorConfig(
+    config = SimulatorConfig(
         pip_size=pip_size,
         pip_value_per_lot=broker_spec.price_value_per_lot * pip_size,
         spread_pips=req.costs.spreadPips,
@@ -523,6 +532,14 @@ def _simulator_config(req: "BacktestRequest", symbol: str) -> SimulatorConfig:
         maximum_lots=broker_spec.maximum_volume_units / units_per_lot,
         exit_mode=req.exitMode,
     )
+    max_exposure_note = (
+        "The broker's maxExposure limit was NOT applied in this backtest because "
+        "its unit is not documented. Sizes were limited by maxVolume and the "
+        "risk rules only."
+        if symbol_info.maximum_exposure_cents is not None
+        else None
+    )
+    return config, max_exposure_note
 
 
 def _run_backtest_job(job, result_id, started_at, req, strategy, run_name, changed):
@@ -531,10 +548,10 @@ def _run_backtest_job(job, result_id, started_at, req, strategy, run_name, chang
         df, data_quality = _load_backtest_candles(req, symbol, job)
         if job.get("_cancel"):
             raise BacktestCancelled()
-        config = _simulator_config(req, symbol)
+        config, max_exposure_note = _simulator_config(req, symbol)
         _simulate_and_store(
             job, result_id, started_at, req, strategy, df, data_quality,
-            run_name, changed, config,
+            run_name, changed, config, max_exposure_note,
         )
     except BacktestCancelled:
         pass  # the cancel route already marked the job as cancelled
@@ -639,6 +656,7 @@ def start_backtest(req: BacktestRequest):
 
 def _simulate_and_store(
     job, result_id, started_at, req, strategy, df, data_quality, run_name, changed, config,
+    max_exposure_note: Optional[str] = None,
 ):
     symbol = req.pairs[0].upper()
     replay = None
@@ -702,6 +720,16 @@ def _simulate_and_store(
     formatted_trades = []
     for trade in backtest.trades:
         details = analysis["tradeDetails"].get(trade.id, {})
+        signal = (
+            replay.signals.get(trade.signal_time)
+            if replay is not None and trade.signal_time is not None
+            else None
+        )
+        signal_reasons = [
+            reason.strip()
+            for reason in (signal.confluence_reasons if signal is not None else [])
+            if isinstance(reason, str) and reason.strip()
+        ]
         formatted_trades.append(
             {
                 "id": trade.id,
@@ -721,8 +749,10 @@ def _simulate_and_store(
                 "currency": "USD",
                 "strategyId": req.strategyId,
                 "strategyName": strategy.name,
+                "signalReason": "; ".join(signal_reasons) if signal_reasons else None,
                 "marketConditions": details.get("marketConditions", {}),
                 "notes": trade.exit_reason,
+                "exitReason": trade.exit_reason,
                 "tags": [],
                 "maeR": details.get("maeR", 0.0),
                 "mfeR": details.get("mfeR", 0.0),
@@ -771,6 +801,8 @@ def _simulate_and_store(
             losing_streak = 0
 
     extra_assumptions = []
+    if max_exposure_note:
+        extra_assumptions.append(max_exposure_note)
     if changed:
         extra_assumptions.append(f"Strategy settings changed from defaults: {describe_changes(changed)}.")
     if req.dataPart == "tuning":
@@ -923,6 +955,92 @@ def cancel_job(job_id: str):
 @app.get("/api/backtests/{backtest_id}")
 def get_backtest_result(backtest_id: str):
     return BACKTESTS.get(backtest_id, {})
+
+
+@app.get("/api/backtests/{backtest_id}/trades/{trade_id}/candles")
+def get_backtest_trade_candles(backtest_id: str, trade_id: str):
+    result = BACKTESTS.get(backtest_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail=f"Backtest {backtest_id} not found.")
+
+    trade = next(
+        (item for item in result.get("trades", []) if item.get("id") == trade_id),
+        None,
+    )
+    if trade is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Trade {trade_id} was not found in backtest {backtest_id}.",
+        )
+
+    symbol = trade.get("pair")
+    if not isinstance(symbol, str) or not symbol.strip():
+        raise HTTPException(status_code=422, detail="This trade has no valid instrument name.")
+
+    timeframe = str(result.get("config", {}).get("timeframe", "")).upper()
+    if timeframe not in TIMEFRAME_LENGTHS or timeframe not in synthesizer.TIMEFRAMES:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Candles are not available for the saved timeframe '{timeframe}'.",
+        )
+
+    entry_time = pd.to_datetime(trade.get("openedAt"), utc=True, errors="coerce")
+    exit_time = pd.to_datetime(trade.get("closedAt"), utc=True, errors="coerce")
+    if pd.isna(entry_time) or pd.isna(exit_time):
+        raise HTTPException(status_code=422, detail="This trade is missing a valid entry or exit time.")
+
+    candle_length = pd.Timedelta(TIMEFRAME_LENGTHS[timeframe])
+    window_start = entry_time - candle_length * 40
+    window_end = exit_time + candle_length * 20
+    padding = max(candle_length * 2, pd.Timedelta(hours=2))
+    store_path = bar_store.store_path(symbol)
+    if not store_path.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail=f"No stored 1-minute candle data is available for {symbol}.",
+        )
+
+    minute_candles = pd.read_parquet(
+        store_path,
+        columns=bar_store.COLUMNS,
+        filters=[
+            ("time", ">=", (window_start - padding).to_pydatetime()),
+            ("time", "<=", (window_end + padding).to_pydatetime()),
+        ],
+    )
+    if minute_candles.empty:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No stored 1-minute candles are available around this {symbol} trade.",
+        )
+
+    candles = synthesizer.build(minute_candles, timeframe)
+    candles = candles[
+        (candles["time"] >= window_start) & (candles["time"] <= window_end)
+    ].reset_index(drop=True)
+    if candles.empty:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No {timeframe} candles are available around this {symbol} trade.",
+        )
+
+    return {
+        "tradeId": trade_id,
+        "pair": symbol,
+        "timeframe": timeframe,
+        "candles": [
+            {
+                "time": candle["time"].isoformat(),
+                "open": float(candle["open"]),
+                "high": float(candle["high"]),
+                "low": float(candle["low"]),
+                "close": float(candle["close"]),
+                "volume": float(candle["volume"]),
+            }
+            for _, candle in candles.iterrows()
+        ],
+    }
+
 
 @app.delete("/api/backtests/{backtest_id}")
 def delete_backtest(backtest_id: str):

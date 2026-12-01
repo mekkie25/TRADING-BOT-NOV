@@ -50,11 +50,30 @@ class CTraderSymbolSpecsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "whole volume units"):
             build_ctrader_forex_spec(self.symbol_info, deposit_asset_id=2)
 
-    def test_refuses_unaccounted_broker_maximum_exposure(self):
+    def test_refuses_undocumented_maximum_exposure_by_default(self):
         self.symbol_info.maximum_exposure_cents = 100000000
 
         with self.assertRaisesRegex(ValueError, "maxExposure limit"):
             build_ctrader_forex_spec(self.symbol_info, deposit_asset_id=2)
+
+    def test_backtest_opt_in_ignores_max_exposure_but_keeps_volume_caps(self):
+        self.symbol_info.maximum_exposure_cents = 100000000
+        instrument = build_ctrader_forex_spec(
+            self.symbol_info,
+            deposit_asset_id=2,
+            allow_undocumented_maximum_exposure_for_backtest=True,
+        )
+        report = calculate_lot_size(
+            account_equity=1000000.0,
+            risk_percent=1.0,
+            entry_price=1.1,
+            stop_loss_price=1.09,
+            instrument=instrument,
+        )
+
+        self.assertEqual(report.volume_units, instrument.maximum_volume_units)
+        self.assertEqual(report.lots, 5.0)
+        self.assertEqual(report.status, "capped_at_maximum")
 
 
 if __name__ == "__main__":

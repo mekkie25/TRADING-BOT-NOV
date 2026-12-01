@@ -21,8 +21,13 @@ class CTraderSymbolInfo(Protocol):
 def build_ctrader_forex_spec(
     symbol_info: CTraderSymbolInfo,
     deposit_asset_id: int,
+    allow_undocumented_maximum_exposure_for_backtest: bool = False,
 ) -> BrokerInstrumentSpec:
-    """Build a Forex spec only when its quote asset matches the account currency."""
+    """Build a Forex spec only when its quote asset matches the account currency.
+
+    Broker sizing stays fail-closed for maxExposure unless a historical backtest
+    explicitly opts out because the field's unit is undocumented.
+    """
     if not symbol_info.symbol.strip():
         raise ValueError("cTrader symbol name must not be empty.")
     if (
@@ -38,7 +43,10 @@ def build_ctrader_forex_spec(
             "Lot sizing is unavailable because the symbol quote asset differs "
             "from the account deposit asset and currency conversion is not connected."
         )
-    if symbol_info.maximum_exposure_cents is not None:
+    if (
+        symbol_info.maximum_exposure_cents is not None
+        and not allow_undocumented_maximum_exposure_for_backtest
+    ):
         raise ValueError(
             "Lot sizing is unavailable because the broker's maxExposure limit "
             "is not included in this calculation."
