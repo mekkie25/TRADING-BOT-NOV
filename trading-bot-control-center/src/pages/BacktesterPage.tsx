@@ -13,12 +13,23 @@ import {
   Columns2,
   FolderOpen,
   Play,
+  RotateCcw,
   ShieldCheck,
   Square,
   Trash2,
   X,
 } from 'lucide-react';
 import { api } from '../services/api';
+import {
+  getStrategySettings,
+  settingToText,
+} from '../services/backtestSettings';
+import type {
+  DataPart,
+  RunExtras,
+  StrategySetting,
+  StrategySettingsInfo,
+} from '../services/backtestSettings';
 import type {
   BacktestConfig,
   BacktestJobStatus,
@@ -54,6 +65,21 @@ function formatElapsed(ms: number): string {
   const minutes = Math.floor(seconds / 60);
   const rest = Math.floor(seconds % 60);
   return `${minutes}:${String(rest).padStart(2, '0')} min`;
+}
+
+// Text shown for the settings a saved run changed, for example "fixed_stop=20, sl_mode=fixed".
+function describeSettings(extras: RunExtras): string {
+  const entries = Object.entries(extras.parameters ?? {});
+  if (entries.length === 0) return 'Defaults';
+  return entries
+    .map(([key, value]) => `${key}=${Array.isArray(value) ? value.join('/') : String(value)}`)
+    .join(', ');
+}
+
+function describeDataPart(extras: RunExtras): string {
+  if (extras.dataPart === 'tuning') return `Tuning part (first ${100 - (extras.finalCheckPercent ?? 20)}%)`;
+  if (extras.dataPart === 'final_check') return `FINAL CHECK (last ${extras.finalCheckPercent ?? 20}%)`;
+  return 'Whole period';
 }
 
 export function BacktesterPage() {
@@ -92,6 +118,14 @@ export function BacktesterPage() {
     },
   });
   const [formError, setFormError] = useState<string | null>(null);
+
+  // Strategy settings the person can change, the variant, and which part of the data to use.
+  const [settingsInfo, setSettingsInfo] = useState<StrategySettingsInfo | null>(null);
+  const [settingsError, setSettingsError] = useState<string | null>(null);
+  const [settingValues, setSettingValues] = useState<Record<string, string>>({});
+  const [variant, setVariant] = useState<string>('');
+  const [dataPart, setDataPart] = useState<DataPart>('all');
+  const [finalCheckPercent, setFinalCheckPercent] = useState(20);
 
   const [job, setJob] = useState<BacktestJobStatus | null>(null);
   const pollTimerRef = useRef<number | null>(null);
@@ -185,6 +219,29 @@ export function BacktesterPage() {
     void loadInitialData();
   }, [loadInitialData]);
 
+  // Load the changeable settings whenever a different strategy is chosen.
+  useEffect(() => {
+    if (!config.strategyId) return;
+    let stale = false;
+    setSettingValues({});
+    setVariant('');
+    setSettingsError(null);
+    getStrategySettings(config.strategyId)
+      .then((info) => {
+        if (stale) return;
+        setSettingsInfo(info);
+        setVariant(info.defaultVariant ?? '');
+      })
+      .catch((err) => {
+        if (stale) return;
+        setSettingsInfo(null);
+        setSettingsError(err instanceof Error ? err.message : 'Could not load strategy settings.');
+      });
+    return () => {
+      stale = true;
+    };
+  }, [config.strategyId]);
+
   const handleOpenSaved = async (id: string) => {
     setCompareResults(null);
     setResultLoading(true);
@@ -247,6 +304,54 @@ export function BacktesterPage() {
     });
   };
 
+  // --- Strategy settings helpers ---
+  const settingList: StrategySetting[] = settingsInfo?.settings ?? [];
+  const valueOf = (setting: StrategySetting): string =>
+    settingValues[setting.key] ?? settingToText(setting.default);
+  const isChanged = (setting: StrategySetting): boolean =>
+    settingValues[setting.key] !== undefined &&
+    settingValues[setting.key].trim() !== settingToText(setting.default).trim();
+  const changedCount = settingList.filter(isChanged).length;
+
+  const setSettingValue = (key: string, value: string) =>
+    setSettingValues((prev) => ({ ...prev, [key]: value }));
+
+  // Turns the typed values into the settings that differ from the defaults.
+  const buildParameters = (): {
+    parameters: NonNullable<RunExtras['parameters']>;
+    error: string | null;
+  } => {
+    const parameters: NonNullable<RunExtras['parameters']> = {};
+    for (const setting of settingList) {
+      if (!isChanged(setting)) continue;
+      const raw = settingValues[setting.key].trim();
+      if (setting.type === 'boolean') {
+        parameters[setting.key] = raw === 'true';
+      } else if (setting.type === 'integer' || setting.type === 'number') {
+        const num = Number(raw);
+        if (raw === '' || !Number.isFinite(num)) {
+          return { parameters, error: `${setting.key} must be a number.` };
+        }
+        if (setting.type === 'integer' && !Number.isInteger(num)) {
+          return { parameters, error: `${setting.key} must be a whole number.` };
+        }
+        parameters[setting.key] = num;
+      } else if (setting.type === 'list') {
+        const items = raw.split(',').map((item) => item.trim()).filter(Boolean);
+        if (items.length === 0) {
+          return { parameters, error: `${setting.key} needs at least one value.` };
+        }
+        parameters[setting.key] = items;
+      } else {
+        if (raw === '') {
+          return { parameters, error: `${setting.key} cannot be empty.` };
+        }
+        parameters[setting.key] = raw;
+      }
+    }
+    return { parameters, error: null };
+  };
+
   const handleRunBacktest = async () => {
     setFormError(null);
     if (!config.strategyId) {
@@ -261,11 +366,24 @@ export function BacktesterPage() {
       setFormError('Starting balance must be at least 100.');
       return;
     }
+    const built = buildParameters();
+    if (built.error) {
+      setFormError(built.error);
+      return;
+    }
+
+    const payload: BacktestConfig & RunExtras = {
+      ...config,
+      variant: variant || undefined,
+      parameters: built.parameters,
+      dataPart,
+      finalCheckPercent,
+    };
 
     stopPolling();
     startClock();
     try {
-      const initialJob = await api.startBacktest(config);
+      const initialJob = await api.startBacktest(payload);
       setJob(initialJob);
 
       pollTimerRef.current = window.setInterval(async () => {
@@ -324,6 +442,65 @@ export function BacktesterPage() {
   const inputClass =
     'w-full rounded-lg border border-slate-300 bg-slate-50 dark:border-slate-700/80 dark:bg-[#0B0F17] px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-blue-500 focus:outline-none';
 
+  const renderSetting = (setting: StrategySetting) => {
+    const changed = isChanged(setting);
+    const current = valueOf(setting);
+    const fieldClass = `${inputClass} font-mono py-1.5 px-2.5 ${
+      changed ? 'border-amber-500 dark:border-amber-500' : ''
+    }`;
+    return (
+      <div key={setting.key}>
+        <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+          <span className="font-mono text-slate-700 dark:text-slate-300">{setting.key}</span>{' '}
+          <span className="text-slate-400 dark:text-slate-500">
+            (default {settingToText(setting.default)})
+          </span>
+        </label>
+        {setting.type === 'boolean' ? (
+          <select
+            value={current === 'true' ? 'true' : 'false'}
+            onChange={(e) => setSettingValue(setting.key, e.target.value)}
+            className={fieldClass}
+          >
+            <option value="true">on</option>
+            <option value="false">off</option>
+          </select>
+        ) : setting.choices && setting.choices.length > 0 ? (
+          <select
+            value={current}
+            onChange={(e) => setSettingValue(setting.key, e.target.value)}
+            className={fieldClass}
+          >
+            {setting.choices.map((choice) => (
+              <option key={choice} value={choice}>
+                {choice}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <input
+            type={setting.type === 'integer' || setting.type === 'number' ? 'number' : 'text'}
+            step={setting.type === 'integer' ? 1 : 'any'}
+            value={current}
+            onChange={(e) => setSettingValue(setting.key, e.target.value)}
+            className={fieldClass}
+          />
+        )}
+        {setting.type === 'list' && (
+          <p className="mt-0.5 text-[10px] text-slate-400 dark:text-slate-500">
+            Separate values with commas.
+          </p>
+        )}
+        {setting.hint && (
+          <p className="mt-0.5 text-[10px] text-slate-400 dark:text-slate-500">{setting.hint}</p>
+        )}
+      </div>
+    );
+  };
+
+  const ownSettings = settingList.filter((s) => s.group === 'strategy');
+  const sharedSettings = settingList.filter((s) => s.group === 'shared');
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -378,7 +555,7 @@ export function BacktesterPage() {
             {/* Run Label */}
             <div className="sm:col-span-2 lg:col-span-2">
               <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
-                Run Name (optional)
+                Run Name (optional, otherwise it names itself from the settings)
               </label>
               <input
                 type="text"
@@ -561,6 +738,126 @@ export function BacktesterPage() {
               />
             </div>
           </div>
+
+          {/* Strategy variant and which part of the data to use */}
+          <div className="border-t border-slate-200 dark:border-slate-800/80 pt-4 space-y-3">
+            <p className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+              Test Setup
+            </p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {settingsInfo && settingsInfo.variants.length > 0 && (
+                <div>
+                  <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+                    Strategy variant
+                  </label>
+                  <select
+                    value={variant}
+                    onChange={(e) => setVariant(e.target.value)}
+                    className={`${inputClass} font-mono py-1.5 px-2.5`}
+                  >
+                    {settingsInfo.variants.map((v) => (
+                      <option key={v} value={v}>
+                        {v}
+                        {v === settingsInfo.defaultVariant ? ' (default)' : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              <div>
+                <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+                  Data used
+                </label>
+                <select
+                  value={dataPart}
+                  onChange={(e) => setDataPart(e.target.value as DataPart)}
+                  className={`${inputClass} py-1.5 px-2.5`}
+                >
+                  <option value="all">Whole period</option>
+                  <option value="tuning">Tuning part (first {100 - finalCheckPercent}%)</option>
+                  <option value="final_check">Final check (last {finalCheckPercent}%)</option>
+                </select>
+              </div>
+              {dataPart !== 'all' && (
+                <div>
+                  <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+                    Kept for the final check (%)
+                  </label>
+                  <input
+                    type="number"
+                    min={5}
+                    max={50}
+                    step={5}
+                    value={finalCheckPercent}
+                    onChange={(e) => setFinalCheckPercent(Number(e.target.value))}
+                    className={`${inputClass} font-mono py-1.5 px-2.5`}
+                  />
+                </div>
+              )}
+            </div>
+            {dataPart === 'tuning' && (
+              <p className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-[11px] text-blue-700 dark:text-blue-200">
+                Try your settings on this part only. The last {finalCheckPercent}% of the candles stays
+                untouched for one final check, so the settings are not just fitted to what you have already seen.
+              </p>
+            )}
+            {dataPart === 'final_check' && (
+              <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-800 dark:text-amber-200">
+                Use the final check sparingly. Once you change settings because of what you see here, it
+                is no longer a fair test. Use the same History Length as when tuning.
+              </p>
+            )}
+          </div>
+
+          {/* Strategy settings */}
+          <details className="border-t border-slate-200 dark:border-slate-800/80 pt-4">
+            <summary className="cursor-pointer text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+              Strategy settings{' '}
+              <span className="font-normal text-slate-500 dark:text-slate-400">
+                ({changedCount > 0 ? `${changedCount} changed` : 'all at defaults'})
+              </span>
+            </summary>
+            <div className="mt-3 space-y-4">
+              {settingsError && (
+                <p className="text-xs text-red-600 dark:text-red-400">{settingsError}</p>
+              )}
+              {!settingsError && settingList.length === 0 && (
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  No changeable settings were found for this strategy.
+                </p>
+              )}
+              {ownSettings.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                    This strategy
+                  </p>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {ownSettings.map(renderSetting)}
+                  </div>
+                </div>
+              )}
+              {sharedSettings.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                    Stops, targets and filters shared by all strategies
+                  </p>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {sharedSettings.map(renderSetting)}
+                  </div>
+                </div>
+              )}
+              {changedCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSettingValues({})}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Reset all to defaults
+                </button>
+              )}
+            </div>
+          </details>
 
           {/* Execution Cost Settings */}
           <div className="border-t border-slate-200 dark:border-slate-800/80 pt-4">
@@ -753,7 +1050,10 @@ export function BacktesterPage() {
                         className="mt-1 rounded border-slate-400 dark:border-slate-600 bg-white dark:bg-slate-900 text-blue-600"
                       />
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
+                        <p
+                          title={run.name}
+                          className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate"
+                        >
                           {run.name}
                         </p>
                         <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
@@ -847,6 +1147,8 @@ function ComparisonPanel({
   const { theme } = useAppContext();
   const isDark = theme === 'dark';
   const [a, b] = runs;
+  const extrasA = a.config as BacktestConfig & RunExtras;
+  const extrasB = b.config as BacktestConfig & RunExtras;
 
   const maxLen = Math.max(a.overview.equityCurve.length, b.overview.equityCurve.length);
   const chartData = Array.from({ length: maxLen }).map((_, i) => {
@@ -870,6 +1172,9 @@ function ComparisonPanel({
     valB: string;
   }> = [
     { metric: 'Strategy', valA: a.strategyName, valB: b.strategyName },
+    { metric: 'Variant', valA: extrasA.variant ?? 'n/a', valB: extrasB.variant ?? 'n/a' },
+    { metric: 'Settings changed', valA: describeSettings(extrasA), valB: describeSettings(extrasB) },
+    { metric: 'Data used', valA: describeDataPart(extrasA), valB: describeDataPart(extrasB) },
     { metric: 'Pairs', valA: a.config.pairs.join(', '), valB: b.config.pairs.join(', ') },
     { metric: 'Timeframe / History', valA: `${a.config.timeframe} · ${a.config.historyLength}`, valB: `${b.config.timeframe} · ${b.config.historyLength}` },
     {
@@ -951,8 +1256,8 @@ function ComparisonPanel({
             {rows.map((r) => (
               <tr key={r.metric}>
                 <td className="py-2.5 pr-4 font-medium text-slate-500 dark:text-slate-400">{r.metric}</td>
-                <td className="py-2.5 px-4 font-mono tabular-nums text-slate-900 dark:text-slate-100">{r.valA}</td>
-                <td className="py-2.5 pl-4 font-mono tabular-nums text-slate-900 dark:text-slate-100">{r.valB}</td>
+                <td className="py-2.5 px-4 font-mono tabular-nums break-words text-slate-900 dark:text-slate-100">{r.valA}</td>
+                <td className="py-2.5 pl-4 font-mono tabular-nums break-words text-slate-900 dark:text-slate-100">{r.valB}</td>
               </tr>
             ))}
           </tbody>

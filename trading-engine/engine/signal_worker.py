@@ -6,8 +6,12 @@ the simulator would (same candles, same time, same symbol) and saves the signals
 When three extra arguments are given (LOOKBACK FOLDER PARTS) it uses the saved market
 facts instead of rebuilding them on every candle: it loads the named parts from the facts
 cache folder and only runs the strategy's own decision.
+
+An optional last argument --parameters=FILE names a JSON file with changed strategy
+settings. Without it the strategy runs with its own defaults, exactly as before.
 """
 
+import json
 import pickle
 import sys
 
@@ -18,10 +22,17 @@ from engine import facts_cache
 from strategies.base import BarContext
 from strategies.registry import build_strategy
 
+PARAMETERS_FLAG = "--parameters="
+
 
 def main(arguments):
     candles_path, output_path, strategy_id, timeframe, variant, symbol, start, end = arguments[:8]
-    saved = arguments[8:]
+    extra = arguments[8:]
+    parameters_path = next(
+        (item[len(PARAMETERS_FLAG):] for item in extra if item.startswith(PARAMETERS_FLAG)),
+        None,
+    )
+    saved = [item for item in extra if not item.startswith(PARAMETERS_FLAG)]
     candles = pd.read_parquet(candles_path)
     strategy = build_strategy(
         strategy_id,
@@ -29,6 +40,9 @@ def main(arguments):
         None if variant == "-" else variant,
         symbol,
     )
+    if parameters_path:
+        with open(parameters_path, "r", encoding="utf-8") as handle:
+            strategy.parameters = json.load(handle)
     found = {}
 
     if saved:

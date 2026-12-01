@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
@@ -24,6 +24,7 @@ from engine.parallel_signals import (
     find_signals,
 )
 from engine.simulator import BacktestSimulator
+from strategies.parameters import clean_parameters, describe_changes, settings_for
 from strategies.registry import (
     STRATEGY_MODULES,
     EvaluateStrategy,
@@ -88,6 +89,10 @@ JOBS = {}
 # 400,000 candles is about 5.5 years of M5; longer runs are refused with a clear message.
 MAX_BACKTEST_CANDLES = 400000
 
+# Which part of the candles a run uses. "tuning" is the first part, for trying settings.
+# "final_check" is the last part, kept untouched so a finished setup can be tested fairly once.
+DATA_PARTS = ("all", "tuning", "final_check")
+
 
 class BacktestCostRequest(BaseModel):
     spreadPips: float = Field(default=1.0, ge=0)
@@ -98,7 +103,11 @@ class BacktestCostRequest(BaseModel):
 
 class BacktestRequest(BaseModel):
     strategyId: str
+    name: Optional[str] = None
     variant: Optional[str] = None
+    parameters: Dict[str, Any] = Field(default_factory=dict)
+    dataPart: str = "all"
+    finalCheckPercent: float = Field(default=20.0, ge=5, le=50)
     pairs: List[str] = Field(default_factory=lambda: ["EURUSD"])
     timeframe: str = "H1"
     historyLength: str = "Max available"
@@ -276,6 +285,21 @@ def get_strategies():
         )
     return entries
 
+
+@app.get("/api/strategies/{strategy_id}/settings")
+def get_strategy_settings(strategy_id: str):
+    """The variants and the changeable settings (with their defaults) of one strategy."""
+    if strategy_id == "validation_trivial":
+        return {"strategyId": strategy_id, "variants": [], "defaultVariant": None, "settings": []}
+    if strategy_id not in STRATEGY_MODULES:
+        raise HTTPException(status_code=404, detail=f"Unknown strategy: {strategy_id}.")
+    return {
+        "strategyId": strategy_id,
+        "variants": variants_for(strategy_id),
+        "defaultVariant": default_variant_for(strategy_id),
+        "settings": settings_for(strategy_id),
+    }
+
 # ==============================================================================
 # REAL BACKTESTER ENDPOINTS
 # ==============================================================================
@@ -328,9 +352,29 @@ def _public_job(job: dict) -> dict:
     return {key: value for key, value in job.items() if not key.startswith("_")}
 
 
-def _run_backtest_job(job, result_id, started_at, req, strategy, df, data_quality):
+def _run_name(req: "BacktestRequest", strategy, changed: Dict[str, object]) -> str:
+    """The name typed by the person, or one that says what was run so saved runs can be told apart."""
+    typed = (req.name or "").strip()
+    if typed:
+        return typed[:120]
+    parts = [req.strategyId]
+    variant = getattr(strategy, "variant", None)
+    if variant:
+        parts.append(str(variant))
+    if changed:
+        parts.append(describe_changes(changed))
+    if req.dataPart == "tuning":
+        parts.append("tuning part")
+    elif req.dataPart == "final_check":
+        parts.append("FINAL CHECK")
+    return " · ".join(parts)[:120]
+
+
+def _run_backtest_job(job, result_id, started_at, req, strategy, df, data_quality, run_name, changed):
     try:
-        _simulate_and_store(job, result_id, started_at, req, strategy, df, data_quality)
+        _simulate_and_store(
+            job, result_id, started_at, req, strategy, df, data_quality, run_name, changed
+        )
     except BacktestCancelled:
         pass  # the cancel route already marked the job as cancelled
     except Exception as error:  # reported on the screen instead of failing silently
@@ -358,6 +402,15 @@ def start_backtest(req: BacktestRequest):
             status_code=400,
             detail="Overnight swap is not modeled; set swapPerNight to 0.",
         )
+    if req.dataPart not in DATA_PARTS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unknown data part '{req.dataPart}'. Choose one of: {', '.join(DATA_PARTS)}.",
+        )
+    try:
+        changed = clean_parameters(req.strategyId, req.parameters)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
 
     years = {
         "1y": 1,
@@ -379,6 +432,8 @@ def start_backtest(req: BacktestRequest):
             strategy = build_strategy(req.strategyId, req.timeframe, req.variant, "EURUSD")
         except ValueError as error:
             raise HTTPException(status_code=400, detail=str(error)) from error
+        if changed:
+            strategy.parameters = dict(changed)
         if bar_store.load_m1("EURUSD").empty:
             raise HTTPException(
                 status_code=404,
@@ -400,6 +455,14 @@ def start_backtest(req: BacktestRequest):
             )
         df = df.loc[timestamps >= cutoff].reset_index(drop=True)
 
+    if req.dataPart != "all":
+        # Tuning part = the first candles; final check = the last candles, kept untouched.
+        split = int(len(df) * (100 - req.finalCheckPercent) / 100)
+        if split < 1 or split >= len(df):
+            raise HTTPException(status_code=400, detail="Not enough candles to split into two parts.")
+        df = df.iloc[:split] if req.dataPart == "tuning" else df.iloc[split:]
+        df = df.reset_index(drop=True)
+
     if len(df) > MAX_BACKTEST_CANDLES:
         raise HTTPException(
             status_code=400,
@@ -419,6 +482,7 @@ def start_backtest(req: BacktestRequest):
             },
         )
 
+    run_name = _run_name(req, strategy, changed)
     job = {
         "jobId": job_id,
         "status": "running",
@@ -429,13 +493,13 @@ def start_backtest(req: BacktestRequest):
     JOBS[job_id] = job
     threading.Thread(
         target=_run_backtest_job,
-        args=(job, result_id, started_at, req, strategy, df, data_quality),
+        args=(job, result_id, started_at, req, strategy, df, data_quality, run_name, changed),
         daemon=True,
     ).start()
     return _public_job(job)
 
 
-def _simulate_and_store(job, result_id, started_at, req, strategy, df, data_quality):
+def _simulate_and_store(job, result_id, started_at, req, strategy, df, data_quality, run_name, changed):
     config = SimulatorConfig(
         spread_pips=req.costs.spreadPips,
         commission_per_lot_per_side=req.costs.commissionPerLot,
@@ -473,6 +537,7 @@ def _simulate_and_store(job, result_id, started_at, req, strategy, df, data_qual
             workers=workers,
             on_progress=report_search,
             should_cancel=lambda: bool(job.get("_cancel")),
+            parameters=changed or None,
         )
     backtest = sim.run()
 
@@ -546,22 +611,40 @@ def _simulate_and_store(job, result_id, started_at, req, strategy, df, data_qual
         else:
             losing_streak = 0
 
+    extra_assumptions = []
+    if changed:
+        extra_assumptions.append(f"Strategy settings changed from defaults: {describe_changes(changed)}.")
+    if req.dataPart == "tuning":
+        extra_assumptions.append(
+            f"Tuning part only: the first {100 - req.finalCheckPercent:g}% of the candles. "
+            "The last part was left untouched for a final check."
+        )
+    elif req.dataPart == "final_check":
+        extra_assumptions.append(
+            f"FINAL CHECK: only the last {req.finalCheckPercent:g}% of the candles. "
+            "Do not keep changing settings after looking at this result."
+        )
+
     wins = [trade for trade in backtest.trades if trade.pnl > 0]
     losses = [trade for trade in backtest.trades if trade.pnl < 0]
     result = {
         "id": result_id,
-        "name": "Prototype Backtest",
+        "name": run_name,
         "strategyName": strategy.name,
         "createdAt": started_at.isoformat(),
         "prototypeStatus": "unverified",
-        "assumptions": backtest.assumptions + [
+        "assumptions": backtest.assumptions + extra_assumptions + [
             f"Data quality ({data_quality.status}): {data_quality.summary}"
         ],
         "dataQuality": data_quality.to_dict(),
         "config": {
             "id": result_id,
-            "name": "Prototype Backtest",
+            "name": run_name,
             "strategyId": req.strategyId,
+            "variant": getattr(strategy, "variant", None),
+            "parameters": changed,
+            "dataPart": req.dataPart,
+            "finalCheckPercent": req.finalCheckPercent,
             "pairs": ["EURUSD"],
             "timeframe": req.timeframe.upper(),
             "historyLength": req.historyLength,

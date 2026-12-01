@@ -10,8 +10,13 @@ for each candle, and that is almost all of the run time. The facts are built onc
 timeframe, saved on this computer (see engine/facts_cache.py) and reused by every later run,
 so a run only does the strategy's own decision. The first run on new candles builds
 whatever is missing; progress counts both the building and the signal search.
+
+Changed strategy settings: the facts do not depend on any strategy setting, so a run with
+changed settings reuses the same saved facts. The settings are written to a small JSON file
+that every worker reads (see engine/signal_worker.py).
 """
 
+import json
 import os
 import pickle
 import subprocess
@@ -111,8 +116,12 @@ def find_signals(
     chunks_per_worker: int = 6,
     use_cache: bool = True,
     cache_root=None,
+    parameters: Optional[Dict[str, object]] = None,
 ) -> Dict[object, Signal]:
-    """Return {candle close time: Signal} for every candle where the strategy signals."""
+    """Return {candle close time: Signal} for every candle where the strategy signals.
+
+    `parameters` holds changed strategy settings; None or empty means the strategy's defaults.
+    """
     workers = workers or default_worker_count()
     total = len(candles)
     length = TIMEFRAME_LENGTHS[timeframe.upper()]
@@ -122,6 +131,13 @@ def find_signals(
     with tempfile.TemporaryDirectory(prefix="signal_search_") as folder:
         candles_path = str(Path(folder) / "candles.parquet")
         candles.to_parquet(candles_path)
+
+        parameters_arguments: List[str] = []
+        if parameters:
+            parameters_path = str(Path(folder) / "parameters.json")
+            with open(parameters_path, "w", encoding="utf-8") as handle:
+                json.dump(parameters, handle)
+            parameters_arguments = [f"--parameters={parameters_path}"]
 
         plan = None
         build_list: List[Tuple[str, List[str]]] = []
@@ -162,6 +178,7 @@ def find_signals(
             ]
             if plan is not None:
                 arguments += [str(lookback), str(plan.folder), ",".join(plan.parts_for(start, end))]
+            arguments += parameters_arguments
             jobs.append(("engine.signal_worker", arguments))
             outputs.append(output_path)
         _run_jobs(jobs, workers, folder, should_cancel, step_done)
