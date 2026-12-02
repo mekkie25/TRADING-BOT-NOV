@@ -22,29 +22,44 @@ def build_ctrader_forex_spec(
     symbol_info: CTraderSymbolInfo,
     deposit_asset_id: int,
     allow_undocumented_maximum_exposure_for_backtest: bool = False,
+    allow_quote_currency_mismatch_for_backtest: bool = False,
 ) -> BrokerInstrumentSpec:
-    """Build a Forex spec only when its quote asset matches the account currency.
+    """Build a cTrader contract spec while keeping live sizing fail-closed.
 
     Broker sizing stays fail-closed for maxExposure unless a historical backtest
-    explicitly opts out because the field's unit is undocumented.
+    explicitly opts out because the field's unit is undocumented. Historical
+    backtests may also opt into a separate, explicit quote-currency conversion.
     """
-    if not symbol_info.symbol.strip():
+    symbol = getattr(symbol_info, "symbol", None)
+    if not isinstance(symbol, str) or not symbol.strip():
         raise ValueError("cTrader symbol name must not be empty.")
+    base_asset_id = getattr(symbol_info, "base_asset_id", None)
+    quote_asset_id = getattr(symbol_info, "quote_asset_id", None)
     if (
-        symbol_info.base_asset_id <= 0
-        or symbol_info.quote_asset_id <= 0
+        isinstance(base_asset_id, bool)
+        or not isinstance(base_asset_id, int)
+        or base_asset_id <= 0
+        or isinstance(quote_asset_id, bool)
+        or not isinstance(quote_asset_id, int)
+        or quote_asset_id <= 0
+        or isinstance(deposit_asset_id, bool)
+        or not isinstance(deposit_asset_id, int)
         or deposit_asset_id <= 0
     ):
         raise ValueError("cTrader asset IDs must be positive.")
-    if symbol_info.base_asset_id == symbol_info.quote_asset_id:
+    if base_asset_id == quote_asset_id:
         raise ValueError("cTrader Forex base and quote assets must differ.")
-    if symbol_info.quote_asset_id != deposit_asset_id:
+    if (
+        quote_asset_id != deposit_asset_id
+        and not allow_quote_currency_mismatch_for_backtest
+    ):
         raise ValueError(
             "Lot sizing is unavailable because the symbol quote asset differs "
             "from the account deposit asset and currency conversion is not connected."
         )
+    maximum_exposure_cents = getattr(symbol_info, "maximum_exposure_cents", None)
     if (
-        symbol_info.maximum_exposure_cents is not None
+        maximum_exposure_cents is not None
         and not allow_undocumented_maximum_exposure_for_backtest
     ):
         raise ValueError(
@@ -54,19 +69,19 @@ def build_ctrader_forex_spec(
 
     units_per_lot = _volume_units_from_cents(
         "lotSize",
-        symbol_info.lot_size_cents,
+        getattr(symbol_info, "lot_size_cents", None),
     )
     minimum_volume_units = _volume_units_from_cents(
         "minVolume",
-        symbol_info.minimum_volume_cents,
+        getattr(symbol_info, "minimum_volume_cents", None),
     )
     volume_step_units = _volume_units_from_cents(
         "stepVolume",
-        symbol_info.volume_step_cents,
+        getattr(symbol_info, "volume_step_cents", None),
     )
     maximum_volume_units = _volume_units_from_cents(
         "maxVolume",
-        symbol_info.maximum_volume_cents,
+        getattr(symbol_info, "maximum_volume_cents", None),
     )
     if maximum_volume_units < minimum_volume_units:
         raise ValueError("cTrader volume limits are inconsistent.")
@@ -84,8 +99,13 @@ def build_ctrader_forex_spec(
 
 
 def _volume_units_from_cents(field_name: str, value: int) -> int:
-    if value <= 0 or value % 100 != 0:
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, int)
+        or value <= 0
+        or value % 100 != 0
+    ):
         raise ValueError(
-            f"cTrader {field_name} cannot be represented as whole volume units."
+            f"cTrader {field_name} is missing or cannot be represented as whole volume units."
         )
     return value // 100

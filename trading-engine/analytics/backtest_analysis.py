@@ -221,6 +221,8 @@ def replay_trade_r(
     low: np.ndarray,
     close: np.ndarray,
     config,
+    bar_times: Optional[np.ndarray] = None,
+    bar_duration: Optional[pd.Timedelta] = None,
 ) -> float:
     """R result of one trade replayed with another stop/target, using the simulator's own rules.
 
@@ -268,6 +270,51 @@ def replay_trade_r(
         + (config.spread_pips / 2 + 2 * config.slippage_pips) * pip_value
         + commission
     )
+    if config.quote_to_usd_rate_at is not None:
+        if bar_times is None or bar_duration is None or len(bar_times) != len(open_):
+            raise ValueError(
+                "Timestamped bars are required to replay trades with currency conversion."
+            )
+        entry_time = pd.Timestamp(bar_times[0])
+        entry_time = (
+            entry_time.tz_localize("UTC")
+            if entry_time.tzinfo is None
+            else entry_time.tz_convert("UTC")
+        )
+        entry_rate = config.quote_to_usd_rate_at(entry_time.to_pydatetime())
+        if entry_rate is None:
+            return float("nan")
+        if any_event.any():
+            first = int(np.argmax(any_event))
+            event_time = pd.Timestamp(bar_times[first])
+            event_time = (
+                event_time.tz_localize("UTC")
+                if event_time.tzinfo is None
+                else event_time.tz_convert("UTC")
+            )
+            exit_time = (
+                event_time
+                if stop_gap[first] or target_gap[first]
+                else event_time + bar_duration
+            )
+        else:
+            exit_time = pd.Timestamp(bar_times[-1])
+            exit_time = (
+                exit_time.tz_localize("UTC")
+                if exit_time.tzinfo is None
+                else exit_time.tz_convert("UTC")
+            ) + bar_duration
+        exit_rate = config.quote_to_usd_rate_at(exit_time.to_pydatetime())
+        if exit_rate is None:
+            return float("nan")
+        quote_costs = (config.spread_pips + 2 * config.slippage_pips) * pip_value
+        quote_risk = (
+            stop_distance / config.pip_size * pip_value
+            + (config.spread_pips / 2 + 2 * config.slippage_pips) * pip_value
+        )
+        return (gross * exit_rate - quote_costs * exit_rate - commission) / (
+            quote_risk * entry_rate + commission
+        )
     return (gross - costs) / risk if risk > 0 else 0.0
 
 
@@ -392,6 +439,16 @@ def analyse_backtest(
     high = candles["high"].to_numpy(dtype=float)
     low = candles["low"].to_numpy(dtype=float)
     close = candles["close"].to_numpy(dtype=float)
+    bar_times = (
+        pd.to_datetime(candles["time"], utc=True).to_numpy()
+        if config.quote_to_usd_rate_at is not None
+        else None
+    )
+    bar_duration = (
+        pd.Timedelta(TIMEFRAME_LENGTHS[timeframe.upper()])
+        if bar_times is not None
+        else None
+    )
     candle_range = high - low
     acs = pd.Series(candle_range).rolling(20, min_periods=20).mean().to_numpy()
     atr = np.asarray(atr_values, dtype=float)
@@ -515,6 +572,8 @@ def analyse_backtest(
                     low[start:stop],
                     close[start:stop],
                     config,
+                    bar_times[start:stop] if bar_times is not None else None,
+                    bar_duration,
                 )
                 cell += 1
 

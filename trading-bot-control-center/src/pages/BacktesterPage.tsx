@@ -62,11 +62,10 @@ const BACKTEST_INSTRUMENTS: ForexPair[] = [
   'GBPUSD',
   'USDJPY',
   'XAUUSD',
-  'USDZAR',
-  'AUDUSD',
-  'NAS100',
-  'US30',
   'BTCUSD',
+  'DAX',
+  'US30',
+  'NAS100',
 ];
 
 // Shows run time as "5.2 s" under a minute, then "2:07 min".
@@ -117,7 +116,7 @@ function describeDataPart(extras: RunExtras): string {
 
 export function BacktesterPage() {
   const [strategies, setStrategies] = useState<Strategy[]>([]);
-  const [availablePairs, setAvailablePairs] = useState<ForexPair[]>([]);
+  const [availablePairs, setAvailablePairs] = useState<ForexPair[]>(BACKTEST_INSTRUMENTS);
   const [savedRuns, setSavedRuns] = useState<SavedBacktestSummary[]>([]);
   const [savedLoading, setSavedLoading] = useState(true);
   const [savedError, setSavedError] = useState<string | null>(null);
@@ -199,13 +198,12 @@ export function BacktesterPage() {
     setResultLoading(true);
     setResultError(null);
     try {
-      const [strats, pairs, saved] = await Promise.all([
+      const [strats, saved] = await Promise.all([
         api.getStrategies(),
-        api.getAvailablePairs(),
         api.getSavedBacktests(),
       ]);
       setStrategies(strats);
-      setAvailablePairs(pairs.filter((pair) => BACKTEST_INSTRUMENTS.includes(pair)));
+      setAvailablePairs(BACKTEST_INSTRUMENTS);
       setSavedRuns(saved);
 
       if (strats.length > 0) {

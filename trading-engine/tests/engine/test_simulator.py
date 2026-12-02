@@ -9,7 +9,7 @@ from engine.simulator import BacktestConfig, BacktestSimulator
 
 class FirstBarSignalStrategy:
     timeframe = "H1"
-    symbols = ["EURUSD"]
+    symbols = ["EURUSD", "USDJPY", "DAX"]
     name = "first_bar_signal"
 
     def __init__(self, sl_atr_multiple=5.0, tp_atr_multiple=10.0):
@@ -210,6 +210,126 @@ class BacktestSimulatorTests(unittest.TestCase):
         self.assertEqual(result.total_trades, 2)
         self.assertGreater(result.trades[0].pnl, 0)
         self.assertGreater(result.trades[1].size_lots, result.trades[0].size_lots)
+
+    def test_usdjpy_profit_and_risk_use_rates_at_entry_mark_and_exit(self):
+        start = datetime(2025, 1, 6, tzinfo=timezone.utc)
+        rates = {
+            start + timedelta(hours=1): 1 / 100,
+            start + timedelta(hours=2): 1 / 125,
+            start + timedelta(hours=3): 1 / 130,
+        }
+        simulator = BacktestSimulator(
+            df=make_candles(
+                [
+                    (150.00, 150.01, 149.99, 150.00),
+                    (150.00, 150.025, 149.995, 150.02),
+                    (150.02, 150.025, 150.01, 150.02),
+                ]
+            ),
+            strategy=FirstBarSignalStrategy(sl_atr_multiple=1, tp_atr_multiple=100),
+            starting_balance=10000,
+            risk_percent=1,
+            symbol="USDJPY",
+            config=BacktestConfig(
+                pip_size=0.01,
+                pip_value_per_lot=1000,
+                spread_pips=0,
+                commission_per_lot_per_side=0,
+                atr_period=1,
+                minimum_lots=1,
+                lot_step=1,
+                maximum_lots=1,
+                quote_to_usd_rate_at=rates.get,
+                quote_currency="JPY",
+                conversion_symbol="USDJPY",
+                conversion_operation="divide",
+            ),
+        )
+
+        result = simulator.run()
+        trade = result.trades[0]
+
+        self.assertEqual(trade.size_lots, 1)
+        self.assertAlmostEqual(trade.risk_cash, 20)
+        self.assertAlmostEqual(trade.entry_conversion_rate, 1 / 100)
+        self.assertAlmostEqual(trade.exit_conversion_rate, 1 / 130)
+        self.assertAlmostEqual(trade.gross_pnl, 2000 / 130)
+        self.assertAlmostEqual(trade.pnl, 2000 / 130)
+        self.assertAlmostEqual(trade.r_multiple, (2000 / 130) / 20)
+        self.assertAlmostEqual(result.equity_curve[2]["equity"], 10016)
+
+    def test_dax_profit_multiplies_euro_pnl_by_exit_time_eurusd(self):
+        start = datetime(2025, 1, 6, tzinfo=timezone.utc)
+        rates = {
+            start + timedelta(hours=1): 1.20,
+            start + timedelta(hours=2): 1.22,
+            start + timedelta(hours=3): 1.25,
+        }
+        simulator = BacktestSimulator(
+            df=make_candles(
+                [
+                    (10000, 10001, 9999, 10000),
+                    (10000, 10002.5, 9999.5, 10002),
+                    (10002, 10002.5, 10001, 10002),
+                ]
+            ),
+            strategy=FirstBarSignalStrategy(sl_atr_multiple=0.5, tp_atr_multiple=100),
+            starting_balance=10000,
+            risk_percent=1,
+            symbol="DAX",
+            config=BacktestConfig(
+                pip_size=1,
+                pip_value_per_lot=10,
+                spread_pips=0,
+                commission_per_lot_per_side=0,
+                atr_period=1,
+                minimum_lots=1,
+                lot_step=1,
+                maximum_lots=1,
+                quote_to_usd_rate_at=rates.get,
+                quote_currency="EUR",
+                conversion_symbol="EURUSD",
+                conversion_operation="multiply",
+            ),
+        )
+
+        result = simulator.run()
+        trade = result.trades[0]
+
+        self.assertEqual(trade.size_lots, 1)
+        self.assertAlmostEqual(trade.risk_cash, 12)
+        self.assertAlmostEqual(trade.gross_pnl, 25)
+        self.assertAlmostEqual(trade.pnl, 25)
+        self.assertAlmostEqual(trade.entry_conversion_rate, 1.20)
+        self.assertAlmostEqual(trade.exit_conversion_rate, 1.25)
+
+    def test_missing_entry_conversion_rate_skips_trade_with_clear_message(self):
+        simulator = BacktestSimulator(
+            df=make_candles(
+                [
+                    (1.1000, 1.1010, 1.0990, 1.1000),
+                    (1.1000, 1.1010, 1.0990, 1.1000),
+                ]
+            ),
+            strategy=FirstBarSignalStrategy(),
+            starting_balance=10000,
+            risk_percent=1,
+            symbol="DAX",
+            config=BacktestConfig(
+                atr_period=1,
+                quote_to_usd_rate_at=lambda timestamp: None,
+                quote_currency="EUR",
+                conversion_symbol="EURUSD",
+                conversion_operation="multiply",
+            ),
+        )
+
+        result = simulator.run()
+
+        self.assertEqual(result.total_trades, 0)
+        self.assertEqual(result.skipped_signals[0]["reason"], "missing_conversion_rate")
+        self.assertIn("No completed EURUSD M1 candle", result.skipped_signals[0]["message"])
+        self.assertIn("this trade was skipped", result.skipped_signals[0]["message"])
 
 
 if __name__ == "__main__":

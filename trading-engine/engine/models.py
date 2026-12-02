@@ -70,6 +70,8 @@ class Trade:
     confluence_count: int = 0
     definition_parameters: Dict[str, object] = field(default_factory=dict)
     poc_source: Optional[str] = None
+    entry_conversion_rate: Optional[float] = None
+    exit_conversion_rate: Optional[float] = None
     stop_distance: float = 0.0
     target_distance: float = 0.0
     

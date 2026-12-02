@@ -137,6 +137,44 @@ class AnalysisAgainstTheRealSimulatorTests(unittest.TestCase):
             self.assertEqual(before["marketStructure"], after["marketStructure"])
 
 
+class CurrencyConvertedOptimizationTests(unittest.TestCase):
+    def test_sl_tp_replay_converts_quote_pnl_at_entry_and_exit_times(self):
+        start = pd.Timestamp("2025-01-06T00:00:00Z")
+        rates = {
+            start.to_pydatetime(): 1 / 100,
+            (start + pd.Timedelta(hours=2)).to_pydatetime(): 1 / 125,
+        }
+        config = BacktestConfig(
+            pip_size=0.01,
+            pip_value_per_lot=1000,
+            spread_pips=0,
+            slippage_pips=0,
+            commission_per_lot_per_side=0,
+            quote_to_usd_rate_at=rates.get,
+            quote_currency="JPY",
+            conversion_symbol="USDJPY",
+            conversion_operation="divide",
+        )
+        bar_times = pd.date_range(start, periods=2, freq="h").to_numpy()
+
+        replayed = replay_trade_r(
+            Direction.BUY,
+            150.0,
+            0.01,
+            1.0,
+            100.0,
+            np.array([150.0, 150.0]),
+            np.array([150.01, 150.02]),
+            np.array([149.995, 149.995]),
+            np.array([150.0, 150.02]),
+            config,
+            bar_times,
+            pd.Timedelta(hours=1),
+        )
+
+        self.assertAlmostEqual(replayed, 1.6)
+
+
 class EdgeCaseTests(unittest.TestCase):
     def test_no_trades_gives_empty_tabs(self):
         candles = make_candles(100)

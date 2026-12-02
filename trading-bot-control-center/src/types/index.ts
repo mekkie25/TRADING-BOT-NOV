@@ -13,7 +13,8 @@ export type ForexPair =
   | 'AUDUSD'
   | 'NAS100'
   | 'US30'
-  | 'BTCUSD';
+  | 'BTCUSD'
+  | 'DAX';
 
 export type TradeDirection = 'BUY' | 'SELL';
 export type SetupGrade = 'A++' | 'A+' | 'A' | 'B' | 'Bad';
@@ -260,6 +261,9 @@ export interface JournalTrade {
   marketConditions: MarketConditionTags;
   notes: string;
   signalReason?: string | null;
+  conversionSymbol?: string | null;
+  entryConversionRate?: number | null;
+  exitConversionRate?: number | null;
   exitReason?: string;
   tags: string[];
   screenshotUrl?: string;
@@ -365,10 +369,21 @@ export interface BacktestConfig {
   name?: string;
   strategyId: string;
   exitMode?: 'strategy' | 'atr_comparison';
+  instrumentName?: string;
+  quoteCurrency?: string;
+  currencyConversion?: {
+    quoteCurrency: string;
+    accountCurrency: string;
+    symbol: string;
+    operation: 'divide' | 'multiply';
+    rateTiming: string;
+  } | null;
   executionSpec?: {
     symbol: string;
+    quoteCurrency?: string;
     pipSize: number;
     unitsPerLot: number;
+    priceValuePerUnit?: number;
     pipValuePerLot: number;
     minimumLots: number;
     lotStep: number;
@@ -580,6 +595,12 @@ export interface BacktestResult {
   setupGrades: SetupGradeBreakdown[];
   robustness: RobustnessAnalysis;
   trades: JournalTrade[];
+  skippedSignals?: Array<{
+    signalTime: string;
+    direction: TradeDirection;
+    reason: string;
+    message?: string;
+  }>;
 }
 
 export interface SavedBacktestSummary {

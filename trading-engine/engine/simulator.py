@@ -1,9 +1,9 @@
 """Chronological, single-symbol historical trade simulation."""
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -27,6 +27,15 @@ class BacktestConfig:
     lot_step: float = 0.01
     maximum_lots: Optional[float] = None
     exit_mode: str = "atr_comparison"
+    quote_to_usd_rate_at: Optional[Callable[[datetime], Optional[float]]] = field(
+        default=None,
+        repr=False,
+        compare=False,
+    )
+    quote_currency: str = "USD"
+    conversion_symbol: Optional[str] = None
+    conversion_operation: Optional[str] = None
+    conversion_rate_timing: Optional[str] = None
 
 
 @dataclass
@@ -111,6 +120,18 @@ class BacktestSimulator:
             raise ValueError("maximum_lots must be finite and at least minimum_lots")
         if config.exit_mode not in ("strategy", "atr_comparison"):
             raise ValueError("exit_mode must be 'strategy' or 'atr_comparison'")
+        if config.quote_to_usd_rate_at is not None:
+            if not config.conversion_symbol or config.conversion_operation not in (
+                "divide",
+                "multiply",
+            ):
+                raise ValueError(
+                    "Currency conversion requires a source symbol and a supported operation."
+                )
+            if not config.quote_currency or config.quote_currency == "USD":
+                raise ValueError(
+                    "Currency conversion requires a non-USD quote currency."
+                )
 
         non_negative_values = {
             "spread_pips": config.spread_pips,
@@ -176,14 +197,31 @@ class BacktestSimulator:
         ).max(axis=1)
         return true_range.rolling(window=period, min_periods=period).mean()
 
-    def _record_skipped_signal(self, signal: Signal, signal_time: datetime, reason: str) -> None:
-        self.skipped_signals.append(
-            {
-                "signal_time": signal_time,
-                "direction": signal.direction.value,
-                "reason": reason,
-            }
-        )
+    def _record_skipped_signal(
+        self,
+        signal: Signal,
+        signal_time: datetime,
+        reason: str,
+        message: Optional[str] = None,
+    ) -> None:
+        skipped = {
+            "signal_time": signal_time,
+            "direction": signal.direction.value,
+            "reason": reason,
+        }
+        if message is not None:
+            skipped["message"] = message
+        self.skipped_signals.append(skipped)
+
+    def _quote_to_usd_rate(self, timestamp: datetime) -> Optional[float]:
+        if self.config.quote_to_usd_rate_at is None:
+            return 1.0
+        rate = self.config.quote_to_usd_rate_at(timestamp)
+        if rate is None:
+            return None
+        if isinstance(rate, bool) or not math.isfinite(rate) or rate <= 0:
+            raise ValueError("Currency conversion rates must be positive finite numbers.")
+        return float(rate)
 
     def _open_position(
         self,
@@ -217,6 +255,20 @@ class BacktestSimulator:
             self.config.spread_pips,
             self.config.slippage_pips,
         )
+        entry_time = entry_bar["time"].to_pydatetime()
+        conversion_rate = self._quote_to_usd_rate(entry_time)
+        if conversion_rate is None:
+            conversion_symbol = self.config.conversion_symbol or "the required pair"
+            self._record_skipped_signal(
+                signal,
+                signal_time,
+                "missing_conversion_rate",
+                (
+                    f"No completed {conversion_symbol} M1 candle was available at or "
+                    f"before entry time {entry_time.isoformat()}; this trade was skipped."
+                ),
+            )
+            return None
         if self.config.exit_mode == "atr_comparison":
             stop_distance = atr * signal.sl_atr_multiple
             target_distance = atr * signal.tp_atr_multiple
@@ -283,18 +335,28 @@ class BacktestSimulator:
             self._record_skipped_signal(signal, signal_time, "invalid_stop_or_target")
             return None
 
-        round_trip_cost_per_lot = (
-            (self.config.spread_pips / 2 + 2 * self.config.slippage_pips)
-            * self.config.pip_value_per_lot
-            + calculate_round_trip_commission(
-                1.0,
-                self.config.commission_per_lot_per_side,
+        commission_per_lot = calculate_round_trip_commission(
+            1.0,
+            self.config.commission_per_lot_per_side,
+        )
+        if self.config.quote_to_usd_rate_at is None:
+            round_trip_cost_per_lot = (
+                (self.config.spread_pips / 2 + 2 * self.config.slippage_pips)
+                * self.config.pip_value_per_lot
+                + commission_per_lot
             )
-        )
-        stop_risk_per_lot = (
-            stop_distance / self.config.pip_size * self.config.pip_value_per_lot
-            + round_trip_cost_per_lot
-        )
+            stop_risk_per_lot = (
+                stop_distance / self.config.pip_size * self.config.pip_value_per_lot
+                + round_trip_cost_per_lot
+            )
+        else:
+            quote_cost_per_lot = (
+                self.config.spread_pips / 2 + 2 * self.config.slippage_pips
+            ) * self.config.pip_value_per_lot
+            stop_risk_per_lot = (
+                stop_distance / self.config.pip_size * self.config.pip_value_per_lot
+                + quote_cost_per_lot
+            ) * conversion_rate + commission_per_lot
         risk_cash = self.equity * self.risk_percent / 100
         raw_lots = risk_cash / stop_risk_per_lot
         lots = math.floor(raw_lots / self.config.lot_step + 1e-12) * self.config.lot_step
@@ -314,7 +376,7 @@ class BacktestSimulator:
             id=f"trd-{len(self.closed_trades)}",
             symbol=self.symbol,
             direction=direction,
-            entry_time=entry_bar["time"].to_pydatetime(),
+            entry_time=entry_time,
             entry_price=entry_price,
             size_lots=lots,
             sl_price=stop_loss,
@@ -326,6 +388,11 @@ class BacktestSimulator:
             tp_mode=trade_tp_mode,
             stop_distance=stop_distance,
             target_distance=target_distance,
+            entry_conversion_rate=(
+                conversion_rate
+                if self.config.quote_to_usd_rate_at is not None
+                else None
+            ),
         )
         self.open_trade = trade
         return trade
@@ -398,24 +465,54 @@ class BacktestSimulator:
         trade.exit_time = exit_time
 
         direction_sign = 1.0 if trade.direction == Direction.BUY else -1.0
-        trade.gross_pnl = (
-            direction_sign
-            * (exit_mid - trade.entry_mid_price)
-            / self.config.pip_size
-            * self.config.pip_value_per_lot
-            * trade.size_lots
-        )
-        trade.spread_cost = (
-            self.config.spread_pips
-            * self.config.pip_value_per_lot
-            * trade.size_lots
-        )
-        trade.slippage_cost = (
-            2
-            * self.config.slippage_pips
-            * self.config.pip_value_per_lot
-            * trade.size_lots
-        )
+        if self.config.quote_to_usd_rate_at is None:
+            trade.gross_pnl = (
+                direction_sign
+                * (exit_mid - trade.entry_mid_price)
+                / self.config.pip_size
+                * self.config.pip_value_per_lot
+                * trade.size_lots
+            )
+            trade.spread_cost = (
+                self.config.spread_pips
+                * self.config.pip_value_per_lot
+                * trade.size_lots
+            )
+            trade.slippage_cost = (
+                2
+                * self.config.slippage_pips
+                * self.config.pip_value_per_lot
+                * trade.size_lots
+            )
+        else:
+            conversion_rate = self._quote_to_usd_rate(exit_time)
+            if conversion_rate is None:
+                raise RuntimeError(
+                    f"No completed {self.config.conversion_symbol or 'conversion-pair'} "
+                    f"M1 candle was available at or before exit time {exit_time.isoformat()}."
+                )
+            trade.exit_conversion_rate = conversion_rate
+            trade.gross_pnl = (
+                direction_sign
+                * (exit_mid - trade.entry_mid_price)
+                / self.config.pip_size
+                * self.config.pip_value_per_lot
+                * trade.size_lots
+                * conversion_rate
+            )
+            trade.spread_cost = (
+                self.config.spread_pips
+                * self.config.pip_value_per_lot
+                * trade.size_lots
+                * conversion_rate
+            )
+            trade.slippage_cost = (
+                2
+                * self.config.slippage_pips
+                * self.config.pip_value_per_lot
+                * trade.size_lots
+                * conversion_rate
+            )
         trade.commission = calculate_round_trip_commission(
             trade.size_lots,
             self.config.commission_per_lot_per_side,
@@ -434,30 +531,59 @@ class BacktestSimulator:
         self.closed_trades.append(trade)
         self.open_trade = None
 
-    def _unrealized_pnl(self, close_mid: float) -> float:
+    def _unrealized_pnl(self, close_mid: float, timestamp: datetime) -> float:
         trade = self.open_trade
         if trade is None:
             return 0.0
 
         direction_sign = 1.0 if trade.direction == Direction.BUY else -1.0
-        gross_pnl = (
-            direction_sign
-            * (close_mid - trade.entry_mid_price)
-            / self.config.pip_size
-            * self.config.pip_value_per_lot
-            * trade.size_lots
-        )
-        spread_cost = (
-            self.config.spread_pips
-            * self.config.pip_value_per_lot
-            * trade.size_lots
-        )
-        slippage_cost = (
-            2
-            * self.config.slippage_pips
-            * self.config.pip_value_per_lot
-            * trade.size_lots
-        )
+        if self.config.quote_to_usd_rate_at is None:
+            gross_pnl = (
+                direction_sign
+                * (close_mid - trade.entry_mid_price)
+                / self.config.pip_size
+                * self.config.pip_value_per_lot
+                * trade.size_lots
+            )
+            spread_cost = (
+                self.config.spread_pips
+                * self.config.pip_value_per_lot
+                * trade.size_lots
+            )
+            slippage_cost = (
+                2
+                * self.config.slippage_pips
+                * self.config.pip_value_per_lot
+                * trade.size_lots
+            )
+        else:
+            conversion_rate = self._quote_to_usd_rate(timestamp)
+            if conversion_rate is None:
+                raise RuntimeError(
+                    f"No completed {self.config.conversion_symbol or 'conversion-pair'} "
+                    f"M1 candle was available at or before equity time {timestamp.isoformat()}."
+                )
+            gross_pnl = (
+                direction_sign
+                * (close_mid - trade.entry_mid_price)
+                / self.config.pip_size
+                * self.config.pip_value_per_lot
+                * trade.size_lots
+                * conversion_rate
+            )
+            spread_cost = (
+                self.config.spread_pips
+                * self.config.pip_value_per_lot
+                * trade.size_lots
+                * conversion_rate
+            )
+            slippage_cost = (
+                2
+                * self.config.slippage_pips
+                * self.config.pip_value_per_lot
+                * trade.size_lots
+                * conversion_rate
+            )
         commission = calculate_round_trip_commission(
             trade.size_lots,
             self.config.commission_per_lot_per_side,
@@ -465,7 +591,7 @@ class BacktestSimulator:
         return gross_pnl - spread_cost - slippage_cost - commission
 
     def _record_equity(self, timestamp: datetime, close_mid: float) -> None:
-        unrealized_pnl = self._unrealized_pnl(close_mid)
+        unrealized_pnl = self._unrealized_pnl(close_mid, timestamp)
         self.equity = self.balance + unrealized_pnl
         previous_peak = max(
             (point["equity"] for point in self.equity_curve),

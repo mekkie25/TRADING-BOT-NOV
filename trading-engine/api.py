@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from dataclasses import asdict
 from datetime import datetime, time as datetime_time, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Literal, Optional, Tuple
+from typing import Any, Callable, Dict, List, Literal, Optional, Tuple
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
@@ -63,6 +63,30 @@ PAIR_DISPLAY_NAMES = {
     "NAS100": "NAS100",
 }
 
+BACKTEST_INSTRUMENTS = (
+    "EURUSD",
+    "GBPUSD",
+    "USDJPY",
+    "XAUUSD",
+    "BTCUSD",
+    "DAX",
+    "US30",
+    "NAS100",
+)
+
+USD_CONVERSION_SPECS = {
+    "USDJPY": {
+        "quoteCurrency": "JPY",
+        "symbol": "USDJPY",
+        "operation": "divide",
+    },
+    "DAX": {
+        "quoteCurrency": "EUR",
+        "symbol": "EURUSD",
+        "operation": "multiply",
+    },
+}
+
 ASIA_FADE_LEVEL_LABELS = [
     "Asia high",
     "Asia low",
@@ -70,6 +94,70 @@ ASIA_FADE_LEVEL_LABELS = [
     "Previous-day low",
     "Previous-day equilibrium",
 ]
+
+
+def _build_usd_conversion_rate_lookup(
+    instrument: str,
+    conversion_candles: Optional[pd.DataFrame] = None,
+) -> Tuple[
+    Optional[Callable[[datetime], Optional[float]]],
+    Optional[Dict[str, str]],
+]:
+    conversion = USD_CONVERSION_SPECS.get(instrument.upper())
+    if conversion is None:
+        return None, None
+
+    source_symbol = conversion["symbol"]
+    candles = (
+        bar_store.load_m1(source_symbol)
+        if conversion_candles is None
+        else conversion_candles.copy()
+    )
+    if not {"time", "close"}.issubset(candles.columns):
+        raise RuntimeError(
+            f"Stored {source_symbol} M1 conversion data must include time and close."
+        )
+    if candles.empty:
+        completed_times_ns = np.array([], dtype=np.int64)
+        closes = np.array([], dtype=float)
+    else:
+        times = pd.to_datetime(candles["time"], utc=True, errors="coerce")
+        closes = pd.to_numeric(candles["close"], errors="coerce").to_numpy(dtype=float)
+        if times.isna().any() or not times.is_monotonic_increasing or times.duplicated().any():
+            raise RuntimeError(
+                f"Stored {source_symbol} M1 conversion timestamps must be valid, unique, and chronological."
+            )
+        if not np.isfinite(closes).all() or (closes <= 0).any():
+            raise RuntimeError(
+                f"Stored {source_symbol} M1 conversion closes must be positive finite prices."
+            )
+        completed_times_ns = (
+            (times + pd.Timedelta(minutes=1))
+            .astype("datetime64[ns, UTC]")
+            .astype("int64")
+            .to_numpy()
+        )
+
+    def rate_at(timestamp: datetime) -> Optional[float]:
+        event_time = pd.Timestamp(timestamp)
+        if event_time.tzinfo is None:
+            raise ValueError("Currency conversion lookup times must be timezone-aware.")
+        event_time_ns = event_time.tz_convert("UTC").value
+        index = int(np.searchsorted(completed_times_ns, event_time_ns, side="right")) - 1
+        if index < 0:
+            return None
+        price = float(closes[index])
+        if conversion["operation"] == "divide":
+            return 1.0 / price
+        return price
+
+    return rate_at, {
+        "quoteCurrency": conversion["quoteCurrency"],
+        "accountCurrency": "USD",
+        "symbol": source_symbol,
+        "operation": conversion["operation"],
+        "rateTiming": "last completed M1 close at or before the event time",
+    }
 
 
 def _feed_for(symbol: str):
@@ -515,24 +603,34 @@ def _simulator_config(
             f"Fresh cTrader account and {symbol} specifications are unavailable; "
             "connect the selected cTrader environment and retry."
         )
+    conversion_spec = USD_CONVERSION_SPECS.get(symbol.upper())
     try:
         broker_spec = build_ctrader_forex_spec(
             symbol_info,
             account_facts["depositAssetId"],
             allow_undocumented_maximum_exposure_for_backtest=True,
+            allow_quote_currency_mismatch_for_backtest=conversion_spec is not None,
         )
     except ValueError as error:
         raise RuntimeError(
             f"Cannot safely calculate {symbol} trade value from cTrader specifications: {error}"
         ) from error
 
-    if symbol_info.pip_position < 0:
-        raise RuntimeError(f"cTrader returned an invalid pip position for {symbol}.")
-    pip_size = 10.0 ** (-symbol_info.pip_position)
+    pip_position = getattr(symbol_info, "pip_position", None)
+    if (
+        isinstance(pip_position, bool)
+        or not isinstance(pip_position, int)
+        or pip_position < 0
+    ):
+        raise RuntimeError(
+            f"cTrader pip position is missing or invalid for {symbol}."
+        )
+    pip_size = 10.0 ** (-pip_position)
     units_per_lot = broker_spec.units_per_lot
     if units_per_lot <= 0 or pip_size <= 0:
         raise RuntimeError(f"cTrader returned invalid contract values for {symbol}.")
 
+    conversion_rate_at, conversion_details = _build_usd_conversion_rate_lookup(symbol)
     config = SimulatorConfig(
         pip_size=pip_size,
         pip_value_per_lot=broker_spec.price_value_per_lot * pip_size,
@@ -543,12 +641,25 @@ def _simulator_config(
         lot_step=broker_spec.volume_step_units / units_per_lot,
         maximum_lots=broker_spec.maximum_volume_units / units_per_lot,
         exit_mode=req.exitMode,
+        quote_to_usd_rate_at=conversion_rate_at,
+        quote_currency=(
+            conversion_spec["quoteCurrency"] if conversion_spec is not None else "USD"
+        ),
+        conversion_symbol=(
+            conversion_spec["symbol"] if conversion_spec is not None else None
+        ),
+        conversion_operation=(
+            conversion_spec["operation"] if conversion_spec is not None else None
+        ),
+        conversion_rate_timing=(
+            conversion_details["rateTiming"] if conversion_details is not None else None
+        ),
     )
     max_exposure_note = (
         "The broker's maxExposure limit was NOT applied in this backtest because "
         "its unit is not documented. Sizes were limited by maxVolume and the "
         "risk rules only."
-        if symbol_info.maximum_exposure_cents is not None
+        if getattr(symbol_info, "maximum_exposure_cents", None) is not None
         else None
     )
     return config, max_exposure_note
@@ -588,22 +699,12 @@ def start_backtest(req: BacktestRequest):
             detail="Run one instrument per backtest. Select only one symbol.",
         )
     symbol = symbols[0]
-    if symbol not in (
-        "EURUSD",
-        "GBPUSD",
-        "USDJPY",
-        "XAUUSD",
-        "USDZAR",
-        "AUDUSD",
-        "NAS100",
-        "US30",
-        "BTCUSD",
-    ):
+    if symbol not in BACKTEST_INSTRUMENTS:
         raise HTTPException(
             status_code=400,
             detail=(
-                "Backtesting is currently available for EURUSD, GBPUSD, USDJPY, "
-                "XAUUSD, USDZAR, AUDUSD, NAS100, US30, and BTCUSD."
+                "Backtesting is currently available for "
+                f"{', '.join(BACKTEST_INSTRUMENTS)}."
             ),
         )
     if req.strategyId == "validation_trivial" and symbol != "EURUSD":
@@ -759,6 +860,17 @@ def _simulate_and_store(
                 "closedAt": trade.exit_time.isoformat(),
                 "durationMinutes": int((trade.exit_time - trade.entry_time).total_seconds() / 60),
                 "currency": "USD",
+                "conversionSymbol": config.conversion_symbol,
+                "entryConversionRate": (
+                    round(trade.entry_conversion_rate, 8)
+                    if trade.entry_conversion_rate is not None
+                    else None
+                ),
+                "exitConversionRate": (
+                    round(trade.exit_conversion_rate, 8)
+                    if trade.exit_conversion_rate is not None
+                    else None
+                ),
                 "strategyId": req.strategyId,
                 "strategyName": strategy.name,
                 "signalReason": "; ".join(signal_reasons) if signal_reasons else None,
@@ -818,6 +930,17 @@ def _simulate_and_store(
             losing_streak = 0
 
     extra_assumptions = []
+    conversion_skips = [
+        skipped
+        for skipped in backtest.skipped_signals
+        if skipped.get("reason") == "missing_conversion_rate"
+    ]
+    if conversion_skips:
+        extra_assumptions.append(
+            f"{len(conversion_skips)} trade signal(s) were skipped because no completed "
+            f"{config.conversion_symbol} M1 conversion candle was available at or before "
+            "entry time; no conversion rate was guessed."
+        )
     if max_exposure_note:
         extra_assumptions.append(max_exposure_note)
     if changed:
@@ -833,6 +956,35 @@ def _simulate_and_store(
             "Do not keep changing settings after looking at this result."
         )
 
+    instrument_name = PAIR_DISPLAY_NAMES.get(symbol, symbol)
+    currency_conversion = (
+        {
+            "quoteCurrency": config.quote_currency,
+            "accountCurrency": "USD",
+            "symbol": config.conversion_symbol,
+            "operation": config.conversion_operation,
+            "rateTiming": config.conversion_rate_timing,
+            "sizingRateTime": "entry",
+            "unrealizedEquityRateTime": "each bar close",
+            "realizedPnlRateTime": "exit",
+            "commissionCurrency": "USD",
+        }
+        if config.quote_to_usd_rate_at is not None
+        else None
+    )
+    instrument_assumption = f"Instrument: {instrument_name} ({symbol})."
+    conversion_assumption = (
+        (
+            f"Currency conversion: {config.quote_currency} to USD using "
+            f"{config.conversion_symbol} ({config.conversion_operation}); the last completed "
+            f"M1 close at or before each event is used. Sizing uses the entry rate, unrealized "
+            "equity uses each bar's rate, realized P/L uses the exit rate, and commission "
+            "remains in USD."
+        )
+        if config.quote_to_usd_rate_at is not None
+        else "Currency conversion: none; the instrument quote currency matches the USD account."
+    )
+
     wins = [trade for trade in backtest.trades if trade.pnl > 0]
     losses = [trade for trade in backtest.trades if trade.pnl < 0]
     result = {
@@ -841,9 +993,15 @@ def _simulate_and_store(
         "strategyName": strategy.name,
         "createdAt": started_at.isoformat(),
         "prototypeStatus": "unverified",
-        "assumptions": [
-            line for line in backtest.assumptions if "are not implemented" not in line
-        ] + extra_assumptions + analysis["assumptions"] + [
+        "assumptions": [instrument_assumption, conversion_assumption]
+        + [
+            line
+            for line in backtest.assumptions
+            if "are not implemented" not in line
+        ]
+        + extra_assumptions
+        + analysis["assumptions"]
+        + [
             f"Data quality ({data_quality.status}): {data_quality.summary}",
             (
                 "Candles were refreshed incrementally from the cTrader environment configured locally "
@@ -853,10 +1011,11 @@ def _simulate_and_store(
                 else "validation_trivial uses the local simulator-test dataset, not broker history."
             ),
             (
-                "Position sizing uses current cTrader contract/volume specifications and is allowed only "
-                "when the symbol quote asset matches the account deposit currency. Starting balance, "
-                "spread, commission, and slippage remain the values selected for this run; historical "
-                "variable spreads, commission schedules, swaps, and margin are not modeled."
+                "Position sizing uses current cTrader contract/volume specifications. USD-quoted "
+                "instruments use those quote values directly; USDJPY and DAX use the documented "
+                "stored-candle conversion above. Starting balance, spread, commission, and slippage "
+                "remain the values selected for this run; historical variable costs, swaps, and margin "
+                "are not modeled."
                 if req.strategyId != "validation_trivial"
                 else "This simulator-test strategy uses prototype EURUSD sizing values."
             ),
@@ -872,11 +1031,14 @@ def _simulate_and_store(
             "id": result_id,
             "name": run_name,
             "strategyId": req.strategyId,
+            "instrumentName": instrument_name,
             "variant": getattr(strategy, "variant", None),
             "parameters": changed,
             "dataPart": req.dataPart,
             "finalCheckPercent": req.finalCheckPercent,
             "pairs": [symbol],
+            "quoteCurrency": config.quote_currency,
+            "currencyConversion": currency_conversion,
             "timeframe": req.timeframe.upper(),
             "historyLength": req.historyLength,
             "startingBalance": req.startingBalance,
@@ -889,8 +1051,10 @@ def _simulate_and_store(
                 if req.strategyId == "validation_trivial"
                 else {
                     "symbol": symbol,
+                    "quoteCurrency": config.quote_currency,
                     "pipSize": config.pip_size,
                     "unitsPerLot": config.pip_value_per_lot / config.pip_size,
+                    "priceValuePerUnit": config.pip_value_per_lot / config.pip_size,
                     "pipValuePerLot": config.pip_value_per_lot,
                     "minimumLots": config.minimum_lots,
                     "lotStep": config.lot_step,
@@ -932,6 +1096,15 @@ def _simulate_and_store(
             ],
         },
         "trades": formatted_trades,
+        "skippedSignals": [
+            {
+                "signalTime": skipped["signal_time"].isoformat(),
+                "direction": skipped["direction"],
+                "reason": skipped["reason"],
+                "message": skipped.get("message"),
+            }
+            for skipped in backtest.skipped_signals
+        ],
         "marketConditions": analysis["marketConditions"],
         "slTpOptimizer": analysis["slTpOptimizer"],
         "maeMfe": analysis["maeMfe"],
