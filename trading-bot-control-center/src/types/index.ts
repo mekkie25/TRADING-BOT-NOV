@@ -369,6 +369,8 @@ export interface BacktestConfig {
   name?: string;
   strategyId: string;
   exitMode?: 'strategy' | 'atr_comparison';
+  acsLookbackDays?: number;
+  afterExitCandles?: number;
   instrumentName?: string;
   quoteCurrency?: string;
   currencyConversion?: {
@@ -472,6 +474,53 @@ export interface SlTpOptimizationResult {
   tpMultiples: number[];
   cells: SlTpHeatmapCell[];
   optimalByVolatility: VolatilityOptimalSlTp[];
+}
+
+export interface AcsFactorPeriodResult {
+  expectancyR: number;
+  netReturnPercent: number;
+  winRate: number;
+  profitFactor: number;
+  trades: number;
+}
+
+export interface AcsFactorCell {
+  stopFactor: number;
+  targetFactor: number;
+  choose: AcsFactorPeriodResult | null;
+  check: AcsFactorPeriodResult | null;
+  stableNeighbourCount: number;
+}
+
+export interface AcsFactorRecommendation {
+  stopFactors: number[];
+  targetFactors: number[];
+  cells: AcsFactorCell[];
+  totalTrades: number;
+  chooseTrades: number;
+  checkTrades: number;
+  acsLookbackDays: number;
+  afterExitCandles: number;
+  recommendation: {
+    stopFactor: number;
+    targetFactor: number;
+    choose: AcsFactorPeriodResult;
+    check: AcsFactorPeriodResult;
+    stableNeighbourCount: number;
+  } | null;
+  confidenceNote: string;
+  recommendationSentence: string;
+  minimumCheckTrades?: number;
+}
+
+export interface AfterExitAnalysis {
+  tradeId: string;
+  exitReason: string;
+  candlesRequested: number;
+  candlesObserved: number;
+  originalTargetReachedAfterStop: boolean | null;
+  favorableMoveAcs: number | null;
+  averageCandleSize: number | null;
 }
 
 export interface MaeMfePoint {
@@ -591,6 +640,8 @@ export interface BacktestResult {
   overview: BacktestOverview;
   marketConditions: MarketConditionsBreakdown;
   slTpOptimizer: SlTpOptimizationResult;
+  acsFactorRecommendation?: AcsFactorRecommendation;
+  afterExitAnalysis?: AfterExitAnalysis[];
   maeMfe: MaeMfePoint[];
   setupGrades: SetupGradeBreakdown[];
   robustness: RobustnessAnalysis;

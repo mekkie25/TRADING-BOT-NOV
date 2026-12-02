@@ -12,6 +12,7 @@ class BarContext:
     df: pd.DataFrame
     current_time: datetime
     symbol: str
+    average_candle_size: Optional[float] = None
 
 
 class Strategy(Protocol):

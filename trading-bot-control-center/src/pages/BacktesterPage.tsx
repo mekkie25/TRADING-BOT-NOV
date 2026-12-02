@@ -136,6 +136,8 @@ export function BacktesterPage() {
     name: '',
     strategyId: '',
     exitMode: 'strategy',
+    acsLookbackDays: 0,
+    afterExitCandles: 24,
     pairs: ['EURUSD'],
     timeframe: 'H1',
     historyLength: '1y',
@@ -879,6 +881,48 @@ export function BacktesterPage() {
                   />
                 </div>
               )}
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+                  ACS lookback (trading days)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={365}
+                  step={1}
+                  value={config.acsLookbackDays ?? 0}
+                  onChange={(e) =>
+                    setConfig((c) => ({ ...c, acsLookbackDays: Number(e.target.value) }))
+                  }
+                  className={`${inputClass} font-mono py-1.5 px-2.5`}
+                />
+                <p className="mt-1 text-[10px] text-slate-400 dark:text-slate-500">
+                  0 keeps today’s exact average of up to 20 closed candles. Enter 1 or more to average
+                  candle ranges from that many recent UTC dates with market candles.
+                </p>
+              </div>
+              <div>
+                <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+                  Hindsight candles after exit
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={5000}
+                  step={1}
+                  value={config.afterExitCandles ?? 24}
+                  onChange={(e) =>
+                    setConfig((c) => ({ ...c, afterExitCandles: Number(e.target.value) }))
+                  }
+                  className={`${inputClass} font-mono py-1.5 px-2.5`}
+                />
+                <p className="mt-1 text-[10px] text-slate-400 dark:text-slate-500">
+                  Counts candles in this run’s timeframe after each exit. This is hindsight only and
+                  never changes a trade.
+                </p>
+              </div>
             </div>
             {dataPart === 'tuning' && (
               <p className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-[11px] text-blue-700 dark:text-blue-200">

@@ -117,16 +117,23 @@ def find_signals(
     use_cache: bool = True,
     cache_root=None,
     parameters: Optional[Dict[str, object]] = None,
+    acs_lookback_days: int = 0,
 ) -> Dict[object, Signal]:
     """Return {candle close time: Signal} for every candle where the strategy signals.
 
     `parameters` holds changed strategy settings; None or empty means the strategy's defaults.
     """
+    if isinstance(acs_lookback_days, bool) or not isinstance(acs_lookback_days, int) or acs_lookback_days < 0:
+        raise ValueError("acs_lookback_days must be a non-negative integer.")
     workers = workers or default_worker_count()
     total = len(candles)
     length = TIMEFRAME_LENGTHS[timeframe.upper()]
     close_times = [stamp.to_pydatetime() + length for stamp in candles["time"]]
-    lookback = lookback_bars_for(strategy_id, timeframe) if use_cache else None
+    lookback = (
+        lookback_bars_for(strategy_id, timeframe)
+        if use_cache and acs_lookback_days == 0
+        else None
+    )
 
     with tempfile.TemporaryDirectory(prefix="signal_search_") as folder:
         candles_path = str(Path(folder) / "candles.parquet")
@@ -175,6 +182,7 @@ def find_signals(
             arguments = [
                 candles_path, output_path, strategy_id, timeframe.upper(),
                 variant or "-", symbol, str(start), str(end),
+                f"--acs-lookback-days={acs_lookback_days}",
             ]
             if plan is not None:
                 arguments += [str(lookback), str(plan.folder), ",".join(plan.parts_for(start, end))]

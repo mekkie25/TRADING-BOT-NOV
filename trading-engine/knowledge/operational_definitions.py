@@ -65,6 +65,32 @@ def average_candle_size(
     return float(np.mean(ranges)) if len(ranges) else None
 
 
+def average_candle_sizes_by_active_days(
+    candles: pd.DataFrame,
+    days: int,
+) -> np.ndarray:
+    """Return each candle's mean range over its recent active UTC dates."""
+    _validate_lookback(days)
+    _validate_ohlc(candles, minimum_rows=1)
+    times = _validated_times(candles)
+    candle_days = times.dt.normalize().to_numpy(dtype="datetime64[ns]")
+    unique_days, first_indices = np.unique(candle_days, return_index=True)
+    day_indexes = np.searchsorted(unique_days, candle_days)
+    ranges = (
+        candles["high"].to_numpy(dtype=float)
+        - candles["low"].to_numpy(dtype=float)
+    )
+    range_prefix = np.concatenate(([0.0], np.cumsum(ranges)))
+    sizes = np.empty(len(candles), dtype=float)
+    for index, day_index in enumerate(day_indexes):
+        first_day = max(0, int(day_index) - days + 1)
+        first_candle = int(first_indices[first_day])
+        sizes[index] = (
+            range_prefix[index + 1] - range_prefix[first_candle]
+        ) / (index + 1 - first_candle)
+    return sizes
+
+
 def average_candle_size_by_time_of_day(
     candles: pd.DataFrame,
     timeframe: str,

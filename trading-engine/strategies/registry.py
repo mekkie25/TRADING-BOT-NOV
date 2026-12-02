@@ -102,6 +102,7 @@ class EvaluateStrategy:
         symbols: Optional[List[str]] = None,
         parameters: Optional[Dict[str, object]] = None,
         lookback_bars: Optional[int] = -1,
+        acs_lookback_days: int = 0,
     ) -> None:
         self._evaluate = _evaluate_function(strategy_id)
         self._accepted = set(inspect.signature(self._evaluate).parameters)
@@ -118,6 +119,9 @@ class EvaluateStrategy:
         self.symbols = symbols or ["EURUSD"]
         self.variant = variant or default_variant_for(strategy_id)
         self.parameters = parameters or {}
+        if isinstance(acs_lookback_days, bool) or not isinstance(acs_lookback_days, int) or acs_lookback_days < 0:
+            raise ValueError("acs_lookback_days must be a non-negative integer.")
+        self.acs_lookback_days = acs_lookback_days
         # -1 means "use the default window for this strategy"; None means the full history.
         self.lookback_bars = (
             lookback_bars_for(strategy_id, self.timeframe) if lookback_bars == -1 else lookback_bars
@@ -139,7 +143,15 @@ class EvaluateStrategy:
     def on_bar(self, ctx: BarContext) -> Optional[Signal]:
         spec = get_instrument_spec(ctx.symbol)
         candles = ctx.df if self.lookback_bars is None else ctx.df.tail(self.lookback_bars)
-        facts = build_market_facts(candles, self.timeframe, ctx.current_time, spec)
+        facts = build_market_facts(
+            candles,
+            self.timeframe,
+            ctx.current_time,
+            spec,
+            acs_lookback_days=self.acs_lookback_days,
+            average_candle_size_override=ctx.average_candle_size,
+            acs_candles=ctx.df,
+        )
         return self._run(candles, facts, spec)
 
     def evaluate_with_facts(self, candles: pd.DataFrame, facts, symbol: str) -> Optional[Signal]:
@@ -156,12 +168,14 @@ def build_strategy(
     timeframe: str = DEFAULT_TIMEFRAME,
     variant: Optional[str] = None,
     symbol: str = "EURUSD",
+    acs_lookback_days: int = 0,
 ) -> EvaluateStrategy:
     return EvaluateStrategy(
         strategy_id,
         timeframe=timeframe,
         variant=variant,
         symbols=[symbol.upper()],
+        acs_lookback_days=acs_lookback_days,
     )
 
 

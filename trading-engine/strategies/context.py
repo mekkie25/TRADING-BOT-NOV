@@ -59,6 +59,9 @@ def build_market_facts(
     symbol_spec: InstrumentSpec,
     session_config: Optional[StrategySessionConfig] = None,
     profile_provider: Optional[VolumeProfileProvider] = None,
+    acs_lookback_days: int = 0,
+    average_candle_size_override: Optional[float] = None,
+    acs_candles: Optional[pd.DataFrame] = None,
 ) -> MarketFacts:
     if current_time.tzinfo is None or current_time.utcoffset() != timedelta(0):
         raise ValueError("current_time must be timezone-aware UTC.")
@@ -79,7 +82,40 @@ def build_market_facts(
     if completed.empty:
         raise ValueError("No completed candles are available at current_time.")
 
-    size = average_candle_size(completed, min(20, len(completed)))
+    if isinstance(acs_lookback_days, bool) or not isinstance(acs_lookback_days, int) or acs_lookback_days < 0:
+        raise ValueError("acs_lookback_days must be a non-negative integer.")
+    if average_candle_size_override is not None:
+        if (
+            isinstance(average_candle_size_override, bool)
+            or not math.isfinite(float(average_candle_size_override))
+            or float(average_candle_size_override) < 0
+        ):
+            raise ValueError("average_candle_size_override must be finite and non-negative.")
+        size = float(average_candle_size_override)
+    elif acs_lookback_days == 0:
+        acs_source = completed
+    else:
+        acs_source = acs_candles if acs_candles is not None else candles
+        if not isinstance(acs_source, pd.DataFrame) or acs_source.empty:
+            acs_source = candles.iloc[0:0]
+        else:
+            missing_acs_columns = required.difference(acs_source.columns)
+            if missing_acs_columns:
+                raise ValueError(
+                    f"ACS candles are missing columns: {', '.join(sorted(missing_acs_columns))}."
+                )
+            acs_times = pd.to_datetime(acs_source["time"], utc=True, errors="coerce")
+            if acs_times.isna().any() or not acs_times.is_monotonic_increasing or acs_times.duplicated().any():
+                raise ValueError("ACS candle times must be valid, unique, and chronological.")
+            acs_source = acs_source.loc[
+                (acs_times + duration <= pd.Timestamp(current_time)).to_numpy()
+            ]
+            dates = pd.to_datetime(acs_source["time"], utc=True).dt.date
+            active_days = dates.drop_duplicates().tail(acs_lookback_days)
+            acs_source = acs_source.loc[dates.isin(active_days).to_numpy()]
+    if average_candle_size_override is None:
+        lookback = 20 if acs_lookback_days == 0 else len(acs_source)
+        size = average_candle_size(acs_source, lookback) if not acs_source.empty else None
     asia = analyze_asia_levels(completed, normalized_timeframe, current_time)
     previous_day = _previous_day_facts(completed, current_time, normalized_timeframe)
     daily_flip = analyze_daily_flip(completed, current_time)

@@ -98,6 +98,8 @@ export const BacktestResultsView = memo(function BacktestResultsView({
 
   const currency = result.config.currency;
   const ov = result.overview;
+  const factorRecommendation = result.acsFactorRecommendation;
+  const afterExitAnalysis = result.afterExitAnalysis ?? [];
   const selectedTradeIndex = result.trades.findIndex((trade) => trade.id === selectedTradeId);
   const selectedTrade: JournalTrade | null =
     selectedTradeIndex >= 0 ? result.trades[selectedTradeIndex] : null;
@@ -534,10 +536,12 @@ export const BacktestResultsView = memo(function BacktestResultsView({
               </table>
             </div>
           </div>
+          <AcsFactorPanel analysis={factorRecommendation} />
         </div>
       )}
 
       {activeTab === 'maemfe' && (
+        <div className="space-y-6">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800/90 dark:bg-[#0B0F17] p-5">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -644,6 +648,76 @@ export const BacktestResultsView = memo(function BacktestResultsView({
               </ResponsiveContainer>
             </div>
           </div>
+        </div>
+        <div className="rounded-xl border border-amber-200 bg-slate-50 p-5 dark:border-slate-800/90 dark:bg-[#0B0F17]">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            Hindsight analysis · after exit
+          </h3>
+          <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
+            Display-only review of the next candles after each exit. It never changes a signal, trade size,
+            stop, target, or result. Favorable movement is measured in the trade’s ACS units.
+          </p>
+          {afterExitAnalysis.length > 0 ? (
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full text-left text-[10px]">
+                <thead>
+                  <tr className="text-slate-600 dark:text-slate-300">
+                    <th className="p-2">
+                      Trade
+                      <span className="block font-normal text-slate-400">saved trade ID</span>
+                    </th>
+                    <th className="p-2">
+                      Exit
+                      <span className="block font-normal text-slate-400">reason recorded by simulator</span>
+                    </th>
+                    <th className="p-2 text-right">
+                      Candles
+                      <span className="block font-normal text-slate-400">checked / requested</span>
+                    </th>
+                    <th className="p-2 text-right">
+                      Original target later hit?
+                      <span className="block font-normal text-slate-400">only applies after a stop</span>
+                    </th>
+                    <th className="p-2 text-right">
+                      Favorable move
+                      <span className="block font-normal text-slate-400">ACS units after exit</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {afterExitAnalysis.map((point) => (
+                    <tr
+                      key={point.tradeId}
+                      className="border-t border-slate-200 dark:border-slate-800"
+                    >
+                      <td className="p-2 font-mono text-slate-700 dark:text-slate-200">{point.tradeId}</td>
+                      <td className="p-2 text-slate-600 dark:text-slate-300">{point.exitReason}</td>
+                      <td className="p-2 text-right font-mono">
+                        {point.candlesObserved} / {point.candlesRequested}
+                      </td>
+                      <td className="p-2 text-right">
+                        {point.originalTargetReachedAfterStop === null
+                          ? '—'
+                          : point.originalTargetReachedAfterStop
+                          ? 'Yes'
+                          : 'No'}
+                      </td>
+                      <td className="p-2 text-right font-mono">
+                        {point.favorableMoveAcs === null
+                          ? 'Unavailable'
+                          : `${point.favorableMoveAcs.toFixed(2)} ACS`}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+              No after-exit candles are available for this result.
+            </p>
+          )}
+        </div>
         </div>
       )}
 
@@ -1069,6 +1143,108 @@ export const BacktestResultsView = memo(function BacktestResultsView({
     </div>
   );
 });
+
+function AcsFactorPanel({
+  analysis,
+}: {
+  analysis: BacktestResult['acsFactorRecommendation'];
+}) {
+  if (!analysis) {
+    return (
+      <div className="rounded-xl border border-blue-200 bg-white p-5 dark:border-slate-800/90 dark:bg-[#0B0F17]">
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          ACS stop/target factor recommendation
+        </h3>
+        <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
+          No ACS-factor analysis is saved for this older result.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-xl border border-blue-200 bg-white p-5 dark:border-slate-800/90 dark:bg-[#0B0F17]">
+      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+        ACS stop/target factor recommendation
+      </h3>
+      <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
+        ACS means average candle range (high minus low). Each factor is a multiple of that range,
+        not pips. The first 70% of trades chooses settings; the final 30% is a separate check.
+      </p>
+      <p className="mt-3 text-xs font-semibold text-slate-800 dark:text-slate-100">
+        {analysis.recommendationSentence}
+      </p>
+      <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
+        {analysis.confidenceNote}
+      </p>
+      {analysis.recommendation && (
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="rounded-lg bg-slate-100 p-3 dark:bg-[#111824]">
+            <p className="text-[10px] text-slate-500 dark:text-slate-400">
+              Suggested stop factor · distance from entry in ACS units
+            </p>
+            <p className="font-mono text-sm font-semibold text-slate-900 dark:text-slate-100">
+              {analysis.recommendation.stopFactor.toFixed(2)} ACS
+            </p>
+          </div>
+          <div className="rounded-lg bg-slate-100 p-3 dark:bg-[#111824]">
+            <p className="text-[10px] text-slate-500 dark:text-slate-400">
+              Suggested target factor · distance from entry in ACS units
+            </p>
+            <p className="font-mono text-sm font-semibold text-slate-900 dark:text-slate-100">
+              {analysis.recommendation.targetFactor.toFixed(2)} ACS
+            </p>
+          </div>
+        </div>
+      )}
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full border-collapse text-[10px]">
+          <thead>
+            <tr className="text-left text-slate-600 dark:text-slate-300">
+              <th className="p-2">Stop / target<span className="block font-normal text-slate-400">ACS factors</span></th>
+              <th className="p-2 text-right">Choose expectancy<span className="block font-normal text-slate-400">first 70%, average R</span></th>
+              <th className="p-2 text-right">Choose return<span className="block font-normal text-slate-400">first 70%, summed risk %</span></th>
+              <th className="p-2 text-right">Choose trades<span className="block font-normal text-slate-400">usable results</span></th>
+              <th className="p-2 text-right">Check expectancy<span className="block font-normal text-slate-400">last 30%, average R</span></th>
+              <th className="p-2 text-right">Check return<span className="block font-normal text-slate-400">last 30%, summed risk %</span></th>
+              <th className="p-2 text-right">Check trades<span className="block font-normal text-slate-400">usable results</span></th>
+              <th className="p-2 text-right">Stable neighbours<span className="block font-normal text-slate-400">nearby pairs positive in both</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {analysis.cells.map((cell) => {
+              const selected =
+                analysis.recommendation?.stopFactor === cell.stopFactor &&
+                analysis.recommendation?.targetFactor === cell.targetFactor;
+              return (
+                <tr
+                  key={`${cell.stopFactor}-${cell.targetFactor}`}
+                  className={`border-t border-slate-200 dark:border-slate-800 ${
+                    selected ? 'bg-blue-100/70 dark:bg-blue-900/20' : ''
+                  }`}
+                >
+                  <td className="p-2 font-mono">{cell.stopFactor.toFixed(2)} / {cell.targetFactor.toFixed(2)}</td>
+                  <td className="p-2 text-right font-mono">{cell.choose ? `${cell.choose.expectancyR.toFixed(2)}R` : '—'}</td>
+                  <td className="p-2 text-right font-mono">{cell.choose ? `${cell.choose.netReturnPercent.toFixed(2)}%` : '—'}</td>
+                  <td className="p-2 text-right font-mono">{cell.choose?.trades ?? '—'}</td>
+                  <td className="p-2 text-right font-mono">{cell.check ? `${cell.check.expectancyR.toFixed(2)}R` : '—'}</td>
+                  <td className="p-2 text-right font-mono">{cell.check ? `${cell.check.netReturnPercent.toFixed(2)}%` : '—'}</td>
+                  <td className="p-2 text-right font-mono">{cell.check?.trades ?? '—'}</td>
+                  <td className="p-2 text-right font-mono">{cell.stableNeighbourCount}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-[10px] text-slate-500 dark:text-slate-400">
+        A factor pair needs positive results in both periods, at least{' '}
+        {analysis.minimumCheckTrades ?? 30} check trades, and two nearby pairs that also pass.
+        These are replay estimates, not proven results.
+      </p>
+    </div>
+  );
+}
 
 function MarketConditionsTab({
   items,

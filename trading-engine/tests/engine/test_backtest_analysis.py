@@ -7,14 +7,21 @@ import numpy as np
 import pandas as pd
 
 from analytics.backtest_analysis import (
+    _after_exit_metrics,
+    _epoch_seconds,
+    _recommend_acs_factor,
+    _split_choose_and_check,
     SL_MULTIPLES,
     TP_MULTIPLES,
     analyse_backtest,
     empty_analysis,
     replay_trade_r,
 )
-from engine.models import Direction, Signal
+from broker.instrument_specs import get_instrument_spec
+from engine.models import Direction, Signal, Trade
 from engine.simulator import BacktestConfig, BacktestSimulator
+from knowledge.operational_definitions import average_candle_sizes_by_active_days
+from strategies.context import build_market_facts
 
 SL = 1.0
 TP = 2.0
@@ -136,6 +143,191 @@ class AnalysisAgainstTheRealSimulatorTests(unittest.TestCase):
             self.assertEqual(before["volatilityRegime"], after["volatilityRegime"])
             self.assertEqual(before["marketStructure"], after["marketStructure"])
 
+    def test_explicit_default_analysis_settings_preserve_existing_tabs(self):
+        explicit = analyse_backtest(
+            self.result.trades,
+            self.strategy.signals,
+            self.sim.df,
+            self.sim._atr_values,
+            "H1",
+            self.config,
+            10000.0,
+            2.0,
+            acs_lookback_days=0,
+            after_exit_candles=24,
+        )
+        self.assertEqual(explicit["slTpOptimizer"], self.analysis["slTpOptimizer"])
+        self.assertEqual(explicit["maeMfe"], self.analysis["maeMfe"])
+        for trade in self.result.trades:
+            self.assertEqual(
+                explicit["tradeDetails"][trade.id]["marketConditions"],
+                self.analysis["tradeDetails"][trade.id]["marketConditions"],
+            )
+
+
+class AcsLookbackTests(unittest.TestCase):
+    def test_configured_acs_lookback_does_not_use_later_candles(self):
+        candles = make_candles(10)
+        original_sizes = average_candle_sizes_by_active_days(candles, 1)
+        changed_future = candles.copy()
+        changed_future.loc[4:, "high"] += 0.001
+        changed_future.loc[4:, "low"] -= 0.001
+        changed_sizes = average_candle_sizes_by_active_days(changed_future, 1)
+        self.assertAlmostEqual(original_sizes[3], changed_sizes[3])
+        self.assertNotAlmostEqual(original_sizes[-1], changed_sizes[-1])
+
+    def test_acs_ignores_candles_that_have_not_closed_at_signal_time(self):
+        candles = make_candles(5)
+        signal_time = candles["time"].iloc[2].to_pydatetime()
+        facts = build_market_facts(
+            candles,
+            "H1",
+            signal_time,
+            get_instrument_spec("EURUSD"),
+        )
+        changed_future = candles.copy()
+        changed_future.loc[2:, ["open", "high", "low", "close"]] *= 1.2
+        changed_facts = build_market_facts(
+            changed_future,
+            "H1",
+            signal_time,
+            get_instrument_spec("EURUSD"),
+        )
+        expected = float((candles["high"].iloc[:2] - candles["low"].iloc[:2]).mean())
+        self.assertAlmostEqual(facts.average_candle_size, expected)
+        self.assertAlmostEqual(changed_facts.average_candle_size, expected)
+
+    def test_default_acs_is_the_legacy_last_twenty_candle_average(self):
+        candles = make_candles(30)
+        signal_time = candles["time"].iloc[-1].to_pydatetime() + timedelta(hours=1)
+        facts = build_market_facts(
+            candles,
+            "H1",
+            signal_time,
+            get_instrument_spec("EURUSD"),
+            acs_lookback_days=0,
+        )
+        expected = float((candles["high"].tail(20) - candles["low"].tail(20)).mean())
+        self.assertAlmostEqual(facts.average_candle_size, expected)
+
+    def test_positive_lookback_uses_recent_active_utc_dates(self):
+        candles = make_candles(48)
+        signal_time = candles["time"].iloc[-1].to_pydatetime() + timedelta(hours=1)
+        facts = build_market_facts(
+            candles,
+            "H1",
+            signal_time,
+            get_instrument_spec("EURUSD"),
+            acs_lookback_days=1,
+        )
+        expected = float((candles["high"].tail(24) - candles["low"].tail(24)).mean())
+        self.assertAlmostEqual(facts.average_candle_size, expected)
+
+
+class HindsightAndFactorRecommendationTests(unittest.TestCase):
+    def test_stop_reversal_checks_the_next_candles_for_the_original_target(self):
+        times = pd.date_range("2025-01-01T00:00:00Z", periods=5, freq="h")
+        epoch = _epoch_seconds(pd.Series(times))
+        trade = Trade(
+            id="trade-1",
+            symbol="EURUSD",
+            direction=Direction.BUY,
+            entry_time=times[0].to_pydatetime(),
+            entry_price=1.1,
+            size_lots=0.01,
+            sl_price=1.099,
+            tp_price=1.102,
+            exit_time=times[2].to_pydatetime(),
+            exit_mid_price=1.099,
+            exit_reason="stop_loss",
+        )
+        high = np.array([1.101, 1.110, 1.100, 1.1022, 1.101])
+        low = np.array([1.099, 1.098, 1.098, 1.100, 1.099])
+
+        measured = _after_exit_metrics(
+            trade,
+            epoch,
+            high,
+            low,
+            0.001,
+            requested_candles=2,
+            half_spread=0.00005,
+            length_seconds=3600,
+        )
+
+        self.assertEqual(measured["candlesObserved"], 2)
+        self.assertTrue(measured["originalTargetReachedAfterStop"])
+        self.assertAlmostEqual(measured["favorableMoveAcs"], 3.2)
+
+    def test_gap_exit_skips_the_candle_that_triggered_the_exit(self):
+        times = pd.date_range("2025-01-01T00:00:00Z", periods=5, freq="h")
+        epoch = _epoch_seconds(pd.Series(times))
+        trade = Trade(
+            id="trade-gap",
+            symbol="EURUSD",
+            direction=Direction.BUY,
+            entry_time=times[0].to_pydatetime(),
+            entry_price=1.1,
+            size_lots=0.01,
+            sl_price=1.099,
+            tp_price=1.102,
+            exit_time=times[2].to_pydatetime(),
+            exit_mid_price=1.099,
+            exit_reason="stop_loss_gap",
+        )
+        high = np.array([1.101, 1.110, 1.1022, 1.100, 1.101])
+        low = np.array([1.099, 1.098, 1.098, 1.100, 1.099])
+
+        measured = _after_exit_metrics(
+            trade,
+            epoch,
+            high,
+            low,
+            0.001,
+            requested_candles=2,
+            half_spread=0.00005,
+            length_seconds=3600,
+        )
+
+        self.assertEqual(measured["candlesObserved"], 2)
+        self.assertFalse(measured["originalTargetReachedAfterStop"])
+
+    def test_choose_and_check_period_is_seventy_thirty_by_entry_time(self):
+        rows = [{"entry_ts": stamp} for stamp in reversed(range(10))]
+        choose, check = _split_choose_and_check(rows)
+        self.assertEqual([row["entry_ts"] for row in choose], list(range(7)))
+        self.assertEqual([row["entry_ts"] for row in check], [7, 8, 9])
+
+    def test_no_positive_check_factor_uses_no_survivor_message(self):
+        positive_choose = {
+            "expectancyR": 0.5,
+            "netReturnPercent": 7.0,
+            "winRate": 60.0,
+            "profitFactor": 1.5,
+            "trades": 70,
+        }
+        negative_check = {
+            "expectancyR": -0.1,
+            "netReturnPercent": -1.0,
+            "winRate": 40.0,
+            "profitFactor": 0.8,
+            "trades": 30,
+        }
+        cells = [
+            {
+                "stopFactor": 1.0,
+                "targetFactor": 2.0,
+                "choose": positive_choose,
+                "check": negative_check,
+            }
+        ]
+        result = _recommend_acs_factor(cells, 100, 70, 30)
+        self.assertIsNone(result["recommendation"])
+        self.assertEqual(
+            result["recommendationSentence"],
+            "No factor survived the check period.",
+        )
+
 
 class CurrencyConvertedOptimizationTests(unittest.TestCase):
     def test_sl_tp_replay_converts_quote_pnl_at_entry_and_exit_times(self):
@@ -178,9 +370,22 @@ class CurrencyConvertedOptimizationTests(unittest.TestCase):
 class EdgeCaseTests(unittest.TestCase):
     def test_no_trades_gives_empty_tabs(self):
         candles = make_candles(100)
-        out = analyse_backtest([], {}, candles, np.full(100, 0.001), "H1", BacktestConfig(), 10000.0, 2.0)
+        out = analyse_backtest(
+            [],
+            {},
+            candles,
+            np.full(100, 0.001),
+            "H1",
+            BacktestConfig(),
+            10000.0,
+            2.0,
+            acs_lookback_days=5,
+            after_exit_candles=48,
+        )
         self.assertEqual(out["setupGrades"], empty_analysis()["setupGrades"])
         self.assertEqual(out["robustness"]["overallStabilityLabel"], "N/A")
+        self.assertEqual(out["acsFactorRecommendation"]["acsLookbackDays"], 5)
+        self.assertEqual(out["acsFactorRecommendation"]["afterExitCandles"], 48)
 
 
 if __name__ == "__main__":

@@ -214,6 +214,8 @@ class BacktestRequest(BaseModel):
     name: Optional[str] = None
     variant: Optional[str] = None
     parameters: Dict[str, Any] = Field(default_factory=dict)
+    acsLookbackDays: int = Field(default=0, ge=0, le=365)
+    afterExitCandles: int = Field(default=24, ge=1, le=5000)
     dataPart: str = "all"
     finalCheckPercent: float = Field(default=20.0, ge=5, le=50)
     pairs: List[str] = Field(default_factory=lambda: ["EURUSD"])
@@ -806,6 +808,7 @@ def _simulate_and_store(
             on_progress=report_search,
             should_cancel=lambda: bool(job.get("_cancel")),
             parameters=changed or None,
+            acs_lookback_days=req.acsLookbackDays,
         )
     backtest = sim.run()
 
@@ -823,6 +826,8 @@ def _simulate_and_store(
             config,
             req.startingBalance,
             req.riskPerTradePercent,
+            acs_lookback_days=req.acsLookbackDays,
+            after_exit_candles=req.afterExitCandles,
         )
     except Exception as error:
         analysis = empty_analysis()
@@ -1034,6 +1039,8 @@ def _simulate_and_store(
             "instrumentName": instrument_name,
             "variant": getattr(strategy, "variant", None),
             "parameters": changed,
+            "acsLookbackDays": req.acsLookbackDays,
+            "afterExitCandles": req.afterExitCandles,
             "dataPart": req.dataPart,
             "finalCheckPercent": req.finalCheckPercent,
             "pairs": [symbol],
@@ -1107,6 +1114,8 @@ def _simulate_and_store(
         ],
         "marketConditions": analysis["marketConditions"],
         "slTpOptimizer": analysis["slTpOptimizer"],
+        "acsFactorRecommendation": analysis["acsFactorRecommendation"],
+        "afterExitAnalysis": analysis["afterExitAnalysis"],
         "maeMfe": analysis["maeMfe"],
         "setupGrades": analysis["setupGrades"],
         "robustness": analysis["robustness"],

@@ -29,14 +29,18 @@ import pandas as pd
 from broker.costs import calculate_round_trip_commission
 from data.timeframes import TIMEFRAME_LENGTHS
 from engine.models import Direction
+from knowledge.operational_definitions import average_candle_sizes_by_active_days
 
 # Stop and target sizes tried by the grid, in multiples of ATR(14) (the simulator's own ATR).
 SL_MULTIPLES = [0.5, 1.0, 1.5, 2.0, 3.0]
 TP_MULTIPLES = [1.0, 1.5, 2.0, 3.0, 4.0, 5.0]
-
+ACS_STOP_FACTORS = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
+ACS_TARGET_FACTORS = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0]
 LOW_SAMPLE = 20            # fewer trades than this gets a warning (the screen says 20)
 MIN_TRADES_FOR_LABEL = 30  # fewer trades than this and the stability label is N/A
 MIN_TRADES_FOR_OPTIMAL = 10
+MIN_CHECK_TRADES_FOR_RECOMMENDATION = 30
+MIN_STABLE_NEIGHBOURS = 2
 MAX_FORWARD_BARS = 2000    # a replayed trade not finished within this many candles closes there
 VOLATILITY_WINDOW = 500    # candles used to rank today's volatility
 STRUCTURE_WINDOW = 50      # candles used to judge trending vs ranging
@@ -64,6 +68,20 @@ def empty_analysis() -> Dict[str, Any]:
             "byMonth": [],
         },
         "slTpOptimizer": {"slMultiples": [], "tpMultiples": [], "cells": [], "optimalByVolatility": []},
+        "acsFactorRecommendation": {
+            "stopFactors": ACS_STOP_FACTORS,
+            "targetFactors": ACS_TARGET_FACTORS,
+            "cells": [],
+            "totalTrades": 0,
+            "chooseTrades": 0,
+            "checkTrades": 0,
+            "acsLookbackDays": 0,
+            "afterExitCandles": 24,
+            "recommendation": None,
+            "confidenceNote": "Low confidence: too few trades to trust this result (0 trades).",
+            "recommendationSentence": "No factor survived the check period.",
+        },
+        "afterExitAnalysis": [],
         "maeMfe": [],
         "setupGrades": [],
         "robustness": {
@@ -318,6 +336,162 @@ def replay_trade_r(
     return (gross - costs) / risk if risk > 0 else 0.0
 
 
+def _split_choose_and_check(rows: Sequence[Dict[str, Any]]):
+    """Split trades in entry-time order, keeping the final 30% out of choosing."""
+    ordered = sorted(rows, key=lambda row: row["entry_ts"])
+    choose_count = int(len(ordered) * 0.70)
+    return ordered[:choose_count], ordered[choose_count:]
+
+
+def _factor_summary(values: np.ndarray, risk_percent: float) -> Optional[Dict[str, Any]]:
+    values = values[np.isfinite(values)]
+    if len(values) == 0:
+        return None
+    gains = float(values[values > 0].sum())
+    losses = float(-values[values < 0].sum())
+    return {
+        "expectancyR": round(float(values.mean()), 2),
+        "netReturnPercent": round(float(values.sum()) * risk_percent, 2),
+        "winRate": round(float(np.mean(values > 0)) * 100, 1),
+        "profitFactor": round(_profit_factor(gains, losses), 2),
+        "trades": int(len(values)),
+    }
+
+
+def _recommend_acs_factor(cells, total_trades, choose_trades, check_trades):
+    """Prefer a positive 3-by-3 neighbourhood, then higher choose-period expectancy."""
+    confidence = (
+        f"Low confidence: too few trades to trust this result ({total_trades} trades)."
+        if total_trades < 100
+        else (
+            f"Moderate confidence: {total_trades} trades; results remain unverified."
+            if total_trades < 300
+            else f"More data is available ({total_trades} trades), but results remain unverified."
+        )
+    )
+    eligible = []
+    for cell in cells:
+        choose = cell["choose"]
+        check = cell["check"]
+        if (
+            choose is not None
+            and check is not None
+            and choose["trades"] >= MIN_TRADES_FOR_OPTIMAL
+            and check["trades"] >= MIN_CHECK_TRADES_FOR_RECOMMENDATION
+            and choose["expectancyR"] > 0
+            and check["expectancyR"] > 0
+        ):
+            eligible.append(cell)
+
+    for cell in cells:
+        neighbours = [
+            other
+            for other in eligible
+            if other is not cell
+            and abs(other["stopFactor"] - cell["stopFactor"]) <= 0.5
+            and abs(other["targetFactor"] - cell["targetFactor"]) <= 0.5
+        ]
+        cell["stableNeighbourCount"] = len(neighbours)
+
+    stable = [
+        cell
+        for cell in eligible
+        if cell["stableNeighbourCount"] >= MIN_STABLE_NEIGHBOURS
+    ]
+    recommendation = None
+    sentence = "No factor survived the check period."
+    if stable and choose_trades >= MIN_TRADES_FOR_OPTIMAL and check_trades >= MIN_CHECK_TRADES_FOR_RECOMMENDATION:
+        best = max(
+            stable,
+            key=lambda cell: (
+                cell["stableNeighbourCount"],
+                cell["choose"]["expectancyR"],
+                cell["check"]["expectancyR"],
+            ),
+        )
+        recommendation = {
+            "stopFactor": best["stopFactor"],
+            "targetFactor": best["targetFactor"],
+            "choose": best["choose"],
+            "check": best["check"],
+            "stableNeighbourCount": best["stableNeighbourCount"],
+        }
+        sentence = (
+            f"The suggested stop is {best['stopFactor']:.2f} ACS and the target is "
+            f"{best['targetFactor']:.2f} ACS; this nearby group was positive in both "
+            "the first 70% and the later 30% of trades."
+        )
+
+    return {
+        "stopFactors": ACS_STOP_FACTORS,
+        "targetFactors": ACS_TARGET_FACTORS,
+        "cells": cells,
+        "totalTrades": total_trades,
+        "chooseTrades": choose_trades,
+        "checkTrades": check_trades,
+        "acsLookbackDays": 0,
+        "afterExitCandles": 24,
+        "recommendation": recommendation,
+        "confidenceNote": confidence,
+        "recommendationSentence": sentence,
+        "minimumCheckTrades": MIN_CHECK_TRADES_FOR_RECOMMENDATION,
+    }
+
+
+def _after_exit_metrics(
+    trade,
+    epoch,
+    high,
+    low,
+    acs,
+    requested_candles,
+    half_spread,
+    length_seconds,
+):
+    """Describe price action strictly after an exit; this never participates in execution."""
+    stop_exit = trade.exit_reason.startswith("stop_loss")
+
+    exit_time = int(trade.exit_time.timestamp())
+    if trade.exit_reason in ("stop_loss_gap", "take_profit_gap"):
+        exit_time += length_seconds
+    first = int(np.searchsorted(epoch, exit_time, side="left"))
+    last = min(len(epoch), first + requested_candles)
+    observed = last - first
+    reached_target = None
+    favorable_acs = None
+    acs_value = float(acs) if acs is not None else float("nan")
+
+    if observed > 0:
+        if stop_exit:
+            reached_target = False
+            if trade.direction == Direction.BUY:
+                reached_target = bool(
+                    np.any(high[first:last] - half_spread >= trade.tp_price)
+                )
+            else:
+                reached_target = bool(
+                    np.any(low[first:last] + half_spread <= trade.tp_price)
+                )
+        if math.isfinite(acs_value) and acs_value > 0 and trade.exit_mid_price is not None:
+            if trade.direction == Direction.BUY:
+                favorable_distance = float(np.max(high[first:last])) - trade.exit_mid_price
+            else:
+                favorable_distance = trade.exit_mid_price - float(np.min(low[first:last]))
+            favorable_acs = round(max(favorable_distance, 0.0) / acs_value, 2)
+
+    return {
+        "tradeId": trade.id,
+        "exitReason": trade.exit_reason,
+        "candlesRequested": requested_candles,
+        "candlesObserved": observed,
+        "originalTargetReachedAfterStop": reached_target,
+        "favorableMoveAcs": favorable_acs,
+        "averageCandleSize": (
+            round(acs_value, 8) if math.isfinite(acs_value) and acs_value > 0 else None
+        ),
+    }
+
+
 # ----------------------------------------------------------------------------
 # robustness
 # ----------------------------------------------------------------------------
@@ -427,9 +601,17 @@ def analyse_backtest(
     config,
     starting_balance: float,
     risk_percent: float,
+    acs_lookback_days: int = 0,
+    after_exit_candles: int = 24,
 ) -> Dict[str, Any]:
     """Work out every analysis tab for one finished backtest."""
     result = empty_analysis()
+    if isinstance(acs_lookback_days, bool) or not isinstance(acs_lookback_days, int) or acs_lookback_days < 0:
+        raise ValueError("acs_lookback_days must be a non-negative integer.")
+    if isinstance(after_exit_candles, bool) or not isinstance(after_exit_candles, int) or after_exit_candles <= 0:
+        raise ValueError("after_exit_candles must be a positive integer.")
+    result["acsFactorRecommendation"]["acsLookbackDays"] = acs_lookback_days
+    result["acsFactorRecommendation"]["afterExitCandles"] = after_exit_candles
     if not trades or candles is None or len(candles) == 0:
         return result
 
@@ -450,7 +632,11 @@ def analyse_backtest(
         else None
     )
     candle_range = high - low
-    acs = pd.Series(candle_range).rolling(20, min_periods=20).mean().to_numpy()
+    acs = (
+        pd.Series(candle_range).rolling(20, min_periods=1).mean().to_numpy()
+        if acs_lookback_days == 0
+        else average_candle_sizes_by_active_days(candles, acs_lookback_days)
+    )
     atr = np.asarray(atr_values, dtype=float)
 
     rows: List[Dict[str, Any]] = []
@@ -478,23 +664,43 @@ def analyse_backtest(
                 "month": entered.strftime("%Y-%m"),
                 "grade": _grade(int(getattr(signal, "confluence_count", 0))) if signal is not None else "Bad",
                 "has_signal": signal is not None,
+                "acs": getattr(signal, "average_candle_size", None)
+                if signal is not None
+                else None,
             }
         )
+    rows.sort(key=lambda row: row["entry_ts"])
     if not rows:
         return result
 
     # --- MAE / MFE and per-trade details ---
     mae_mfe_points = []
+    after_exit_points = []
     for row in rows:
         trade = row["trade"]
         exit_index = _exit_index(trade, epoch, length_seconds)
         excursion = _excursions(trade, row["entry_index"], exit_index, high, low)
         row["mae_r"] = excursion["maeR"] if excursion else 0.0
         row["mfe_r"] = excursion["mfeR"] if excursion else 0.0
+        if row["acs"] is None or not math.isfinite(float(row["acs"])) or float(row["acs"]) <= 0:
+            row["acs"] = acs[row["signal_index"]]
+        after_exit = _after_exit_metrics(
+            trade,
+            epoch,
+            high,
+            low,
+            row["acs"],
+            after_exit_candles,
+            config.spread_pips * config.pip_size / 2,
+            length_seconds,
+        )
+        if after_exit is not None:
+            after_exit_points.append(after_exit)
         atr_here = atr[row["signal_index"]] if row["signal_index"] < len(atr) else float("nan")
         result["tradeDetails"][trade.id] = {
             "maeR": row["mae_r"],
             "mfeR": row["mfe_r"],
+            "hindsightAnalysis": after_exit,
             "setupGrade": row["grade"] if row["has_signal"] else "N/A",
             "marketConditions": {
                 "volatilityRegime": row["volatility"],
@@ -517,6 +723,7 @@ def analyse_backtest(
                 }
             )
     result["maeMfe"] = mae_mfe_points
+    result["afterExitAnalysis"] = after_exit_points
 
     # --- market conditions ---
     result["marketConditions"] = {
@@ -633,6 +840,63 @@ def analyse_backtest(
         "optimalByVolatility": optimal,
     }
 
+    # --- ACS factor recommendation: choose on 70%, then check on the later 30% ---
+    choose_rows, check_rows = _split_choose_and_check(rows)
+    factor_count = len(ACS_STOP_FACTORS) * len(ACS_TARGET_FACTORS)
+    factor_results = np.full((len(rows), factor_count), np.nan)
+    for number, row in enumerate(rows):
+        acs_here = row["acs"]
+        if acs_here is None or not math.isfinite(float(acs_here)) or float(acs_here) <= 0:
+            continue
+        trade = row["trade"]
+        start = row["entry_index"]
+        stop = min(len(epoch), start + MAX_FORWARD_BARS)
+        cell = 0
+        for stop_factor in ACS_STOP_FACTORS:
+            for target_factor in ACS_TARGET_FACTORS:
+                factor_results[number, cell] = replay_trade_r(
+                    trade.direction,
+                    trade.entry_mid_price,
+                    float(acs_here),
+                    stop_factor,
+                    target_factor,
+                    open_[start:stop],
+                    high[start:stop],
+                    low[start:stop],
+                    close[start:stop],
+                    config,
+                    bar_times[start:stop] if bar_times is not None else None,
+                    bar_duration,
+                )
+                cell += 1
+
+    factor_cells = []
+    choose_end = len(choose_rows)
+    index = 0
+    for stop_factor in ACS_STOP_FACTORS:
+        for target_factor in ACS_TARGET_FACTORS:
+            factor_cells.append(
+                {
+                    "stopFactor": stop_factor,
+                    "targetFactor": target_factor,
+                    "choose": _factor_summary(
+                        factor_results[:choose_end, index], risk_percent
+                    ),
+                    "check": _factor_summary(
+                        factor_results[choose_end:, index], risk_percent
+                    ),
+                }
+            )
+            index += 1
+    result["acsFactorRecommendation"] = _recommend_acs_factor(
+        factor_cells,
+        len(rows),
+        len(choose_rows),
+        len(check_rows),
+    )
+    result["acsFactorRecommendation"]["acsLookbackDays"] = acs_lookback_days
+    result["acsFactorRecommendation"]["afterExitCandles"] = after_exit_candles
+
     # --- robustness ---
     folds = _walk_forward(rows, int(epoch[0]), int(epoch[-1]) + length_seconds, starting_balance)
     r_values = np.array([row["trade"].r_multiple for row in rows], dtype=float)
@@ -664,6 +928,15 @@ def analyse_backtest(
         "Setup grade comes from the number of confluence groups: 4 = A++, 3 = A+, 2 = A, 1 = B, 0 = Bad.",
         "Times of day, weekdays, weeks and months use the trade's entry time in UTC.",
         "MAE and MFE use middle prices and are shown in multiples of the stop distance.",
+        (
+            f"Hindsight analysis looks at up to the next {after_exit_candles} candles after an exit. "
+            "It is display-only and does not change trades, sizing, or signals."
+        ),
+        (
+            "The ACS-factor recommendation tests high-to-low average candle size factors. It chooses "
+            "from the first 70% of trades by entry time and checks the last 30%; at least "
+            f"{MIN_CHECK_TRADES_FOR_RECOMMENDATION} check trades and a positive neighbouring area are required."
+        ),
         "Stop/target grid: each trade is replayed alone with the other stop and target sizes (multiples of "
         "ATR(14)); trades that would have overlapped are still counted, so this is a guide, not a result. "
         f"A replayed trade not finished within {MAX_FORWARD_BARS} candles closes there. Returns are simple "

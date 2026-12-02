@@ -19,10 +19,12 @@ import pandas as pd
 
 from data.timeframes import TIMEFRAME_LENGTHS
 from engine import facts_cache
+from knowledge.operational_definitions import average_candle_sizes_by_active_days
 from strategies.base import BarContext
 from strategies.registry import build_strategy
 
 PARAMETERS_FLAG = "--parameters="
+ACS_LOOKBACK_FLAG = "--acs-lookback-days="
 
 
 def main(arguments):
@@ -32,13 +34,29 @@ def main(arguments):
         (item[len(PARAMETERS_FLAG):] for item in extra if item.startswith(PARAMETERS_FLAG)),
         None,
     )
-    saved = [item for item in extra if not item.startswith(PARAMETERS_FLAG)]
+    acs_lookback_days = int(
+        next(
+            (
+                item[len(ACS_LOOKBACK_FLAG):]
+                for item in extra
+                if item.startswith(ACS_LOOKBACK_FLAG)
+            ),
+            "0",
+        )
+    )
+    saved = [
+        item
+        for item in extra
+        if not item.startswith(PARAMETERS_FLAG)
+        and not item.startswith(ACS_LOOKBACK_FLAG)
+    ]
     candles = pd.read_parquet(candles_path)
     strategy = build_strategy(
         strategy_id,
         timeframe,
         None if variant == "-" else variant,
         symbol,
+        acs_lookback_days=acs_lookback_days,
     )
     if parameters_path:
         with open(parameters_path, "r", encoding="utf-8") as handle:
@@ -62,11 +80,20 @@ def main(arguments):
                 found[index] = signal
     else:
         length = TIMEFRAME_LENGTHS[timeframe.upper()]
+        if acs_lookback_days > 0:
+            average_candle_sizes = average_candle_sizes_by_active_days(
+                candles,
+                acs_lookback_days,
+            )
         for index in range(int(start), int(end)):
+            average_candle_size = None
+            if acs_lookback_days > 0:
+                average_candle_size = float(average_candle_sizes[index])
             context = BarContext(
                 df=candles.iloc[: index + 1],
                 current_time=candles["time"].iloc[index].to_pydatetime() + length,
                 symbol=symbol,
+                average_candle_size=average_candle_size,
             )
             signal = strategy.on_bar(context)
             if signal is not None:
