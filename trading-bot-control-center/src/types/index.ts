@@ -763,6 +763,40 @@ export interface PooledBacktestResult {
   instrumentDataDates: Record<string, string | null>;
 }
 
+export interface BacktestSymbolCheckItem {
+  instrument: ForexPair;
+  brokerSymbolName: string | null;
+  matchedAlias: string | null;
+  daxAliasCandidates: string[];
+  symbolId: number | null;
+  lotSize: number | null;
+  minVolume: number | null;
+  stepVolume: number | null;
+  maxVolume: number | null;
+  volumeUnitsFromCents: {
+    lotSize: number | null;
+    minVolume: number | null;
+    stepVolume: number | null;
+    maxVolume: number | null;
+  };
+  pipPosition: number | null;
+  quoteCurrency: string | null;
+  quoteCurrencyNote: string;
+  baseAssetId: number | null;
+  quoteAssetId: number | null;
+  missingFields: string[];
+  connectionState: ConnectionState;
+  connectionMessage: string;
+  observedAt: string | null;
+}
+
+export interface BacktestSymbolCheckResult {
+  readOnly: true;
+  checkedAt: string;
+  note: string;
+  instruments: BacktestSymbolCheckItem[];
+}
+
 export interface SavedBacktestSummary {
   id: string;
   name: string;

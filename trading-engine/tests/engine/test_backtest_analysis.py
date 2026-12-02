@@ -9,6 +9,7 @@ import pandas as pd
 from analytics.backtest_analysis import (
     _after_exit_metrics,
     _epoch_seconds,
+    _excursions,
     _recommend_acs_factor,
     _split_choose_and_check,
     SL_MULTIPLES,
@@ -225,6 +226,29 @@ class AcsLookbackTests(unittest.TestCase):
 
 
 class HindsightAndFactorRecommendationTests(unittest.TestCase):
+    def test_stop_mae_ignores_the_rest_of_the_exit_candle(self):
+        trade = Trade(
+            id="trade-stop",
+            symbol="EURUSD",
+            direction=Direction.BUY,
+            entry_time=pd.Timestamp("2025-01-01T00:00:00Z").to_pydatetime(),
+            entry_price=100.0,
+            size_lots=1.0,
+            sl_price=99.0,
+            tp_price=102.0,
+            exit_time=pd.Timestamp("2025-01-01T02:00:00Z").to_pydatetime(),
+            exit_mid_price=99.0,
+            exit_reason="stop_loss",
+            entry_mid_price=100.0,
+        )
+        high = np.array([100.4, 101.0])
+        low = np.array([99.5, 98.14])
+
+        measured = _excursions(trade, 0, 1, high, low)
+
+        self.assertEqual(measured["maeR"], 1.0)
+        self.assertEqual(measured["mfeR"], 0.4)
+
     def test_stop_reversal_checks_the_next_candles_for_the_original_target(self):
         times = pd.date_range("2025-01-01T00:00:00Z", periods=5, freq="h")
         epoch = _epoch_seconds(pd.Series(times))

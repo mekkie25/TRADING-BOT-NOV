@@ -14,6 +14,7 @@ from twisted.internet.defer import maybeDeferred
 from data.live_feed import (
     ACCOUNT_FACTS_REFRESH_SECONDS,
     AccountFacts,
+    BrokerSymbolDiagnostic,
     BrokerSymbolInfo,
     Candle,
     LiveCTraderFeed,
@@ -40,6 +41,7 @@ class LiveFeedManager:
         )
         self._lock = Lock()
         self._reactor_ready = Event()
+        self._symbol_info_ready = Event()
         self._connection_state = "Disconnected"
         self._message = "The cTrader feed has not started."
         self._last_quote: Optional[LiveQuote] = None
@@ -54,6 +56,7 @@ class LiveFeedManager:
         self._market_snapshot_update_complete = Event()
         self._account_facts: Optional[AccountFacts] = None
         self._symbol_info: Optional[BrokerSymbolInfo] = None
+        self._symbol_diagnostic: Optional[BrokerSymbolDiagnostic] = None
         self._feed: Optional[LiveCTraderFeed] = None
         self._thread: Optional[Thread] = None
         self._start_attempted = False
@@ -106,6 +109,7 @@ class LiveFeedManager:
                 on_status=self._record_feed_status,
                 track_account=self._track_account,
                 parent=parent,
+                on_symbol_diagnostic=self._record_symbol_diagnostic,
             )
         except ValueError as error:
             self._set_status("Error", str(error))
@@ -261,6 +265,14 @@ class LiveFeedManager:
         with self._lock:
             return self._symbol_info
 
+    def wait_for_symbol_info(self, timeout_seconds: float) -> Optional[BrokerSymbolInfo]:
+        self._symbol_info_ready.wait(timeout_seconds)
+        return self.get_symbol_info()
+
+    def get_symbol_diagnostic(self) -> Optional[BrokerSymbolDiagnostic]:
+        with self._lock:
+            return self._symbol_diagnostic
+
     def _run_feed(self, feed: LiveCTraderFeed) -> None:
         reactor.callWhenRunning(self._reactor_ready.set)
         try:
@@ -286,6 +298,7 @@ class LiveFeedManager:
             with self._lock:
                 self._account_facts = None
                 self._symbol_info = None
+                self._symbol_info_ready.clear()
         self._set_status(connection_state, message)
 
     def _record_quote(self, quote: LiveQuote) -> None:
@@ -369,6 +382,17 @@ class LiveFeedManager:
     ) -> None:
         with self._lock:
             self._symbol_info = symbol_info
+            if symbol_info is None:
+                self._symbol_info_ready.clear()
+            else:
+                self._symbol_info_ready.set()
+
+    def _record_symbol_diagnostic(
+        self,
+        diagnostic: Optional[BrokerSymbolDiagnostic],
+    ) -> None:
+        with self._lock:
+            self._symbol_diagnostic = diagnostic
 
     def _set_status(self, state: str, message: str) -> None:
         if state == "Error":

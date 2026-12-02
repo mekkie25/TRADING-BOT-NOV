@@ -35,6 +35,7 @@ import type {
   BacktestJobStatus,
   BacktestResult,
   PooledBacktestResult,
+  BacktestSymbolCheckResult,
   BrokerAccountType,
   CurrencyCode,
   ForexPair,
@@ -171,6 +172,9 @@ export function BacktesterPage() {
 
   const [job, setJob] = useState<BacktestJobStatus | null>(null);
   const [useStoredData, setUseStoredData] = useState(true);
+  const [symbolCheck, setSymbolCheck] = useState<BacktestSymbolCheckResult | null>(null);
+  const [symbolCheckLoading, setSymbolCheckLoading] = useState(false);
+  const [symbolCheckError, setSymbolCheckError] = useState<string | null>(null);
   const pollTimerRef = useRef<number | null>(null);
 
   const [runTiming, setRunTiming] = useState<{
@@ -493,6 +497,20 @@ export function BacktesterPage() {
 
   const handleRunBacktest = () => handleStartBacktest(false);
   const handleRunAllBacktests = () => handleStartBacktest(true);
+
+  const handleCheckBrokerSymbols = async () => {
+    setSymbolCheckLoading(true);
+    setSymbolCheckError(null);
+    try {
+      setSymbolCheck(await api.getBacktestSymbolCheck());
+    } catch (err) {
+      setSymbolCheckError(
+        err instanceof Error ? err.message : 'Could not check broker symbols.'
+      );
+    } finally {
+      setSymbolCheckLoading(false);
+    }
+  };
 
   const handleCancelBacktest = async () => {
     if (!job) return;
@@ -1107,6 +1125,15 @@ export function BacktesterPage() {
                 <Play className="h-3.5 w-3.5" />
                 Run all instruments
               </button>
+              <button
+                type="button"
+                onClick={handleCheckBrokerSymbols}
+                disabled={symbolCheckLoading}
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                {symbolCheckLoading ? 'Checking...' : 'Check broker symbols'}
+              </button>
               <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
                 <input
                   type="checkbox"
@@ -1166,6 +1193,109 @@ export function BacktesterPage() {
               </div>
             )}
           </div>
+
+          {(symbolCheckError || symbolCheck) && (
+            <section className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+              <h3 className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                cTrader symbol check (read-only)
+              </h3>
+              <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                Shows live broker values only. Volume fields are in hundredths and are divided by 100 for display. Backtests compare quote asset IDs with live EURUSD IDs and skip mismatches; this check never places orders.
+              </p>
+              {symbolCheckError && (
+                <p role="alert" className="mt-2 text-xs text-red-600 dark:text-red-400">
+                  {symbolCheckError}
+                </p>
+              )}
+              {symbolCheck && (
+                <>
+                  <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                    Checked {new Date(symbolCheck.checkedAt).toLocaleString()}. {symbolCheck.note}
+                  </p>
+                  <div className="mt-2 overflow-x-auto">
+                    <table className="min-w-[1400px] w-full text-left text-[11px]">
+                      <thead className="text-slate-500 dark:text-slate-400">
+                        <tr className="border-b border-slate-200 dark:border-slate-800">
+                          <th className="px-2 py-1.5">Instrument / feed</th>
+                          <th className="px-2 py-1.5">Broker symbol / DAX match</th>
+                          <th className="px-2 py-1.5">Base asset ID</th>
+                          <th className="px-2 py-1.5">Quote asset ID</th>
+                          <th className="px-2 py-1.5">lotSize</th>
+                          <th className="px-2 py-1.5">minVolume</th>
+                          <th className="px-2 py-1.5">stepVolume</th>
+                          <th className="px-2 py-1.5">maxVolume</th>
+                          <th className="px-2 py-1.5">Pip position</th>
+                          <th className="px-2 py-1.5">Quote currency</th>
+                          <th className="px-2 py-1.5">Missing fields</th>
+                        </tr>
+                      </thead>
+                      <tbody className="text-slate-700 dark:text-slate-300">
+                        {symbolCheck.instruments.map((item) => {
+                          const formatVolume = (
+                            raw: number | null,
+                            units: number | null
+                          ) =>
+                            raw === null
+                              ? 'Not returned'
+                              : `${raw.toLocaleString()} (${units === null ? 'unit conversion unavailable' : `${units.toLocaleString()} units`})`;
+                          return (
+                            <tr
+                              key={item.instrument}
+                              className="border-b border-slate-200/70 dark:border-slate-800/70"
+                            >
+                              <td className="px-2 py-1.5">
+                                <span className="font-medium">{item.instrument}</span>
+                                <span className="block text-slate-500 dark:text-slate-400">
+                                  {item.connectionState}: {item.connectionMessage}
+                                </span>
+                              </td>
+                              <td className="px-2 py-1.5">
+                                {item.brokerSymbolName ?? 'Not received'}
+                                {item.instrument === 'DAX' && (
+                                  <span className="block text-slate-500 dark:text-slate-400">
+                                    Matched alias: {item.matchedAlias ?? 'none'}; fallback candidates: {item.daxAliasCandidates.join(', ')}
+                                  </span>
+                                )}
+                              </td>
+                              <td className="px-2 py-1.5 font-mono">
+                                {item.baseAssetId ?? 'Not returned'}
+                              </td>
+                              <td className="px-2 py-1.5 font-mono">
+                                {item.quoteAssetId ?? 'Not returned'}
+                              </td>
+                              <td className="px-2 py-1.5 font-mono">
+                                {formatVolume(item.lotSize, item.volumeUnitsFromCents.lotSize)}
+                              </td>
+                              <td className="px-2 py-1.5 font-mono">
+                                {formatVolume(item.minVolume, item.volumeUnitsFromCents.minVolume)}
+                              </td>
+                              <td className="px-2 py-1.5 font-mono">
+                                {formatVolume(item.stepVolume, item.volumeUnitsFromCents.stepVolume)}
+                              </td>
+                              <td className="px-2 py-1.5 font-mono">
+                                {formatVolume(item.maxVolume, item.volumeUnitsFromCents.maxVolume)}
+                              </td>
+                              <td className="px-2 py-1.5 font-mono">
+                                {item.pipPosition ?? 'Not returned'}
+                              </td>
+                              <td className="px-2 py-1.5">
+                                {item.quoteCurrency ?? item.quoteCurrencyNote}
+                              </td>
+                              <td className="px-2 py-1.5">
+                                {item.missingFields.length > 0
+                                  ? item.missingFields.join(', ')
+                                  : 'None'}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+            </section>
+          )}
         </section>
 
         {/* Saved Backtests List (4 cols) */}

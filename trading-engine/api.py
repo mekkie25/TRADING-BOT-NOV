@@ -77,6 +77,12 @@ BACKTEST_INSTRUMENTS = (
     "US30",
     "NAS100",
 )
+SYMBOL_CHECK_INSTRUMENTS = ("EURUSD", "BTCUSD", "US30", "NAS100", "DAX")
+DAX_SYMBOL_ALIASES_CHECKED = ("GER40", "DE40", "DE30", "GER30", "DAX40")
+DAX_SPEC_WAIT_SECONDS = 20
+USD_QUOTED_BACKTEST_SYMBOLS = frozenset(
+    {"EURUSD", "GBPUSD", "XAUUSD", "BTCUSD", "US30", "NAS100"}
+)
 APP_VERSION = "1.0.0"
 POOLED_CURVE_APPROXIMATION = (
     "Normalized chronological index starting at 100; each pooled trade applies "
@@ -657,11 +663,17 @@ def _simulator_config(
             f"Fresh cTrader account and {symbol} specifications are unavailable; "
             "connect the selected cTrader environment and retry."
         )
+    deposit_asset_id = account_facts.get("depositAssetId")
+    _validate_backtest_currency_asset_ids(
+        symbol,
+        symbol_info,
+        deposit_asset_id,
+    )
     conversion_spec = USD_CONVERSION_SPECS.get(symbol.upper())
     try:
         broker_spec = build_ctrader_forex_spec(
             symbol_info,
-            account_facts["depositAssetId"],
+            deposit_asset_id,
             allow_undocumented_maximum_exposure_for_backtest=True,
             allow_quote_currency_mismatch_for_backtest=conversion_spec is not None,
         )
@@ -680,8 +692,17 @@ def _simulator_config(
             f"cTrader pip position is missing or invalid for {symbol}."
         )
     pip_size = 10.0 ** (-pip_position)
-    units_per_lot = broker_spec.units_per_lot
-    if units_per_lot <= 0 or pip_size <= 0:
+    volume_fields = (
+        broker_spec.lot_size_cents,
+        broker_spec.minimum_volume_cents,
+        broker_spec.volume_step_cents,
+        broker_spec.maximum_volume_cents,
+    )
+    if (
+        any(value is None or value <= 0 for value in volume_fields)
+        or broker_spec.price_value_per_lot is None
+        or pip_size <= 0
+    ):
         raise RuntimeError(f"cTrader returned invalid contract values for {symbol}.")
 
     conversion_rate_at, conversion_details = _build_usd_conversion_rate_lookup(symbol)
@@ -691,9 +712,9 @@ def _simulator_config(
         spread_pips=req.costs.spreadPips,
         commission_per_lot_per_side=req.costs.commissionPerLot,
         slippage_pips=req.costs.slippagePips,
-        minimum_lots=broker_spec.minimum_volume_units / units_per_lot,
-        lot_step=broker_spec.volume_step_units / units_per_lot,
-        maximum_lots=broker_spec.maximum_volume_units / units_per_lot,
+        minimum_lots=broker_spec.minimum_volume_cents / broker_spec.lot_size_cents,
+        lot_step=broker_spec.volume_step_cents / broker_spec.lot_size_cents,
+        maximum_lots=broker_spec.maximum_volume_cents / broker_spec.lot_size_cents,
         exit_mode=req.exitMode,
         quote_to_usd_rate_at=conversion_rate_at,
         quote_currency=(
@@ -717,6 +738,83 @@ def _simulator_config(
         else None
     )
     return config, max_exposure_note
+
+
+def _validate_backtest_currency_asset_ids(
+    symbol: str,
+    symbol_info,
+    deposit_asset_id,
+) -> None:
+    normalized_symbol = symbol.upper()
+    eurusd_info = (
+        symbol_info
+        if normalized_symbol == "EURUSD"
+        else _feed_for("EURUSD").get_symbol_info()
+    )
+    if eurusd_info is None:
+        raise RuntimeError(
+            f"Cannot safely run {normalized_symbol}: live EURUSD base and quote "
+            "asset IDs are not available, so the currency check cannot be made."
+        )
+
+    reference_base_asset_id = getattr(eurusd_info, "base_asset_id", None)
+    reference_quote_asset_id = getattr(eurusd_info, "quote_asset_id", None)
+    if any(
+        isinstance(asset_id, bool)
+        or not isinstance(asset_id, int)
+        or asset_id <= 0
+        for asset_id in (reference_base_asset_id, reference_quote_asset_id)
+    ):
+        raise RuntimeError(
+            f"Cannot safely run {normalized_symbol}: live EURUSD base and quote "
+            "asset IDs are missing or invalid, so the currency check cannot be made."
+        )
+
+    if (
+        isinstance(deposit_asset_id, bool)
+        or not isinstance(deposit_asset_id, int)
+        or deposit_asset_id <= 0
+    ):
+        raise RuntimeError(
+            f"Cannot safely run {normalized_symbol}: the live account deposit "
+            "asset ID is missing or invalid."
+        )
+    if deposit_asset_id != reference_quote_asset_id:
+        raise RuntimeError(
+            f"Cannot safely run {normalized_symbol}: the account deposit asset ID "
+            f"{deposit_asset_id} does not match the live EURUSD quote asset ID "
+            f"{reference_quote_asset_id}; USD conversion would be unsafe."
+        )
+
+    if normalized_symbol not in USD_QUOTED_BACKTEST_SYMBOLS and normalized_symbol != "DAX":
+        return
+
+    symbol_quote_asset_id = getattr(symbol_info, "quote_asset_id", None)
+    if (
+        isinstance(symbol_quote_asset_id, bool)
+        or not isinstance(symbol_quote_asset_id, int)
+        or symbol_quote_asset_id <= 0
+    ):
+        raise RuntimeError(
+            f"Cannot safely run {normalized_symbol}: its cTrader quote asset ID "
+            "is missing or invalid, so it cannot be checked against live EURUSD."
+        )
+
+    if normalized_symbol == "DAX":
+        expected_asset_id = reference_base_asset_id
+        expected_currency = "EUR"
+        reference_side = "base"
+    else:
+        expected_asset_id = reference_quote_asset_id
+        expected_currency = "USD"
+        reference_side = "quote"
+
+    if symbol_quote_asset_id != expected_asset_id:
+        raise RuntimeError(
+            f"Cannot safely run {normalized_symbol}: its cTrader quote asset ID "
+            f"{symbol_quote_asset_id} does not match the live EURUSD {reference_side} "
+            f"asset ID {expected_asset_id} ({expected_currency} reference)."
+        )
 
 
 def _run_backtest_job(job, result_id, started_at, req, strategy, run_name, changed):
@@ -1230,19 +1328,33 @@ def _pooled_result(
         pooled_inputs: List[dict],
         failures: List[dict],
 ) -> dict:
-        analysis = analyse_pooled_inputs(
-            pooled_inputs,
-            request.riskPerTradePercent,
-            request.acsLookbackDays,
-            request.afterExitCandles,
-        )
         precise_r = {
             (row["pair"], row["tradeId"]): row["rMultiple"]
             for row in pooled_inputs
         }
+        namespaced_inputs = []
+        for source in pooled_inputs:
+            row = dict(source)
+            original_trade_id = str(row["tradeId"])
+            row["tradeId"] = f'{row["pair"]}:{original_trade_id}'
+            hindsight = row.get("hindsight")
+            if isinstance(hindsight, dict):
+                row["hindsight"] = {
+                    **hindsight,
+                    "tradeId": row["tradeId"],
+                }
+            namespaced_inputs.append(row)
+
+        analysis = analyse_pooled_inputs(
+            namespaced_inputs,
+            request.riskPerTradePercent,
+            request.acsLookbackDays,
+            request.afterExitCandles,
+        )
         trades = [
             {
                 **trade,
+                "id": f'{trade.get("pair")}:{trade.get("id")}',
                 "rMultiple": precise_r.get(
                     (trade.get("pair"), trade.get("id")),
                     trade.get("rMultiple", 0.0),
@@ -1673,6 +1785,115 @@ def cancel_job(job_id: str):
         job["currentStep"] = "Cancelled by user"
     return _public_job(job)
 
+
+@app.get("/api/backtests/symbol-check")
+def get_backtest_symbol_check():
+    """Return read-only cTrader symbol facts and wait briefly for DAX details."""
+    instruments = []
+    for symbol in SYMBOL_CHECK_INSTRUMENTS:
+        manager = live_feed_hub.get(symbol)
+        if symbol == "DAX":
+            manager.wait_for_symbol_info(DAX_SPEC_WAIT_SECONDS)
+        snapshot = manager.get_snapshot()
+        diagnostic_object = manager.get_symbol_diagnostic()
+        if diagnostic_object is None:
+            diagnostic = {
+                "canonical_symbol": symbol,
+                "broker_symbol_name": None,
+                "symbol_id": None,
+                "lot_size": None,
+                "min_volume": None,
+                "step_volume": None,
+                "max_volume": None,
+                "pip_position": None,
+                "base_asset_id": None,
+                "quote_asset_id": None,
+                "quote_currency": None,
+                "missing_fields": [
+                    "cTrader symbol details have not been received",
+                    "lotSize",
+                    "minVolume",
+                    "stepVolume",
+                    "maxVolume",
+                    "pipPosition",
+                    "baseAssetId",
+                    "quoteAssetId",
+                    "quote currency name (the feed only receives quoteAssetId)",
+                ],
+                "observed_at": None,
+            }
+        else:
+            diagnostic = asdict(diagnostic_object)
+        missing_fields = list(diagnostic["missing_fields"])
+        if not diagnostic.get("quote_currency"):
+            quote_note = (
+                "Not provided as text; cTrader supplied quoteAssetId "
+                f"{diagnostic.get('quote_asset_id')!s}."
+            )
+        else:
+            quote_note = diagnostic["quote_currency"]
+        row = {
+            "instrument": symbol,
+            "brokerSymbolName": diagnostic.get("broker_symbol_name"),
+            "matchedAlias": (
+                diagnostic.get("broker_symbol_name")
+                if symbol == "DAX"
+                else None
+            ),
+            "daxAliasCandidates": (
+                list(DAX_SYMBOL_ALIASES_CHECKED) if symbol == "DAX" else []
+            ),
+            "symbolId": diagnostic.get("symbol_id"),
+            "lotSize": diagnostic.get("lot_size"),
+            "minVolume": diagnostic.get("min_volume"),
+            "stepVolume": diagnostic.get("step_volume"),
+            "maxVolume": diagnostic.get("max_volume"),
+            "volumeUnitsFromCents": {
+                "lotSize": (
+                    diagnostic["lot_size"] / 100
+                    if isinstance(diagnostic.get("lot_size"), int)
+                    and not isinstance(diagnostic["lot_size"], bool)
+                    else None
+                ),
+                "minVolume": (
+                    diagnostic["min_volume"] / 100
+                    if isinstance(diagnostic.get("min_volume"), int)
+                    and not isinstance(diagnostic["min_volume"], bool)
+                    else None
+                ),
+                "stepVolume": (
+                    diagnostic["step_volume"] / 100
+                    if isinstance(diagnostic.get("step_volume"), int)
+                    and not isinstance(diagnostic["step_volume"], bool)
+                    else None
+                ),
+                "maxVolume": (
+                    diagnostic["max_volume"] / 100
+                    if isinstance(diagnostic.get("max_volume"), int)
+                    and not isinstance(diagnostic["max_volume"], bool)
+                    else None
+                ),
+            },
+            "pipPosition": diagnostic.get("pip_position"),
+            "quoteCurrency": diagnostic.get("quote_currency"),
+            "quoteCurrencyNote": quote_note,
+            "baseAssetId": diagnostic.get("base_asset_id"),
+            "quoteAssetId": diagnostic.get("quote_asset_id"),
+            "missingFields": missing_fields,
+            "connectionState": snapshot.get("connectionState"),
+            "connectionMessage": snapshot.get("message"),
+            "observedAt": diagnostic.get("observed_at"),
+        }
+        instruments.append(row)
+
+    return {
+        "readOnly": True,
+        "checkedAt": datetime.now(timezone.utc).isoformat(),
+        "note": "This check reads live cTrader symbol IDs and raw volumes; displayed volume units are raw values divided by 100. Backtests compare currencies with live EURUSD IDs and skip mismatches. It never places orders or changes backtest settings.",
+        "instruments": instruments,
+    }
+
+
 @app.get("/api/backtests/{backtest_id}")
 def get_backtest_result(backtest_id: str):
     return BACKTESTS.get(backtest_id, {})
@@ -1684,6 +1905,73 @@ def build_full_backtest_export(
     """Create the complete, candle-free JSON export without changing a saved run."""
     export_time = exported_at or datetime.now(timezone.utc)
     payload = dict(result)
+    if result.get("kind") == "pooled":
+        trades_by_id = {}
+        for trade in result.get("trades", []):
+            trade_id = trade.get("id")
+            if not isinstance(trade_id, str) or not trade_id:
+                raise ValueError(
+                    "Pooled export integrity check failed: every trade must have a non-empty ID."
+                )
+            if trade_id in trades_by_id:
+                raise ValueError(
+                    f"Pooled export integrity check failed: duplicate trade ID '{trade_id}'."
+                )
+            if not isinstance(trade.get("pair"), str) or not trade["pair"]:
+                raise ValueError(
+                    f"Pooled export integrity check failed: trade '{trade_id}' has no instrument."
+                )
+            trades_by_id[trade_id] = trade
+
+        seen_after_exit_ids = set()
+        for item in result.get("afterExitAnalysis", []):
+            if not isinstance(item, dict):
+                raise ValueError(
+                    "Pooled export integrity check failed: an after-exit record is not an object."
+                )
+            trade_id = item.get("tradeId")
+            if not isinstance(trade_id, str) or not trade_id:
+                raise ValueError(
+                    "Pooled export integrity check failed: an after-exit record has no trade ID."
+                )
+            trade = trades_by_id.get(trade_id)
+            if trade is None:
+                raise ValueError(
+                    f"Pooled export integrity check failed: after-exit record for '{trade_id}' has no matching trade."
+                )
+            if trade_id in seen_after_exit_ids:
+                raise ValueError(
+                    f"Pooled export integrity check failed: duplicate after-exit record for '{trade_id}'."
+                )
+            seen_after_exit_ids.add(trade_id)
+            record_instruments = [
+                value
+                for value in (item.get("instrument"), item.get("pair"))
+                if value is not None
+            ]
+            if not record_instruments:
+                raise ValueError(
+                    f"Pooled export integrity check failed: after-exit record for '{trade_id}' has no instrument."
+                )
+            for record_instrument in record_instruments:
+                if (
+                    record_instrument is not None
+                    and record_instrument != trade.get("pair")
+                ):
+                    raise ValueError(
+                        f"Pooled export integrity check failed: after-exit instrument for '{trade_id}' "
+                        f"is '{record_instrument}', but its trade instrument is '{trade.get('pair')}'."
+                    )
+            if not isinstance(item.get("exitReason"), str) or not item["exitReason"]:
+                raise ValueError(
+                    f"Pooled export integrity check failed: after-exit record for '{trade_id}' has no exit reason."
+                )
+            if item["exitReason"] != trade.get("exitReason"):
+                raise ValueError(
+                    f"Pooled export integrity check failed: after-exit reason for '{trade_id}' "
+                    f"is '{item['exitReason']}', but its trade exit reason is '{trade.get('exitReason')}'."
+                )
+
     after_exit = {
         item.get("tradeId"): item
         for item in result.get("afterExitAnalysis", [])

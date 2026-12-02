@@ -8,6 +8,7 @@ import type {
   BacktestJobStatus,
   BacktestResult,
   PooledBacktestResult,
+  BacktestSymbolCheckResult,
   BotStatusInfo,
   BrokerSettings,
   BrokerUpdatePayload,
@@ -828,6 +829,13 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ ...config, useStoredData }),
     });
+  },
+
+  async getBacktestSymbolCheck(): Promise<BacktestSymbolCheckResult> {
+    if (USE_MOCK) {
+      throw new Error('Broker symbol checks require the connected backtest API.');
+    }
+    return requestJson<BacktestSymbolCheckResult>('/api/backtests/symbol-check');
   },
 
   async getBacktestJobStatus(jobId: string): Promise<BacktestJobStatus> {

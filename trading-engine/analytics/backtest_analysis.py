@@ -206,7 +206,8 @@ def _excursions(trade, entry_index, exit_index, high, low) -> Optional[Dict[str,
     if stop_distance <= 0:
         return None
     gapped = trade.exit_reason in ("stop_loss_gap", "take_profit_gap")
-    last = exit_index - 1 if gapped else exit_index
+    intrabar_exit = trade.exit_reason.startswith(("stop_loss", "take_profit"))
+    last = exit_index - 1 if gapped or intrabar_exit else exit_index
     window_high = [trade.exit_mid_price] if trade.exit_mid_price is not None else []
     window_low = list(window_high)
     if last >= entry_index:

@@ -103,10 +103,28 @@ class BrokerSymbolInfo:
     maximum_exposure_cents: Optional[int] = None
 
 
+@dataclass(frozen=True)
+class BrokerSymbolDiagnostic:
+    canonical_symbol: str
+    broker_symbol_name: Optional[str]
+    symbol_id: Optional[int]
+    lot_size: Optional[int]
+    min_volume: Optional[int]
+    step_volume: Optional[int]
+    max_volume: Optional[int]
+    pip_position: Optional[int]
+    base_asset_id: Optional[int]
+    quote_asset_id: Optional[int]
+    quote_currency: Optional[str]
+    missing_fields: tuple[str, ...]
+    observed_at: str
+
+
 QuoteCallback = Callable[[LiveQuote], None]
 CandleCallback = Callable[[Candle], None]
 AccountCallback = Callable[[AccountFacts], None]
 SymbolInfoCallback = Callable[[Optional[BrokerSymbolInfo]], None]
+SymbolDiagnosticCallback = Callable[[Optional[BrokerSymbolDiagnostic]], None]
 StatusCallback = Callable[[str, str], None]
 
 
@@ -121,6 +139,7 @@ class LiveCTraderFeed:
         on_status: Optional[StatusCallback] = None,
         track_account: bool = True,
         parent: Optional["LiveCTraderFeed"] = None,
+        on_symbol_diagnostic: Optional[SymbolDiagnosticCallback] = None,
     ):
         self.client_id = self._required_environment_value("CTRADER_CLIENT_ID")
         self.client_secret = self._required_environment_value("CTRADER_SECRET")
@@ -149,6 +168,7 @@ class LiveCTraderFeed:
         self.on_closed_candle = on_closed_candle
         self.on_account_facts = on_account_facts
         self.on_symbol_info = on_symbol_info
+        self.on_symbol_diagnostic = on_symbol_diagnostic
         self.on_status = on_status
         self._latest_bid: Optional[float] = None
         self._latest_ask: Optional[float] = None
@@ -156,6 +176,7 @@ class LiveCTraderFeed:
         self._confirmed_subscriptions: Set[int] = set()
         self._base_asset_id: Optional[int] = None
         self._quote_asset_id: Optional[int] = None
+        self._matched_symbol_name: Optional[str] = None
         self._account_refresh: Optional[LoopingCall] = None
         self._pending_account_responses: Set[str] = set()
         self._account_balance: Optional[float] = None
@@ -256,6 +277,90 @@ class LiveCTraderFeed:
         logger.error(message)
         if self.on_status is not None:
             self.on_status("warning", message)
+
+    def _report_symbol_diagnostic(
+        self,
+        symbol=None,
+        extra_missing_fields=(),
+    ) -> None:
+        if self.on_symbol_diagnostic is None:
+            return
+
+        def field_value(name):
+            if symbol is None:
+                return None
+            descriptor = getattr(symbol, "DESCRIPTOR", None)
+            if descriptor is not None and name not in descriptor.fields_by_name:
+                return None
+            try:
+                if not symbol.HasField(name):
+                    return None
+            except (AttributeError, ValueError):
+                return None
+            return getattr(symbol, name, None)
+
+        required_fields = (
+            ("lotSize", "lotSize"),
+            ("minVolume", "minVolume"),
+            ("stepVolume", "stepVolume"),
+            ("maxVolume", "maxVolume"),
+            ("pipPosition", "pipPosition"),
+        )
+        values = {output_name: field_value(proto_name) for proto_name, output_name in required_fields}
+        missing_fields = list(extra_missing_fields)
+        if symbol is None:
+            missing_fields.extend(output_name for _, output_name in required_fields)
+        else:
+            missing_fields.extend(
+                output_name
+                for proto_name, output_name in required_fields
+                if values[output_name] is None
+            )
+
+        base_asset_id = field_value("baseAssetId") or self._base_asset_id
+        quote_asset_id = field_value("quoteAssetId") or self._quote_asset_id
+        if base_asset_id is None:
+            missing_fields.append("baseAssetId")
+        if quote_asset_id is None:
+            missing_fields.append("quoteAssetId")
+
+        quote_currency = None
+        if symbol is not None:
+            descriptor = getattr(symbol, "DESCRIPTOR", None)
+            for name in ("quoteAssetName", "quoteCurrency"):
+                if descriptor is not None and name not in descriptor.fields_by_name:
+                    continue
+                candidate = field_value(name)
+                if isinstance(candidate, str) and candidate.strip():
+                    quote_currency = candidate.strip()
+                    break
+        if quote_currency is None:
+            missing_fields.append("quote currency name (cTrader supplied quoteAssetId only)")
+
+        returned_name = (
+            field_value("symbolName")
+            or self._matched_symbol_name
+        )
+        self.on_symbol_diagnostic(
+            BrokerSymbolDiagnostic(
+                canonical_symbol=self.symbol_name,
+                broker_symbol_name=returned_name,
+                symbol_id=(
+                    field_value("symbolId")
+                    or self.symbol_id
+                ),
+                lot_size=values["lotSize"],
+                min_volume=values["minVolume"],
+                step_volume=values["stepVolume"],
+                max_volume=values["maxVolume"],
+                pip_position=values["pipPosition"],
+                base_asset_id=base_asset_id,
+                quote_asset_id=quote_asset_id,
+                quote_currency=quote_currency,
+                missing_fields=tuple(dict.fromkeys(missing_fields)),
+                observed_at=datetime.now(timezone.utc).isoformat(),
+            )
+        )
 
     def _on_connected(self, client) -> None:
         self._set_connection_state("connected", "Connected to cTrader.")
@@ -481,6 +586,10 @@ class LiveCTraderFeed:
 
     def _on_symbols_list(self, client, response) -> None:
         self._unavailable = False
+        self._matched_symbol_name = None
+        self._base_asset_id = None
+        self._quote_asset_id = None
+        self.symbol_id = None
         symbol = next(
             (item for item in response.symbol if item.symbolName == self.symbol_name),
             None,
@@ -488,6 +597,11 @@ class LiveCTraderFeed:
         if symbol is None:
             symbol = self._find_symbol_by_alias(response.symbol)
         if symbol is None:
+            self._report_symbol_diagnostic(
+                extra_missing_fields=(
+                    "broker symbol name (no exact name or configured alias matched)",
+                )
+            )
             self._set_connection_state(
                 "error",
                 f"cTrader did not provide the requested symbol {self.symbol_name}.",
@@ -499,6 +613,7 @@ class LiveCTraderFeed:
                 self._unavailable = True
             return
 
+        self._matched_symbol_name = symbol.symbolName
         self.symbol_id = symbol.symbolId
         if (
             not symbol.HasField("baseAssetId")
@@ -510,9 +625,17 @@ class LiveCTraderFeed:
                 f"Broker asset IDs are unavailable for {self.symbol_name}; "
                 "lot sizing cannot be connected."
             )
+            self._report_symbol_diagnostic(
+                symbol,
+                extra_missing_fields=("baseAssetId", "quoteAssetId"),
+            )
         else:
             self._base_asset_id = symbol.baseAssetId
             self._quote_asset_id = symbol.quoteAssetId
+            self._report_symbol_diagnostic(
+                symbol,
+                extra_missing_fields=("full symbol specification response is pending",),
+            )
             self._request_symbol_details(client)
         self._subscribe(client)
 
@@ -525,6 +648,8 @@ class LiveCTraderFeed:
             return
         if self.on_symbol_info is not None:
             self.on_symbol_info(None)
+        if self.on_symbol_diagnostic is not None:
+            self.on_symbol_diagnostic(None)
         self._request_symbol_details(client)
 
     def _request_symbol_details(self, client) -> None:
@@ -551,12 +676,16 @@ class LiveCTraderFeed:
         if symbol is None:
             if self._parent is not None or self._children:
                 return  # the reply was about another instrument on this connection
+            self._report_symbol_diagnostic(
+                extra_missing_fields=("symbol details response did not contain the matched symbol",)
+            )
             self._report_data_error(
                 f"cTrader did not provide full broker specifications for "
                 f"{self.symbol_name}."
             )
             return
 
+        self._report_symbol_diagnostic(symbol)
         required_fields = (
             "digits",
             "pipPosition",

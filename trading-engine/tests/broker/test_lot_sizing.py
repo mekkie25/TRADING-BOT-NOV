@@ -88,6 +88,30 @@ class LotSizingTests(unittest.TestCase):
         self.assertAlmostEqual(report.planned_loss_cash, 95.95)
         self.assertLessEqual(report.planned_loss_cash, report.risk_budget_cash)
 
+    def test_rounds_fractional_volume_cents_down_to_the_broker_step(self):
+        instrument = BrokerInstrumentSpec(
+            symbol="BTCUSD",
+            tick_size=None,
+            tick_value_per_lot=None,
+            price_value_per_lot=1.0,
+            lot_size_cents=100,
+            minimum_volume_cents=1,
+            volume_step_cents=1,
+            maximum_volume_cents=10000,
+        )
+
+        report = calculate_lot_size(
+            account_equity=57.0,
+            risk_percent=0.1,
+            entry_price=100.0,
+            stop_loss_price=99.0,
+            instrument=instrument,
+        )
+
+        self.assertEqual(report.volume_cents, 5)
+        self.assertIsNone(report.volume_units)
+        self.assertEqual(report.lots, 0.05)
+
 
 if __name__ == "__main__":
     unittest.main()

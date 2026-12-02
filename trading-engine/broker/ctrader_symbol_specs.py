@@ -67,45 +67,44 @@ def build_ctrader_forex_spec(
             "is not included in this calculation."
         )
 
-    units_per_lot = _volume_units_from_cents(
+    lot_size_cents = _volume_cents(
         "lotSize",
         getattr(symbol_info, "lot_size_cents", None),
     )
-    minimum_volume_units = _volume_units_from_cents(
+    minimum_volume_cents = _volume_cents(
         "minVolume",
         getattr(symbol_info, "minimum_volume_cents", None),
     )
-    volume_step_units = _volume_units_from_cents(
+    volume_step_cents = _volume_cents(
         "stepVolume",
         getattr(symbol_info, "volume_step_cents", None),
     )
-    maximum_volume_units = _volume_units_from_cents(
+    maximum_volume_cents = _volume_cents(
         "maxVolume",
         getattr(symbol_info, "maximum_volume_cents", None),
     )
-    if maximum_volume_units < minimum_volume_units:
+    if maximum_volume_cents < minimum_volume_cents:
         raise ValueError("cTrader volume limits are inconsistent.")
 
     return BrokerInstrumentSpec(
         symbol=symbol_info.symbol,
         tick_size=None,
         tick_value_per_lot=None,
-        units_per_lot=units_per_lot,
-        minimum_volume_units=minimum_volume_units,
-        volume_step_units=volume_step_units,
-        maximum_volume_units=maximum_volume_units,
-        price_value_per_lot=float(units_per_lot),
+        price_value_per_lot=lot_size_cents / 100.0,
+        lot_size_cents=lot_size_cents,
+        minimum_volume_cents=minimum_volume_cents,
+        volume_step_cents=volume_step_cents,
+        maximum_volume_cents=maximum_volume_cents,
     )
 
 
-def _volume_units_from_cents(field_name: str, value: int) -> int:
+def _volume_cents(field_name: str, value: int) -> int:
     if (
         isinstance(value, bool)
         or not isinstance(value, int)
         or value <= 0
-        or value % 100 != 0
     ):
         raise ValueError(
-            f"cTrader {field_name} is missing or cannot be represented as whole volume units."
+            f"cTrader {field_name} is missing, invalid, or not a positive whole number of hundredths."
         )
-    return value // 100
+    return value

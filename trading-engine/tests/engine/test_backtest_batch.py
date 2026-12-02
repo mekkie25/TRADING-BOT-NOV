@@ -134,6 +134,147 @@ class BatchBacktestTests(unittest.TestCase):
         self.assertAlmostEqual(pooled["overview"]["finalEquityIndex"], 99.96)
         self.assertEqual(pooled["batchData"]["instrumentRows"][0]["expectancyR"], 1.0)
 
+    def test_pooled_trade_and_analysis_ids_are_unique_across_instruments(self):
+        pooled_inputs = []
+        results = []
+        for symbol, exit_reason, r_multiple in (
+            ("EURUSD", "take_profit", 1.0),
+            ("USDJPY", "stop_loss", -1.0),
+        ):
+            opened_at = f"2026-01-0{len(results) + 1}T00:00:00+00:00"
+            pooled_inputs.append({
+                "tradeId": "trd-0",
+                "pair": symbol,
+                "entryTime": opened_at,
+                "rMultiple": r_multiple,
+                "volatility": "Normal",
+                "structure": "Ranging",
+                "session": "London",
+                "weekday": "Monday",
+                "hour": "00:00",
+                "week": "Week 1",
+                "month": "2026-01",
+                "grade": "A",
+                "hasSignal": True,
+                "maeR": 0.25,
+                "mfeR": 1.0,
+                "acs": 0.001,
+                "hindsight": {
+                    "tradeId": "trd-0",
+                    "exitReason": exit_reason,
+                    "candlesObserved": 2,
+                },
+            })
+            results.append({
+                "id": f"{symbol}-run",
+                "name": symbol,
+                "strategyName": "Strategy",
+                "config": {"pairs": [symbol], "strategyId": "asia_fade"},
+                "dataQuality": {"firstTime": opened_at, "lastTime": opened_at},
+                "batchData": {"lastStoredCandleTime": None},
+                "overview": {"maxDrawdownPercent": 0.0},
+                "assumptions": [],
+                "trades": [{
+                    "id": "trd-0",
+                    "pair": symbol,
+                    "openedAt": opened_at,
+                    "closedAt": opened_at,
+                    "exitReason": exit_reason,
+                    "rMultiple": r_multiple,
+                    "pnl": r_multiple * 10,
+                }],
+            })
+
+        pooled = api._pooled_result(
+            "pooled-test",
+            self.started_at,
+            self.request,
+            results,
+            pooled_inputs,
+            [],
+        )
+
+        expected_ids = {"EURUSD:trd-0", "USDJPY:trd-0"}
+        self.assertEqual({trade["id"] for trade in pooled["trades"]}, expected_ids)
+        self.assertEqual(
+            {point["tradeId"] for point in pooled["maeMfe"]},
+            expected_ids,
+        )
+        self.assertEqual(
+            {point["tradeId"] for point in pooled["afterExitAnalysis"]},
+            expected_ids,
+        )
+        exported = api.build_full_backtest_export(pooled, self.started_at)
+        exported_by_id = {trade["id"]: trade for trade in exported["trades"]}
+        self.assertEqual(
+            exported_by_id["EURUSD:trd-0"]["afterExitMeasurements"]["exitReason"],
+            "take_profit",
+        )
+        self.assertEqual(
+            exported_by_id["USDJPY:trd-0"]["afterExitMeasurements"]["exitReason"],
+            "stop_loss",
+        )
+
+    def test_pooled_export_rejects_duplicate_trade_ids(self):
+        result = {
+            "kind": "pooled",
+            "trades": [
+                {"id": "EURUSD:trd-0", "pair": "EURUSD", "exitReason": "stop_loss"},
+                {"id": "EURUSD:trd-0", "pair": "EURUSD", "exitReason": "take_profit"},
+            ],
+            "afterExitAnalysis": [],
+        }
+
+        with self.assertRaisesRegex(ValueError, "duplicate trade ID"):
+            api.build_full_backtest_export(result, self.started_at)
+
+    def test_pooled_export_rejects_mismatched_after_exit_instrument(self):
+        result = {
+            "kind": "pooled",
+            "trades": [{
+                "id": "EURUSD:trd-0",
+                "pair": "EURUSD",
+                "exitReason": "stop_loss",
+            }],
+            "afterExitAnalysis": [{
+                "tradeId": "EURUSD:trd-0",
+                "instrument": "EURUSD",
+                "pair": "GBPUSD",
+                "exitReason": "stop_loss",
+            }],
+        }
+
+        with self.assertRaisesRegex(ValueError, "after-exit instrument"):
+            api.build_full_backtest_export(result, self.started_at)
+
+    def test_pooled_export_rejects_mismatched_after_exit_reason(self):
+        result = {
+            "kind": "pooled",
+            "trades": [{
+                "id": "EURUSD:trd-0",
+                "pair": "EURUSD",
+                "exitReason": "stop_loss",
+            }],
+            "afterExitAnalysis": [{
+                "tradeId": "EURUSD:trd-0",
+                "pair": "EURUSD",
+                "exitReason": "take_profit",
+            }],
+        }
+
+        with self.assertRaisesRegex(ValueError, "after-exit reason"):
+            api.build_full_backtest_export(result, self.started_at)
+
+    def test_single_export_keeps_the_original_trade_id(self):
+        result = {
+            "trades": [{"id": "trd-0"}],
+            "afterExitAnalysis": [],
+        }
+
+        exported = api.build_full_backtest_export(result, self.started_at)
+
+        self.assertEqual(exported["trades"][0]["id"], "trd-0")
+
     def test_pooled_choose_check_split_uses_global_entry_time(self):
         rows = []
         for timestamp in reversed(range(10)):

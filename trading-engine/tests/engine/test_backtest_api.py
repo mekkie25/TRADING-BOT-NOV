@@ -7,6 +7,7 @@ from fastapi import HTTPException
 import pandas as pd
 
 import api
+from data.live_feed import BrokerSymbolDiagnostic, LiveCTraderFeed
 
 
 class BacktestDeleteEndpointTests(unittest.TestCase):
@@ -121,8 +122,8 @@ class BacktestSizingConfigTests(unittest.TestCase):
     def test_dax_backtest_uses_stored_eurusd_conversion_candles(self):
         symbol_info = SimpleNamespace(
             symbol="DAX",
-            base_asset_id=1,
-            quote_asset_id=3,
+            base_asset_id=9,
+            quote_asset_id=1,
             digits=1,
             pip_position=0,
             lot_size_cents=1000000,
@@ -140,7 +141,15 @@ class BacktestSizingConfigTests(unittest.TestCase):
             ),
             exitMode="strategy",
         )
-        feed = SimpleNamespace(get_symbol_info=lambda: symbol_info)
+        eurusd_info = SimpleNamespace(
+            symbol="EURUSD",
+            base_asset_id=1,
+            quote_asset_id=2,
+        )
+        feeds = {
+            "DAX": SimpleNamespace(get_symbol_info=lambda: symbol_info),
+            "EURUSD": SimpleNamespace(get_symbol_info=lambda: eurusd_info),
+        }
         conversion_candles = pd.DataFrame(
             {
                 "time": pd.to_datetime(["2025-01-06T11:59:00Z"], utc=True),
@@ -149,7 +158,7 @@ class BacktestSizingConfigTests(unittest.TestCase):
         )
 
         with (
-            patch.object(api, "_feed_for", return_value=feed),
+            patch.object(api, "_feed_for", side_effect=lambda name: feeds[name]),
             patch.object(
                 api.live_feed_manager,
                 "get_account_facts",
@@ -172,6 +181,95 @@ class BacktestSizingConfigTests(unittest.TestCase):
             ),
             1.08,
         )
+
+    def test_usd_quote_run_requires_the_live_eurusd_quote_asset_id(self):
+        btc_info = SimpleNamespace(
+            symbol="BTCUSD",
+            base_asset_id=7,
+            quote_asset_id=15,
+            digits=1,
+            pip_position=0,
+            lot_size_cents=100,
+            minimum_volume_cents=1,
+            volume_step_cents=1,
+            maximum_volume_cents=10000,
+            maximum_exposure_cents=None,
+        )
+        eurusd_info = SimpleNamespace(base_asset_id=5, quote_asset_id=15)
+        feeds = {
+            "BTCUSD": SimpleNamespace(get_symbol_info=lambda: btc_info),
+            "EURUSD": SimpleNamespace(get_symbol_info=lambda: eurusd_info),
+        }
+        request = SimpleNamespace(
+            strategyId="asia_fade",
+            costs=SimpleNamespace(
+                spreadPips=1.0,
+                commissionPerLot=7.0,
+                slippagePips=0.0,
+            ),
+            exitMode="strategy",
+        )
+
+        with (
+            patch.object(api, "_feed_for", side_effect=lambda name: feeds[name]),
+            patch.object(
+                api.live_feed_manager,
+                "get_account_facts",
+                return_value={"depositAssetId": 15},
+            ),
+        ):
+            config, _ = api._simulator_config(request, "BTCUSD")
+
+        self.assertEqual(config.quote_currency, "USD")
+        self.assertEqual(config.minimum_lots, 0.01)
+        self.assertEqual(config.lot_step, 0.01)
+        self.assertEqual(config.maximum_lots, 100.0)
+
+    def test_quote_asset_mismatch_is_refused_against_live_eurusd_ids(self):
+        btc_info = SimpleNamespace(symbol="BTCUSD", quote_asset_id=99)
+        eurusd_info = SimpleNamespace(base_asset_id=5, quote_asset_id=15)
+
+        with patch.object(
+            api,
+            "_feed_for",
+            side_effect=lambda name: SimpleNamespace(
+                get_symbol_info=lambda: btc_info if name == "BTCUSD" else eurusd_info
+            ),
+        ):
+            with self.assertRaisesRegex(
+                RuntimeError,
+                "BTCUSD.*quote asset ID 99 does not match the live EURUSD quote asset ID 15",
+            ):
+                api._validate_backtest_currency_asset_ids("BTCUSD", btc_info, 15)
+
+    def test_dax_quote_asset_must_match_live_eurusd_base_asset_id(self):
+        dax_info = SimpleNamespace(symbol="DAX", quote_asset_id=15)
+        eurusd_info = SimpleNamespace(base_asset_id=5, quote_asset_id=15)
+
+        with patch.object(
+            api,
+            "_feed_for",
+            return_value=SimpleNamespace(get_symbol_info=lambda: eurusd_info),
+        ):
+            with self.assertRaisesRegex(
+                RuntimeError,
+                "DAX.*quote asset ID 15 does not match the live EURUSD base asset ID 5",
+            ):
+                api._validate_backtest_currency_asset_ids("DAX", dax_info, 15)
+
+    def test_missing_live_eurusd_asset_ids_refuse_the_run(self):
+        btc_info = SimpleNamespace(symbol="BTCUSD", quote_asset_id=15)
+
+        with patch.object(
+            api,
+            "_feed_for",
+            return_value=SimpleNamespace(get_symbol_info=lambda: None),
+        ):
+            with self.assertRaisesRegex(
+                RuntimeError,
+                "Cannot safely run BTCUSD: live EURUSD base and quote asset IDs are not available",
+            ):
+                api._validate_backtest_currency_asset_ids("BTCUSD", btc_info, 15)
 
 
 class BacktestCurrencyConversionTests(unittest.TestCase):
@@ -202,6 +300,152 @@ class BacktestCurrencyConversionTests(unittest.TestCase):
         self.assertAlmostEqual(
             rate(pd.Timestamp("2025-01-06T12:02:00Z").to_pydatetime()),
             1 / 151,
+        )
+
+
+class BacktestSymbolDiagnosticTests(unittest.TestCase):
+    def test_live_feed_diagnostic_keeps_the_broker_alias_returned_for_dax(self):
+        class FakeSymbol:
+            def __init__(self, **fields):
+                self.__dict__.update(fields)
+                self._fields = set(fields)
+
+            def HasField(self, name):
+                return name in self._fields
+
+        diagnostics = []
+        feed = object.__new__(LiveCTraderFeed)
+        feed.symbol_name = "DAX"
+        feed._parent = object()
+        feed._children = []
+        feed._unavailable = False
+        feed._matched_symbol_name = None
+        feed.symbol_id = None
+        feed._base_asset_id = None
+        feed._quote_asset_id = None
+        feed.account_id = 123
+        feed.on_symbol_diagnostic = diagnostics.append
+        feed.on_symbol_info = None
+        feed._request_symbol_details = lambda client: None
+        feed._subscribe = lambda client: None
+
+        listed_symbol = FakeSymbol(
+            symbolName="GER40",
+            symbolId=7,
+            baseAssetId=1,
+            quoteAssetId=2,
+        )
+        feed._on_symbols_list(None, SimpleNamespace(symbol=[listed_symbol]))
+
+        returned_symbol = FakeSymbol(
+            symbolName="GER40",
+            symbolId=7,
+            digits=1,
+            pipPosition=0,
+            lotSize=1000000,
+            minVolume=100000,
+            stepVolume=100000,
+            maxVolume=50000000,
+        )
+        feed._on_symbol_details(
+            SimpleNamespace(ctidTraderAccountId=123, symbol=[returned_symbol])
+        )
+
+        self.assertGreaterEqual(len(diagnostics), 2)
+        self.assertEqual(diagnostics[-1].canonical_symbol, "DAX")
+        self.assertEqual(diagnostics[-1].broker_symbol_name, "GER40")
+        self.assertEqual(diagnostics[-1].min_volume, 100000)
+
+    def test_symbol_check_reports_raw_specs_and_the_matched_dax_alias(self):
+        returned = {}
+        for index, symbol in enumerate(
+            ("EURUSD", "BTCUSD", "US30", "NAS100", "DAX"),
+            start=1,
+        ):
+            returned[symbol] = BrokerSymbolDiagnostic(
+                canonical_symbol=symbol,
+                broker_symbol_name="GER40" if symbol == "DAX" else symbol,
+                symbol_id=index,
+                lot_size=10000000,
+                min_volume=100000,
+                step_volume=50000,
+                max_volume=50000000,
+                pip_position=1,
+                base_asset_id=5 if symbol == "EURUSD" else 7,
+                quote_asset_id=5 if symbol == "DAX" else 15,
+                quote_currency=None,
+                missing_fields=(
+                    "quote currency name (cTrader supplied quoteAssetId only)",
+                ),
+                observed_at="2026-12-02T09:00:00+00:00",
+            )
+
+        waited_for = []
+
+        def manager_for(symbol):
+            diagnostic = returned[symbol]
+            return SimpleNamespace(
+                wait_for_symbol_info=lambda seconds: waited_for.append(
+                    (symbol, seconds)
+                ),
+                get_snapshot=lambda: {
+                    "connectionState": "Connected",
+                    "message": f"Receiving {symbol} data.",
+                },
+                get_symbol_diagnostic=lambda: diagnostic,
+            )
+
+        with patch.object(
+            api.live_feed_hub,
+            "get",
+            side_effect=manager_for,
+        ):
+            result = api.get_backtest_symbol_check()
+
+        self.assertTrue(result["readOnly"])
+        self.assertEqual(
+            [row["instrument"] for row in result["instruments"]],
+            ["EURUSD", "BTCUSD", "US30", "NAS100", "DAX"],
+        )
+        dax = result["instruments"][-1]
+        self.assertEqual(dax["brokerSymbolName"], "GER40")
+        self.assertEqual(dax["matchedAlias"], "GER40")
+        self.assertEqual(
+            dax["daxAliasCandidates"],
+            ["GER40", "DE40", "DE30", "GER30", "DAX40"],
+        )
+        self.assertEqual(dax["minVolume"], 100000)
+        self.assertEqual(dax["volumeUnitsFromCents"]["minVolume"], 1000.0)
+        self.assertEqual(dax["baseAssetId"], 7)
+        self.assertEqual(dax["quoteAssetId"], 5)
+        self.assertIsNone(dax["quoteCurrency"])
+        self.assertTrue(dax["missingFields"])
+        self.assertEqual(waited_for, [("DAX", api.DAX_SPEC_WAIT_SECONDS)])
+
+    def test_symbol_check_explains_when_no_live_symbol_reply_is_available(self):
+        manager = SimpleNamespace(
+            wait_for_symbol_info=lambda _seconds: None,
+            get_snapshot=lambda: {
+                "connectionState": "Disconnected",
+                "message": "The cTrader feed has not started.",
+            },
+            get_symbol_diagnostic=lambda: None,
+        )
+
+        with patch.object(api.live_feed_hub, "get", return_value=manager):
+            result = api.get_backtest_symbol_check()
+
+        self.assertTrue(
+            all(
+                "cTrader symbol details have not been received" in row["missingFields"]
+                for row in result["instruments"]
+            )
+        )
+        self.assertTrue(
+            all(
+                row["connectionState"] == "Disconnected"
+                for row in result["instruments"]
+            )
         )
 
 
