@@ -603,6 +603,7 @@ def analyse_backtest(
     risk_percent: float,
     acs_lookback_days: int = 0,
     after_exit_candles: int = 24,
+    include_pooled_inputs: bool = False,
 ) -> Dict[str, Any]:
     """Work out every analysis tab for one finished backtest."""
     result = empty_analysis()
@@ -897,6 +898,46 @@ def analyse_backtest(
     result["acsFactorRecommendation"]["acsLookbackDays"] = acs_lookback_days
     result["acsFactorRecommendation"]["afterExitCandles"] = after_exit_candles
 
+    if include_pooled_inputs:
+        pooled_inputs = []
+        for number, row in enumerate(rows):
+            trade = row["trade"]
+
+            def finite_list(values):
+                return [
+                    float(value) if math.isfinite(float(value)) else None
+                    for value in values
+                ]
+
+            pooled_inputs.append(
+                {
+                    "tradeId": trade.id,
+                    "pair": trade.symbol,
+                    "entryTime": pd.Timestamp(row["entry_ts"], unit="s", tz="UTC").isoformat(),
+                    "rMultiple": float(trade.r_multiple),
+                    "volatility": row["volatility"],
+                    "structure": row["structure"],
+                    "session": row["session"],
+                    "weekday": row["weekday"],
+                    "hour": row["hour"],
+                    "week": row["week"],
+                    "month": row["month"],
+                    "grade": row["grade"] if row["has_signal"] else "N/A",
+                    "hasSignal": bool(row["has_signal"]),
+                    "maeR": float(row["mae_r"]),
+                    "mfeR": float(row["mfe_r"]),
+                    "acs": (
+                        float(row["acs"])
+                        if row["acs"] is not None and math.isfinite(float(row["acs"]))
+                        else None
+                    ),
+                    "hindsight": result["tradeDetails"][trade.id]["hindsightAnalysis"],
+                    "slTpR": finite_list(cells_r[number]),
+                    "acsFactorR": finite_list(factor_results[number]),
+                }
+            )
+        result["pooledTradeInputs"] = pooled_inputs
+
     # --- robustness ---
     folds = _walk_forward(rows, int(epoch[0]), int(epoch[-1]) + length_seconds, starting_balance)
     r_values = np.array([row["trade"].r_multiple for row in rows], dtype=float)
@@ -947,3 +988,292 @@ def analyse_backtest(
         "stability label is N/A.",
     ]
     return result
+
+
+def analyse_pooled_inputs(
+    pooled_inputs: Sequence[Dict[str, Any]],
+    risk_percent: float,
+    acs_lookback_days: int = 0,
+    after_exit_candles: int = 24,
+) -> Dict[str, Any]:
+    """Combine per-trade, unit-free analysis inputs from separate instruments."""
+    ordered = sorted(
+        pooled_inputs,
+        key=lambda row: (pd.Timestamp(row["entryTime"]), str(row["pair"]), str(row["tradeId"])),
+    )
+    if not ordered:
+        empty = empty_analysis()
+        empty["acsFactorRecommendation"]["acsLookbackDays"] = acs_lookback_days
+        empty["acsFactorRecommendation"]["afterExitCandles"] = after_exit_candles
+        return {
+            "marketConditions": empty["marketConditions"],
+            "slTpOptimizer": empty["slTpOptimizer"],
+            "acsFactorRecommendation": empty["acsFactorRecommendation"],
+            "maeMfe": [],
+            "afterExitAnalysis": [],
+            "setupGrades": [],
+            "robustness": empty["robustness"],
+        }
+
+    def values_at(rows, key, index=None):
+        values = []
+        for row in rows:
+            value = row.get(key)
+            if index is not None:
+                value = value[index] if value and index < len(value) else None
+            values.append(float(value) if value is not None else float("nan"))
+        return np.asarray(values, dtype=float)
+
+    def r_bucket(name, group):
+        r_values = values_at(group, "rMultiple")
+        r_values = r_values[np.isfinite(r_values)]
+        wins = int(np.sum(r_values > 0))
+        gains = float(r_values[r_values > 0].sum())
+        losses = float(-r_values[r_values < 0].sum())
+        count = len(r_values)
+        return {
+            "bucket": name,
+            "trades": count,
+            "wins": wins,
+            "winRate": round(wins / count * 100, 1) if count else 0.0,
+            "netR": round(float(r_values.sum()), 2),
+            "expectancyR": round(float(r_values.mean()), 2) if count else 0.0,
+            "profitFactor": round(_profit_factor(gains, losses), 2),
+            "lowSampleWarning": count < LOW_SAMPLE,
+        }
+
+    def grouped(key, order=None):
+        groups: Dict[str, List[Dict[str, Any]]] = {}
+        for row in ordered:
+            groups.setdefault(str(row.get(key) or "Unknown"), []).append(row)
+        names = [name for name in (order or []) if name in groups]
+        names.extend(sorted(name for name in groups if name not in names))
+        return [r_bucket(name, groups[name]) for name in names]
+
+    market_conditions = {
+        "byVolatility": grouped("volatility", VOLATILITY_ORDER),
+        "byStructure": grouped("structure", STRUCTURE_ORDER),
+        "bySession": grouped("session", SESSION_ORDER),
+        "byDayOfWeek": grouped("weekday", WEEKDAYS),
+        "byTimeOfDay": grouped("hour", [f"{hour:02d}:00" for hour in range(24)]),
+        "byWeek": grouped("week", [f"Week {week}" for week in range(1, 6)]),
+        "byMonth": grouped("month"),
+    }
+
+    sl_tp_cells = []
+    for cell_index, (sl_multiple, tp_multiple) in enumerate(
+        (sl, tp) for sl in SL_MULTIPLES for tp in TP_MULTIPLES
+    ):
+        cell_values = values_at(ordered, "slTpR", cell_index)
+        cell_values = cell_values[np.isfinite(cell_values)]
+        if not len(cell_values):
+            continue
+        gains = float(cell_values[cell_values > 0].sum())
+        losses = float(-cell_values[cell_values < 0].sum())
+        sl_tp_cells.append(
+            {
+                "slAtrMultiple": sl_multiple,
+                "tpAtrMultiple": tp_multiple,
+                "expectancyR": round(float(cell_values.mean()), 2),
+                "netReturnPercent": round(float(cell_values.sum()) * risk_percent, 2),
+                "winRate": round(float(np.mean(cell_values > 0)) * 100, 1),
+                "profitFactor": round(_profit_factor(gains, losses), 2),
+                "trades": int(len(cell_values)),
+            }
+        )
+
+    optimal_by_volatility = []
+    for regime in ("Low", "Normal", "High", "Extreme"):
+        rows_for_regime = [row for row in ordered if row.get("volatility") == regime]
+        if len(rows_for_regime) < MIN_TRADES_FOR_OPTIMAL:
+            continue
+        candidates = []
+        for cell_index, (sl_multiple, tp_multiple) in enumerate(
+            (sl, tp) for sl in SL_MULTIPLES for tp in TP_MULTIPLES
+        ):
+            cell_values = values_at(rows_for_regime, "slTpR", cell_index)
+            cell_values = cell_values[np.isfinite(cell_values)]
+            if not len(cell_values):
+                continue
+            gains = float(cell_values[cell_values > 0].sum())
+            losses = float(-cell_values[cell_values < 0].sum())
+            candidates.append(
+                {
+                    "slAtrMultiple": sl_multiple,
+                    "tpAtrMultiple": tp_multiple,
+                    "expectancyR": round(float(cell_values.mean()), 2),
+                    "netReturnPercent": round(float(cell_values.sum()) * risk_percent, 2),
+                    "winRate": round(float(np.mean(cell_values > 0)) * 100, 1),
+                    "profitFactor": round(_profit_factor(gains, losses), 2),
+                    "trades": int(len(cell_values)),
+                }
+            )
+        if candidates:
+            best = max(candidates, key=lambda cell: cell["expectancyR"])
+            optimal_by_volatility.append(
+                {
+                    "volatilityRegime": regime,
+                    "bestSlAtr": best["slAtrMultiple"],
+                    "bestTpAtr": best["tpAtrMultiple"],
+                    "expectancyR": best["expectancyR"],
+                    "winRate": best["winRate"],
+                    "netReturnPercent": best["netReturnPercent"],
+                    "trades": best["trades"],
+                }
+            )
+
+    choose_rows, check_rows = _split_choose_and_check(
+        [{"entry_ts": pd.Timestamp(row["entryTime"]).timestamp(), "source": row} for row in ordered]
+    )
+    choose_ids = {id(row["source"]) for row in choose_rows}
+    factor_cells = []
+    factor_count = len(ACS_STOP_FACTORS) * len(ACS_TARGET_FACTORS)
+    for index in range(factor_count):
+        choose_values = values_at(
+            [row for row in ordered if id(row) in choose_ids], "acsFactorR", index
+        )
+        check_values = values_at(
+            [row for row in ordered if id(row) not in choose_ids], "acsFactorR", index
+        )
+        stop_factor = ACS_STOP_FACTORS[index // len(ACS_TARGET_FACTORS)]
+        target_factor = ACS_TARGET_FACTORS[index % len(ACS_TARGET_FACTORS)]
+        factor_cells.append(
+            {
+                "stopFactor": stop_factor,
+                "targetFactor": target_factor,
+                "choose": _factor_summary(choose_values, risk_percent),
+                "check": _factor_summary(check_values, risk_percent),
+            }
+        )
+    acs_recommendation = _recommend_acs_factor(
+        factor_cells, len(ordered), len(choose_rows), len(check_rows)
+    )
+    acs_recommendation["acsLookbackDays"] = acs_lookback_days
+    acs_recommendation["afterExitCandles"] = after_exit_candles
+
+    mae_mfe = [
+        {
+            "tradeId": row["tradeId"],
+            "pair": row["pair"],
+            "outcome": "win" if float(row["rMultiple"]) > 0 else "loss",
+            "maeR": round(float(row.get("maeR") or 0.0), 2),
+            "mfeR": round(float(row.get("mfeR") or 0.0), 2),
+            "rMultiple": round(float(row["rMultiple"]), 2),
+            "setupGrade": row.get("grade") or "N/A",
+        }
+        for row in ordered
+    ]
+    after_exit = [
+        {
+            key: value
+            for key, value in row["hindsight"].items()
+            if key != "averageCandleSize"
+        } | {"pair": row["pair"]}
+        for row in ordered
+        if isinstance(row.get("hindsight"), dict)
+    ]
+
+    setup_grades = []
+    for grade in GRADE_ORDER:
+        group = [
+            row for row in ordered
+            if row.get("hasSignal") and row.get("grade") == grade
+        ]
+        if not group:
+            continue
+        summary = r_bucket(grade, group)
+        setup_grades.append(
+            {
+                "grade": grade,
+                "trades": summary["trades"],
+                "wins": summary["wins"],
+                "winRate": summary["winRate"],
+                "expectancyR": summary["expectancyR"],
+                "profitFactor": summary["profitFactor"],
+                "netR": summary["netR"],
+            }
+        )
+
+    r_values = values_at(ordered, "rMultiple")
+    timestamps = [pd.Timestamp(row["entryTime"]).timestamp() for row in ordered]
+    start_stamp, end_stamp = min(timestamps), max(timestamps) + 1
+    edges = [start_stamp + (end_stamp - start_stamp) * index / 5 for index in range(6)]
+    folds = []
+    for number in range(1, 5):
+        in_sample = [
+            row for row, stamp in zip(ordered, timestamps) if stamp < edges[number]
+        ]
+        out_sample = [
+            row for row, stamp in zip(ordered, timestamps)
+            if edges[number] <= stamp < edges[number + 1] or number == 4 and stamp == max(timestamps)
+        ]
+
+        def period_stats(rows):
+            returns = values_at(rows, "rMultiple")
+            returns = returns[np.isfinite(returns)]
+            return (
+                round(float(returns.sum()) * risk_percent, 2),
+                round(float(returns.mean()), 2) if len(returns) else 0.0,
+            )
+
+        in_return, in_expectancy = period_stats(in_sample)
+        out_return, out_expectancy = period_stats(out_sample)
+        folds.append(
+            {
+                "fold": f"Fold {number}",
+                "inSamplePeriod": (
+                    pd.Timestamp(edges[0], unit="s", tz="UTC").strftime("%Y-%m-%d")
+                    + " to "
+                    + pd.Timestamp(edges[number], unit="s", tz="UTC").strftime("%Y-%m-%d")
+                ),
+                "outOfSamplePeriod": (
+                    pd.Timestamp(edges[number], unit="s", tz="UTC").strftime("%Y-%m-%d")
+                    + " to "
+                    + pd.Timestamp(edges[number + 1], unit="s", tz="UTC").strftime("%Y-%m-%d")
+                ),
+                "inSampleReturnPercent": in_return,
+                "outOfSampleReturnPercent": out_return,
+                "inSampleExpectancyR": in_expectancy,
+                "outOfSampleExpectancyR": out_expectancy,
+                "efficiencyRatio": round(out_expectancy / in_expectancy, 2)
+                if in_expectancy > 0 and out_sample else 0.0,
+            }
+        )
+
+    distribution, max_drawdown_95, ruin, p5_final = (
+        _monte_carlo(r_values, risk_percent)
+        if len(r_values) >= MIN_TRADES_FOR_OPTIMAL
+        else ([], 0.0, 0.0, 0.0)
+    )
+    scored_folds = [fold for fold in folds if fold["outOfSampleExpectancyR"] != 0]
+    positive_share = (
+        sum(fold["outOfSampleExpectancyR"] > 0 for fold in scored_folds) / len(scored_folds)
+        if scored_folds else 0.0
+    )
+    overall_expectancy = float(np.nanmean(r_values)) if len(r_values) else 0.0
+    stability = (
+        "N/A" if len(ordered) < MIN_TRADES_FOR_LABEL else
+        "Robust" if overall_expectancy > 0 and positive_share >= 0.75 and p5_final > 0 else
+        "Moderate" if overall_expectancy > 0 and positive_share >= 0.5 else "Fragile"
+    )
+    return {
+        "marketConditions": market_conditions,
+        "slTpOptimizer": {
+            "slMultiples": SL_MULTIPLES,
+            "tpMultiples": TP_MULTIPLES,
+            "cells": sl_tp_cells,
+            "optimalByVolatility": optimal_by_volatility,
+        },
+        "acsFactorRecommendation": acs_recommendation,
+        "maeMfe": mae_mfe,
+        "afterExitAnalysis": after_exit,
+        "setupGrades": setup_grades,
+        "robustness": {
+            "walkForwardFolds": folds,
+            "monteCarloDistribution": distribution,
+            "monteCarloMaxDd95Percent": max_drawdown_95,
+            "monteCarloRuinProbabilityPercent": ruin,
+            "overallStabilityLabel": stability,
+            "parameterStability": [],
+        },
+    }

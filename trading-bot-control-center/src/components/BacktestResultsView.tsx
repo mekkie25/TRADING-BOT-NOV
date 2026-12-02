@@ -18,14 +18,20 @@ import {
   ZAxis,
 } from 'recharts';
 import { AlertTriangle, Download, Printer } from 'lucide-react';
-import type { BacktestResult, ConditionBreakdownItem, JournalTrade } from '../types';
+import type {
+  BacktestResult,
+  ConditionBreakdownItem,
+  JournalTrade,
+  PooledBacktestResult,
+} from '../types';
 import { GradeBadge } from './GradeBadge';
 import { useAppContext } from './AppContext';
 import { TradeInspector } from './TradeInspector';
 import {
-  downloadCompactBacktestJson,
+  downloadFullBacktestJson,
   printBacktestReport,
 } from '../utils/backtestExports';
+import { api } from '../services/api';
 import {
   exportTradesToCsv,
   formatCurrency,
@@ -95,6 +101,7 @@ export const BacktestResultsView = memo(function BacktestResultsView({
   const [tradePage, setTradePage] = useState(1);
   const [selectedTradeId, setSelectedTradeId] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [exportMessage, setExportMessage] = useState<string | null>(null);
 
   const currency = result.config.currency;
   const ov = result.overview;
@@ -156,11 +163,18 @@ export const BacktestResultsView = memo(function BacktestResultsView({
               type="button"
               onClick={() => {
                 setExportError(null);
-                try {
-                  printBacktestReport(result);
-                } catch (error) {
-                  setExportError(error instanceof Error ? error.message : 'Could not open the PDF report.');
+                setExportMessage(null);
+                const reportWindow = window.open('', '_blank');
+                if (!reportWindow) {
+                  setExportError('The report window was blocked. Allow pop-ups and try again.');
+                  return;
                 }
+                void api.getFullBacktestExport(result.id).then((fullExport) => {
+                  printBacktestReport(result, fullExport.fullRunSettings, reportWindow);
+                }).catch((error) => {
+                  reportWindow.close();
+                  setExportError(error instanceof Error ? error.message : 'Could not prepare the PDF report.');
+                });
               }}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 whitespace-nowrap"
             >
@@ -171,16 +185,22 @@ export const BacktestResultsView = memo(function BacktestResultsView({
               type="button"
               onClick={() => {
                 setExportError(null);
-                try {
-                  downloadCompactBacktestJson(result);
-                } catch (error) {
-                  setExportError(error instanceof Error ? error.message : 'Could not download the compact JSON file.');
-                }
+                setExportMessage(null);
+                void api.getFullBacktestExport(result.id).then((fullExport) => {
+                  const parts = downloadFullBacktestJson(fullExport, result.id);
+                  setExportMessage(
+                    parts > 1
+                      ? `The full export exceeded 8 MB and was downloaded as ${parts} numbered parts. Keep them together.`
+                      : 'Full JSON export downloaded. It includes analysis and trades, but not candles.'
+                  );
+                }).catch((error) => {
+                  setExportError(error instanceof Error ? error.message : 'Could not download the full JSON export.');
+                });
               }}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 whitespace-nowrap"
             >
               <Download className="h-3.5 w-3.5" />
-              Compact JSON
+              Export full JSON
             </button>
           </div>
         </div>
@@ -189,6 +209,11 @@ export const BacktestResultsView = memo(function BacktestResultsView({
       {exportError && (
         <p role="alert" className="text-xs text-red-600 dark:text-red-400">
           {exportError}
+        </p>
+      )}
+      {exportMessage && (
+        <p role="status" className="text-xs text-slate-500 dark:text-slate-400">
+          {exportMessage}
         </p>
       )}
 
@@ -1409,6 +1434,480 @@ function MetricBox({
       <p className="text-[11px] text-slate-500 dark:text-slate-400">{label}</p>
       <p className={`mt-1 font-mono text-sm font-bold tabular-nums ${color}`}>{value}</p>
       {subtext && <p className="mt-0.5 font-mono text-[11px] text-slate-500">{subtext}</p>}
+    </div>
+  );
+}
+
+type PooledResultsTab =
+  | 'overview'
+  | 'conditions'
+  | 'sltp'
+  | 'maemfe'
+  | 'grades'
+  | 'robustness'
+  | 'trades';
+
+const POOLED_TABS: Array<{ id: PooledResultsTab; label: string }> = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'conditions', label: 'Market Conditions' },
+  { id: 'sltp', label: 'SL/TP Optimizer' },
+  { id: 'maemfe', label: 'MAE/MFE' },
+  { id: 'grades', label: 'Setup Grades' },
+  { id: 'robustness', label: 'Robustness' },
+  { id: 'trades', label: 'Trades' },
+];
+
+export function PooledBacktestResultsView({
+  result,
+}: {
+  result: PooledBacktestResult;
+}) {
+  const [activeTab, setActiveTab] = useState<PooledResultsTab>('overview');
+  const [heatmapMetric, setHeatmapMetric] = useState<
+    'expectancyR' | 'netReturnPercent' | 'profitFactor'
+  >('expectancyR');
+  const [exportError, setExportError] = useState<string | null>(null);
+  const [exportMessage, setExportMessage] = useState<string | null>(null);
+
+  const cellsByStop = new Map<number, typeof result.slTpOptimizer.cells>();
+  for (const cell of result.slTpOptimizer.cells) {
+    const row = cellsByStop.get(cell.slAtrMultiple) ?? [];
+    row.push(cell);
+    cellsByStop.set(cell.slAtrMultiple, row);
+  }
+
+  const onExportFullJson = async () => {
+    setExportError(null);
+    setExportMessage(null);
+    try {
+      const fullExport = await api.getFullBacktestExport(result.id);
+      const parts = downloadFullBacktestJson(fullExport, result.id);
+      setExportMessage(
+        parts > 1
+          ? `The full export exceeded 8 MB and was downloaded as ${parts} numbered parts. Keep them together.`
+          : 'Full JSON export downloaded. It includes analysis and trades, but not candles.'
+      );
+    } catch (error) {
+      setExportError(
+        error instanceof Error ? error.message : 'Could not download the full JSON export.'
+      );
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">{result.name}</h2>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+              Pooled analysis of successful instrument runs. Prototype results are unverified.
+            </p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              {result.batchData.pooledCurveMethod} This is an approximation, not a simultaneous portfolio simulation.
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setExportError(null);
+                const reportWindow = window.open('', '_blank');
+                if (!reportWindow) {
+                  setExportError('The report window was blocked. Allow pop-ups and try again.');
+                  return;
+                }
+                void api.getFullBacktestExport(result.id).then((fullExport) => {
+                  printBacktestReport(result, fullExport.fullRunSettings, reportWindow);
+                }).catch((error) => {
+                  reportWindow.close();
+                  setExportError(error instanceof Error ? error.message : 'Could not prepare the PDF report.');
+                });
+              }}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            >
+              Export PDF
+            </button>
+            <button
+              type="button"
+              onClick={() => void onExportFullJson()}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            >
+              Export full JSON
+            </button>
+          </div>
+        </div>
+        {exportError && <p role="alert" className="mt-2 text-xs text-red-600">{exportError}</p>}
+        {exportMessage && <p role="status" className="mt-2 text-xs text-slate-500">{exportMessage}</p>}
+        <details className="mt-3 text-xs">
+          <summary className="cursor-pointer font-medium text-slate-700 dark:text-slate-300">
+            Exact settings, conversion details, and run warnings
+          </summary>
+          <p className="my-2 text-slate-500">
+            Instrument-specific contract sizes and conversion choices can differ; this report preserves each successful run’s settings and warnings.
+          </p>
+          <pre className="max-h-80 overflow-auto rounded bg-white p-3 text-[11px] text-slate-700 dark:bg-slate-900 dark:text-slate-300">
+            {JSON.stringify({
+              sharedSettings: result.config,
+              instrumentSettings: result.batchData.instrumentSettings,
+              failures: result.batchData.failures,
+              warnings: result.assumptions,
+            }, null, 2)}
+          </pre>
+        </details>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-2 dark:border-slate-800 dark:bg-[#0B0F17]">
+        {POOLED_TABS.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setActiveTab(tab.id)}
+            className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
+              activeTab === tab.id
+                ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-slate-100'
+                : 'text-slate-600 dark:text-slate-400'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {activeTab === 'overview' && (
+        <div className="space-y-5">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Trade count is the number pooled; win rate is winning trades; expectancy and profit factor are measured in R; return and drawdown use the normalized index.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <MetricBox label="Pooled trades" value={String(result.overview.totalTrades)} subtext="Number of trades from successful instruments." />
+            <MetricBox label="Win rate" value={`${result.overview.winRate.toFixed(1)}%`} subtext="Share of pooled trades with positive R." />
+            <MetricBox label="Expectancy" value={`${result.overview.expectancyR.toFixed(2)}R`} subtext="Average R result per trade." />
+            <MetricBox label="Profit factor in R" value={result.overview.profitFactorR.toFixed(2)} subtext="Winning R divided by losing R." />
+            <MetricBox label="Normalized return" value={`${result.overview.netReturnPercent >= 0 ? '+' : ''}${result.overview.netReturnPercent.toFixed(2)}%`} subtext="Change in the approximate index starting at 100." />
+            <MetricBox label="Maximum drawdown" value={`${result.overview.maxDrawdownPercent.toFixed(2)}%`} subtext="Largest peak-to-trough drop in that index." tone="loss" />
+          </div>
+
+          <section className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0B0F17]">
+            <h3 className="text-sm font-semibold">Normalized equity and drawdown</h3>
+            <p className="my-2 text-xs text-slate-500">
+              Index starts at 100. Each trade is applied in entry-time order using R × configured risk percent; overlapping trades are not run together.
+            </p>
+            <div className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={result.overview.equityCurve}>
+                  <CartesianGrid stroke="#CBD5E1" strokeDasharray="3 3" />
+                  <XAxis dataKey="date" tick={{ fontSize: 10 }} />
+                  <YAxis tick={{ fontSize: 10 }} />
+                  <Tooltip />
+                  <Legend />
+                  <Area type="monotone" dataKey="equityIndex" name="Normalized index (starts at 100)" stroke="#2563EB" fill="#60A5FA" fillOpacity={0.2} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+            <p className="mt-2 text-[11px] text-slate-500">
+              Each plotted point is the index after one pooled trade; the exact index and drawdown values are in the full JSON export.
+            </p>
+          </section>
+
+          <section className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0B0F17]">
+            <h3 className="text-sm font-semibold">Per-instrument results</h3>
+            <p className="text-xs text-slate-500">
+              Profit factor is calculated from R, drawdown is that instrument’s own percent drawdown, and “last 30% positive” means the final 30% of its trades had positive total R. The stored date is the latest local M1 candle.
+            </p>
+            <PooledTable
+              rows={result.batchData.instrumentRows}
+              columns={[
+                { key: 'instrument', label: 'Instrument' },
+                { key: 'trades', label: 'Trades' },
+                { key: 'winRate', label: 'Win rate %' },
+                { key: 'expectancyR', label: 'Expectancy R' },
+                { key: 'profitFactorR', label: 'Profit factor R' },
+                { key: 'maxDrawdownPercent', label: 'Max drawdown %' },
+                { key: 'last30NetR', label: 'Last 30% net R' },
+                { key: 'last30Positive', label: 'Last 30% positive' },
+                { key: 'lastStoredCandleTime', label: 'Last stored candle' },
+                { key: 'dataStartTime', label: 'Run data start' },
+                { key: 'dataEndTime', label: 'Run data end' },
+              ]}
+            />
+            <p className="text-xs text-slate-700 dark:text-slate-300">{result.batchData.patternConsistencySentence}</p>
+            <p className="text-xs text-slate-500">{result.batchData.confidenceNote}</p>
+          </section>
+
+          {result.batchData.failures.length > 0 && (
+            <section className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
+              <h3 className="text-sm font-semibold">Instrument runs that were skipped</h3>
+              <p className="my-2 text-xs text-slate-500">The exact error is shown; other instruments continued.</p>
+              <PooledTable rows={result.batchData.failures} columns={[
+                { key: 'instrument', label: 'Instrument' },
+                { key: 'reason', label: 'Exact reason' },
+                { key: 'lastStoredCandleTime', label: 'Last stored candle' },
+              ]} />
+            </section>
+          )}
+        </div>
+      )}
+
+      {activeTab === 'conditions' && (
+        <div className="space-y-5">
+          <p className="text-xs text-slate-500">
+            Each row groups pooled trades by the label shown; wins, win rate, expectancy, net R, and profit factor use R rather than dollars.
+          </p>
+          {Object.entries(result.marketConditions).map(([name, rows]) => (
+            <section key={name} className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0B0F17]">
+              <h3 className="text-sm font-semibold">{name.replace(/^by/, 'By ')}</h3>
+              <PooledTable rows={rows} columns={[
+                { key: 'bucket', label: 'Group' },
+                { key: 'trades', label: 'Trades' },
+                { key: 'wins', label: 'Wins' },
+                { key: 'winRate', label: 'Win rate %' },
+                { key: 'expectancyR', label: 'Expectancy R' },
+                { key: 'netR', label: 'Net R' },
+                { key: 'profitFactor', label: 'Profit factor R' },
+                { key: 'lowSampleWarning', label: 'Under 20 trades' },
+              ]} />
+            </section>
+          ))}
+        </div>
+      )}
+
+      {activeTab === 'sltp' && (
+        <div className="space-y-5">
+          <section className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0B0F17]">
+            <h3 className="text-sm font-semibold">Stop/target heatmap</h3>
+            <p className="my-2 text-xs text-slate-500">
+              Rows are stop ATR factors and columns are target ATR factors. Choose a view below; every cell includes trade count, win rate, and the selected unit-free measure.
+            </p>
+            <div className="mb-3 flex flex-wrap gap-2">
+              {([
+                ['expectancyR', 'Expectancy (R)'],
+                ['netReturnPercent', 'Return percent'],
+                ['profitFactor', 'Profit factor (R)'],
+              ] as const).map(([metric, label]) => (
+                <button key={metric} type="button" onClick={() => setHeatmapMetric(metric)}
+                  className={`rounded px-3 py-1.5 text-xs ${heatmapMetric === metric ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="overflow-auto">
+              <table className="w-full border-collapse text-xs">
+                <thead><tr><th className="border p-2">Stop \ Target</th>
+                  {result.slTpOptimizer.tpMultiples.map((factor) => <th key={factor} className="border p-2">{factor} ATR</th>)}
+                </tr></thead>
+                <tbody>{result.slTpOptimizer.slMultiples.map((stop) => (
+                  <tr key={stop}><th className="border p-2">{stop} ATR</th>
+                    {result.slTpOptimizer.tpMultiples.map((target) => {
+                      const cell = cellsByStop.get(stop)?.find((item) => item.tpAtrMultiple === target);
+                      const value = cell ? cell[heatmapMetric] : null;
+                      return <td key={target} title={cell ? `${cell.trades} trades; ${cell.winRate}% wins` : 'No replay data'} className="border p-2 text-center font-mono">
+                        {value === null ? '—' : Number(value).toFixed(2)}
+                      </td>;
+                    })}
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+          </section>
+          <section className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0B0F17]">
+            <h3 className="text-sm font-semibold">Best factors by volatility</h3>
+            <p className="my-2 text-xs text-slate-500">This table shows the best heatmap cell inside each volatility group; sample size is the number of replayed pooled trades.</p>
+            <PooledTable rows={result.slTpOptimizer.optimalByVolatility} columns={[
+              { key: 'volatilityRegime', label: 'Volatility' },
+              { key: 'bestSlAtr', label: 'Stop ATR' },
+              { key: 'bestTpAtr', label: 'Target ATR' },
+              { key: 'expectancyR', label: 'Expectancy R' },
+              { key: 'winRate', label: 'Win rate %' },
+              { key: 'netReturnPercent', label: 'Return %' },
+              { key: 'trades', label: 'Trades' },
+            ]} />
+          </section>
+          <section className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0B0F17]">
+            <h3 className="text-sm font-semibold">ACS stop/target recommendation</h3>
+            <p className="my-2 text-xs text-slate-500">Choose uses the first 70% of all pooled trades by entry time; Check uses the final 30%. Positive means expectancy R is above zero, and stable neighbours are nearby factor pairs that also passed.</p>
+            <p className="text-sm font-medium">{result.acsFactorRecommendation.recommendationSentence}</p>
+            <p className="mb-3 text-xs text-slate-500">{result.acsFactorRecommendation.confidenceNote}</p>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr>{['Stop ACS', 'Target ACS', 'Choose trades', 'Choose expectancy R', 'Choose return %', 'Choose win rate %', 'Choose PF in R', 'Check trades', 'Check expectancy R', 'Check return %', 'Check win rate %', 'Check PF in R', 'Stable neighbours'].map((label) => (
+                    <th key={label} className="border-b border-slate-300 px-2 py-2 text-slate-600 dark:border-slate-700 dark:text-slate-400">{label}</th>
+                  ))}</tr>
+                </thead>
+                <tbody>
+                  {result.acsFactorRecommendation.cells.map((cell) => (
+                    <tr key={`${cell.stopFactor}-${cell.targetFactor}`} className="border-b border-slate-200 dark:border-slate-800">
+                      <td className="px-2 py-2">{cell.stopFactor}</td>
+                      <td className="px-2 py-2">{cell.targetFactor}</td>
+                      <td className="px-2 py-2">{cell.choose?.trades ?? '—'}</td>
+                      <td className="px-2 py-2">{cell.choose?.expectancyR ?? '—'}</td>
+                      <td className="px-2 py-2">{cell.choose?.netReturnPercent ?? '—'}</td>
+                      <td className="px-2 py-2">{cell.choose?.winRate ?? '—'}</td>
+                      <td className="px-2 py-2">{cell.choose?.profitFactor ?? '—'}</td>
+                      <td className="px-2 py-2">{cell.check?.trades ?? '—'}</td>
+                      <td className="px-2 py-2">{cell.check?.expectancyR ?? '—'}</td>
+                      <td className="px-2 py-2">{cell.check?.netReturnPercent ?? '—'}</td>
+                      <td className="px-2 py-2">{cell.check?.winRate ?? '—'}</td>
+                      <td className="px-2 py-2">{cell.check?.profitFactor ?? '—'}</td>
+                      <td className="px-2 py-2">{cell.stableNeighbourCount}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {activeTab === 'maemfe' && (
+        <div className="space-y-5">
+          <section className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0B0F17]">
+            <h3 className="text-sm font-semibold">MAE/MFE by trade</h3>
+            <p className="my-2 text-xs text-slate-500">MAE is the largest move against the trade; MFE is the largest move in its favour. Both are measured in stop-distance R units.</p>
+            <PooledTable rows={result.maeMfe} columns={[
+              { key: 'tradeId', label: 'Trade ID' },
+              { key: 'pair', label: 'Instrument' },
+              { key: 'outcome', label: 'Outcome' },
+              { key: 'maeR', label: 'MAE R' },
+              { key: 'mfeR', label: 'MFE R' },
+              { key: 'rMultiple', label: 'Trade result R' },
+              { key: 'setupGrade', label: 'Setup grade' },
+            ]} />
+          </section>
+          <section className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0B0F17]">
+            <h3 className="text-sm font-semibold">Hindsight after exit (display only)</h3>
+            <p className="my-2 text-xs text-slate-500">This looks only at candles after each exit and never changes trades. The reversal column says whether a stopped trade later touched its original target.</p>
+            <PooledTable rows={result.afterExitAnalysis} columns={[
+              { key: 'tradeId', label: 'Trade ID' },
+              { key: 'pair', label: 'Instrument' },
+              { key: 'exitReason', label: 'Exit reason' },
+              { key: 'candlesRequested', label: 'Candles requested' },
+              { key: 'candlesObserved', label: 'Candles observed' },
+              { key: 'originalTargetReachedAfterStop', label: 'Target later reached' },
+              { key: 'favorableMoveAcs', label: 'Favourable move ACS' },
+            ]} />
+          </section>
+        </div>
+      )}
+
+      {activeTab === 'grades' && (
+        <section className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0B0F17]">
+          <h3 className="text-sm font-semibold">Results by setup grade</h3>
+          <p className="my-2 text-xs text-slate-500">Each grade groups only pooled trades that had a recorded signal. Net result and profit factor use R, not dollars.</p>
+          <PooledTable rows={result.setupGrades} columns={[
+            { key: 'grade', label: 'Grade' },
+            { key: 'trades', label: 'Trades' },
+            { key: 'wins', label: 'Wins' },
+            { key: 'winRate', label: 'Win rate %' },
+            { key: 'expectancyR', label: 'Expectancy R' },
+            { key: 'profitFactor', label: 'Profit factor R' },
+            { key: 'netR', label: 'Net R' },
+          ]} />
+        </section>
+      )}
+
+      {activeTab === 'robustness' && (
+        <div className="space-y-5">
+          <section className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0B0F17]">
+            <h3 className="text-sm font-semibold">Walk-forward checks</h3>
+            <p className="my-2 text-xs text-slate-500">Time blocks stay in order; returns are simple R × risk-percent sums, not dollars.</p>
+            <PooledTable rows={result.robustness.walkForwardFolds} columns={[
+              { key: 'fold', label: 'Fold' },
+              { key: 'inSamplePeriod', label: 'Earlier period' },
+              { key: 'outOfSamplePeriod', label: 'Later period' },
+              { key: 'inSampleReturnPercent', label: 'Earlier return %' },
+              { key: 'outOfSampleReturnPercent', label: 'Later return %' },
+              { key: 'inSampleExpectancyR', label: 'Earlier expectancy R' },
+              { key: 'outOfSampleExpectancyR', label: 'Later expectancy R' },
+              { key: 'efficiencyRatio', label: 'Efficiency ratio' },
+            ]} />
+          </section>
+          <section className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0B0F17]">
+            <h3 className="text-sm font-semibold">Monte Carlo checks</h3>
+            <p className="my-2 text-xs text-slate-500">Pooled R outcomes are shuffled to show possible index paths; this is a simulation, not observed performance.</p>
+            <p className="text-xs">Stability: {result.robustness.overallStabilityLabel}; 95th-percentile drawdown: {result.robustness.monteCarloMaxDd95Percent}%.</p>
+            <PooledTable rows={result.robustness.monteCarloDistribution} columns={[
+              { key: 'tradeIndex', label: 'Trade step' },
+              { key: 'p5', label: '5th percentile' },
+              { key: 'p25', label: '25th percentile' },
+              { key: 'p50', label: 'Median' },
+              { key: 'p75', label: '75th percentile' },
+              { key: 'p95', label: '95th percentile' },
+              { key: 'drawdownP50', label: 'Median drawdown %' },
+              { key: 'drawdownP95', label: '95th drawdown %' },
+            ]} />
+          </section>
+        </div>
+      )}
+
+      {activeTab === 'trades' && (
+        <section className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0B0F17]">
+          <h3 className="text-sm font-semibold">All pooled trades</h3>
+          <p className="my-2 text-xs text-slate-500">Profit is shown only for that individual instrument trade; it is never summed across instruments. Sweep status is “not recorded” unless captured in the original result.</p>
+          <PooledTable rows={result.trades} columns={[
+            { key: 'id', label: 'Trade ID' },
+            { key: 'pair', label: 'Instrument' },
+            { key: 'direction', label: 'Direction' },
+            { key: 'signalTime', label: 'Signal time' },
+            { key: 'openedAt', label: 'Entry time' },
+            { key: 'entryPrice', label: 'Entry price' },
+            { key: 'stopLoss', label: 'Stop' },
+            { key: 'takeProfit', label: 'Target' },
+            { key: 'closedAt', label: 'Exit time' },
+            { key: 'exitPrice', label: 'Exit price' },
+            { key: 'exitReason', label: 'Exit reason' },
+            { key: 'sizeLots', label: 'Lots' },
+            { key: 'pnl', label: 'Individual profit' },
+            { key: 'rMultiple', label: 'R' },
+            { key: 'setupGrade', label: 'Grade' },
+            { key: 'signalReason', label: 'Why it fired' },
+            { key: 'sweepFoundBeforeEntry', label: 'Sweep recorded' },
+            { key: 'maeR', label: 'MAE R' },
+            { key: 'mfeR', label: 'MFE R' },
+          ]} />
+        </section>
+      )}
+    </div>
+  );
+}
+
+function PooledTable<T extends object>({
+  rows,
+  columns,
+}: {
+  rows: T[];
+  columns: Array<{ key: keyof T; label: string }>;
+}) {
+  const display = (value: unknown) => {
+    if (value === null || value === undefined || value === '') return 'Not recorded';
+    if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+    if (typeof value === 'object') return JSON.stringify(value);
+    return String(value);
+  };
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-left text-xs">
+        <thead>
+          <tr>{columns.map((column) => (
+            <th key={String(column.key)} className="border-b border-slate-300 px-2 py-2 text-slate-600 dark:border-slate-700 dark:text-slate-400">
+              {column.label}
+            </th>
+          ))}</tr>
+        </thead>
+        <tbody>
+          {rows.map((row, rowIndex) => (
+            <tr key={rowIndex} className="border-b border-slate-200 dark:border-slate-800">
+              {columns.map((column) => (
+                <td key={String(column.key)} className="max-w-[360px] whitespace-pre-wrap break-words px-2 py-2 font-mono text-slate-800 dark:text-slate-200">
+                  {display(row[column.key])}
+                </td>
+              ))}
+            </tr>
+          ))}
+          {rows.length === 0 && <tr><td className="px-2 py-3 text-slate-500" colSpan={columns.length}>No data available.</td></tr>}
+        </tbody>
+      </table>
     </div>
   );
 }

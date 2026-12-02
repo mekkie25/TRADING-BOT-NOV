@@ -34,6 +34,7 @@ import type {
   BacktestConfig,
   BacktestJobStatus,
   BacktestResult,
+  PooledBacktestResult,
   BrokerAccountType,
   CurrencyCode,
   ForexPair,
@@ -42,7 +43,10 @@ import type {
   Strategy,
   Timeframe,
 } from '../types';
-import { BacktestResultsView } from '../components/BacktestResultsView';
+import {
+  BacktestResultsView,
+  PooledBacktestResultsView,
+} from '../components/BacktestResultsView';
 import { PanelShell } from '../components/DataState';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useAppContext } from '../components/AppContext';
@@ -121,7 +125,9 @@ export function BacktesterPage() {
   const [savedLoading, setSavedLoading] = useState(true);
   const [savedError, setSavedError] = useState<string | null>(null);
 
-  const [activeResult, setActiveResult] = useState<BacktestResult | null>(null);
+  const [activeResult, setActiveResult] = useState<
+    BacktestResult | PooledBacktestResult | null
+  >(null);
   const [resultLoading, setResultLoading] = useState(true);
   const [resultError, setResultError] = useState<string | null>(null);
 
@@ -164,6 +170,7 @@ export function BacktesterPage() {
   const [finalCheckPercent, setFinalCheckPercent] = useState(20);
 
   const [job, setJob] = useState<BacktestJobStatus | null>(null);
+  const [useStoredData, setUseStoredData] = useState(true);
   const pollTimerRef = useRef<number | null>(null);
 
   const [runTiming, setRunTiming] = useState<{
@@ -273,6 +280,7 @@ export function BacktesterPage() {
   };
 
   const handleToggleCompareSelection = (id: string) => {
+    if (savedRuns.find((run) => run.id === id)?.kind === 'pooled') return;
     setCompareIds((prev) => {
       if (prev.includes(id)) return prev.filter((x) => x !== id);
       if (prev.length >= 2) return [prev[1], id];
@@ -288,6 +296,9 @@ export function BacktesterPage() {
         api.getBacktestResult(compareIds[0]),
         api.getBacktestResult(compareIds[1]),
       ]);
+      if (r1.kind === 'pooled' || r2.kind === 'pooled') {
+        throw new Error('Pooled results cannot be compared as single-instrument runs.');
+      }
       setCompareResults([r1, r2]);
     } catch (err) {
       setResultError(err instanceof Error ? err.message : 'Failed to compare backtests');
@@ -395,7 +406,7 @@ export function BacktesterPage() {
     return { parameters, error: null };
   };
 
-  const handleRunBacktest = async () => {
+  const handleStartBacktest = async (runAllInstruments: boolean) => {
     setFormError(null);
     if (!config.strategyId) {
       setFormError('Please select a strategy.');
@@ -426,7 +437,9 @@ export function BacktesterPage() {
     stopPolling();
     startClock();
     try {
-      const initialJob = await api.startBacktest(payload);
+      const initialJob = runAllInstruments
+        ? await api.startAllBacktests(payload, useStoredData)
+        : await api.startBacktest(payload);
       setJob(initialJob);
 
       const pollStatus = async () => {
@@ -477,6 +490,9 @@ export function BacktesterPage() {
       setFormError(err instanceof Error ? err.message : 'Failed to start backtest');
     }
   };
+
+  const handleRunBacktest = () => handleStartBacktest(false);
+  const handleRunAllBacktests = () => handleStartBacktest(true);
 
   const handleCancelBacktest = async () => {
     if (!job) return;
@@ -1072,7 +1088,7 @@ export function BacktesterPage() {
 
           {/* Action & Progress Bar */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 dark:border-slate-800/80 pt-4">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={handleRunBacktest}
@@ -1082,6 +1098,25 @@ export function BacktesterPage() {
                 <Play className="h-3.5 w-3.5" />
                 {isRunning ? 'Simulation Running...' : 'Run Backtest'}
               </button>
+              <button
+                type="button"
+                onClick={handleRunAllBacktests}
+                disabled={isRunning}
+                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 transition-colors whitespace-nowrap"
+              >
+                <Play className="h-3.5 w-3.5" />
+                Run all instruments
+              </button>
+              <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={useStoredData}
+                  disabled={isRunning}
+                  onChange={(event) => setUseStoredData(event.target.checked)}
+                  className="rounded border-slate-400 text-blue-600"
+                />
+                Use stored data (skip the cTrader refresh)
+              </label>
 
               {isRunning && (
                 <button
@@ -1093,6 +1128,9 @@ export function BacktesterPage() {
                   Cancel
                 </button>
               )}
+              <p className="basis-full text-[11px] text-slate-500 dark:text-slate-400">
+                When checked, each batch run uses candles already stored on this computer. The pooled report shows the last stored candle date for each instrument. Current broker specifications and any required currency conversion may still be needed.
+              </p>
             </div>
 
             {job && (
@@ -1183,8 +1221,13 @@ export function BacktesterPage() {
                       <input
                         type="checkbox"
                         checked={isChecked}
+                        disabled={run.kind === 'pooled'}
                         onChange={() => handleToggleCompareSelection(run.id)}
-                        aria-label={`Select ${run.name} for comparison`}
+                        aria-label={
+                          run.kind === 'pooled'
+                            ? `${run.name} cannot be compared as a single-instrument run`
+                            : `Select ${run.name} for comparison`
+                        }
                         className="mt-1 rounded border-slate-400 dark:border-slate-600 bg-white dark:bg-slate-900 text-blue-600"
                       />
                       <div className="min-w-0">
@@ -1216,7 +1259,7 @@ export function BacktesterPage() {
                     <div className="flex items-center gap-3 font-mono tabular-nums">
                       <span
                         className={
-                          run.netProfit >= 0
+                          run.netProfit === null || run.netProfit >= 0
                             ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
                             : 'text-red-600 dark:text-red-400 font-semibold'
                         }
@@ -1261,7 +1304,11 @@ export function BacktesterPage() {
           onRetry={loadInitialData}
           skeletonHeightClass="h-96"
         >
-          {activeResult && <BacktestResultsView result={activeResult} />}
+          {activeResult && (
+            activeResult.kind === 'pooled'
+              ? <PooledBacktestResultsView result={activeResult} />
+              : <BacktestResultsView result={activeResult} />
+          )}
         </PanelShell>
       )}
 

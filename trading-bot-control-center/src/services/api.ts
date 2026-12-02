@@ -7,6 +7,7 @@ import type {
   BacktestTradeCandles,
   BacktestJobStatus,
   BacktestResult,
+  PooledBacktestResult,
   BotStatusInfo,
   BrokerSettings,
   BrokerUpdatePayload,
@@ -740,7 +741,9 @@ export const api = {
     return requestJson<SavedBacktestSummary[]>('/api/backtests');
   },
 
-  async getBacktestResult(backtestId: string): Promise<BacktestResult> {
+  async getBacktestResult(
+    backtestId: string
+  ): Promise<BacktestResult | PooledBacktestResult> {
     if (USE_MOCK) {
       await delay(130);
       const found = mockStore.backtests[backtestId];
@@ -748,7 +751,32 @@ export const api = {
       return clone(found);
     }
     // Real FastAPI call replaces mock data
-    return requestJson<BacktestResult>(`/api/backtests/${encodeURIComponent(backtestId)}`);
+    return requestJson<BacktestResult | PooledBacktestResult>(
+      `/api/backtests/${encodeURIComponent(backtestId)}`
+    );
+  },
+
+  async getFullBacktestExport(
+    backtestId: string
+  ): Promise<Record<string, unknown>> {
+    if (USE_MOCK) {
+      await delay(80);
+      const result = mockStore.backtests[backtestId];
+      if (!result) throw new Error(`Backtest ${backtestId} not found`);
+      return {
+        exportMetadata: {
+          appVersion: '1.0.0',
+          exportedAt: new Date().toISOString(),
+          notice: 'Prototype results - unverified; do not treat as proven performance.',
+          candlesIncluded: false,
+          candlesNote: 'Candle data is not included in this export.',
+        },
+        ...clone(result),
+      } as Record<string, unknown>;
+    }
+    return requestJson<Record<string, unknown>>(
+      `/api/backtests/${encodeURIComponent(backtestId)}/export/full`
+    );
   },
 
   async getBacktestTradeCandles(
@@ -781,6 +809,24 @@ export const api = {
     return requestJson<BacktestJobStatus>('/api/backtests/run', {
       method: 'POST',
       body: JSON.stringify(config),
+    });
+  },
+
+  async startAllBacktests(
+    config: BacktestConfig & {
+      variant?: string | null;
+      parameters?: Record<string, unknown>;
+      dataPart?: string;
+      finalCheckPercent?: number;
+    },
+    useStoredData: boolean
+  ): Promise<BacktestJobStatus> {
+    if (USE_MOCK) {
+      throw new Error('Run all instruments requires the connected backtest API.');
+    }
+    return requestJson<BacktestJobStatus>('/api/backtests/run-all', {
+      method: 'POST',
+      body: JSON.stringify({ ...config, useStoredData }),
     });
   },
 

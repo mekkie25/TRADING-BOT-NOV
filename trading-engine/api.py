@@ -17,7 +17,11 @@ import pandas as pd
 from broker.ctrader_symbol_specs import build_ctrader_forex_spec
 from broker.lot_sizing import calculate_lot_size
 from broker.instrument_specs import get_instrument_spec
-from analytics.backtest_analysis import analyse_backtest, empty_analysis
+from analytics.backtest_analysis import (
+    analyse_backtest,
+    analyse_pooled_inputs,
+    empty_analysis,
+)
 from data import bar_store, synthesizer
 from data.data_quality import inspect_candle_data
 from data.live_feed_hub import LiveFeedHub
@@ -72,6 +76,12 @@ BACKTEST_INSTRUMENTS = (
     "DAX",
     "US30",
     "NAS100",
+)
+APP_VERSION = "1.0.0"
+POOLED_CURVE_APPROXIMATION = (
+    "Normalized chronological index starting at 100; each pooled trade applies "
+    "R multiplied by configured risk percent. Overlapping instrument trades are "
+    "treated sequentially, not as concurrent portfolio positions."
 )
 
 USD_CONVERSION_SPECS = {
@@ -228,6 +238,10 @@ class BacktestRequest(BaseModel):
     brokerAccountType: str = "Standard"
     costs: BacktestCostRequest = Field(default_factory=BacktestCostRequest)
     exitMode: Literal["strategy", "atr_comparison"] = "strategy"
+
+
+class RunAllBacktestsRequest(BacktestRequest):
+    useStoredData: bool = True
 
 
 class LotSizingRequest(BaseModel):
@@ -424,9 +438,13 @@ def get_saved_backtests():
             "strategyId": res["config"]["strategyId"], "strategyName": res["strategyName"],
             "pairs": res["config"]["pairs"], "timeframe": res["config"]["timeframe"],
             "historyLength": res["config"]["historyLength"], "currency": res["config"]["currency"],
-            "startingBalance": res["config"]["startingBalance"], "netProfit": res["overview"]["netProfit"],
+            "startingBalance": res["config"]["startingBalance"],
+            "kind": res.get("kind", "single"),
+            "netProfit": res["overview"].get("netProfit"),
             "netReturnPercent": res["overview"]["netReturnPercent"], "winRate": res["overview"]["winRate"],
-            "profitFactor": res["overview"]["profitFactor"], "maxDrawdownPercent": res["overview"]["maxDrawdownPercent"],
+            "profitFactor": res["overview"].get(
+                "profitFactor", res["overview"].get("profitFactorR", 0)
+            ), "maxDrawdownPercent": res["overview"]["maxDrawdownPercent"],
             "expectancyR": res["overview"]["expectancyR"], "totalTrades": res["overview"]["totalTrades"],
         })
     return summaries
@@ -437,13 +455,26 @@ class ProgressStrategy:
     It forwards every call to the real strategy unchanged; it only counts candles.
     """
 
-    def __init__(self, inner, total_candles, job, start_percent=0, label="Replaying candles"):
+    def __init__(
+        self,
+        inner,
+        total_candles,
+        job,
+        start_percent=0,
+        label="Replaying candles",
+        progress_offset=0.0,
+        progress_scale=100.0,
+        progress_prefix="",
+    ):
         self._start = start_percent
         self._label = label
         self._inner = inner
         self._total = max(int(total_candles), 1)
         self._job = job
         self._seen = 0
+        self._progress_offset = progress_offset
+        self._progress_scale = progress_scale
+        self._progress_prefix = progress_prefix
         self.name = inner.name
         self.timeframe = inner.timeframe
         self.symbols = inner.symbols
@@ -455,8 +486,15 @@ class ProgressStrategy:
         self._seen += 1
         if self._seen % 20 == 0 or self._seen == self._total:
             span = 99 - self._start
-            self._job["progressPercent"] = min(99, self._start + int(span * self._seen / self._total))
-            self._job["currentStep"] = f"{self._label} {self._seen:,} of {self._total:,}"
+            local_percent = self._start + span * self._seen / self._total
+            self._job["progressPercent"] = min(
+                99,
+                int(self._progress_offset + self._progress_scale * local_percent / 100),
+            )
+            step = f"{self._label} {self._seen:,} of {self._total:,}"
+            self._job["currentStep"] = (
+                f"{self._progress_prefix}: {step}" if self._progress_prefix else step
+            )
         return self._inner.on_bar(ctx)
 
 
@@ -484,8 +522,9 @@ def _run_name(req: "BacktestRequest", strategy, changed: Dict[str, object]) -> s
     return " · ".join(parts)[:120]
 
 
-def _refresh_candles(symbol: str, job: dict) -> None:
-    job["currentStep"] = f"Refreshing {symbol} history from cTrader..."
+def _refresh_candles(symbol: str, job: dict, progress_prefix: str = "") -> None:
+    step = f"Refreshing {symbol} history from cTrader..."
+    job["currentStep"] = f"{progress_prefix}: {step}" if progress_prefix else step
     command = [
         sys.executable,
         "-m",
@@ -530,7 +569,13 @@ def _refresh_candles(symbol: str, job: dict) -> None:
             )
 
 
-def _load_backtest_candles(req: "BacktestRequest", symbol: str, job: dict):
+def _load_backtest_candles(
+    req: "BacktestRequest",
+    symbol: str,
+    job: dict,
+    refresh_history: bool = True,
+    progress_prefix: str = "",
+):
     years = {"1y": 1, "2y": 2, "5y": 5, "10y": 10}
     if req.strategyId == "validation_trivial":
         data_file = Path(__file__).parent / "data" / "EURUSD_H1.parquet"
@@ -538,7 +583,14 @@ def _load_backtest_candles(req: "BacktestRequest", symbol: str, job: dict):
             raise RuntimeError(f"Local candle data not found: {data_file.name}")
         frame = pd.read_parquet(data_file)
     else:
-        _refresh_candles(symbol, job)
+        if refresh_history:
+            _refresh_candles(symbol, job, progress_prefix)
+        else:
+            job["currentStep"] = (
+                f"{progress_prefix}: Using stored {symbol} candles"
+                if progress_prefix
+                else f"Using stored {symbol} candles"
+            )
         if job.get("_cancel"):
             raise BacktestCancelled()
         if bar_store.load_m1(symbol).empty:
@@ -771,16 +823,23 @@ def start_backtest(req: BacktestRequest):
 
 def _simulate_and_store(
     job, result_id, started_at, req, strategy, df, data_quality, run_name, changed, config,
-    max_exposure_note: Optional[str] = None,
+    max_exposure_note: Optional[str] = None, include_pool_inputs: bool = False,
+    mark_job_complete: bool = True, progress_offset: float = 0.0,
+    progress_scale: float = 100.0, progress_prefix: str = "",
 ):
     symbol = req.pairs[0].upper()
     replay = None
-    progress_strategy = ProgressStrategy(strategy, len(df), job)
+    progress_strategy = ProgressStrategy(
+        strategy, len(df), job, progress_offset=progress_offset,
+        progress_scale=progress_scale, progress_prefix=progress_prefix,
+    )
     if isinstance(strategy, EvaluateStrategy):
         # Find every signal first, on several CPU cores (0-90%), then replay them (90-99%).
         replay = PrecomputedSignals(strategy.name, strategy.timeframe, strategy.symbols)
         progress_strategy = ProgressStrategy(
-            replay, len(df), job, start_percent=90, label="Replaying trades, candle"
+            replay, len(df), job, start_percent=90, label="Replaying trades, candle",
+            progress_offset=progress_offset, progress_scale=progress_scale,
+            progress_prefix=progress_prefix,
         )
     sim = BacktestSimulator(
         df=df,
@@ -794,10 +853,20 @@ def _simulate_and_store(
         workers = default_worker_count()
 
         def report_search(done, total):
-            job["progressPercent"] = int(90 * done / total)
-            job["currentStep"] = f"Finding signals: part {done} of {total} ({workers} CPU cores)"
+            local_percent = 90 * done / total
+            job["progressPercent"] = int(
+                progress_offset + progress_scale * local_percent / 100
+            )
+            step = f"Finding signals: part {done} of {total} ({workers} CPU cores)"
+            job["currentStep"] = (
+                f"{progress_prefix}: {step}" if progress_prefix else step
+            )
 
-        job["currentStep"] = f"Finding signals on {workers} CPU cores..."
+        job["currentStep"] = (
+            f"{progress_prefix}: Finding signals on {workers} CPU cores..."
+            if progress_prefix
+            else f"Finding signals on {workers} CPU cores..."
+        )
         replay.signals = find_signals(
             sim.df,
             strategy.name,
@@ -814,8 +883,12 @@ def _simulate_and_store(
 
     # Fill the analysis tabs (market conditions, MAE/MFE, stop/target grid, grades, robustness).
     # A failure here must never lose the backtest itself, so it is reported instead of raised.
-    job["progressPercent"] = 99
-    job["currentStep"] = "Analysing trades..."
+    job["progressPercent"] = int(progress_offset + progress_scale * 0.99)
+    job["currentStep"] = (
+        f"{progress_prefix}: Analysing trades..."
+        if progress_prefix
+        else "Analysing trades..."
+    )
     try:
         analysis = analyse_backtest(
             backtest.trades,
@@ -828,6 +901,7 @@ def _simulate_and_store(
             req.riskPerTradePercent,
             acs_lookback_days=req.acsLookbackDays,
             after_exit_candles=req.afterExitCandles,
+            include_pooled_inputs=include_pool_inputs,
         )
     except Exception as error:
         analysis = empty_analysis()
@@ -835,6 +909,7 @@ def _simulate_and_store(
             f"Trade analysis could not be completed: {type(error).__name__}: {error}"
         ]
 
+    pooled_trade_inputs = analysis.pop("pooledTradeInputs", [])
     formatted_trades = []
     for trade in backtest.trades:
         details = analysis["tradeDetails"].get(trade.id, {})
@@ -1122,16 +1197,463 @@ def _simulate_and_store(
     }
 
     if job.get("_cancel"):
-        return
+        return pooled_trade_inputs
     BACKTESTS[result_id] = result
-    job.update(
-        {
-            "status": "completed",
-            "progressPercent": 100,
-            "currentStep": "Prototype simulation complete; results are unverified",
-            "resultId": result_id,
+    if mark_job_complete:
+        job.update(
+            {
+                "status": "completed",
+                "progressPercent": 100,
+                "currentStep": "Prototype simulation complete; results are unverified",
+                "resultId": result_id,
+            }
+        )
+    return pooled_trade_inputs
+
+
+def _last_stored_candle_time(symbol: str) -> Optional[str]:
+        candles = bar_store.load_m1(symbol)
+        if candles.empty:
+            return None
+        time_column = "time" if "time" in candles.columns else "timestamp"
+        if time_column not in candles.columns:
+            return None
+        stamps = pd.to_datetime(candles[time_column], utc=True, errors="coerce").dropna()
+        return stamps.max().isoformat() if not stamps.empty else None
+
+
+def _pooled_result(
+        result_id: str,
+        started_at: datetime,
+        request: RunAllBacktestsRequest,
+        successful_results: List[dict],
+        pooled_inputs: List[dict],
+        failures: List[dict],
+) -> dict:
+        analysis = analyse_pooled_inputs(
+            pooled_inputs,
+            request.riskPerTradePercent,
+            request.acsLookbackDays,
+            request.afterExitCandles,
+        )
+        precise_r = {
+            (row["pair"], row["tradeId"]): row["rMultiple"]
+            for row in pooled_inputs
         }
-    )
+        trades = [
+            {
+                **trade,
+                "rMultiple": precise_r.get(
+                    (trade.get("pair"), trade.get("id")),
+                    trade.get("rMultiple", 0.0),
+                ),
+            }
+            for result in successful_results
+            for trade in result.get("trades", [])
+        ]
+        trades.sort(
+            key=lambda trade: (
+                pd.Timestamp(trade["openedAt"]),
+                trade["pair"],
+                trade["id"],
+            )
+        )
+
+        equity_index = 100.0
+        peak_index = equity_index
+        equity_curve = []
+        wins = losses = 0
+        gains_r = losses_r = 0.0
+        losing_streak = longest_losing_streak = 0
+        for trade in trades:
+            r_multiple = float(trade.get("rMultiple") or 0.0)
+            if r_multiple > 0:
+                wins += 1
+                gains_r += r_multiple
+                losing_streak = 0
+            elif r_multiple < 0:
+                losses += 1
+                losses_r += abs(r_multiple)
+                losing_streak += 1
+                longest_losing_streak = max(longest_losing_streak, losing_streak)
+            else:
+                losing_streak = 0
+            equity_index = max(
+                0.0,
+                equity_index * (1.0 + r_multiple * request.riskPerTradePercent / 100.0),
+            )
+            peak_index = max(peak_index, equity_index)
+            equity_curve.append(
+                {
+                    "date": trade["openedAt"],
+                    "equityIndex": round(equity_index, 6),
+                    "drawdownPercent": round(
+                        (peak_index - equity_index) / peak_index * 100.0
+                        if peak_index > 0
+                        else 100.0,
+                        4,
+                    ),
+                }
+            )
+
+        if trades:
+            total_r = sum(float(trade.get("rMultiple") or 0.0) for trade in trades)
+            expectancy_r = total_r / len(trades)
+            net_return_percent = (equity_index / 100.0 - 1.0) * 100.0
+            max_drawdown_percent = max(
+                (point["drawdownPercent"] for point in equity_curve),
+                default=0.0,
+            )
+        else:
+            total_r = expectancy_r = net_return_percent = max_drawdown_percent = 0.0
+
+        instrument_rows = []
+        for result in successful_results:
+            symbol = result["config"]["pairs"][0]
+            instrument_trades = sorted(
+                [trade for trade in trades if trade["pair"] == symbol],
+                key=lambda trade: pd.Timestamp(trade["openedAt"]),
+            )
+            r_values = [float(trade.get("rMultiple") or 0.0) for trade in instrument_trades]
+            split_at = int(len(r_values) * 0.70)
+            last_30 = r_values[split_at:]
+            positive_r = sum(value for value in r_values if value > 0)
+            negative_r = abs(sum(value for value in r_values if value < 0))
+            instrument_rows.append(
+                {
+                    "instrument": symbol,
+                    "trades": len(r_values),
+                    "winRate": round(
+                        sum(value > 0 for value in r_values) / len(r_values) * 100, 1
+                    ) if r_values else 0.0,
+                    "expectancyR": round(sum(r_values) / len(r_values), 3) if r_values else 0.0,
+                    "profitFactorR": round(
+                        min(positive_r / negative_r, 9.99) if negative_r else
+                        (9.99 if positive_r else 0.0),
+                        2,
+                    ),
+                    "maxDrawdownPercent": result["overview"]["maxDrawdownPercent"],
+                    "last30NetR": round(sum(last_30), 3),
+                    "last30Positive": sum(last_30) > 0,
+                    "lastStoredCandleTime": result.get("batchData", {}).get("lastStoredCandleTime"),
+                    "dataStartTime": result.get("dataQuality", {}).get("firstTime"),
+                    "dataEndTime": result.get("dataQuality", {}).get("lastTime"),
+                    "resultId": result["id"],
+                }
+            )
+
+        positive_instruments = sum(row["last30Positive"] for row in instrument_rows if row["trades"])
+        instruments_with_trades = sum(row["trades"] > 0 for row in instrument_rows)
+        if instruments_with_trades == 0:
+            pattern_sentence = "No successful instrument produced trades, so there is no cross-instrument pattern to compare."
+        elif positive_instruments > instruments_with_trades / 2:
+            pattern_sentence = (
+                f"The last 30% was positive in {positive_instruments} of "
+                f"{instruments_with_trades} instruments, so the positive pattern was present across most instruments."
+            )
+        elif positive_instruments:
+            pattern_sentence = (
+                f"The last 30% was positive in only {positive_instruments} of "
+                f"{instruments_with_trades} instruments, so results were positive in a few rather than broadly."
+            )
+        else:
+            pattern_sentence = (
+                f"The last 30% was not positive in any of the {instruments_with_trades} "
+                "instruments with trades."
+            )
+
+        data_dates = {
+            row["instrument"]: row["lastStoredCandleTime"]
+            for row in instrument_rows
+        }
+        data_dates.update(
+            {
+                failure["instrument"]: failure.get("lastStoredCandleTime")
+                for failure in failures
+            }
+        )
+        data_starts = [
+            result.get("dataQuality", {}).get("firstTime")
+            for result in successful_results
+            if result.get("dataQuality", {}).get("firstTime")
+        ]
+        data_ends = [
+            result.get("dataQuality", {}).get("lastTime")
+            for result in successful_results
+            if result.get("dataQuality", {}).get("lastTime")
+        ]
+        config = dict(successful_results[0]["config"]) if successful_results else {
+            "strategyId": request.strategyId,
+            "timeframe": request.timeframe.upper(),
+            "historyLength": request.historyLength,
+            "startingBalance": request.startingBalance,
+            "currency": "USD",
+            "riskPerTradePercent": request.riskPerTradePercent,
+            "exitMode": request.exitMode,
+            "acsLookbackDays": request.acsLookbackDays,
+            "afterExitCandles": request.afterExitCandles,
+            "parameters": {},
+            "costs": request.costs.dict(),
+        }
+        config.update(
+            {
+                "id": result_id,
+                "name": "Pooled",
+                "pairs": list(BACKTEST_INSTRUMENTS),
+                "instrumentName": "Pooled instruments",
+                "useStoredData": request.useStoredData,
+            }
+        )
+        assumptions = [
+            "Pooled analytics use only R, win rate, profit factor in R, ACS factors, and risk percent; dollar results are not added across instruments.",
+            POOLED_CURVE_APPROXIMATION,
+            "Pooled trades are ordered by entry time and treated sequentially for the normalized curve; overlapping instrument positions are not simulated concurrently.",
+            "No candles are included in this result or its exports.",
+            (
+                "Stored-candle mode skipped the cTrader history refresh and used the candles already stored on this computer. Current broker specifications and any required currency conversion data are still required."
+                if request.useStoredData
+                else "cTrader history was refreshed incrementally before each instrument run."
+            ),
+        ]
+        assumptions.extend(
+            f"{result['config']['pairs'][0]}: {warning}"
+            for result in successful_results
+            for warning in result.get("assumptions", [])
+        )
+        assumptions.extend(
+            f"{failure['instrument']} was skipped: {failure['reason']}"
+            for failure in failures
+        )
+        return {
+            "kind": "pooled",
+            "id": result_id,
+            "name": "Pooled · " + (successful_results[0]["name"] if successful_results else request.strategyId),
+            "strategyName": successful_results[0]["strategyName"] if successful_results else request.strategyId,
+            "createdAt": started_at.isoformat(),
+            "prototypeStatus": "unverified",
+            "assumptions": assumptions,
+            "config": config,
+            "batchData": {
+                "useStoredData": request.useStoredData,
+                "instrumentRows": instrument_rows,
+                "instrumentSettings": [
+                    {
+                        "instrument": result["config"]["pairs"][0],
+                        "resultId": result["id"],
+                        "config": result["config"],
+                        "warnings": result.get("assumptions", []),
+                    }
+                    for result in successful_results
+                ],
+                "failures": failures,
+                "dataStartTime": min(data_starts) if data_starts else None,
+                "dataEndTime": max(data_ends) if data_ends else None,
+                "patternConsistencySentence": pattern_sentence,
+                "confidenceNote": analysis["acsFactorRecommendation"]["confidenceNote"],
+                "pooledCurveMethod": POOLED_CURVE_APPROXIMATION,
+            },
+            "overview": {
+                "totalTrades": len(trades),
+                "wins": wins,
+                "losses": losses,
+                "winRate": round(wins / len(trades) * 100, 1) if trades else 0.0,
+                "expectancyR": round(expectancy_r, 3),
+                "profitFactorR": round(
+                    min(gains_r / losses_r, 9.99) if losses_r else (9.99 if gains_r else 0.0),
+                    2,
+                ),
+                "netReturnPercent": round(net_return_percent, 3),
+                "maxDrawdownPercent": round(max_drawdown_percent, 3),
+                "longestLosingStreak": longest_losing_streak,
+                "equityCurve": equity_curve,
+                "startingEquityIndex": 100.0,
+                "finalEquityIndex": round(equity_index, 6),
+            },
+            "marketConditions": analysis["marketConditions"],
+            "slTpOptimizer": analysis["slTpOptimizer"],
+            "acsFactorRecommendation": analysis["acsFactorRecommendation"],
+            "afterExitAnalysis": analysis["afterExitAnalysis"],
+            "maeMfe": analysis["maeMfe"],
+            "setupGrades": analysis["setupGrades"],
+            "robustness": analysis["robustness"],
+            "trades": trades,
+            "instrumentDataDates": data_dates,
+        }
+
+
+def _run_all_backtests_job(job, result_id, started_at, req, changed):
+        successful_results = []
+        pooled_inputs = []
+        failures = []
+        scale = 100.0 / len(BACKTEST_INSTRUMENTS)
+
+        for index, symbol in enumerate(BACKTEST_INSTRUMENTS):
+            if job.get("_cancel"):
+                break
+            prefix = f"Instrument {index + 1} of {len(BACKTEST_INSTRUMENTS)}: {symbol}"
+            job["progressPercent"] = int(index * scale)
+            job["currentStep"] = (
+                f"{prefix}: using stored candles"
+                if req.useStoredData
+                else f"{prefix}: refreshing cTrader history"
+            )
+            last_stored = None
+            try:
+                last_stored = _last_stored_candle_time(symbol)
+                if req.strategyId == "validation_trivial" and symbol != "EURUSD":
+                    raise RuntimeError(
+                        "validation_trivial is a EURUSD-only simulator test strategy."
+                    )
+                symbol_req = req.model_copy(
+                    deep=True,
+                    update={"pairs": [symbol], "name": None},
+                )
+                if req.strategyId == "validation_trivial":
+                    strategy = ValidationTrivial()
+                else:
+                    strategy = build_strategy(
+                        req.strategyId, req.timeframe, req.variant, symbol
+                    )
+                    if changed:
+                        strategy.parameters = dict(changed)
+                run_name = f"{_run_name(symbol_req, strategy, changed)} · {symbol}"
+                df, data_quality = _load_backtest_candles(
+                    symbol_req,
+                    symbol,
+                    job,
+                    refresh_history=not req.useStoredData,
+                    progress_prefix=prefix,
+                )
+                last_stored = _last_stored_candle_time(symbol) or last_stored
+                if job.get("_cancel"):
+                    raise BacktestCancelled()
+                config, max_exposure_note = _simulator_config(symbol_req, symbol)
+                child_id = f"bt-run-{uuid.uuid4()}"
+                inputs = _simulate_and_store(
+                    job,
+                    child_id,
+                    started_at,
+                    symbol_req,
+                    strategy,
+                    df,
+                    data_quality,
+                    run_name,
+                    changed,
+                    config,
+                    max_exposure_note,
+                    include_pool_inputs=True,
+                    mark_job_complete=False,
+                    progress_offset=index * scale,
+                    progress_scale=scale,
+                    progress_prefix=prefix,
+                )
+                if job.get("_cancel"):
+                    break
+                saved = BACKTESTS.get(child_id)
+                if saved is None:
+                    raise RuntimeError("The instrument simulation did not save its result.")
+                saved["batchData"] = {
+                    "useStoredData": req.useStoredData,
+                    "lastStoredCandleTime": last_stored,
+                }
+                saved["config"]["useStoredData"] = req.useStoredData
+                saved["assumptions"].append(
+                    (
+                        f"Stored candle mode: no cTrader history refresh was done; the latest locally stored M1 candle was {last_stored or 'not available'}."
+                        if req.useStoredData
+                        else f"Latest locally stored M1 candle after refresh: {last_stored or 'not available'}."
+                    )
+                )
+                successful_results.append(saved)
+                pooled_inputs.extend(inputs or [])
+            except BacktestCancelled:
+                break
+            except Exception as error:
+                failures.append(
+                    {
+                        "instrument": symbol,
+                        "reason": f"{type(error).__name__}: {error}",
+                        "lastStoredCandleTime": last_stored,
+                    }
+                )
+
+        if job.get("_cancel"):
+            return
+        if not successful_results:
+            job.update(
+                {
+                    "status": "failed",
+                    "progressPercent": 100,
+                    "currentStep": "All instrument runs failed: " + "; ".join(
+                        f"{failure['instrument']}: {failure['reason']}" for failure in failures
+                    )[:800],
+                }
+            )
+            return
+        pooled = _pooled_result(
+            result_id,
+            started_at,
+            req,
+            successful_results,
+            pooled_inputs,
+            failures,
+        )
+        BACKTESTS[result_id] = pooled
+        job.update(
+            {
+                "status": "completed",
+                "progressPercent": 100,
+                "currentStep": (
+                    f"Completed {len(successful_results)} of {len(BACKTEST_INSTRUMENTS)} "
+                    "instrument runs; pooled result is unverified"
+                ),
+                "resultId": result_id,
+            }
+        )
+
+
+@app.post("/api/backtests/run-all")
+def start_all_backtests(req: RunAllBacktestsRequest):
+    if req.strategyId != "validation_trivial" and req.strategyId not in STRATEGY_MODULES:
+        raise HTTPException(status_code=400, detail=f"Unknown strategy: {req.strategyId}.")
+    if req.currency.upper() != "USD":
+        raise HTTPException(status_code=400, detail="This prototype reports account values in USD.")
+    if req.costs.swapPerNight != 0:
+        raise HTTPException(
+            status_code=400,
+            detail="Overnight swap is not modeled; set swapPerNight to 0.",
+        )
+    if req.dataPart not in DATA_PARTS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unknown data part '{req.dataPart}'. Choose one of: {', '.join(DATA_PARTS)}.",
+        )
+    try:
+        changed = clean_parameters(req.strategyId, req.parameters)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+    years = {"1y": 1, "2y": 2, "5y": 5, "10y": 10}
+    if req.historyLength != "Max available" and req.historyLength not in years:
+        raise HTTPException(status_code=400, detail="Unsupported history length.")
+
+    job_id = str(uuid.uuid4())
+    result_id = f"bt-pooled-{uuid.uuid4()}"
+    started_at = datetime.now(timezone.utc)
+    job = {
+        "jobId": job_id,
+        "status": "running",
+        "progressPercent": 0,
+        "currentStep": "Starting sequential run for 8 instruments",
+        "startedAt": started_at.isoformat(),
+    }
+    JOBS[job_id] = job
+    threading.Thread(
+        target=_run_all_backtests_job,
+        args=(job, result_id, started_at, req, changed),
+        daemon=True,
+    ).start()
+    return _public_job(job)
+
 
 @app.get("/api/backtests/jobs/{job_id}")
 def get_job_status(job_id: str):
@@ -1154,6 +1676,95 @@ def cancel_job(job_id: str):
 @app.get("/api/backtests/{backtest_id}")
 def get_backtest_result(backtest_id: str):
     return BACKTESTS.get(backtest_id, {})
+
+
+def build_full_backtest_export(
+    result: dict, exported_at: Optional[datetime] = None
+) -> dict:
+    """Create the complete, candle-free JSON export without changing a saved run."""
+    export_time = exported_at or datetime.now(timezone.utc)
+    payload = dict(result)
+    after_exit = {
+        item.get("tradeId"): item
+        for item in result.get("afterExitAnalysis", [])
+        if isinstance(item, dict)
+    }
+    full_trades = []
+    for source in result.get("trades", []):
+        trade = dict(source)
+        trade.update(
+            {
+                "instrument": source.get("pair"),
+                "entryTime": source.get("openedAt"),
+                "stop": source.get("stopLoss"),
+                "target": source.get("takeProfit"),
+                "exitTime": source.get("closedAt"),
+                "lots": source.get("sizeLots"),
+                "profit": source.get("pnl"),
+                "R": source.get("rMultiple"),
+                "grade": source.get("setupGrade"),
+                "whyStrategyFired": source.get("signalReason"),
+                "sweepFoundBeforeEntry": None,
+                "sweepStatus": "Not recorded in the saved result.",
+                "MAE": source.get("maeR"),
+                "MFE": source.get("mfeR"),
+                "afterExitMeasurements": after_exit.get(source.get("id")),
+            }
+        )
+        full_trades.append(trade)
+    def complete_settings(config: dict) -> dict:
+        strategy_id = config.get("strategyId", "")
+        overrides = config.get("parameters", {})
+        settings = [
+            {
+                **setting,
+                "selectedValue": overrides.get(setting["key"], setting.get("default")),
+            }
+            for setting in settings_for(strategy_id)
+        ]
+        return {**config, "allStrategySettings": settings}
+
+    data_quality = result.get("dataQuality") or {}
+    full_run_settings = {
+        "sharedSettings": complete_settings(result.get("config", {})),
+        "dataStartTime": data_quality.get("firstTime"),
+        "dataEndTime": data_quality.get("lastTime"),
+    }
+    if result.get("kind") == "pooled":
+        full_run_settings["instrumentSettings"] = [
+            {
+                "instrument": row.get("instrument"),
+                "runSettings": complete_settings(row.get("config", {})),
+                "warnings": row.get("warnings", []),
+            }
+            for row in result.get("batchData", {}).get("instrumentSettings", [])
+        ]
+    export_metadata = {
+        "appVersion": APP_VERSION,
+        "exportedAt": export_time.isoformat(),
+        "notice": "Prototype results - unverified; do not treat as proven performance.",
+        "candlesIncluded": False,
+        "candlesNote": "Candle data is not included in this export.",
+        "sweepStatusNote": (
+            "Sweep status is null/not recorded where it was not stored with the original backtest. "
+            "It is not inferred from later chart data."
+        ),
+        "warnings": result.get("assumptions", []),
+    }
+    return {
+        "exportMetadata": export_metadata,
+        "fullRunSettings": full_run_settings,
+        **{key: value for key, value in payload.items() if key != "exportMetadata" and key != "trades"},
+        "trades": full_trades,
+    }
+
+
+@app.get("/api/backtests/{backtest_id}/export/full")
+def get_full_backtest_export(backtest_id: str):
+    result = BACKTESTS.get(backtest_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail=f"Backtest {backtest_id} not found.")
+    return jsonable_encoder(build_full_backtest_export(result))
 
 
 @app.get("/api/backtests/{backtest_id}/trades/{trade_id}/candles")

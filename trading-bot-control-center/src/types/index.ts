@@ -591,6 +591,7 @@ export interface BacktestJobStatus {
 }
 
 export interface BacktestResult {
+  kind?: 'single';
   id: string;
   name: string;
   createdAt: string;
@@ -654,6 +655,114 @@ export interface BacktestResult {
   }>;
 }
 
+export interface PooledBacktestResult {
+  kind: 'pooled';
+  id: string;
+  name: string;
+  createdAt: string;
+  prototypeStatus: 'unverified';
+  assumptions: string[];
+  strategyName: string;
+  config: BacktestConfig & {
+    variant?: string | null;
+    parameters?: Record<string, unknown>;
+    useStoredData?: boolean;
+    quoteCurrency?: string;
+  };
+  batchData: {
+    useStoredData: boolean;
+    instrumentRows: Array<{
+      instrument: ForexPair;
+      trades: number;
+      winRate: number;
+      expectancyR: number;
+      profitFactorR: number;
+      maxDrawdownPercent: number;
+      last30NetR: number;
+      last30Positive: boolean;
+      lastStoredCandleTime: string | null;
+      dataStartTime: string | null;
+      dataEndTime: string | null;
+      resultId: string;
+    }>;
+    instrumentSettings: Array<{
+      instrument: ForexPair;
+      resultId: string;
+      config: Record<string, unknown>;
+      warnings: string[];
+    }>;
+    failures: Array<{
+      instrument: ForexPair;
+      reason: string;
+      lastStoredCandleTime: string | null;
+    }>;
+    dataStartTime: string | null;
+    dataEndTime: string | null;
+    patternConsistencySentence: string;
+    confidenceNote: string;
+    pooledCurveMethod: string;
+  };
+  overview: {
+    totalTrades: number;
+    wins: number;
+    losses: number;
+    winRate: number;
+    expectancyR: number;
+    profitFactorR: number;
+    netReturnPercent: number;
+    maxDrawdownPercent: number;
+    longestLosingStreak: number;
+    equityCurve: Array<{
+      date: string;
+      equityIndex: number;
+      drawdownPercent: number;
+    }>;
+    startingEquityIndex: number;
+    finalEquityIndex: number;
+  };
+  marketConditions: Record<
+    | 'byVolatility'
+    | 'byStructure'
+    | 'bySession'
+    | 'byDayOfWeek'
+    | 'byTimeOfDay'
+    | 'byWeek'
+    | 'byMonth',
+    Array<{
+      bucket: string;
+      trades: number;
+      wins: number;
+      winRate: number;
+      netR: number;
+      expectancyR: number;
+      profitFactor: number;
+      lowSampleWarning: boolean;
+    }>
+  >;
+  slTpOptimizer: SlTpOptimizationResult;
+  acsFactorRecommendation: AcsFactorRecommendation;
+  afterExitAnalysis: Array<AfterExitAnalysis & { pair: ForexPair }>;
+  maeMfe: MaeMfePoint[];
+  setupGrades: Array<{
+    grade: SetupGrade;
+    trades: number;
+    wins: number;
+    winRate: number;
+    expectancyR: number;
+    profitFactor: number;
+    netR: number;
+  }>;
+  robustness: RobustnessAnalysis;
+  trades: Array<JournalTrade & {
+    signalTime?: string | null;
+    signalReason?: string | null;
+    maeR?: number;
+    mfeR?: number;
+    sweepFoundBeforeEntry?: boolean | null;
+  }>;
+  instrumentDataDates: Record<string, string | null>;
+}
+
 export interface SavedBacktestSummary {
   id: string;
   name: string;
@@ -665,7 +774,8 @@ export interface SavedBacktestSummary {
   historyLength: HistoryLength;
   currency: CurrencyCode;
   startingBalance: number;
-  netProfit: number;
+  kind?: 'single' | 'pooled';
+  netProfit: number | null;
   netReturnPercent: number;
   winRate: number;
   profitFactor: number;
