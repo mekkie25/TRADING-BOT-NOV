@@ -1,0 +1,159 @@
+{
+  "EURUSD": {
+    "executionSpec": {
+      "symbol": "EURUSD",
+      "quoteCurrency": "USD",
+      "pipSize": 0.0001,
+      "unitsPerLot": 100000,
+      "priceValuePerUnit": 100000,
+      "pipValuePerLot": 10,
+      "minimumLots": 0.01,
+      "lotStep": 0.01,
+      "maximumLots": 100
+    },
+    "quoteCurrency": "USD",
+    "currencyConversion": null,
+    "costs": {
+      "spreadPips": 1,
+      "commissionPerLot": 7,
+      "slippagePips": 0,
+      "swapPerNight": 0
+    }
+  },
+  "GBPUSD": {
+    "executionSpec": {
+      "symbol": "GBPUSD",
+      "quoteCurrency": "USD",
+      "pipSize": 0.0001,
+      "unitsPerLot": 100000,
+      "priceValuePerUnit": 100000,
+      "pipValuePerLot": 10,
+      "minimumLots": 0.01,
+      "lotStep": 0.01,
+      "maximumLots": 100
+    },
+    "quoteCurrency": "USD",
+    "currencyConversion": null,
+    "costs": {
+      "spreadPips": 1,
+      "commissionPerLot": 7,
+      "slippagePips": 0,
+      "swapPerNight": 0
+    }
+  },
+  "USDJPY": {
+    "executionSpec": {
+      "symbol": "USDJPY",
+      "quoteCurrency": "JPY",
+      "pipSize": 0.01,
+      "unitsPerLot": 100000,
+      "priceValuePerUnit": 100000,
+      "pipValuePerLot": 1000,
+      "minimumLots": 0.01,
+      "lotStep": 0.01,
+      "maximumLots": 100
+    },
+    "quoteCurrency": "JPY",
+    "currencyConversion": {
+      "quoteCurrency": "JPY",
+      "accountCurrency": "USD",
+      "symbol": "USDJPY",
+      "operation": "divide",
+      "rateTiming": "last completed M1 close at or before the event time",
+      "sizingRateTime": "entry",
+      "unrealizedEquityRateTime": "each bar close",
+      "realizedPnlRateTime": "exit",
+      "commissionCurrency": "USD"
+    },
+    "costs": {
+      "spreadPips": 1,
+      "commissionPerLot": 7,
+      "slippagePips": 0,
+      "swapPerNight": 0
+    }
+  },
+  "XAUUSD": {
+    "executionSpec": {
+      "symbol": "XAUUSD",
+      "quoteCurrency": "USD",
+      "pipSize": 0.1,
+      "unitsPerLot": 100,
+      "priceValuePerUnit": 100,
+      "pipValuePerLot": 10,
+      "minimumLots": 0.01,
+      "lotStep": 0.01,
+      "maximumLots": 100
+    },
+    "quoteCurrency": "USD",
+    "currencyConversion": null,
+    "costs": {
+      "spreadPips": 1,
+      "commissionPerLot": 7,
+      "slippagePips": 0,
+      "swapPerNight": 0
+    }
+  },
+  "BTCUSD": {
+    "executionSpec": {
+      "symbol": "BTCUSD",
+      "quoteCurrency": "USD",
+      "pipSize": 0.1,
+      "unitsPerLot": 1,
+      "priceValuePerUnit": 1,
+      "pipValuePerLot": 0.1,
+      "minimumLots": 0.01,
+      "lotStep": 0.01,
+      "maximumLots": 100
+    },
+    "quoteCurrency": "USD",
+    "currencyConversion": null,
+    "costs": {
+      "spreadPips": 1,
+      "commissionPerLot": 7,
+      "slippagePips": 0,
+      "swapPerNight": 0
+    }
+  },
+  "US30": {
+    "executionSpec": {
+      "symbol": "US30",
+      "quoteCurrency": "USD",
+      "pipSize": 0.1,
+      "unitsPerLot": 1,
+      "priceValuePerUnit": 1,
+      "pipValuePerLot": 0.1,
+      "minimumLots": 0.01,
+      "lotStep": 0.01,
+      "maximumLots": 100
+    },
+    "quoteCurrency": "USD",
+    "currencyConversion": null,
+    "costs": {
+      "spreadPips": 1,
+      "commissionPerLot": 7,
+      "slippagePips": 0,
+      "swapPerNight": 0
+    }
+  },
+  "NAS100": {
+    "executionSpec": {
+      "symbol": "NAS100",
+      "quoteCurrency": "USD",
+      "pipSize": 0.1,
+      "unitsPerLot": 1,
+      "priceValuePerUnit": 1,
+      "pipValuePerLot": 0.1,
+      "minimumLots": 0.01,
+      "lotStep": 0.01,
+      "maximumLots": 100
+    },
+    "quoteCurrency": "USD",
+    "currencyConversion": null,
+    "costs": {
+      "spreadPips": 1,
+      "commissionPerLot": 7,
+      "slippagePips": 0,
+      "swapPerNight": 0
+    }
+  }
+}

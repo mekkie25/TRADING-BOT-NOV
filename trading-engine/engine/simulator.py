@@ -38,6 +38,22 @@ class BacktestConfig:
     conversion_rate_timing: Optional[str] = None
 
 
+def execution_spec_from_config(symbol: str, config: BacktestConfig) -> Dict[str, Any]:
+    """Build the shared execution-spec representation used by backtest reports."""
+    price_value_per_unit = config.pip_value_per_lot / config.pip_size
+    return {
+        "symbol": symbol,
+        "quoteCurrency": config.quote_currency,
+        "pipSize": config.pip_size,
+        "unitsPerLot": price_value_per_unit,
+        "priceValuePerUnit": price_value_per_unit,
+        "pipValuePerLot": config.pip_value_per_lot,
+        "minimumLots": config.minimum_lots,
+        "lotStep": config.lot_step,
+        "maximumLots": config.maximum_lots,
+    }
+
+
 @dataclass
 class BacktestResult:
     starting_balance: float

@@ -29,7 +29,10 @@ from data.live_feed_manager import live_feed_manager
 from data.timeframes import TIMEFRAME_LENGTHS
 from knowledge.asia_levels import SAST
 from knowledge.operational_definitions import close_back_rejection
-from engine.simulator import BacktestConfig as SimulatorConfig
+from engine.simulator import (
+    BacktestConfig as SimulatorConfig,
+    execution_spec_from_config,
+)
 from engine.parallel_signals import (
     BacktestCancelled,
     PrecomputedSignals,
@@ -1229,17 +1232,7 @@ def _simulate_and_store(
             "executionSpec": (
                 None
                 if req.strategyId == "validation_trivial"
-                else {
-                    "symbol": symbol,
-                    "quoteCurrency": config.quote_currency,
-                    "pipSize": config.pip_size,
-                    "unitsPerLot": config.pip_value_per_lot / config.pip_size,
-                    "priceValuePerUnit": config.pip_value_per_lot / config.pip_size,
-                    "pipValuePerLot": config.pip_value_per_lot,
-                    "minimumLots": config.minimum_lots,
-                    "lotStep": config.lot_step,
-                    "maximumLots": config.maximum_lots,
-                }
+                else execution_spec_from_config(symbol, config)
             ),
             "brokerAccountType": req.brokerAccountType,
             "costs": {
