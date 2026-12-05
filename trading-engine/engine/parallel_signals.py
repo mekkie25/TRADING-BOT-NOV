@@ -61,6 +61,23 @@ def default_worker_count() -> int:
     return max(1, (os.cpu_count() or 2) - 1)
 
 
+def _read_worker_error(error_path: Path, attempts: int = 40) -> str:
+    """Read a worker's error file, retrying while Windows still holds it open.
+
+    A worker can exit while its error file is briefly locked by Windows itself (or a
+    virus scanner), and losing that file means losing the only explanation of why the
+    worker failed, so the caller would report a meaningless permission error instead.
+    """
+    for _ in range(attempts):
+        try:
+            return error_path.read_text(errors="replace").strip()
+        except FileNotFoundError:
+            return ""
+        except PermissionError:
+            time.sleep(0.25)
+    return ""
+
+
 def _run_jobs(
     jobs: List[Tuple[str, List[str]]],
     workers: int,
@@ -95,8 +112,12 @@ def _run_jobs(
                 error_handle.close()
                 running.remove(item)
                 if code != 0:
-                    lines = error_path.read_text(errors="replace").strip().splitlines()
-                    raise RuntimeError(lines[-1] if lines else f"worker exited with {code}")
+                    lines = _read_worker_error(error_path).splitlines()
+                    if lines:
+                        raise RuntimeError(lines[-1])
+                    raise RuntimeError(
+                        f"worker exited with {code} and left no readable error message"
+                    )
                 on_job_done()
     finally:
         for process, error_handle, _ in running:
