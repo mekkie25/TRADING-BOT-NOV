@@ -19,6 +19,7 @@ Last updated: 2026-12-05.
   - console log: `trading-engine/reports/m5_run.log`
   - per-pair timeout 30 minutes; lookbacks 14 / 20 / 50 candles; all 18 strategies; 8 instruments (DAX skipped)
   - free disk at start: about 8.7 GB
+  - **how to tell it is working (added 2026-12-05 10:55):** the main process stays almost idle by design; the work is done by `engine.facts_worker` helper processes. Do not judge progress by the main process or by the study folder alone, which stays empty until a whole pair finishes. Instead watch the market-facts cache: `trading-engine/data/store/facts_cache/EURUSD_M5_2016` reached 49 part files / 72 MB at 10:55 and kept growing. While those part files grow, the run is working and only slow - never restart it then.
 
 ## Next
 
