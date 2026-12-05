@@ -8,7 +8,7 @@
 5) Keep stops and targets tunable (spec Section 12) and keep every spec variant selectable.
 6) If two things in the spec conflict, tell me. Do not change the spec's meaning.
 
--## Token-saving rules (free AI plans have small rate limits, so send as little as possible)
+## Token-saving rules (free AI plans have small rate limits, so send as little as possible)
 1) Do NOT read the whole spec file (it is about 82 KB). Read only: the section of the strategy being built, plus Section 0 (lines 7-35), Section 11 (lines 829-900) and Section 12 (line 901 to the end). Use line ranges, not the whole file.
 2) Spec line ranges for v1.9 (if the file changes, find the headings instead): 3.1 Grabber 181-212; 3.2 Asia fade 213-228; 3.3 Asia breakout 229-243; 3.4 ORB 244-268; 3.5 Power Ranger 269-288; 3.6 Cracker 289-316; 3.7 OES A 317-332; 3.8 OES B 333-349; 3.9 ATH 350-362; 3.10 Intra-Range 363-368; 3.11 Reversal 369-376; 3.12 Pivot break-retest 377-389; 3.13 Value area 390-398; 3.14 VWAP 399-406; 3.15 First pullback 407-410; 3.16 513 411-415; 3.17 5M 200 EMA 416-421; 3.18 IFVG 422-425; 3.19 Grids 426-429; 3.20 Fibonacci 430-433; 3.21 Candlestick types 434-441; 3.22 Trend line 442-449.
 3) Read only the files the task names, plus AGENTS.md. Do not scan the whole repository.
@@ -45,7 +45,7 @@ Data (price candles, news calendar) feeds steps 2 and 7.
 - The backtester is NOT verified. Backtest results are NOT trusted. Never present them as facts.
 
 ## Backtesting goal
-The offline EURUSD H1 backtest prototype is implemented but not verified; its results are untrusted. It must replay history in time order, use only information available at each moment, and track account balance and equity. The goal and current limits are described in `docs/CONTRACTS.md`.
+The offline backtest prototype (eight instruments: EURUSD, GBPUSD, USDJPY, XAUUSD, BTCUSD, DAX, US30, NAS100; M1 candles stored and rebuilt into any timeframe) is implemented but not verified; its results are untrusted. It must replay history in time order, use only information available at each moment, and track account balance and equity. The goal and current limits are described in `docs/CONTRACTS.md`.
 
 ## Golden rules
 1. Every part stays in its own lane. A file may use another file, but never copies or tangles its code into it. When something breaks, only that one file should need to change.
@@ -65,7 +65,7 @@ The offline EURUSD H1 backtest prototype is implemented but not verified; its re
 - trading-engine/knowledge/ = the foundation (still called "knowledge" for now); `stop_loss.py`, `take_profit.py`, and `break_even.py` report supplied position levels against a quote; `spread.py` reports the bid/ask difference and only converts it when pip or tick size is supplied; `drawdown.py` reports equity decline from a supplied peak; `average_daily_range.py` reports the mean range of completed daily candles; `average_candle_range.py` reports mean range for an explicitly selected supported timeframe; `timeframes.py` describes explicit candle intervals; `multi_timeframe_alignment.py` compares market structure across supplied timeframes; `weekly_bias.py` reports completed weekly structure and its alignment with daily structure; `round_numbers.py` reports configured round-number levels; `break_retest.py` reports a price-level break and later touch without claiming the level held; `previous_day_levels.py` reports the observed prior UTC day's high and low; `previous_week_levels.py` reports the observed prior UTC week's high and low; `economic_calendar.py` reports upcoming events and local snapshot freshness; `time_structure.py` reports exchange-local session and killzone clocks; `support_resistance.py` reports confirmed swing levels as candidates; `supply_demand.py` reports completed swing-candle ranges as candidate zones; `fair_value_gap.py` and `inverse_fvg.py` report configured gap formations and status; `liquidity.py` reports equal-swing pools and sweep status; `equilibrium.py` reports range midpoint, quartiles, and price location; `trend_lines.py` reports candidate lines across supplied timeframes; `daily_bias.py` exists but its scoring rules are unverified.
 - trading-engine/market/ = read-only market snapshots built after each completed M1 candle from available M1/M5 reports; no entry checks or trade decisions.
 - trading-engine/indicators/ = reusable calculations for exponential moving averages, pivot points, Fibonacci levels, and anchored VWAP; they report values only and do not produce trade decisions.
-- trading-engine/tests/ = tests grouped by area in `tests/knowledge/`, `tests/indicators/`, `tests/market/`, `tests/data/`, `tests/broker/`, `tests/engine/`, `tests/analysis/`, `tests/news_feed/`, `tests/integration/`, `tests/risk_management/`, and `tests/strategies/`; do not place test files beside production modules.
+- trading-engine/tests/ = tests grouped by area in `tests/knowledge/`, `tests/indicators/`, `tests/market/`, `tests/data/`, `tests/broker/`, `tests/engine/`, `tests/analysis/`, `tests/analytics/`, `tests/news_feed/`, `tests/integration/`, `tests/risk_management/`, and `tests/strategies/`; do not place test files beside production modules.
 - New shared strategy foundations: `knowledge/operational_definitions.py`, `knowledge/strategy_sessions.py`, `knowledge/asia_levels.py`, `knowledge/daily_flip.py`, and `knowledge/volume_profile.py`; `strategies/confluence.py` counts confluence without starting trades; `broker/instrument_specs.py` converts configured instrument units; `data/source.py` is the replaceable candle-source interface.
 - trading-engine/strategies/ = independent strategy checks; `strategies/pivot_break_retest/` evaluates the daily S1/R1 break-and-retest trigger without placing orders
 - trading-engine/engine/ = simulator and models (testing)
@@ -83,4 +83,3 @@ An earlier version of this bot exists. It has features the new bot lacks. It is 
 - Full list of what is worth borrowing: docs/OLD_BOT.md. Read it before building anything new. The feature you are asked to build may already exist there.
 - Never copy old code blindly. It may have bugs. Read it, rebuild it to follow this project's rules and docs/CONTRACTS.md, and give it plain names.
 - After borrowing something, mark it DONE in docs/OLD_BOT.md and add a line to docs/DECISIONS.md.
--
