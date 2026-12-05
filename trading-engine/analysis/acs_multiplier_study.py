@@ -55,6 +55,13 @@ TARGET_FACTORS = (0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0)
 ACS_LOOKBACKS = (14, 20, 50)
 INSTRUMENTS = ("EURUSD", "GBPUSD", "USDJPY", "XAUUSD", "BTCUSD", "DAX", "US30", "NAS100")
 TIMEFRAME = "M15"
+# Optional study period. When PERIOD_START is set, each pair only studies candles from that
+# date onward (PERIOD_END bounds the other side), and enough earlier candles are kept as
+# warm-up so strategies and indicators see the same history they would in a full run.
+# None means the whole stored history, which is the previous behaviour.
+PERIOD_START: Optional[pd.Timestamp] = None
+PERIOD_END: Optional[pd.Timestamp] = None
+PERIOD_WARMUP_CANDLES = 5000
 MIN_CHOOSE_TRADES = 100
 MIN_CHECK_TRADES = 30
 MIN_STABLE_NEIGHBOURS = 2
@@ -148,6 +155,34 @@ def average_candle_size_before_signal(
     if report.sample_count != lookback_candles:
         return None
     return report.average_range
+
+
+def study_candles(
+    symbol: str,
+    timeframe: str,
+    store_dir: Optional[Path] = None,
+) -> pd.DataFrame:
+    """Candles for the period being studied, with warm-up history kept in front of it."""
+    start = PERIOD_START
+    if start is not None:
+        warmup = pd.Timedelta(TIMEFRAME_LENGTHS[timeframe.upper()]) * PERIOD_WARMUP_CANDLES
+        start = start - warmup
+    return bar_store.load_candles(
+        symbol,
+        timeframe,
+        store_dir=store_dir,
+        start=start,
+        end=PERIOD_END,
+    )
+
+
+def study_period_label() -> Dict[str, Any]:
+    """The period this study run covers, so a saved pair says which years it used."""
+    return {
+        "start": PERIOD_START.date().isoformat() if PERIOD_START is not None else None,
+        "end": PERIOD_END.date().isoformat() if PERIOD_END is not None else None,
+        "warmupCandles": PERIOD_WARMUP_CANDLES if PERIOD_START is not None else 0,
+    }
 
 
 def _instrument_config(
@@ -1717,15 +1752,13 @@ def run_incremental_study(
                 try:
                     execution = _resolve_instrument_execution(normalized, cache)
                     config = _config_with_conversion(execution, store_dir)
-                    candles = bar_store.load_candles(
-                        normalized,
-                        TIMEFRAME,
-                        store_dir=store_dir,
-                    )
+                    candles = study_candles(normalized, TIMEFRAME, store_dir=store_dir)
                     if candles.empty:
                         raise ValueError(
                             f"No stored {TIMEFRAME} candles are available for {normalized}."
                         )
+                    record["studyPeriod"] = study_period_label()
+                    record["acsLookbacksCandles"] = list(ACS_LOOKBACKS)
                     record["specSource"] = execution.source
                     record["costs"] = execution.costs
                     parameters = _strategy_parameters(strategy_id, variant)

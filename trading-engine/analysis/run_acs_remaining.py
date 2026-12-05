@@ -11,10 +11,17 @@ Timeframe
   unless --only is given, ALL strategies run. ACS lookbacks stay 14/20/50 candles, so on
   M5 they cover a third of the time they covered on M15.
 
+Speed (both optional, neither changes strategy signals or the study's rules)
+  --years 2023-2026   study only those years; earlier candles are kept as warm-up history,
+                      and results go to their own folder so full-history files are never
+                      reused by mistake.
+  --lookbacks 20      test only these ACS lookbacks instead of 14/20/50.
+
 Usage (from the CODE folder):
     .\\venv\\Scripts\\python.exe trading-engine\\analysis\\run_acs_remaining.py
     .\\venv\\Scripts\\python.exe trading-engine\\analysis\\run_acs_remaining.py --timeframe M5
     .\\venv\\Scripts\\python.exe trading-engine\\analysis\\run_acs_remaining.py --only orb,vwap
+    .\\venv\\Scripts\\python.exe trading-engine\\analysis\\run_acs_remaining.py --timeframe M5 --years 2023-2026 --lookbacks 20
     .\\venv\\Scripts\\python.exe trading-engine\\analysis\\run_acs_remaining.py --slim-existing
 
 Research output only - "Prototype - unverified".
@@ -34,6 +41,8 @@ from typing import Any, Dict, List, Optional
 ENGINE_DIR = Path(__file__).resolve().parents[1]
 if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
+
+import pandas as pd  # noqa: E402
 
 from analysis import acs_multiplier_study as study  # noqa: E402
 
@@ -138,6 +147,48 @@ def slim_existing(partial_dir: Path) -> int:
     return 0
 
 
+def parse_years(text: Optional[str]) -> tuple:
+    """'2023-2026' or '2024' -> (start of first day, end of last day) in UTC."""
+    if not text:
+        return None, None
+    cleaned = text.strip().replace("/", "-")
+    try:
+        if "-" in cleaned:
+            first, last = (part.strip() for part in cleaned.split("-", 1))
+            start_year, end_year = int(first), int(last)
+        else:
+            start_year = end_year = int(cleaned)
+    except ValueError as error:
+        raise SystemExit(f'--years must look like "2023-2026" or "2024", got "{text}".')
+    if start_year > end_year:
+        raise SystemExit(f'--years start year must not be after the end year, got "{text}".')
+    start = pd.Timestamp(f"{start_year:04d}-01-01", tz="UTC")
+    end = pd.Timestamp(f"{end_year:04d}-12-31 23:59:59", tz="UTC")
+    return start, end
+
+
+def parse_lookbacks(text: Optional[str]) -> tuple:
+    """'20' or '14,20' -> a tuple of positive whole candle counts."""
+    if not text:
+        return ()
+    values: List[int] = []
+    for piece in text.split(","):
+        piece = piece.strip()
+        if not piece:
+            continue
+        try:
+            value = int(piece)
+        except ValueError:
+            raise SystemExit(f'--lookbacks must be whole candle counts, got "{piece}".')
+        if value <= 0:
+            raise SystemExit(f"--lookbacks must be greater than zero, got {value}.")
+        if value not in values:
+            values.append(value)
+    if not values:
+        raise SystemExit("--lookbacks needs at least one number, e.g. --lookbacks 20")
+    return tuple(values)
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Finish the ACS study with small output files.")
     parser.add_argument("--only", help="comma-separated strategy ids (default: the remaining ones; all on M5)")
@@ -154,6 +205,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         help="minutes per pair for signal discovery (default 10 on M15, 30 on M5)",
     )
     parser.add_argument("--slim-existing", action="store_true", help="shrink existing partial files, then exit")
+    parser.add_argument(
+        "--years",
+        default=None,
+        help='study only these years, e.g. "2023-2026" or "2024" (default: all stored history)',
+    )
+    parser.add_argument(
+        "--lookbacks",
+        default=None,
+        help='ACS lookback candles, comma separated, e.g. "20" (default: 14,20,50)',
+    )
     parser.add_argument("--partial-dir", type=Path, default=None, help="where partial results are saved")
     parser.add_argument("--force", action="store_true", help="run even with little free disk space")
     args = parser.parse_args(argv)
@@ -162,7 +223,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     timeout_minutes: float = (
         args.timeout if args.timeout is not None else DEFAULT_TIMEOUT_MINUTES[timeframe]
     )
-    partial_dir: Path = args.partial_dir or partial_directory_for(timeframe)
+    period_start, period_end = parse_years(args.years)
+    lookbacks = parse_lookbacks(args.lookbacks)
+    if args.partial_dir is not None:
+        partial_dir: Path = args.partial_dir
+    elif period_start is not None:
+        # A different period must never reuse or overwrite full-history pair files.
+        partial_dir = REPORTS_DIR / f"acs_partial_{timeframe}_{period_start.year}_{period_end.year}"
+    else:
+        partial_dir = partial_directory_for(timeframe)
 
     if args.slim_existing:
         if not partial_dir.is_dir():
@@ -182,13 +251,26 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"Known: {', '.join(study.STRATEGY_MODULES)}", file=sys.stderr)
         return 1
 
-    # The study reads its timeframe from this module-level setting each time it runs, so
-    # setting it here switches the whole study without editing acs_multiplier_study.py.
+    # The study reads these module-level settings each time it runs, so setting them here
+    # switches the whole study without editing its rules or any strategy.
     study.TIMEFRAME = timeframe
+    study.PERIOD_START = period_start
+    study.PERIOD_END = period_end
+    if lookbacks:
+        study.ACS_LOOKBACKS = lookbacks
 
     partial_dir.mkdir(parents=True, exist_ok=True)
     free_gb = shutil.disk_usage(partial_dir).free / 1e9
     print(f"Timeframe: {timeframe}", flush=True)
+    if period_start is not None:
+        print(
+            f"Period: {period_start.date()} to {period_end.date()} "
+            f"(plus {study.PERIOD_WARMUP_CANDLES} candles of warm-up history)",
+            flush=True,
+        )
+    else:
+        print("Period: all stored history", flush=True)
+    print(f"ACS lookbacks: {', '.join(str(v) for v in study.ACS_LOOKBACKS)} candles", flush=True)
     print(f"Saving results in: {partial_dir}", flush=True)
     print(f"Free disk space: {free_gb:.1f} GB", flush=True)
     if free_gb < MIN_FREE_GB and not args.force:
