@@ -1,5 +1,8 @@
 # Trading Bot - read this first
 
+## Who builds this project
+Freebuff is the coding agent for this project for now (see docs/DECISIONS.md, 2026-12-05): it writes the code and decides the next step. So give every instruction, idea and piece of trading advice as a ready-made prompt for Freebuff - plain words saying what to build, change or answer - that can be pasted straight in. Do not write advice for a different agent, and do not hand over code or commands to paste by hand.
+
 ## Strategy build rules
 1) The spec is docs/MASTER_STRATEGY_FILE_v1_9.md and must be read before building any strategy.
 2) One file per strategy in trading-engine/strategies/, one test file each. Do not create a folder per strategy. `strategies/pivot_break_retest/` is the only remaining folder; leave it alone until it is converted to a single file.
