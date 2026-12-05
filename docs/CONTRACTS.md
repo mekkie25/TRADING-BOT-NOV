@@ -1,9 +1,9 @@
 # Contracts - the fixed formats
 
 ## Candle data
-Columns: time, open, high, low, close. "time" is UTC.
-(TO CHECK: confirm the data loader really uses these names.)
-- Timeframe is explicit candle metadata, not inferred from gaps. Supported codes are M1, M5, M15, M30, H1, H2, H4, D1, and W1. A candle covers its opening time up to (but not including) the next timeframe boundary; its closing price is only known after that boundary.
+Columns: time, open, high, low, close, volume (tick volume). "time" is the candle open time in UTC.
+Confirmed 2026-12-05 against `data/bar_store.py`, `data/synthesizer.py`, `data/data_quality.py` and `data/loader.py`: they require exactly these names and `loader.py` parses `time` as UTC. This replaces the earlier "TO CHECK: confirm the data loader really uses these names" note.
+- Timeframe is explicit candle metadata, not inferred from gaps. Supported codes are M1, M5, M15, M30, H1, H2, H4, D1, and W1 (the shared map in `data/timeframes.py`). MN1 is built by `data/synthesizer.py` only and is not in that shared map, so it is not a selectable code yet. A candle covers its opening time up to (but not including) the next timeframe boundary; its closing price is only known after that boundary.
 
 ## Candle-data quality
 - Report invalid, duplicate, and out-of-order timestamps; missing columns; non-finite or non-positive prices; malformed OHLC candles; and zero-range candles.
