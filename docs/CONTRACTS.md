@@ -108,3 +108,19 @@ Knowledge files turn the relevant price feed and context into plain-language obs
 
 ## Trade record (planned)
 strategy, result (WIN/LOSS/BREAKEVEN), money_pnl, date, date_sast, signal_time_sast, mfe_r, mae_pips, failure_reason
+
+## Control-center data service (planned, not built)
+The screen in `trading-bot-control-center/` is a browser app: it cannot read this PC's files or reach cTrader by itself. Nothing sets `VITE_USE_MOCK`, so the code's fallback (`'false'`, real backend) wins and every panel calls `http://localhost:8000/api/...`, where nothing is listening - that is why every panel says "Unable to load panel data". The sample data in `src/mock/` is design material only and must never be shown in the running app (user decision 2026-12-05: use real live data always).
+
+One small read-only Python service on port 8000 answers those calls. Rules for it: it only reads (stored candles, reports, and the broker connection when that is allowed), it never writes trade or study data, it never starts a study, and it never invents a number - when a source is missing it answers `503` with a plain message, and the panel shows what is not connected.
+
+Build order, and the real source behind each group:
+1. Market data - `GET /api/market/pairs`, `/api/market/live`, `/api/market/live/all`, `/api/market/snapshot?symbol=`: the instrument's last completed candle and quote from the live feed when the feed is running; otherwise the last completed stored candle with its time and a "stale" mark. The pairs list is the eight instruments the backtester supports.
+2. Datasets and quality - dataset list, candle counts, date ranges and gaps from the candle store and the existing data-quality report.
+3. Research results - new read-only endpoints for `reports/acs_summary.json` and the M5 summary folder: baselines, plateaus and failures, labelled unverified.
+4. Strategies and indicators - names, variants and settings from the registered strategy variants and `indicators/`; no signals and no orders.
+5. Bot status and activity - a real status read from the running engine when it is up, otherwise "engine not running"; activity from the engine log, never invented rows.
+6. Account, open positions, journal, risk settings and orders - these need the broker and `risk_management.py`. Last, and until connected each one answers `503`, never demo numbers.
+7. Anything that acts - start/stop bot, kill switch, manual order, close or modify a position - is wired only when the user asks, one decision each.
+
+Screen work that goes with it: no demo fallback, a clear "not connected" state instead of "Failed to fetch", and one badge showing LIVE, STALE or NOT CONNECTED so a stale candle is never mistaken for a live quote.
