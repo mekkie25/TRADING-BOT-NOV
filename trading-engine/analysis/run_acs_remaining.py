@@ -1,34 +1,21 @@
-"""Finish the ACS study for the strategies that have not run yet, with SMALL output files.
+"""Finish the ACS study with SMALL output files, on M15 (default) or M5 candles.
 
-Why this exists
----------------
-Each finished pair currently writes a 100-300 MB partial file because it stores every
-pooled trade for all 336 grid cells, and repeats all 336 cells for every market-condition
-slice. Finishing the other strategies that way could take 20+ GB of disk and a lot of RAM.
+Runs the SAME study (acs_multiplier_study.run_incremental_study, unchanged) but drops the
+two bulky parts (pooledOutcomes, per-condition cells) before each result is saved.
+It does not edit acs_multiplier_study.py and does not write the combined reports.
 
-This script runs the SAME study (acs_multiplier_study.run_incremental_study, unchanged:
-same grid, same 70/30 split, same sample rules, same per-pair timeout) but drops those two
-bulky parts before each result is saved and before it is kept in memory. Everything that
-summarize_acs_partials.py reads (baseline, all 336 cells with choose/check metrics, the
-pair recommendation, the per-condition recommendations) is still saved.
+Timeframe
+  --timeframe M15 (default): exactly as before, results in reports/acs_partial.
+  --timeframe M5: same study on 5-minute candles, results in reports/acs_partial_M5
+  (M15 results are never read or overwritten). Default timeout is 30 min per pair and,
+  unless --only is given, ALL strategies run. ACS lookbacks stay 14/20/50 candles, so on
+  M5 they cover a third of the time they covered on M15.
 
-What is dropped
-  - pooledOutcomes: every trade row for every cell (only used for a strategy-level
-    fallback across instruments)
-  - conditionRecommendations[*].cells: the 336 cells repeated for each condition
-    (the recommendation for each condition is kept)
-
-It does not edit acs_multiplier_study.py and does not write the combined
-acs_multiplier_study.json/.md reports (so the earlier report is not overwritten).
-Use summarize_acs_partials.py afterwards for the combined summary.
-
-Usage (from the CODE folder, venv active):
-    python trading-engine/analysis/run_acs_remaining.py
-        runs the strategies that have not run yet
-    python trading-engine/analysis/run_acs_remaining.py --only orb,vwap --timeout 10
-        runs just those strategies
-    python trading-engine/analysis/run_acs_remaining.py --slim-existing
-        shrinks the existing big partial files in place (keeps all cells), then exits
+Usage (from the CODE folder):
+    .\\venv\\Scripts\\python.exe trading-engine\\analysis\\run_acs_remaining.py
+    .\\venv\\Scripts\\python.exe trading-engine\\analysis\\run_acs_remaining.py --timeframe M5
+    .\\venv\\Scripts\\python.exe trading-engine\\analysis\\run_acs_remaining.py --only orb,vwap
+    .\\venv\\Scripts\\python.exe trading-engine\\analysis\\run_acs_remaining.py --slim-existing
 
 Research output only - "Prototype - unverified".
 """
@@ -50,7 +37,7 @@ if str(ENGINE_DIR) not in sys.path:
 
 from analysis import acs_multiplier_study as study  # noqa: E402
 
-# Strategies that did not run (or only failed) in the first pass.
+# Strategies that did not run (or only failed) in the first M15 pass.
 # all_time_high is left out: it needs an ath_price level that is not configured.
 REMAINING = (
     "asia_breakout",
@@ -69,8 +56,24 @@ REMAINING = (
     "ifvg",
 )
 
+SUPPORTED_TIMEFRAMES = ("M15", "M5")
+DEFAULT_TIMEOUT_MINUTES = {"M15": 10.0, "M5": 30.0}
+REPORTS_DIR = Path(study.PARTIAL_REPORT_DIRECTORY).parent
+
 MIN_FREE_GB = 5.0
 SLIM_THRESHOLD_MB = 20.0
+
+
+def all_strategies() -> List[str]:
+    """Every registered strategy except all_time_high."""
+    return [strategy_id for strategy_id in study.STRATEGY_MODULES if strategy_id != "all_time_high"]
+
+
+def partial_directory_for(timeframe: str) -> Path:
+    """M15 keeps its original folder; M5 gets its own."""
+    if timeframe == "M15":
+        return Path(study.PARTIAL_REPORT_DIRECTORY)
+    return REPORTS_DIR / f"acs_partial_{timeframe}"
 
 
 def slim_record(record: Dict[str, Any]) -> bool:
@@ -137,29 +140,56 @@ def slim_existing(partial_dir: Path) -> int:
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Finish the ACS study with small output files.")
-    parser.add_argument("--only", help="comma-separated strategy ids (default: the remaining ones)")
-    parser.add_argument("--timeout", type=float, default=10.0, help="minutes per pair for signal discovery")
+    parser.add_argument("--only", help="comma-separated strategy ids (default: the remaining ones; all on M5)")
+    parser.add_argument(
+        "--timeframe",
+        choices=SUPPORTED_TIMEFRAMES,
+        default="M15",
+        help="candle timeframe to study (default M15). M5 saves into reports/acs_partial_M5.",
+    )
+    parser.add_argument(
+        "--timeout",
+        type=float,
+        default=None,
+        help="minutes per pair for signal discovery (default 10 on M15, 30 on M5)",
+    )
     parser.add_argument("--slim-existing", action="store_true", help="shrink existing partial files, then exit")
-    parser.add_argument("--partial-dir", type=Path, default=study.PARTIAL_REPORT_DIRECTORY)
+    parser.add_argument("--partial-dir", type=Path, default=None, help="where partial results are saved")
     parser.add_argument("--force", action="store_true", help="run even with little free disk space")
     args = parser.parse_args(argv)
 
-    partial_dir: Path = args.partial_dir
+    timeframe: str = args.timeframe
+    timeout_minutes: float = (
+        args.timeout if args.timeout is not None else DEFAULT_TIMEOUT_MINUTES[timeframe]
+    )
+    partial_dir: Path = args.partial_dir or partial_directory_for(timeframe)
+
     if args.slim_existing:
         if not partial_dir.is_dir():
             print(f"Partial folder not found: {partial_dir}", file=sys.stderr)
             return 1
         return slim_existing(partial_dir)
 
-    wanted = [s.strip() for s in args.only.split(",") if s.strip()] if args.only else list(REMAINING)
+    if args.only:
+        wanted = [s.strip() for s in args.only.split(",") if s.strip()]
+    elif timeframe == "M15":
+        wanted = list(REMAINING)
+    else:
+        wanted = all_strategies()
     unknown = [s for s in wanted if s not in study.STRATEGY_MODULES]
     if unknown:
         print(f"Unknown strategy id(s): {', '.join(unknown)}", file=sys.stderr)
         print(f"Known: {', '.join(study.STRATEGY_MODULES)}", file=sys.stderr)
         return 1
 
+    # The study reads its timeframe from this module-level setting each time it runs, so
+    # setting it here switches the whole study without editing acs_multiplier_study.py.
+    study.TIMEFRAME = timeframe
+
     partial_dir.mkdir(parents=True, exist_ok=True)
     free_gb = shutil.disk_usage(partial_dir).free / 1e9
+    print(f"Timeframe: {timeframe}", flush=True)
+    print(f"Saving results in: {partial_dir}", flush=True)
     print(f"Free disk space: {free_gb:.1f} GB", flush=True)
     if free_gb < MIN_FREE_GB and not args.force:
         print(f"Less than {MIN_FREE_GB:.0f} GB free. Free some space or use --force.", file=sys.stderr)
@@ -168,7 +198,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     install_slim_writer()
     selected = [(strategy_id, study.default_variant_for(strategy_id)) for strategy_id in wanted]
     print(
-        f"Running {len(selected)} strategies, per-pair timeout {args.timeout:g} min. "
+        f"Running {len(selected)} strategies on {timeframe}, per-pair timeout {timeout_minutes:g} min. "
         "Finished pairs are saved as they complete and skipped on a rerun.",
         flush=True,
     )
@@ -177,14 +207,17 @@ def main(argv: Optional[List[str]] = None) -> int:
         strategies=selected,
         report_directory=None,  # do not overwrite the combined reports
         partial_directory=partial_dir,
-        signal_timeout_minutes=args.timeout,
+        signal_timeout_minutes=timeout_minutes,
     )
     counts = result.get("pairCounts", {})
+    summary_command = r".\venv\Scripts\python.exe trading-engine\analysis\summarize_acs_partials.py"
+    if timeframe != "M15":
+        summary_command += f' --partial-dir "{partial_dir}" --out-dir "{REPORTS_DIR / ("summary_" + timeframe)}"'
     print(
         f"\nFinished in {(time.monotonic() - started) / 60:.1f} min: "
         f"{counts.get('completed', 0)} completed, {counts.get('timedOut', 0)} timed out, "
         f"{counts.get('failed', 0)} failed.\n"
-        "Now run: python trading-engine\\analysis\\summarize_acs_partials.py",
+        f"Now run: {summary_command}",
         flush=True,
     )
     return 0
