@@ -25,6 +25,7 @@ from typing import (
     MutableMapping,
     Optional,
     Sequence,
+    Set,
     Tuple,
 )
 
@@ -62,6 +63,9 @@ TIMEFRAME = "M15"
 PERIOD_START: Optional[pd.Timestamp] = None
 PERIOD_END: Optional[pd.Timestamp] = None
 PERIOD_WARMUP_CANDLES = 5000
+# Optional (strategy id, instrument) selection. None studies every pair of the chosen
+# strategies and instruments, which is the previous behaviour.
+PAIR_FILTER: Optional[Set[Tuple[str, str]]] = None
 MIN_CHOOSE_TRADES = 100
 MIN_CHECK_TRADES = 30
 MIN_STABLE_NEIGHBOURS = 2
@@ -1709,6 +1713,8 @@ def run_incremental_study(
         for variant in variants_by_strategy[strategy_id]:
             for symbol in symbols:
                 normalized = symbol.upper()
+                if PAIR_FILTER is not None and (strategy_id, normalized) not in PAIR_FILTER:
+                    continue
                 partial_path = _partial_file_path(
                     partial_directory, strategy_id, variant, normalized
                 )

@@ -167,6 +167,26 @@ def parse_years(text: Optional[str]) -> tuple:
     return start, end
 
 
+def parse_pairs(text: Optional[str]) -> Optional[set]:
+    """'orb:XAUUSD,vwap:EURUSD' -> {(strategy id, instrument), ...}."""
+    if not text:
+        return None
+    pairs = set()
+    for piece in text.split(","):
+        piece = piece.strip()
+        if not piece:
+            continue
+        if ":" not in piece:
+            raise SystemExit(f'--pairs entries must look like "orb:XAUUSD", got "{piece}".')
+        strategy_id, instrument = (part.strip() for part in piece.split(":", 1))
+        if not strategy_id or not instrument:
+            raise SystemExit(f'--pairs entries must name both parts, got "{piece}".')
+        pairs.add((strategy_id, instrument.upper()))
+    if not pairs:
+        raise SystemExit("--pairs needs at least one strategy:instrument pair")
+    return pairs
+
+
 def parse_lookbacks(text: Optional[str]) -> tuple:
     """'20' or '14,20' -> a tuple of positive whole candle counts."""
     if not text:
@@ -215,6 +235,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         default=None,
         help='ACS lookback candles, comma separated, e.g. "20" (default: 14,20,50)',
     )
+    parser.add_argument(
+        "--pairs",
+        default=None,
+        help='exact strategy:instrument pairs, e.g. "orb:XAUUSD,vwap:EURUSD" (default: every pair)',
+    )
     parser.add_argument("--partial-dir", type=Path, default=None, help="where partial results are saved")
     parser.add_argument("--force", action="store_true", help="run even with little free disk space")
     args = parser.parse_args(argv)
@@ -225,6 +250,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
     period_start, period_end = parse_years(args.years)
     lookbacks = parse_lookbacks(args.lookbacks)
+    pairs = parse_pairs(args.pairs)
     if args.partial_dir is not None:
         partial_dir: Path = args.partial_dir
     elif period_start is not None:
@@ -245,6 +271,18 @@ def main(argv: Optional[List[str]] = None) -> int:
         wanted = list(REMAINING)
     else:
         wanted = all_strategies()
+    if pairs is not None:
+        pair_strategies = sorted({strategy_id for strategy_id, _ in pairs})
+        unknown_pairs = [s for s in pair_strategies if s not in study.STRATEGY_MODULES]
+        if unknown_pairs:
+            print(f"Unknown strategy id(s) in --pairs: {', '.join(unknown_pairs)}", file=sys.stderr)
+            print(f"Known: {', '.join(study.STRATEGY_MODULES)}", file=sys.stderr)
+            return 1
+        study.PAIR_FILTER = pairs
+        wanted = [s for s in wanted if s in pair_strategies]
+        if not wanted:
+            print("--pairs only names strategies that --only did not select.", file=sys.stderr)
+            return 1
     unknown = [s for s in wanted if s not in study.STRATEGY_MODULES]
     if unknown:
         print(f"Unknown strategy id(s): {', '.join(unknown)}", file=sys.stderr)
@@ -271,6 +309,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     else:
         print("Period: all stored history", flush=True)
     print(f"ACS lookbacks: {', '.join(str(v) for v in study.ACS_LOOKBACKS)} candles", flush=True)
+    if pairs is not None:
+        print(
+            "Pairs: " + ", ".join(f"{s}:{i}" for s, i in sorted(pairs)),
+            flush=True,
+        )
     print(f"Saving results in: {partial_dir}", flush=True)
     print(f"Free disk space: {free_gb:.1f} GB", flush=True)
     if free_gb < MIN_FREE_GB and not args.force:
@@ -286,6 +329,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
     started = time.monotonic()
     result = study.run_incremental_study(
+        symbols=tuple(sorted({instrument for _, instrument in pairs})) if pairs else study.INSTRUMENTS,
         strategies=selected,
         report_directory=None,  # do not overwrite the combined reports
         partial_directory=partial_dir,
