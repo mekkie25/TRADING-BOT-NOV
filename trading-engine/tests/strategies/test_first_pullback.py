@@ -152,6 +152,22 @@ class FirstPullbackTests(unittest.TestCase):
                 {"pullback_min_fraction": 0.7, "pullback_max_fraction": 0.5},
             )
 
+    def test_flat_impulse_candle_returns_none_instead_of_raising(self):
+        flat_impulse = (99.5, 99.5, 99.5, 99.5)
+        self.assertIsNone(self.run_pullback([flat_impulse, PULLBACK_UP, CONFIRM_UP]))
+        flat_down = (94.0, 94.0, 94.0, 94.0)
+        self.assertIsNone(
+            self.run_pullback([flat_down, PULLBACK_DOWN, CONFIRM_DOWN], ema_200=100.0)
+        )
+
+    def test_flat_impulse_candle_still_rejects_invalid_fractions(self):
+        flat_impulse = (99.5, 99.5, 99.5, 99.5)
+        with self.assertRaises(ValueError):
+            self.run_pullback(
+                [flat_impulse, PULLBACK_UP, CONFIRM_UP],
+                {"pullback_min_fraction": -0.1},
+            )
+
     def test_needs_three_candles_and_a_200_ema(self):
         self.assertIsNone(self.run_pullback([IMPULSE_UP, PULLBACK_UP]))
         self.assertIsNone(

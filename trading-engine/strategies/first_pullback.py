@@ -24,9 +24,12 @@ def evaluate(
     current = candles.iloc[-1]
     minimum = float(settings.get("pullback_min_fraction", 0.3))
     maximum = float(settings.get("pullback_max_fraction", 0.6))
-    impulse_range = float(impulse["high"] - impulse["low"])
-    if impulse_range <= 0 or not 0 <= minimum <= maximum <= 1:
+    if not 0 <= minimum <= maximum <= 1:
         raise ValueError("Pullback fractions must satisfy 0 <= minimum <= maximum <= 1.")
+    impulse_range = float(impulse["high"] - impulse["low"])
+    if impulse_range <= 0:
+        # A flat impulse candle (high equals low) has no trend to pull back from.
+        return None
     if (
         impulse["close"] > impulse["open"]
         and impulse["close"] > facts.ema_200
