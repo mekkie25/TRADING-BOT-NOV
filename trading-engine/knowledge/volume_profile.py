@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Dict, Literal, Optional, Protocol, Sequence
 
+import numpy as np
 import pandas as pd
 
 from data.timeframes import TIMEFRAME_LENGTHS
@@ -90,7 +91,12 @@ class ApproximateVolumeProfileProvider:
             raise ValueError(f"Candles are missing columns: {', '.join(sorted(missing))}.")
         if candles.empty:
             return self._unavailable("No session candles were supplied.")
-        times = pd.to_datetime(candles["time"], utc=True, errors="coerce")
+        raw_times = candles["time"]
+        times = (
+            raw_times
+            if isinstance(raw_times.dtype, pd.DatetimeTZDtype)
+            else pd.to_datetime(raw_times, utc=True, errors="coerce")
+        )
         if times.isna().any() or not times.is_monotonic_increasing or times.duplicated().any():
             raise ValueError("Candle times must be valid, unique, and chronological.")
         duration = pd.Timedelta(TIMEFRAME_LENGTHS[normalized_timeframe])
@@ -104,11 +110,11 @@ class ApproximateVolumeProfileProvider:
         if selected.empty:
             return self._unavailable("No usable candles were available in the session window.")
 
-        prices = selected[["high", "low"]].apply(pd.to_numeric, errors="coerce")
-        values = prices.to_numpy(dtype=float)
-        if not all(math.isfinite(value) for value in values.flat):
+        low_values = selected["low"].to_numpy(dtype=float)
+        high_values = selected["high"].to_numpy(dtype=float)
+        if not np.isfinite(high_values).all() or not np.isfinite(low_values).all():
             raise ValueError("Candle highs and lows must be finite.")
-        if (prices["high"] < prices["low"]).any():
+        if (high_values < low_values).any():
             raise ValueError("Candle highs must not be below candle lows.")
 
         bin_size = self.fixed_bin_size or average_candle_size * self.bin_size_acs_multiple
@@ -131,9 +137,7 @@ class ApproximateVolumeProfileProvider:
         else:
             weights = tuple(1.0 for _ in range(len(selected)))
 
-        for (_, candle), weight in zip(selected.iterrows(), weights):
-            low = float(candle["low"])
-            high = float(candle["high"])
+        for low, high, weight in zip(low_values.tolist(), high_values.tolist(), weights):
             first_bin = math.floor(low / bin_size)
             last_bin = math.floor(high / bin_size)
             covered_bins = list(range(first_bin, last_bin + 1))

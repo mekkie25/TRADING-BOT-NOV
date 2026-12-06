@@ -37,6 +37,8 @@ CONFIG = BacktestConfig(
     spread_pips=1.0,
     slippage_pips=0.0,
     commission_per_lot_per_side=7.0,
+    # These known answers check costs and exits with the run's own risk_percent.
+    apply_live_risk_rules=False,
 )
 STARTING_BALANCE = 10000.0
 RISK_PERCENT = 2.19

@@ -101,7 +101,7 @@ class BacktestSimulatorTests(unittest.TestCase):
             strategy=strategy,
             starting_balance=10000,
             risk_percent=2,
-            config=BacktestConfig(atr_period=1),
+            config=BacktestConfig(atr_period=1, apply_live_risk_rules=False),
         )
 
         result = simulator.run()
@@ -126,7 +126,7 @@ class BacktestSimulatorTests(unittest.TestCase):
             strategy=FirstBarSignalStrategy(sl_atr_multiple=1, tp_atr_multiple=2),
             starting_balance=10000,
             risk_percent=2,
-            config=BacktestConfig(atr_period=1),
+            config=BacktestConfig(atr_period=1, apply_live_risk_rules=False),
         )
 
         trade = simulator.run().trades[0]
@@ -145,7 +145,9 @@ class BacktestSimulatorTests(unittest.TestCase):
             strategy=FirstBarSignalStrategy(),
             starting_balance=10000,
             risk_percent=2,
-            config=BacktestConfig(atr_period=1, slippage_pips=0.2),
+            config=BacktestConfig(
+                atr_period=1, slippage_pips=0.2, apply_live_risk_rules=False
+            ),
         )
 
         trade = simulator.run().trades[0]
@@ -179,7 +181,7 @@ class BacktestSimulatorTests(unittest.TestCase):
             strategy=FirstBarSignalStrategy(sl_atr_multiple=1, tp_atr_multiple=2),
             starting_balance=50,
             risk_percent=2,
-            config=BacktestConfig(atr_period=1),
+            config=BacktestConfig(atr_period=1, apply_live_risk_rules=False),
         )
 
         result = simulator.run()
@@ -202,7 +204,7 @@ class BacktestSimulatorTests(unittest.TestCase):
             strategy=TwoSignalStrategy(),
             starting_balance=10000,
             risk_percent=2,
-            config=BacktestConfig(atr_period=1),
+            config=BacktestConfig(atr_period=1, apply_live_risk_rules=False),
         )
 
         result = simulator.run()
@@ -236,6 +238,7 @@ class BacktestSimulatorTests(unittest.TestCase):
                 spread_pips=0,
                 commission_per_lot_per_side=0,
                 atr_period=1,
+                apply_live_risk_rules=False,
                 minimum_lots=1,
                 lot_step=1,
                 maximum_lots=1,
@@ -283,6 +286,7 @@ class BacktestSimulatorTests(unittest.TestCase):
                 spread_pips=0,
                 commission_per_lot_per_side=0,
                 atr_period=1,
+                apply_live_risk_rules=False,
                 minimum_lots=1,
                 lot_step=1,
                 maximum_lots=1,
@@ -317,6 +321,7 @@ class BacktestSimulatorTests(unittest.TestCase):
             symbol="DAX",
             config=BacktestConfig(
                 atr_period=1,
+                apply_live_risk_rules=False,
                 quote_to_usd_rate_at=lambda timestamp: None,
                 quote_currency="EUR",
                 conversion_symbol="EURUSD",

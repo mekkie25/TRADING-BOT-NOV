@@ -11,9 +11,9 @@ Where they live: trading-engine/data/store/facts_cache/<SYMBOL>_<TIMEFRAME>_<LOO
 The folder is kept out of git (it writes its own .gitignore).
 
 How it stays correct:
-- A saved fact is reused only when the candle's time, its price check value and
-  the start of the window it was built from all match the candles being tested.
-  Anything else is rebuilt.
+- A saved fact is reused only when the candle's time, the start of the window it was
+  built from, and a hash of every price in that window all match the candles being
+  tested. A revised candle therefore rebuilds every fact whose window contained it.
 - If any market-fact code changes (knowledge/, indicators/, strategies/context.py,
   broker/instrument_specs.py, data/timeframes.py) the whole folder is wiped and
   rebuilt automatically.
@@ -39,6 +39,17 @@ CACHE_ROOT = ENGINE_ROOT / "data" / "store" / "facts_cache"
 MAX_CHUNK_CANDLES = 2000
 MIN_CHUNK_CANDLES = 200
 STALE_TEMP_SECONDS = 3600
+# Bump when the meaning of a saved fact or its index changes. Old folders are then wiped.
+CACHE_VERSION = 2
+_PRICE_SCALE = 10 ** 8
+_HASH_BASE = 0x100000001B3
+_HASH_MASK = (1 << 64) - 1
+_COLUMN_KEYS = (
+    0x9E3779B97F4A7C15,
+    0xC2B2AE3D27D4EB4F,
+    0x165667B19E3779F9,
+    0x27D4EB2F165667C5,
+)
 
 _CODE_FOLDERS = ("knowledge", "indicators")
 _CODE_FILES = (
@@ -84,15 +95,15 @@ def cache_folder(symbol: str, timeframe: str, lookback: int, cache_root=None) ->
 
 
 def _open_folder(folder: Path) -> None:
-    """Create the folder, wiping it first if the market-fact code has changed."""
+    """Create the folder, wiping it first if the market-fact code or cache format changed."""
     fingerprint = code_fingerprint()
     meta = folder / "meta.json"
     if folder.exists():
         try:
-            saved = json.loads(meta.read_text())["code"]
+            saved = json.loads(meta.read_text())
         except Exception:
-            saved = None
-        if saved != fingerprint:
+            saved = {}
+        if saved.get("code") != fingerprint or saved.get("version") != CACHE_VERSION:
             for item in folder.iterdir():
                 if item.is_file():
                     item.unlink()
@@ -100,7 +111,7 @@ def _open_folder(folder: Path) -> None:
     ignore = folder.parent / ".gitignore"
     if not ignore.exists():
         ignore.write_text("*\n")
-    meta.write_text(json.dumps({"code": fingerprint}))
+    meta.write_text(json.dumps({"code": fingerprint, "version": CACHE_VERSION}))
     now = time.time()
     for leftover in folder.glob("*.tmp"):
         try:
@@ -110,18 +121,52 @@ def _open_folder(folder: Path) -> None:
             pass
 
 
+def _window_price_hashes(prices: np.ndarray, lookback: int) -> np.ndarray:
+    """A 64-bit rolling hash of every price in each candle's own lookback window.
+
+    A revised candle therefore changes the hash of every fact whose window contains it,
+    not only the fact for the revised candle itself.
+    """
+    scaled = np.rint(prices * _PRICE_SCALE).astype(np.int64).view(np.uint64)
+    with np.errstate(over="ignore"):
+        values = np.zeros(len(scaled), dtype=np.uint64)
+        for column, key in enumerate(_COLUMN_KEYS):
+            values ^= scaled[:, column] * np.uint64(key)
+        values ^= values >> 33
+        values *= np.uint64(0xFF51AFD7ED558CCD)
+        values ^= values >> 33
+        values *= np.uint64(0xC4CEB9FE1A85EC53)
+        values ^= values >> 33
+    hashes = np.empty(len(values), dtype=np.uint64)
+    if not len(values):
+        return hashes
+    base = _HASH_BASE
+    base_power = pow(base, lookback, 1 << 64)
+    running = 0
+    items = values.tolist()
+    for index, value in enumerate(items):
+        running = (running * base + value) & _HASH_MASK
+        if index >= lookback:
+            running = (running - items[index - lookback] * base_power) & _HASH_MASK
+        hashes[index] = running
+    return hashes
+
+
 def candle_table(candles: pd.DataFrame, lookback: int):
-    """For each candle: its time, the time its window starts, and a price check value."""
+    """For each candle: its time, the time its window starts, and a hash of the window's prices."""
+    lookback = int(lookback)
+    if lookback <= 0:
+        raise ValueError("lookback must be a positive whole number of candles")
     times = pd.to_datetime(candles["time"], utc=True)
     t = np.asarray(
         times.dt.tz_convert("UTC").dt.tz_localize(None), dtype="datetime64[ns]"
     ).astype("int64")
     count = len(t)
-    first = np.maximum(np.arange(count) + 1 - int(lookback), 0)
+    first = np.maximum(np.arange(count) + 1 - lookback, 0)
     w = t[first] if count else t
     prices = candles[["open", "high", "low", "close"]].to_numpy(dtype="float64")
-    c = np.round(prices.sum(axis=1), 8)
-    return t, w, c
+    h = _window_price_hashes(prices, lookback)
+    return t, w, h
 
 
 def _load_cache(folder: Path):

@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { api, USE_MOCK } from '../services/api';
+import { prefetchAllData } from '../services/prefetch';
 import { convertCurrencyAmount, formatCurrency } from '../utils/formatters';
 import type {
   AccountSummary,
@@ -166,6 +167,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void refreshGlobalState();
   }, [refreshGlobalState]);
+
+  // Load everything the app shows in one go when the screen opens.
+  useEffect(() => {
+    prefetchAllData();
+  }, []);
 
   const setBotStatusDirect = useCallback((status: BotStatusInfo) => {
     setBotStatus(status);

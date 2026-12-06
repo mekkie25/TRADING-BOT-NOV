@@ -118,6 +118,23 @@ class SavedFactsTests(unittest.TestCase):
             rebuilt = build_missing(shifted, lookback, cache_root)
             self.assertEqual(rebuilt.missing, 0)
 
+    def test_a_revised_candle_inside_the_window_rebuilds_every_fact_that_used_it(self):
+        lookback = 100
+        candles = roundtrip(synthetic_candles(300))
+        with tempfile.TemporaryDirectory() as cache_root:
+            build_missing(candles, lookback, cache_root)
+            revised = candles.copy()
+            revised.loc[120, "high"] = revised.loc[120, "high"] + 0.0001
+            plan = facts_cache.make_plan(revised, SYMBOL, TIMEFRAME, lookback, 2, cache_root)
+            # Candle 150's own prices did not change, but its window contains candle 120.
+            self.assertIsNone(plan.parts[150])
+            self.assertIsNone(plan.parts[120])
+            self.assertIsNone(plan.parts[219])
+            self.assertIsNotNone(plan.parts[220])
+            self.assertEqual(plan.missing, lookback)
+            rebuilt = build_missing(revised, lookback, cache_root)
+            self.assertEqual(rebuilt.missing, 0)
+
     def test_changed_market_fact_code_wipes_the_saved_facts(self):
         candles = synthetic_candles(250)
         with tempfile.TemporaryDirectory() as cache_root:

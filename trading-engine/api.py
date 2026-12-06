@@ -14,6 +14,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.middleware.cors import CORSMiddleware
 import numpy as np
 import pandas as pd
+from broker.costs import resolve_costs
 from broker.ctrader_symbol_specs import build_ctrader_forex_spec
 from broker.lot_sizing import calculate_lot_size
 from broker.instrument_specs import get_instrument_spec
@@ -47,6 +48,7 @@ from strategies.registry import (
     build_strategy,
     default_variant_for,
     variants_for,
+    warm_all,
 )
 from strategies.context import build_market_facts
 from strategies.validation_trivial import ValidationTrivial
@@ -193,6 +195,15 @@ def _feed_for(symbol: str):
 async def lifespan(app: FastAPI):
     app.state.live_feed_manager = live_feed_manager
     app.state.live_feed_hub = live_feed_hub
+    # Load every strategy once, before the first request, so the screen never waits
+    # several seconds for the strategy list to be built.
+    timings = warm_all()
+    print(
+        "Strategy warm-up: imports {imports}s, settings {settings}s, total {total}s".format(
+            **timings
+        ),
+        flush=True,
+    )
     live_feed_hub.start()
     try:
         yield
@@ -222,9 +233,11 @@ DATA_PARTS = ("all", "tuning", "final_check")
 
 
 class BacktestCostRequest(BaseModel):
-    spreadPips: float = Field(default=1.0, ge=0)
-    commissionPerLot: float = Field(default=7.0, ge=0)
-    slippagePips: float = Field(default=0.0, ge=0)
+    # None means "use this instrument's own default" (see broker/costs.py). A number is a
+    # manual override for this run and is used for every instrument the run touches.
+    spreadPips: Optional[float] = Field(default=None, ge=0)
+    commissionPerLot: Optional[float] = Field(default=None, ge=0)
+    slippagePips: Optional[float] = Field(default=None, ge=0)
     swapPerNight: float = Field(default=0.0, ge=0)
 
 
@@ -246,6 +259,7 @@ class BacktestRequest(BaseModel):
     riskPerTradePercent: float = Field(gt=0, le=100)
     brokerAccountType: str = "Standard"
     costs: BacktestCostRequest = Field(default_factory=BacktestCostRequest)
+    applyLiveRiskRules: bool = True
     exitMode: Literal["strategy", "atr_comparison"] = "strategy"
 
 
@@ -648,13 +662,22 @@ def _simulator_config(
     req: "BacktestRequest",
     symbol: str,
 ) -> Tuple[SimulatorConfig, Optional[str]]:
+    apply_live_risk_rules = getattr(req, "applyLiveRiskRules", True)
     if req.strategyId == "validation_trivial":
+        costs = resolve_costs(
+            "EURUSD",
+            0.0001,
+            req.costs.spreadPips,
+            req.costs.commissionPerLot,
+            req.costs.slippagePips,
+        )
         return (
             SimulatorConfig(
-                spread_pips=req.costs.spreadPips,
-                commission_per_lot_per_side=req.costs.commissionPerLot,
-                slippage_pips=req.costs.slippagePips,
+                spread_pips=costs.spread_pips,
+                commission_per_lot_per_side=costs.commission_per_lot_per_side,
+                slippage_pips=costs.slippage_pips,
                 exit_mode=req.exitMode,
+                apply_live_risk_rules=apply_live_risk_rules,
             ),
             None,
         )
@@ -709,16 +732,24 @@ def _simulator_config(
         raise RuntimeError(f"cTrader returned invalid contract values for {symbol}.")
 
     conversion_rate_at, conversion_details = _build_usd_conversion_rate_lookup(symbol)
+    costs = resolve_costs(
+        symbol,
+        pip_size,
+        req.costs.spreadPips,
+        req.costs.commissionPerLot,
+        req.costs.slippagePips,
+    )
     config = SimulatorConfig(
         pip_size=pip_size,
         pip_value_per_lot=broker_spec.price_value_per_lot * pip_size,
-        spread_pips=req.costs.spreadPips,
-        commission_per_lot_per_side=req.costs.commissionPerLot,
-        slippage_pips=req.costs.slippagePips,
+        spread_pips=costs.spread_pips,
+        commission_per_lot_per_side=costs.commission_per_lot_per_side,
+        slippage_pips=costs.slippage_pips,
         minimum_lots=broker_spec.minimum_volume_cents / broker_spec.lot_size_cents,
         lot_step=broker_spec.volume_step_cents / broker_spec.lot_size_cents,
         maximum_lots=broker_spec.maximum_volume_cents / broker_spec.lot_size_cents,
         exit_mode=req.exitMode,
+        apply_live_risk_rules=apply_live_risk_rules,
         quote_to_usd_rate_at=conversion_rate_at,
         quote_currency=(
             conversion_spec["quoteCurrency"] if conversion_spec is not None else "USD"
@@ -1228,6 +1259,7 @@ def _simulate_and_store(
             "currency": "USD",
             "leverage": req.leverage,
             "riskPerTradePercent": req.riskPerTradePercent,
+            "applyLiveRiskRules": config.apply_live_risk_rules,
             "exitMode": req.exitMode,
             "executionSpec": (
                 None
@@ -1236,9 +1268,9 @@ def _simulate_and_store(
             ),
             "brokerAccountType": req.brokerAccountType,
             "costs": {
-                "spreadPips": req.costs.spreadPips,
-                "commissionPerLot": req.costs.commissionPerLot,
-                "slippagePips": req.costs.slippagePips,
+                "spreadPips": config.spread_pips,
+                "commissionPerLot": config.commission_per_lot_per_side,
+                "slippagePips": config.slippage_pips,
                 "swapPerNight": 0,
             },
         },

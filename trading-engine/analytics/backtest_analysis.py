@@ -29,6 +29,7 @@ import pandas as pd
 from broker.costs import calculate_round_trip_commission
 from data.timeframes import TIMEFRAME_LENGTHS
 from engine.models import Direction
+from indicators.pivot_points import calculate_pivot_points
 from knowledge.operational_definitions import average_candle_sizes_by_active_days
 
 # Stop and target sizes tried by the grid, in multiples of ATR(14) (the simulator's own ATR).
@@ -43,6 +44,7 @@ MIN_CHECK_TRADES_FOR_RECOMMENDATION = 30
 MIN_STABLE_NEIGHBOURS = 2
 MAX_FORWARD_BARS = 2000    # a replayed trade not finished within this many candles closes there
 VOLATILITY_WINDOW = 500    # candles used to rank today's volatility
+ACS_BUCKET_MIN_HISTORY = 50  # completed candle sizes needed before calling one low or high
 STRUCTURE_WINDOW = 50      # candles used to judge trending vs ranging
 MONTE_CARLO_PATHS = 1000
 MONTE_CARLO_MAX_STEPS = 200
@@ -176,6 +178,91 @@ def _market_structure(
         return "Unknown"
     efficiency = abs(float(segment[-1] - segment[0])) / path
     return "Trending" if efficiency >= 0.30 else "Ranging"
+
+
+def _average_candle_size_bucket(acs: np.ndarray, signal_index: int) -> str:
+    """Low, Normal or High, against this instrument's own completed candle sizes."""
+    value = float(acs[signal_index])
+    if not math.isfinite(value):
+        return "Unknown"
+    history = acs[:signal_index]
+    history = history[np.isfinite(history)]
+    if len(history) < ACS_BUCKET_MIN_HISTORY:
+        return "Unknown"
+    low_cut, high_cut = np.quantile(history, [1 / 3, 2 / 3])
+    if value <= low_cut:
+        return "Low"
+    if value <= high_cut:
+        return "Normal"
+    return "High"
+
+
+def _previous_day_pivot_levels(candles: pd.DataFrame) -> Dict[int, Dict[str, float]]:
+    """Each day's previous completed UTC day pivots, keyed by that day's UTC midnight.
+
+    A day's levels are worked out from the finished candles of the day before it only,
+    so no level can ever see a candle from its own day or from later days.
+    """
+    times = pd.to_datetime(candles["time"], utc=True)
+    frame = pd.DataFrame(
+        {
+            "day": times.dt.floor("D").to_numpy(),
+            "high": candles["high"].to_numpy(dtype=float),
+            "low": candles["low"].to_numpy(dtype=float),
+            "close": candles["close"].to_numpy(dtype=float),
+        }
+    )
+    daily = frame.groupby("day", sort=True).agg(
+        high=("high", "max"), low=("low", "min"), close=("close", "last")
+    )
+    levels_by_day: Dict[int, Dict[str, float]] = {}
+    previous = None
+    for day, row in daily.iterrows():
+        if previous is not None:
+            try:
+                # The timeframe only names the pivot period; the levels are the traditional
+                # daily formula, worked out from the previous completed day.
+                report = calculate_pivot_points(
+                    "M5",
+                    float(previous["high"]),
+                    float(previous["low"]),
+                    float(previous["close"]),
+                )
+            except ValueError:
+                levels_by_day[int(pd.Timestamp(day).timestamp())] = {}
+            else:
+                levels_by_day[int(pd.Timestamp(day).timestamp())] = dict(report.levels)
+        previous = row
+    return levels_by_day
+
+
+def _pivot_distance_in_candles(
+    close_value: float,
+    direction: Direction,
+    levels: Dict[str, float],
+    acs_value: float,
+) -> Optional[Dict[str, object]]:
+    """The nearest previous-day pivot ahead of the trade, in average candles.
+
+    "Ahead" is the way the trade needs price to go: above the signal close for a buy,
+    below it for a sell.
+    """
+    if not levels or not math.isfinite(acs_value) or acs_value <= 0:
+        return None
+    ahead = [
+        (name, float(level))
+        for name, level in levels.items()
+        if math.isfinite(float(level))
+        and (float(level) > close_value if direction == Direction.BUY else float(level) < close_value)
+    ]
+    if not ahead:
+        return None
+    name, level = min(ahead, key=lambda item: abs(item[1] - close_value))
+    return {
+        "level": name,
+        "price": level,
+        "candles": round(abs(level - close_value) / acs_value, 2),
+    }
 
 
 def _grade(confluence_count: int) -> str:
@@ -640,6 +727,7 @@ def analyse_backtest(
         else average_candle_sizes_by_active_days(candles, acs_lookback_days)
     )
     atr = np.asarray(atr_values, dtype=float)
+    pivot_levels_by_day = _previous_day_pivot_levels(candles)
 
     rows: List[Dict[str, Any]] = []
     for trade in trades:
@@ -650,6 +738,21 @@ def analyse_backtest(
         signal_index = entry_index - 1
         signal = signals.get(trade.signal_time) if signals else None
         entered = pd.Timestamp(entry_ts, unit="s", tz="UTC")
+        # The signal candle is the last completed candle before the entry, so its close is
+        # one candle length after the candle's own start time.
+        signal_close_time = pd.Timestamp(
+            int(epoch[signal_index]) + length_seconds, unit="s", tz="UTC"
+        )
+        signal_levels = pivot_levels_by_day.get(
+            int(signal_close_time.floor("D").timestamp()), {}
+        )
+        signal_close_price = float(close[signal_index])
+        pivot_distance = _pivot_distance_in_candles(
+            signal_close_price,
+            trade.direction,
+            signal_levels,
+            float(acs[signal_index]),
+        )
         session = SESSION_LABELS.get(getattr(signal, "session", "Unknown"), getattr(signal, "session", "Unknown"))
         rows.append(
             {
@@ -659,6 +762,10 @@ def analyse_backtest(
                 "signal_index": signal_index,
                 "volatility": _volatility_regime(acs, signal_index),
                 "structure": _market_structure(close, candle_range, acs, signal_index),
+                "acsBucket": _average_candle_size_bucket(acs, signal_index),
+                "pivotLevel": pivot_distance["level"] if pivot_distance else None,
+                "pivotDistanceAcs": pivot_distance["candles"] if pivot_distance else None,
+                "hourUtc": f"{signal_close_time.hour:02d}:00",
                 "session": session,
                 "weekday": WEEKDAYS[entered.weekday()],
                 "hour": f"{entered.hour:02d}:00",
@@ -707,6 +814,10 @@ def analyse_backtest(
             "marketConditions": {
                 "volatilityRegime": row["volatility"],
                 "marketStructure": row["structure"],
+                "averageCandleSizeBucket": row["acsBucket"],
+                "previousDayPivotLevel": row["pivotLevel"],
+                "previousDayPivotDistanceAcs": row["pivotDistanceAcs"],
+                "hourUtc": row["hourUtc"],
                 "session": row["session"],
                 "spreadPips": config.spread_pips,
                 "atrPips": round(float(atr_here) / config.pip_size, 1) if math.isfinite(atr_here) else 0.0,

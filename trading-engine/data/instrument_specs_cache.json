@@ -118,42 +118,66 @@
     "executionSpec": {
       "symbol": "US30",
       "quoteCurrency": "USD",
-      "pipSize": 0.1,
-      "unitsPerLot": 1,
-      "priceValuePerUnit": 1,
-      "pipValuePerLot": 0.1,
-      "minimumLots": 0.01,
-      "lotStep": 0.01,
-      "maximumLots": 100
+      "pipSize": 0.01,
+      "unitsPerLot": 1.0,
+      "priceValuePerUnit": 1.0,
+      "pipValuePerLot": 0.01,
+      "minimumLots": 0.1,
+      "lotStep": 0.1,
+      "maximumLots": 100.0,
+      "pointSize": 0.01,
+      "tickValuePerLot": 0.01
     },
-    "quoteCurrency": "USD",
-    "currencyConversion": null,
+    "source": "broker: cTrader live symbol 345, fetched 2026-12-06",
     "costs": {
       "spreadPips": 1,
       "commissionPerLot": 7,
       "slippagePips": 0,
       "swapPerNight": 0
+    },
+    "quoteCurrency": "USD",
+    "currencyConversion": null,
+    "brokerFields": {
+      "symbolId": 345,
+      "digits": 2,
+      "pipPosition": 2,
+      "lotSize": 100,
+      "minVolume": 10,
+      "stepVolume": 10,
+      "maxVolume": 10000
     }
   },
   "NAS100": {
     "executionSpec": {
       "symbol": "NAS100",
       "quoteCurrency": "USD",
-      "pipSize": 0.1,
-      "unitsPerLot": 1,
-      "priceValuePerUnit": 1,
-      "pipValuePerLot": 0.1,
-      "minimumLots": 0.01,
-      "lotStep": 0.01,
-      "maximumLots": 100
+      "pipSize": 0.01,
+      "unitsPerLot": 1.0,
+      "priceValuePerUnit": 1.0,
+      "pipValuePerLot": 0.01,
+      "minimumLots": 0.1,
+      "lotStep": 0.1,
+      "maximumLots": 100.0,
+      "pointSize": 0.01,
+      "tickValuePerLot": 0.01
     },
-    "quoteCurrency": "USD",
-    "currencyConversion": null,
+    "source": "broker: cTrader live symbol 354, fetched 2026-12-06",
     "costs": {
       "spreadPips": 1,
       "commissionPerLot": 7,
       "slippagePips": 0,
       "swapPerNight": 0
+    },
+    "quoteCurrency": "USD",
+    "currencyConversion": null,
+    "brokerFields": {
+      "symbolId": 354,
+      "digits": 2,
+      "pipPosition": 2,
+      "lotSize": 100,
+      "minVolume": 10,
+      "stepVolume": 10,
+      "maxVolume": 10000
     }
   }
 }

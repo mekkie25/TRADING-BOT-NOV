@@ -106,7 +106,12 @@ def opening_range(
     end = start + timedelta(minutes=range_minutes)
     if current_time < end:
         return None
-    times = pd.to_datetime(candles["time"], utc=True, errors="coerce")
+    raw_times = candles["time"]
+    times = (
+        raw_times
+        if isinstance(raw_times.dtype, pd.DatetimeTZDtype)
+        else pd.to_datetime(raw_times, utc=True, errors="coerce")
+    )
     duration = pd.Timedelta(TIMEFRAME_LENGTHS[normalized_timeframe])
     in_range = (
         (times >= pd.Timestamp(start))

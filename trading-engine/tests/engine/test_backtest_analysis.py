@@ -143,6 +143,53 @@ class AnalysisAgainstTheRealSimulatorTests(unittest.TestCase):
             after = again["tradeDetails"][trade.id]["marketConditions"]
             self.assertEqual(before["volatilityRegime"], after["volatilityRegime"])
             self.assertEqual(before["marketStructure"], after["marketStructure"])
+            self.assertEqual(
+                before["averageCandleSizeBucket"], after["averageCandleSizeBucket"]
+            )
+            self.assertEqual(before["previousDayPivotLevel"], after["previousDayPivotLevel"])
+            self.assertEqual(
+                before["previousDayPivotDistanceAcs"],
+                after["previousDayPivotDistanceAcs"],
+            )
+            self.assertEqual(before["hourUtc"], after["hourUtc"])
+
+    def test_every_trade_records_the_new_conditions_from_completed_candles(self):
+        candles = self.sim.df
+        for trade in self.result.trades:
+            conditions = self.analysis["tradeDetails"][trade.id]["marketConditions"]
+            signal_time = pd.Timestamp(trade.signal_time)
+            self.assertEqual(conditions["hourUtc"], f"{signal_time.hour:02d}:00")
+            self.assertIn(
+                conditions["averageCandleSizeBucket"], ("Low", "Normal", "High", "Unknown")
+            )
+            self.assertIn(conditions["volatilityRegime"], ("Low", "Normal", "High", "Extreme", "Unknown"))
+            self.assertIn(conditions["marketStructure"], ("Trending", "Ranging", "Breakout", "Unknown"))
+            distance = conditions["previousDayPivotDistanceAcs"]
+            if distance is not None:
+                self.assertGreaterEqual(distance, 0.0)
+                self.assertIsNotNone(conditions["previousDayPivotLevel"])
+            # The signal candle itself is the last candle the conditions may use: growing
+            # every later candle cannot change this trade's labels.
+            grown = candles.copy()
+            later = grown["time"] > signal_time + pd.Timedelta(hours=1)
+            grown.loc[later, ["high", "low"]] *= 1.5
+            again = analyse_backtest(
+                [trade], self.strategy.signals, grown, self.sim._atr_values,
+                "H1", self.config, 10000.0, 2.0,
+            )
+            for key in (
+                "volatilityRegime",
+                "marketStructure",
+                "averageCandleSizeBucket",
+                "previousDayPivotLevel",
+                "previousDayPivotDistanceAcs",
+                "hourUtc",
+            ):
+                self.assertEqual(
+                    again["tradeDetails"][trade.id]["marketConditions"][key],
+                    conditions[key],
+                    msg=f"{trade.id}: {key}",
+                )
 
     def test_explicit_default_analysis_settings_preserve_existing_tabs(self):
         explicit = analyse_backtest(

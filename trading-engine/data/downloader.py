@@ -58,11 +58,12 @@ ALIASES = {
     "GBPUSD": ["GBPUSD"],
     "AUDUSD": ["AUDUSD"],
     "USDZAR": ["USDZAR"],
-    "US30": ["US30", "DJ30", "DJI30", "WS30", "DOW30", "USA30", "US30CASH", "DOWJONES"],
-    "NAS100": ["NAS100", "US100", "USTEC", "NDX100", "NASDAQ100", "USTECH", "NAS100CASH", "USA100", "NASDAQ"],
+    "US30": ["US30", "DJ30", "DJI30", "WS30", "DOW30", "USA30", "US30CASH", "DOWJONES", "WALLSTREET30"],
+    "NAS100": ["NAS100", "US100", "USTEC", "NDX100", "NASDAQ100", "USTECH", "NAS100CASH", "USA100", "NASDAQ", "USTECH100"],
 }
 SEARCH_HINTS = ("BTC", "XAU", "GOLD", "GER", "DE30", "DE40", "DAX", "EURUSD", "USDJPY", "GBPUSD", "AUDUSD", "USDZAR",
                 "US30", "DJ", "WS30", "NAS", "US100", "USTEC", "NDX")
+DETAIL_WORDS = ("US", "NAS", "30", "100", "GER", "DAX")   # what --details shows, as asked for
 REQUEST_DELAY_SECONDS = 0.25   # cTrader allows about 5 history requests per second
 CHUNK_DAYS = 3.0
 FLUSH_EVERY_CHUNKS = 50
@@ -71,6 +72,16 @@ STALL_SECONDS = 60
 
 def normalize_name(name: str) -> str:
     return "".join(ch for ch in name.upper() if ch.isalnum())
+
+
+def symbol_details(items: Iterable, words: Sequence[str] = DETAIL_WORDS) -> List[Tuple[str, int, str]]:
+    """The broker symbols whose name contains one of the words, as (name, id, description)."""
+    needles = [normalize_name(word) for word in words]
+    rows = []
+    for item in items:
+        if any(needle in normalize_name(item.symbolName) for needle in needles):
+            rows.append((item.symbolName, item.symbolId, getattr(item, "description", "") or ""))
+    return sorted(rows)
 
 
 def resolve_symbols(
@@ -177,6 +188,7 @@ class HistoryDownloader:
         overrides: Optional[Dict[str, str]] = None,
         chunk_days: float = CHUNK_DAYS,
         show_all: bool = False,
+        show_details: bool = False,
         store_dir=None,
     ):
         self.mode = mode
@@ -185,6 +197,7 @@ class HistoryDownloader:
         self.overrides = overrides or {}
         self.chunk_days = chunk_days
         self.show_all = show_all
+        self.show_details = show_details
         self.store_dir = store_dir
         self.exit_code = 0
         self.jobs: List[Dict[str, object]] = []
@@ -291,12 +304,12 @@ class HistoryDownloader:
             client.send(request)
         elif message.payloadType == kind.PROTO_OA_SYMBOLS_LIST_RES:
             response = self.api.Protobuf.extract(message)
-            self._on_symbols({item.symbolName: item.symbolId for item in response.symbol})
+            self._on_symbols({item.symbolName: item.symbolId for item in response.symbol}, response.symbol)
         elif message.payloadType == kind.PROTO_OA_GET_TRENDBARS_RES:
             response = self.api.Protobuf.extract(message)
             self._on_trendbars(response)
 
-    def _on_symbols(self, broker_symbols: Dict[str, int]) -> None:
+    def _on_symbols(self, broker_symbols: Dict[str, int], items: Sequence = ()) -> None:
         resolved, missing = resolve_symbols(broker_symbols, self.wanted, self.overrides)
         print("\nInstrument matches:")
         for canonical in self.wanted:
@@ -305,6 +318,14 @@ class HistoryDownloader:
             else:
                 print(f"  {canonical:8s} -> NOT FOUND (use --map {canonical}=BROKERNAME)")
         if self.mode == "symbols":
+            if self.show_details:
+                print(f"\nQueried the cTrader {self.environment.upper()} endpoint.")
+                rows = symbol_details(items)
+                print(f"Symbols matching {' '.join(DETAIL_WORDS)} (name, id, description): {len(rows)}")
+                for name, symbol_id, description in rows:
+                    print(f"  {name} (id {symbol_id}): {description}")
+                self.finish(0)
+                return
             hints = [name for name in sorted(broker_symbols) if self.show_all or any(h in normalize_name(name) for h in SEARCH_HINTS)]
             print(f"\nBroker symbols{' (all)' if self.show_all else ' that look relevant'}: {len(hints)}")
             for name in hints:
@@ -404,6 +425,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     listing = commands.add_parser("symbols", help="list the broker's symbol names")
     listing.add_argument("--all", action="store_true", help="show every symbol, not only the likely ones")
+    listing.add_argument("--details", action="store_true", help="show each matching symbol's description")
     for name in ("sync", "download", "update"):
         sync = commands.add_parser(name, help="download new candles and trim the window")
         sync.add_argument("--only", nargs="+", help="only these instruments")
@@ -430,7 +452,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 0
     overrides = parse_overrides(getattr(args, "map", None))
     if args.command == "symbols":
-        return HistoryDownloader("symbols", only, overrides=overrides, show_all=args.all).run()
+        return HistoryDownloader("symbols", only, overrides=overrides, show_all=args.all, show_details=args.details).run()
     return HistoryDownloader("sync", only, args.years, overrides, args.chunk_days).run()
 
 

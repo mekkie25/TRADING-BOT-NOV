@@ -378,16 +378,22 @@ def _validate_ohlc(candles: pd.DataFrame, minimum_rows: int) -> None:
         raise ValueError(f"Candles are missing columns: {', '.join(sorted(missing))}.")
     if len(candles) < minimum_rows:
         raise ValueError(f"At least {minimum_rows} candles are required.")
-    prices = candles[["open", "high", "low", "close"]].apply(pd.to_numeric, errors="coerce")
-    values = prices.to_numpy(dtype=float)
-    if not np.isfinite(values).all() or (values <= 0).any():
+    # Read the four price columns once as numbers. The old per-column pandas conversion
+    # produced the same values but ran on every caller of every helper, which was a large
+    # part of the per-candle cost.
+    prices = candles[["open", "high", "low", "close"]].to_numpy(dtype=float)
+    if not np.isfinite(prices).all() or (prices <= 0).any():
         raise ValueError("OHLC values must be positive finite numbers.")
+    open_values = prices[:, 0]
+    high_values = prices[:, 1]
+    low_values = prices[:, 2]
+    close_values = prices[:, 3]
     if (
-        (prices["high"] < prices["low"])
-        | (prices["high"] < prices["open"])
-        | (prices["high"] < prices["close"])
-        | (prices["low"] > prices["open"])
-        | (prices["low"] > prices["close"])
+        (high_values < low_values)
+        | (high_values < open_values)
+        | (high_values < close_values)
+        | (low_values > open_values)
+        | (low_values > close_values)
     ).any():
         raise ValueError("Candle highs and lows must contain open and close.")
 

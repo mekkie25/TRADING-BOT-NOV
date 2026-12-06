@@ -1,10 +1,10 @@
 """Report the 20, 50, 100, and 200-period EMAs from completed candles."""
 
-import math
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Dict, Optional
 
+import numpy as np
 import pandas as pd
 
 from data.timeframes import TIMEFRAME_LENGTHS
@@ -66,7 +66,8 @@ def analyze_exponential_moving_averages(
         or times.isna().any()
     ):
         raise ValueError("Candle times must be valid, timezone-aware UTC values.")
-    if any(timestamp.utcoffset() != timedelta(0) for timestamp in times):
+    utc_offset = times.dt.tz.utcoffset(None)
+    if utc_offset != timedelta(0):
         raise ValueError("Candle times must be in UTC.")
     if not times.is_monotonic_increasing or not times.is_unique:
         raise ValueError("Candle times must be unique and chronological.")
@@ -85,7 +86,7 @@ def analyze_exponential_moving_averages(
 
     close_prices = pd.to_numeric(completed["close"], errors="coerce")
     price_values = close_prices.to_numpy(dtype=float, na_value=float("nan"))
-    if not all(math.isfinite(value) for value in price_values):
+    if not np.isfinite(price_values).all():
         raise ValueError("Candle closes must be finite numbers.")
     if (close_prices <= 0).any():
         raise ValueError("Candle closes must be positive.")
@@ -116,11 +117,11 @@ def analyze_exponential_moving_averages(
 
 
 def _calculate_ema(prices, period: int) -> float:
-    alpha = 2.0 / (period + 1)
-    ema = float(prices[0])
-    for price in prices[1:]:
-        ema = alpha * float(price) + (1.0 - alpha) * ema
-    return ema
+    # pandas' recursive (adjust=False) EMA uses the same recurrence, seeded with the
+    # first close, but does the loop in compiled code. Its last value is bit-for-bit
+    # identical to the plain Python loop this replaced.
+    series = pd.Series(prices, dtype=float)
+    return float(series.ewm(span=period, adjust=False).mean().iloc[-1])
 
 
 def _missing_report(

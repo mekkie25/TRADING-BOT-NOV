@@ -52,11 +52,15 @@ def analyze_asia_levels(
         raise ValueError(f"Candles are missing columns: {', '.join(sorted(missing))}.")
     if candles.empty:
         return _empty_report(as_of, level_mode, "No Asia-session candles were supplied.")
-    times = pd.to_datetime(candles["time"], utc=True, errors="coerce")
+    raw_times = candles["time"]
+    times = (
+        raw_times
+        if isinstance(raw_times.dtype, pd.DatetimeTZDtype)
+        else pd.to_datetime(raw_times, utc=True, errors="coerce")
+    )
     if times.isna().any() or not times.is_monotonic_increasing or times.duplicated().any():
         raise ValueError("Candle times must be valid, unique, and chronological.")
-    prices = candles[["open", "high", "low", "close"]].apply(pd.to_numeric, errors="coerce")
-    price_values = prices.to_numpy(dtype=float)
+    price_values = candles[["open", "high", "low", "close"]].to_numpy(dtype=float)
     if not np.isfinite(price_values).all() or (price_values <= 0).any():
         raise ValueError("Candle prices must be positive finite numbers.")
 
@@ -79,16 +83,13 @@ def analyze_asia_levels(
             local_as_of.date().isoformat(),
             session_complete,
         )
-    selected_prices = selected[["open", "high", "low", "close"]].apply(
-        pd.to_numeric,
-        errors="raise",
-    )
+    selected_prices = selected[["open", "high", "low", "close"]].to_numpy(dtype=float)
     if level_mode == "wick":
-        high = float(selected_prices["high"].max())
-        low = float(selected_prices["low"].min())
+        high = float(selected_prices[:, 1].max())
+        low = float(selected_prices[:, 2].min())
     else:
-        high = float(selected_prices[["open", "close"]].max(axis=1).max())
-        low = float(selected_prices[["open", "close"]].min(axis=1).min())
+        high = float(np.maximum(selected_prices[:, 0], selected_prices[:, 3]).max())
+        low = float(np.minimum(selected_prices[:, 0], selected_prices[:, 3]).min())
     return AsiaLevelsReport(
         observed_at_utc=as_of,
         session_date=local_as_of.date().isoformat(),

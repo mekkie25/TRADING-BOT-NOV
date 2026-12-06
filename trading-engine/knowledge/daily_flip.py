@@ -26,7 +26,12 @@ def analyze_daily_flip(candles: pd.DataFrame, as_of: datetime) -> DailyFlipRepor
         return _missing_report(as_of.date(), "No candles were supplied.")
     if not {"time", "open"}.issubset(candles.columns):
         raise ValueError("Candles must include 'time' and 'open' columns.")
-    times = pd.to_datetime(candles["time"], utc=True, errors="coerce")
+    raw_times = candles["time"]
+    times = (
+        raw_times
+        if isinstance(raw_times.dtype, pd.DatetimeTZDtype)
+        else pd.to_datetime(raw_times, utc=True, errors="coerce")
+    )
     if times.isna().any() or not times.is_monotonic_increasing or times.duplicated().any():
         raise ValueError("Candle times must be valid, unique, and chronological.")
     observed = candles.loc[(times >= pd.Timestamp(day_start)) & (times <= pd.Timestamp(as_of))]

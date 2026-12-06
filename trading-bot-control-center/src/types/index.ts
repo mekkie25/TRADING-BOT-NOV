@@ -358,9 +358,10 @@ export interface JournalResponse {
 }
 
 export interface BacktestCostSettings {
-  spreadPips: number;
-  commissionPerLot: number;
-  slippagePips: number;
+  // null means "use this instrument's own default" (broker/costs.py on the server).
+  spreadPips: number | null;
+  commissionPerLot: number | null;
+  slippagePips: number | null;
   swapPerNight: number;
 }
 
@@ -400,6 +401,7 @@ export interface BacktestConfig {
   riskPerTradePercent: number;
   brokerAccountType: BrokerAccountType;
   costs: BacktestCostSettings;
+  applyLiveRiskRules?: boolean;
 }
 
 export interface BacktestEquityPoint {

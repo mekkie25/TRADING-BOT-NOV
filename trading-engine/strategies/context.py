@@ -74,7 +74,12 @@ def build_market_facts(
     missing = required.difference(candles.columns)
     if missing:
         raise ValueError(f"Candles are missing columns: {', '.join(sorted(missing))}.")
-    times = pd.to_datetime(candles["time"], utc=True, errors="coerce")
+    raw_times = candles["time"]
+    times = (
+        raw_times
+        if isinstance(raw_times.dtype, pd.DatetimeTZDtype)
+        else pd.to_datetime(raw_times, utc=True, errors="coerce")
+    )
     if times.isna().any() or not times.is_monotonic_increasing or times.duplicated().any():
         raise ValueError("Candle times must be valid, unique, and chronological.")
     duration = pd.Timedelta(TIMEFRAME_LENGTHS[normalized_timeframe])
@@ -153,7 +158,12 @@ def _previous_day_facts(
     timeframe: str,
 ) -> PreviousDayFacts:
     duration = pd.Timedelta(TIMEFRAME_LENGTHS[timeframe])
-    times = pd.to_datetime(candles["time"], utc=True, errors="coerce")
+    raw_times = candles["time"]
+    times = (
+        raw_times
+        if isinstance(raw_times.dtype, pd.DatetimeTZDtype)
+        else pd.to_datetime(raw_times, utc=True, errors="coerce")
+    )
     current_day_start = pd.Timestamp(
         datetime.combine(current_time.date(), time.min, tzinfo=timezone.utc)
     )

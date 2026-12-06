@@ -21,6 +21,11 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import {
+  EMPTY_COST_SETTINGS,
+  costInputValue,
+  parseCostInput,
+} from '../services/backtestCosts';
+import {
   getStrategySettings,
   settingToText,
 } from '../services/backtestSettings';
@@ -153,12 +158,8 @@ export function BacktesterPage() {
     leverage: 100,
     riskPerTradePercent: 2.0,
     brokerAccountType: 'Standard',
-    costs: {
-      spreadPips: 1.0,
-      commissionPerLot: 7,
-      slippagePips: 0,
-      swapPerNight: 0,
-    },
+    applyLiveRiskRules: true,
+    costs: { ...EMPTY_COST_SETTINGS },
   });
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -836,6 +837,33 @@ export function BacktesterPage() {
                 }
                 className={`${inputClass} font-mono`}
               />
+              <p className="mt-1 text-[10px] text-slate-400 dark:text-slate-500">
+                {config.applyLiveRiskRules
+                  ? 'Ignored while live risk rules are on: the balance tier sets the risk %.'
+                  : 'Used for every trade when live risk rules are off.'}
+              </p>
+            </div>
+
+            {/* Live risk rules */}
+            <div className="flex items-start gap-2 sm:col-span-2">
+              <input
+                id="applyLiveRiskRules"
+                type="checkbox"
+                checked={config.applyLiveRiskRules ?? true}
+                onChange={(e) =>
+                  setConfig((c) => ({ ...c, applyLiveRiskRules: e.target.checked }))
+                }
+                className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 dark:border-slate-700"
+              />
+              <label
+                htmlFor="applyLiveRiskRules"
+                className="text-[11px] text-slate-600 dark:text-slate-300"
+              >
+                Apply live risk rules
+                <span className="block text-[10px] text-slate-400 dark:text-slate-500">
+                  Balance-based risk tiers, at most two trades a day, and the daily loss stop.
+                </span>
+              </label>
             </div>
           </div>
 
@@ -1036,11 +1064,12 @@ export function BacktesterPage() {
                   type="number"
                   min={0}
                   step={0.1}
-                  value={config.costs.spreadPips}
+                  placeholder="Auto (instrument default)"
+                  value={costInputValue(config.costs.spreadPips)}
                   onChange={(e) =>
                     setConfig((c) => ({
                       ...c,
-                      costs: { ...c.costs, spreadPips: Number(e.target.value) },
+                      costs: { ...c.costs, spreadPips: parseCostInput(e.target.value) },
                     }))
                   }
                   className={`${inputClass} font-mono py-1.5 px-2.5`}
@@ -1054,13 +1083,14 @@ export function BacktesterPage() {
                   type="number"
                   min={0}
                   step={5}
-                  value={config.costs.commissionPerLot}
+                  placeholder="Auto (instrument default)"
+                  value={costInputValue(config.costs.commissionPerLot)}
                   onChange={(e) =>
                     setConfig((c) => ({
                       ...c,
                       costs: {
                         ...c.costs,
-                        commissionPerLot: Number(e.target.value),
+                        commissionPerLot: parseCostInput(e.target.value),
                       },
                     }))
                   }
@@ -1075,11 +1105,12 @@ export function BacktesterPage() {
                   type="number"
                   min={0}
                   step={0.05}
-                  value={config.costs.slippagePips}
+                  placeholder="Auto (instrument default)"
+                  value={costInputValue(config.costs.slippagePips)}
                   onChange={(e) =>
                     setConfig((c) => ({
                       ...c,
-                      costs: { ...c.costs, slippagePips: Number(e.target.value) },
+                      costs: { ...c.costs, slippagePips: parseCostInput(e.target.value) },
                     }))
                   }
                   className={`${inputClass} font-mono py-1.5 px-2.5`}

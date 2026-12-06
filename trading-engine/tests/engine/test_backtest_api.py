@@ -81,6 +81,44 @@ class BacktestSizingConfigTests(unittest.TestCase):
             "maxVolume and the risk rules only.",
         )
 
+    def test_missing_costs_use_the_instrument_defaults(self):
+        symbol_info = SimpleNamespace(
+            symbol="EURUSD",
+            base_asset_id=1,
+            quote_asset_id=2,
+            digits=5,
+            pip_position=4,
+            lot_size_cents=10000000,
+            minimum_volume_cents=100000,
+            volume_step_cents=100000,
+            maximum_volume_cents=50000000,
+            maximum_exposure_cents=None,
+        )
+        request = SimpleNamespace(
+            strategyId="asia_fade",
+            costs=SimpleNamespace(
+                spreadPips=None,
+                commissionPerLot=None,
+                slippagePips=None,
+            ),
+            exitMode="strategy",
+        )
+        feed = SimpleNamespace(get_symbol_info=lambda: symbol_info)
+
+        with (
+            patch.object(api, "_feed_for", return_value=feed),
+            patch.object(
+                api.live_feed_manager,
+                "get_account_facts",
+                return_value={"depositAssetId": 2},
+            ),
+        ):
+            config, _ = api._simulator_config(request, "EURUSD")
+
+        self.assertAlmostEqual(config.spread_pips, 1.0)
+        self.assertAlmostEqual(config.commission_per_lot_per_side, 3.5)
+        self.assertAlmostEqual(config.slippage_pips, 0.2)
+
     def test_missing_broker_contract_size_is_a_clear_refusal(self):
         symbol_info = SimpleNamespace(
             symbol="XAUUSD",

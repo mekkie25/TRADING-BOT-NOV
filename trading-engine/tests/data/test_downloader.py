@@ -84,6 +84,8 @@ class PureHelperTests(unittest.TestCase):
             "AUDUSD": 7,
             "USDZAR": 8,
             "AUDCAD": 9,
+            "Wall Street 30": 10,
+            "US Tech 100": 11,
         }
         resolved, missing = resolve_symbols(
             broker,
@@ -106,6 +108,15 @@ class PureHelperTests(unittest.TestCase):
         self.assertEqual(resolved["AUDUSD"], ("AUDUSD", 7))
         self.assertEqual(resolved["USDZAR"], ("USDZAR", 8))
         self.assertEqual(missing, ["USDJPY"])
+
+    def test_index_names_used_by_the_live_account_are_matched(self):
+        resolved, missing = resolve_symbols(
+            {"Wall Street 30": 10, "US Tech 100": 11, "Germany 40": 12}, ["US30", "NAS100", "DAX"]
+        )
+        self.assertEqual(resolved["US30"], ("Wall Street 30", 10))
+        self.assertEqual(resolved["NAS100"], ("US Tech 100", 11))
+        self.assertEqual(resolved["DAX"], ("Germany 40", 12))
+        self.assertEqual(missing, [])
 
     def test_names_can_be_overridden(self):
         resolved, missing = resolve_symbols({"MyDax": 9, "GER40": 1}, ["DAX"], {"dax": "mydax"})
@@ -192,8 +203,9 @@ class DownloadLoopTests(unittest.TestCase):
     def tearDown(self):
         self._folder.cleanup()
 
-    def make(self, mode="sync", wanted=("XAUUSD",), years=0.05, show_all=False):
-        pretend = HistoryDownloader(mode, list(wanted), years=years, store_dir=self.store, show_all=show_all)
+    def make(self, mode="sync", wanted=("XAUUSD",), years=0.05, show_all=False, show_details=False):
+        pretend = HistoryDownloader(mode, list(wanted), years=years, store_dir=self.store, show_all=show_all,
+                                   show_details=show_details)
         pretend.api = SimpleNamespace(
             Protobuf=SimpleNamespace(extract=lambda msg: msg.body),
             AppAuthReq=FakeRequest, AccountAuthReq=FakeRequest, SymbolsListReq=FakeRequest, TrendbarsReq=FakeRequest,
@@ -283,6 +295,21 @@ class DownloadLoopTests(unittest.TestCase):
         self.assertIn("GER40", output)
         self.assertIn("GOLD", output)
         self.assertNotIn("AUDCAD", output.split("Broker symbols")[1])
+        self.assertEqual(pretend.exit_code, 0)
+        self.assertEqual(self.client.sent, [])
+
+    def test_symbols_command_can_print_descriptions(self):
+        pretend = self.make(mode="symbols", wanted=("US30",), show_details=True)
+        items = [
+            SimpleNamespace(symbolName="US30.cash", symbolId=3, description="US 30 Cash Index"),
+            SimpleNamespace(symbolName="GER40", symbolId=1, description="Germany 40"),
+            SimpleNamespace(symbolName="AUDCAD", symbolId=9, description="Aussie"),
+        ]
+        output = self.quiet(pretend.on_message, None, message(PAYLOAD.PROTO_OA_SYMBOLS_LIST_RES, symbol=items))
+        self.assertIn("US30.cash", output)
+        self.assertIn("US 30 Cash Index", output)
+        self.assertIn("GER40", output)
+        self.assertNotIn("AUDCAD", output.split("endpoint")[1])
         self.assertEqual(pretend.exit_code, 0)
         self.assertEqual(self.client.sent, [])
 

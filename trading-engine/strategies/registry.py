@@ -15,6 +15,7 @@ candles, facts, instrument spec, parameters, variant and timeframe to `evaluate`
 import importlib
 import inspect
 import math
+import time
 
 import pandas as pd
 from typing import Callable, Dict, List, Optional
@@ -75,6 +76,31 @@ def _module(strategy_id: str):
 
 def _evaluate_function(strategy_id: str) -> Callable[..., Optional[Signal]]:
     return _module(strategy_id).evaluate
+
+
+def warm_all() -> Dict[str, float]:
+    """Import every strategy module and read its variants, default and settings once.
+
+    Importing all strategy modules costs a few seconds (each one pulls in pandas).
+    Doing it while the API starts means the first screen load does not pay for it.
+    Returns how long each part took, in seconds.
+    """
+    from strategies.parameters import settings_for
+
+    started = time.perf_counter()
+    for strategy_id in STRATEGY_MODULES:
+        _module(strategy_id)
+    imported = time.perf_counter()
+    for strategy_id in STRATEGY_MODULES:
+        variants_for(strategy_id)
+        default_variant_for(strategy_id)
+        settings_for(strategy_id)
+    finished = time.perf_counter()
+    return {
+        "imports": round(imported - started, 2),
+        "settings": round(finished - imported, 2),
+        "total": round(finished - started, 2),
+    }
 
 
 def variants_for(strategy_id: str) -> List[str]:

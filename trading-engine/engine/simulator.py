@@ -12,6 +12,12 @@ from broker.costs import calculate_round_trip_commission
 from broker.fill import market_fill_price
 from data.timeframes import TIMEFRAME_LENGTHS
 from engine.models import Direction, Signal, Trade
+from risk_management import (
+    AccountRiskState,
+    ProposedTradeRisk,
+    assess_trade_risk,
+    limits_for_balance,
+)
 from strategies.base import BarContext, Strategy
 
 
@@ -27,6 +33,9 @@ class BacktestConfig:
     lot_step: float = 0.01
     maximum_lots: Optional[float] = None
     exit_mode: str = "atr_comparison"
+    # ON: use the live bot's rules (risk tiers, two trades a day, daily loss stop).
+    # OFF: use the single risk_percent supplied for the run, with no daily limits.
+    apply_live_risk_rules: bool = True
     quote_to_usd_rate_at: Optional[Callable[[datetime], Optional[float]]] = field(
         default=None,
         repr=False,
@@ -113,6 +122,10 @@ class BacktestSimulator:
         self.closed_trades: List[Trade] = []
         self.open_trade: Optional[Trade] = None
         self.equity_curve: List[Dict[str, Any]] = []
+        self._peak_equity = self.starting_balance
+        self._risk_day = None
+        self._daily_start_equity = self.starting_balance
+        self._daily_trades = 0
         self.daily_equity: List[Dict[str, Any]] = []
         self.skipped_signals: List[Dict[str, Any]] = []
         self._atr_values = self._calculate_atr(self.df, self.config.atr_period)
@@ -213,6 +226,15 @@ class BacktestSimulator:
         ).max(axis=1)
         return true_range.rolling(window=period, min_periods=period).mean()
 
+    def _roll_live_risk_day(self, timestamp: datetime) -> None:
+        """Start a new risk day when the UTC date changes, like the live bot does."""
+        day = timestamp.date()
+        if day == self._risk_day:
+            return
+        self._risk_day = day
+        self._daily_start_equity = self.equity
+        self._daily_trades = 0
+
     def _record_skipped_signal(
         self,
         signal: Signal,
@@ -261,7 +283,7 @@ class BacktestSimulator:
             self._record_skipped_signal(signal, signal_time, "invalid_atr_multiple")
             return None
 
-        entry_mid = float(entry_bar["open"])
+        entry_mid = float(entry_bar.open)
         direction = signal.direction
         entry_side = direction
         entry_price = market_fill_price(
@@ -271,7 +293,7 @@ class BacktestSimulator:
             self.config.spread_pips,
             self.config.slippage_pips,
         )
-        entry_time = entry_bar["time"].to_pydatetime()
+        entry_time = entry_bar.time.to_pydatetime()
         conversion_rate = self._quote_to_usd_rate(entry_time)
         if conversion_rate is None:
             conversion_symbol = self.config.conversion_symbol or "the required pair"
@@ -373,7 +395,14 @@ class BacktestSimulator:
                 stop_distance / self.config.pip_size * self.config.pip_value_per_lot
                 + quote_cost_per_lot
             ) * conversion_rate + commission_per_lot
-        risk_cash = self.equity * self.risk_percent / 100
+        risk_limits = None
+        if self.config.apply_live_risk_rules:
+            self._roll_live_risk_day(entry_time)
+            risk_limits = limits_for_balance(self.equity)
+            risk_percent = risk_limits.max_risk_per_trade_percent
+        else:
+            risk_percent = self.risk_percent
+        risk_cash = self.equity * risk_percent / 100
         raw_lots = risk_cash / stop_risk_per_lot
         lots = math.floor(raw_lots / self.config.lot_step + 1e-12) * self.config.lot_step
         if self.config.maximum_lots is not None:
@@ -388,6 +417,29 @@ class BacktestSimulator:
             return None
 
         risk_cash = lots * stop_risk_per_lot
+        if risk_limits is not None:
+            assessment = assess_trade_risk(
+                risk_limits,
+                AccountRiskState(
+                    equity=self.equity,
+                    daily_start_equity=self._daily_start_equity,
+                    trades_today=self._daily_trades,
+                    open_positions=0,
+                ),
+                ProposedTradeRisk(planned_loss_cash=risk_cash),
+            )
+            failed = next(
+                (check for check in assessment.checks if check.status != "PASS"), None
+            )
+            if failed is not None:
+                reason = {
+                    "Risk per trade": "risk_per_trade_limit",
+                    "Daily loss": "daily_loss_stop",
+                    "Daily trade count": "max_daily_trades_reached",
+                    "Open positions": "position_already_open",
+                }.get(failed.name, "live_risk_rules")
+                self._record_skipped_signal(signal, signal_time, reason, failed.reason)
+                return None
         trade = Trade(
             id=f"trd-{len(self.closed_trades)}",
             symbol=self.symbol,
@@ -411,6 +463,8 @@ class BacktestSimulator:
             ),
         )
         self.open_trade = trade
+        if risk_limits is not None:
+            self._daily_trades += 1
         return trade
 
     def _exit_for_bar(
@@ -419,10 +473,10 @@ class BacktestSimulator:
         candle: pd.Series,
     ) -> Optional[Tuple[float, str, datetime]]:
         half_spread = self.config.spread_pips * self.config.pip_size / 2
-        bar_open = float(candle["open"])
-        bar_high = float(candle["high"])
-        bar_low = float(candle["low"])
-        bar_time = candle["time"].to_pydatetime()
+        bar_open = float(candle.open)
+        bar_high = float(candle.high)
+        bar_low = float(candle.low)
+        bar_time = candle.time.to_pydatetime()
         bar_close_time = bar_time + TIMEFRAME_LENGTHS[self.timeframe]
 
         if trade.direction == Direction.BUY:
@@ -609,11 +663,13 @@ class BacktestSimulator:
     def _record_equity(self, timestamp: datetime, close_mid: float) -> None:
         unrealized_pnl = self._unrealized_pnl(close_mid, timestamp)
         self.equity = self.balance + unrealized_pnl
-        previous_peak = max(
-            (point["equity"] for point in self.equity_curve),
-            default=self.starting_balance,
-        )
-        peak = max(previous_peak, self.equity)
+        if self.config.apply_live_risk_rules:
+            self._roll_live_risk_day(timestamp)
+        # Keep the running peak instead of scanning the whole curve every candle. Scanning
+        # made a long run cost grow with the square of the candle count, and the peak is
+        # the same value either way.
+        self._peak_equity = max(self._peak_equity, self.equity)
+        peak = self._peak_equity
         drawdown_percent = (
             (peak - self.equity) / peak * 100
             if peak > 0
@@ -673,8 +729,10 @@ class BacktestSimulator:
         )
 
         pending_signal: Optional[Tuple[Signal, float, datetime]] = None
-        for index, candle in self.df.iterrows():
-            candle_time = candle["time"].to_pydatetime()
+        # itertuples builds one lightweight row per candle; iterrows built a pandas Series
+        # for every candle, which was a large part of the replay time on long runs.
+        for index, candle in enumerate(self.df.itertuples(index=False, name="Candle")):
+            candle_time = candle.time.to_pydatetime()
             candle_close_time = candle_time + TIMEFRAME_LENGTHS[self.timeframe]
             opened_this_bar = False
 
@@ -708,18 +766,21 @@ class BacktestSimulator:
             if index == len(self.df) - 1 and self.open_trade is not None:
                 self._close_position(
                     self.open_trade,
-                    float(candle["close"]),
+                    float(candle.close),
                     candle_close_time,
                     "end_of_data",
                 )
 
-            self._record_equity(candle_close_time, float(candle["close"]))
+            self._record_equity(candle_close_time, float(candle.close))
 
             # Copying the whole history every candle is slow on long runs, so a strategy that
             # replays saved signals (and never reads the candles) is given a view instead.
-            candles_so_far = self.df.iloc[: index + 1]
+            # When the strategy never reads candles (a replay of saved signals), even that
+            # view is skipped, because building it once per candle also cost real time.
             if getattr(self.strategy, "needs_candles", True):
-                candles_so_far = candles_so_far.copy()
+                candles_so_far = self.df.iloc[: index + 1].copy()
+            else:
+                candles_so_far = self.df
             context = BarContext(
                 df=candles_so_far,
                 current_time=candle_close_time,
