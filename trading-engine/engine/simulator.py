@@ -36,6 +36,11 @@ class BacktestConfig:
     # ON: use the live bot's rules (risk tiers, two trades a day, daily loss stop).
     # OFF: use the single risk_percent supplied for the run, with no daily limits.
     apply_live_risk_rules: bool = True
+    # "All possible trades" mode leaves these None: no daily cap and no loss stop.
+    # "Follows the rules" mode supplies the cap and the loss stop (2% by default).
+    # None means "no limit", not zero, so a missing setting never silently blocks.
+    max_daily_trades: Optional[int] = None
+    daily_loss_limit_percent: Optional[float] = None
     quote_to_usd_rate_at: Optional[Callable[[datetime], Optional[float]]] = field(
         default=None,
         repr=False,
@@ -172,6 +177,17 @@ class BacktestSimulator:
                 raise ValueError(f"{name} must be a finite non-negative number")
         if config.atr_period < 1:
             raise ValueError("atr_period must be at least 1")
+        if config.max_daily_trades is not None and (
+            isinstance(config.max_daily_trades, bool)
+            or not isinstance(config.max_daily_trades, int)
+            or config.max_daily_trades < 0
+        ):
+            raise ValueError("max_daily_trades must be a non-negative whole number or None")
+        if config.daily_loss_limit_percent is not None and (
+            not math.isfinite(config.daily_loss_limit_percent)
+            or config.daily_loss_limit_percent < 0
+        ):
+            raise ValueError("daily_loss_limit_percent must be a non-negative number or None")
 
     @staticmethod
     def _normalize_candles(df: pd.DataFrame) -> pd.DataFrame:
@@ -417,6 +433,35 @@ class BacktestSimulator:
             return None
 
         risk_cash = lots * stop_risk_per_lot
+        # "All possible trades" mode: the caller may still ask for a daily cap or
+        # a daily loss stop. None means no limit. The loss stop only blocks NEW
+        # trades; it never closes an open position.
+        if risk_limits is None and (
+            self.config.max_daily_trades is not None
+            or self.config.daily_loss_limit_percent is not None
+        ):
+            self._roll_live_risk_day(entry_time)
+            if (
+                self.config.max_daily_trades is not None
+                and self._daily_trades >= self.config.max_daily_trades
+            ):
+                self._record_skipped_signal(
+                    signal, signal_time, "max_daily_trades_reached",
+                    "The daily trade cap was reached; this only blocks new trades.",
+                )
+                return None
+            if self.config.daily_loss_limit_percent is not None and self._daily_start_equity > 0:
+                daily_loss_percent = (
+                    (self._daily_start_equity - self.equity)
+                    / self._daily_start_equity
+                    * 100.0
+                )
+                if daily_loss_percent >= self.config.daily_loss_limit_percent:
+                    self._record_skipped_signal(
+                        signal, signal_time, "daily_loss_stop",
+                        "The daily loss stop was reached; it only blocks new trades, not open ones.",
+                    )
+                    return None
         if risk_limits is not None:
             assessment = assess_trade_risk(
                 risk_limits,
@@ -463,7 +508,7 @@ class BacktestSimulator:
             ),
         )
         self.open_trade = trade
-        if risk_limits is not None:
+        if risk_limits is not None or self.config.max_daily_trades is not None:
             self._daily_trades += 1
         return trade
 

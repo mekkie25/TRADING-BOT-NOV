@@ -24,7 +24,12 @@ import pandas as pd
 
 from broker.instrument_specs import InstrumentSpec
 from engine.models import Direction, Signal
-from strategies.common import instrument_default_distance_unit, make_signal, opening_range
+from strategies.common import (
+    instrument_default_distance_unit,
+    make_signal,
+    opening_range,
+    resolve_opening_session,
+)
 from strategies.context import MarketFacts
 
 
@@ -48,7 +53,7 @@ def _box(
         candles,
         timeframe,
         facts.current_time,
-        str(settings.get("opening_session", facts.session.name)),
+        resolve_opening_session(settings, facts),
         duration,
     )
 

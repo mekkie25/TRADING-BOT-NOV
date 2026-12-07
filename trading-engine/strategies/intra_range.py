@@ -27,7 +27,12 @@ import pandas as pd
 from broker.instrument_specs import InstrumentSpec
 from engine.models import Direction, Signal
 from knowledge.operational_definitions import wick_rejection
-from strategies.common import instrument_default_distance_unit, make_signal, opening_range
+from strategies.common import (
+    instrument_default_distance_unit,
+    make_signal,
+    opening_range,
+    resolve_opening_session,
+)
 from strategies.context import MarketFacts
 
 
@@ -83,7 +88,7 @@ def evaluate(
         candles,
         timeframe,
         facts.current_time,
-        str(settings.get("opening_session", facts.session.name)),
+        resolve_opening_session(settings, facts),
         range_minutes,
     )
     if levels is None:
@@ -118,6 +123,13 @@ def evaluate(
         return None
     if not rejected:
         return None
+    # The dossier's stop is about 30 pips (selectable; fixed mode). The default
+    # stays the structural setup extreme so existing runs are unchanged.
+    dossier = bool(settings.get("dossier_rules", False))
+    if dossier:
+        settings.setdefault("sl_mode", "fixed")
+        settings.setdefault("tp_mode", "structural")
+        settings.setdefault("fixed_stop", 30.0)
     return make_signal(
         name="intra_range",
         variant=variant,

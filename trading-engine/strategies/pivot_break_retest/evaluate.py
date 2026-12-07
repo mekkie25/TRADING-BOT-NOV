@@ -24,6 +24,8 @@ def evaluate_pivot_break_retest(
     narrow_range_day: Optional[bool],
     stop_loss_price: Optional[float],
     minimum_confluence_count: int = 1,
+    daily_r3: Optional[float] = None,
+    daily_s3: Optional[float] = None,
 ) -> StrategyEvaluation:
     """Report a daily S1/R1 break-and-retest candidate without placing an order.
 
@@ -64,11 +66,15 @@ def evaluate_pivot_break_retest(
         direction = Direction.SELL
         pivot_level = daily_s1
         target_price = daily_s2
+        # Dossier continuation: after S2 holds, the next target is S3. The
+        # caller supplies it; when absent the old single target is kept.
+        target_prices = (daily_s2,) if daily_s3 is None else (daily_s2, daily_s3)
         trigger_reason = "Price broke below daily S1 and retested it from below."
     elif bullish_break:
         direction = Direction.BUY
         pivot_level = daily_r1
         target_price = daily_r2
+        target_prices = (daily_r2,) if daily_r3 is None else (daily_r2, daily_r3)
         trigger_reason = "Price broke above daily R1 and retested it from above."
     else:
         return StrategyEvaluation(
@@ -203,7 +209,7 @@ def evaluate_pivot_break_retest(
             trigger_time=latest_time,
             entry_reference_price=latest_close,
             stop_loss_price=stop_loss_price,
-            take_profit_prices=(target_price,),
+            take_profit_prices=target_prices,
             checks=tuple(checks),
             summary=(
                 "The pivot break-and-retest pattern was observed, but required "
@@ -219,7 +225,7 @@ def evaluate_pivot_break_retest(
         trigger_time=latest_time,
         entry_reference_price=latest_close,
         stop_loss_price=stop_loss_price,
-        take_profit_prices=(target_price,),
+        take_profit_prices=target_prices,
         checks=tuple(checks),
         summary=(
             "The daily pivot break-and-retest trigger and its required "

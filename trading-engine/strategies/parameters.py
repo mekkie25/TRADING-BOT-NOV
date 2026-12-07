@@ -24,6 +24,15 @@ SKIPPED_KEYS = {"variant"}
 CHOICES: Dict[str, List[str]] = {
     "sl_mode": ["volatility_scaled", "fixed", "structural"],
     "tp_mode": ["volatility_scaled", "fixed", "structural"],
+    # Empty means "use the strategy's own default"; these names never get
+    # confused with a setting key during coercion.
+    "stop_preset": [
+        "", "gold_30", "gold_40", "gold_50", "gold_100",
+        "us30_40", "us30_60", "indices_30",
+        "nas_power_ranger_50", "oes_52",
+    ],
+    "opening_session": ["Asia", "London", "New York"],
+    "volume_profile_window": ["session", "day"],
 }
 
 # One-line help shown next to a setting.
@@ -35,6 +44,9 @@ HINTS: Dict[str, str] = {
     "fixed_stop": "Used when sl_mode is fixed; distance uses the configured instrument unit.",
     "fixed_target": "Used when tp_mode is fixed; distance uses the configured instrument unit.",
     "structural_buffer_acs": "Added around a structural stop when the strategy specifies one.",
+    "stop_preset": "Named stop where sources disagree (gold 30/40/50/100, US30 40/60, indices 30, NAS 50, OES 52). Empty uses the strategy default.",
+    "opening_session": "Which session's opening range to use; empty follows the active session and then New York off-session.",
+    "volume_profile_window": "session = the old short window; day = the whole UTC day (fixes the empty profile outside sessions).",
 }
 
 
@@ -151,7 +163,11 @@ def _coerce(key: str, row: Dict[str, object], value: object) -> object:
             raise ValueError(f"'{key}' must be a number.")
         return float(value)
     if kind == "text":
-        if not isinstance(value, str) or not value.strip():
+        if not isinstance(value, str):
+            raise ValueError(f"'{key}' must be a word.")
+        if not value.strip() and key == "stop_preset":
+            return ""
+        if not value.strip():
             raise ValueError(f"'{key}' must be a word, not empty.")
         text = value.strip()
         choices = row.get("choices")

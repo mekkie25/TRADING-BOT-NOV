@@ -14,6 +14,7 @@ from knowledge.operational_definitions import (
 from strategies.base import BarContext
 from strategies.common import make_signal
 from strategies.context import MarketFacts, build_market_facts
+from strategies.stop_presets import preset_stop, preset_unit
 
 
 VARIANTS = ("standard", "reverse_kick", "eq_confirmation")
@@ -36,7 +37,14 @@ def evaluate(
     if variant not in VARIANTS:
         raise ValueError(f"Unknown Grabber variant: {variant}.")
 
-    settings = parameters or {}
+    settings = dict(parameters or {})
+    preset = preset_stop(instrument_spec.symbol, settings.get("stop_preset", ""))
+    if preset is not None:
+        settings["fixed_stop"] = preset
+        settings["fixed_stop_unit"] = preset_unit(
+            settings.get("stop_preset", ""),
+            "points" if instrument_spec.point_size else "pips",
+        )
     min_candles = int(settings.get("minimum_candles", 3))
     if len(candles) < min_candles or facts.average_candle_size is None:
         return None
@@ -75,31 +83,41 @@ def evaluate(
     min_sweep = float(settings.get("sweep_minimum_acs", 0.1))
     max_sweep = float(settings.get("sweep_maximum_acs", 2.0))
 
-    # Detect sweep and close-back reclaim at Asia boundaries
-    direction = (
-        Direction.BUY
-        if close_back_rejection(
-            candles.tail(window_candles),
-            asia_low,
-            "bullish",
-            acs,
-            minimum_sweep_acs=min_sweep,
-            maximum_sweep_acs=max_sweep,
-            window_candles=window_candles,
-        )
-        else Direction.SELL
-        if close_back_rejection(
-            candles.tail(window_candles),
-            asia_high,
-            "bearish",
-            acs,
-            minimum_sweep_acs=min_sweep,
-            maximum_sweep_acs=max_sweep,
-            window_candles=window_candles,
-        )
-        else None
+    # Detect sweep and close-back reclaim at Asia boundaries. Read BOTH sides on
+    # their own. The old code read the bearish side only when the bullish check
+    # failed, so a window where both Asia extremes were swept silently became a
+    # one-sided BUY. Both sides are now explicit (the audit's top Grabber finding).
+    bullish_sweep = close_back_rejection(
+        candles.tail(window_candles),
+        asia_low,
+        "bullish",
+        acs,
+        minimum_sweep_acs=min_sweep,
+        maximum_sweep_acs=max_sweep,
+        window_candles=window_candles,
     )
-    if direction is None:
+    bearish_sweep = close_back_rejection(
+        candles.tail(window_candles),
+        asia_high,
+        "bearish",
+        acs,
+        minimum_sweep_acs=min_sweep,
+        maximum_sweep_acs=max_sweep,
+        window_candles=window_candles,
+    )
+    if bullish_sweep and bearish_sweep:
+        # Both Asia extremes were swept and reclaimed. That is a two-sided
+        # liquidity sweep, not a one-sided Grabber. Skip by default; the
+        # caller may ask for an explicit EQ-side decision instead.
+        both_policy = str(settings.get("both_swept_policy", "skip")).lower()
+        if both_policy != "equilibrium":
+            return None
+        direction = Direction.BUY if float(candles.iloc[-1]["close"]) >= equilibrium else Direction.SELL
+    elif bullish_sweep:
+        direction = Direction.BUY
+    elif bearish_sweep:
+        direction = Direction.SELL
+    else:
         return None
 
     current = candles.iloc[-1]
@@ -120,7 +138,20 @@ def evaluate(
     wick_tol = float(settings.get("hold_wick_tolerance_acs", 0.25))
     hold_count = int(settings.get("hold_candles", 1))
 
-    if variant == "standard":
+    entry_model = str(settings.get("entry_model", "classic")).lower()
+    if entry_model == "dossier":
+        # Mentor dossier: enter after the reclaim candle on an EQ rejection OR a
+        # 5-minute close through EQ in the trade direction. No generic
+        # continuation close (the old eq_confirmation variant did that).
+        if direction == Direction.BUY:
+            eq_rejection = current_low <= equilibrium + touch_tol and current_close > equilibrium
+        else:
+            eq_rejection = current_high >= equilibrium - touch_tol and current_close < equilibrium
+        eq_break_close = (
+            current_close > equilibrium if direction == Direction.BUY else current_close < equilibrium
+        )
+        confirmed = bool(eq_rejection or eq_break_close)
+    elif variant == "standard":
         if direction == Direction.BUY:
             confirmed = (
                 current_close > equilibrium
@@ -172,6 +203,41 @@ def evaluate(
         if direction == Direction.BUY
         else float(candles.tail(window_candles)["high"].max())
     )
+
+    if entry_model == "dossier":
+        # Stop beyond the sweep (structural). Target ladder from the dossier:
+        # Asia opposite extreme, then the daily pivot, then equilibrium. If no
+        # rung is ahead of price, fall back to a standard 1:2 from the stop.
+        daily_pivot = facts.previous_day.pivots.get("P")
+        if direction == Direction.BUY:
+            rungs = [r for r in (asia_high, daily_pivot, equilibrium) if r is not None]
+            ahead = [r for r in rungs if r > current_close]
+            target = min(ahead) if ahead else current_close + 2.0 * (current_close - sweep_extreme)
+        else:
+            rungs = [r for r in (asia_low, daily_pivot, equilibrium) if r is not None]
+            ahead = [r for r in rungs if r < current_close]
+            target = max(ahead) if ahead else current_close - 2.0 * (sweep_extreme - current_close)
+        dossier_settings = dict(settings)
+        dossier_settings.setdefault("sl_mode", "structural")
+        dossier_settings.setdefault("tp_mode", "structural")
+        return make_signal(
+            name="grabber",
+            variant=variant,
+            direction=direction,
+            candles=candles,
+            facts=facts,
+            instrument_spec=instrument_spec,
+            parameters=dossier_settings,
+            structural_stop_price=sweep_extreme,
+            structural_target_price=target,
+            default_stop=float(settings.get("fixed_stop", 30.0)),
+            default_target=float(settings.get("fixed_target", 60.0)),
+            default_distance_unit=settings.get(
+                "distance_unit",
+                "points" if instrument_spec.point_size else "pips",
+            ),
+            extra_reasons=(),
+        )
 
     # Target selection: default to Asia extreme, with previous daily high/low or pivots selectable
     target_choice = str(settings.get("target_choice", "asia_extreme")).lower()

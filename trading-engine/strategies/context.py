@@ -62,6 +62,7 @@ def build_market_facts(
     acs_lookback_days: int = 0,
     average_candle_size_override: Optional[float] = None,
     acs_candles: Optional[pd.DataFrame] = None,
+    profile_window: str = "session",
 ) -> MarketFacts:
     if current_time.tzinfo is None or current_time.utcoffset() != timedelta(0):
         raise ValueError("current_time must be timezone-aware UTC.")
@@ -131,10 +132,19 @@ def build_market_facts(
     )
     ema_200 = ema_report.values.get(200)
     session = report_strategy_session(current_time, session_config)
+    # The audit found the value profile covered only the current session window,
+    # so outside Asia/London/New York it was empty. "day" anchors it to the UTC
+    # day instead; "session" is the old behaviour and stays the default so
+    # existing runs are unchanged.
+    if str(profile_window).lower() == "day":
+        window_start = datetime.combine(current_time.date(), time.min, tzinfo=timezone.utc)
+        window = (window_start, current_time)
+    else:
+        window = _session_window(current_time, session.name)
     profile = (profile_provider or ApproximateVolumeProfileProvider()).calculate(
         completed,
         normalized_timeframe,
-        *_session_window(current_time, session.name),
+        *window,
         current_time,
         size or float(completed["high"].sub(completed["low"]).mean()),
         symbol_spec.tick_size,

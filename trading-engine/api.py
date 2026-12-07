@@ -1,3 +1,4 @@
+import json
 import threading
 import subprocess
 import sys
@@ -205,6 +206,20 @@ async def lifespan(app: FastAPI):
         flush=True,
     )
     live_feed_hub.start()
+    # Part 2 research: a run alert watcher and the optional nightly refresh.
+    try:
+        from research.alerts import watch_runs
+
+        watch_runs()
+    except Exception as error:  # never block startup for an optional alert
+        print(f"Alert watcher not started: {error}", flush=True)
+    try:
+        from research import scheduler
+        from research.routes import _nightly_refresh
+
+        scheduler.start_nightly_refresh(_nightly_refresh)
+    except Exception as error:
+        print(f"Nightly refresh not started: {error}", flush=True)
     try:
         yield
     finally:
@@ -220,8 +235,20 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Part 2 research endpoints (pair table, readiness, matrix, verdicts, periods,
+# heatmap, alerts, nightly refresh). Defined in research/routes.py.
+from research.routes import router as research_router
+
+app.include_router(research_router)
+
 BACKTESTS = {}
 JOBS = {}
+
+# Saved backtests are also written to this folder, so a finished run is still on the
+# screen after the backend restarts. Each run keeps its full result plus a small
+# summary file; only the summaries are read at startup.
+SAVED_BACKTESTS_DIR = Path(__file__).parent / "data" / "saved_backtests"
+SAVED_BACKTEST_SUMMARIES: Dict[str, dict] = {}
 
 # Strategies take roughly 20-40 ms per candle to evaluate, spread over several CPU cores.
 # 400,000 candles is about 5.5 years of M5; longer runs are refused with a clear message.
@@ -260,6 +287,12 @@ class BacktestRequest(BaseModel):
     brokerAccountType: str = "Standard"
     costs: BacktestCostRequest = Field(default_factory=BacktestCostRequest)
     applyLiveRiskRules: bool = True
+    # "follows_rules": two trades a day and a daily loss stop (2% by default).
+    # "all_possible": no daily cap, no loss stop (overlapping trades are still not
+    # modelled; the simulator keeps one position at a time and says so).
+    backtestMode: Literal["follows_rules", "all_possible"] = "follows_rules"
+    maxDailyTrades: Optional[int] = Field(default=None, ge=0)
+    dailyLossLimitPercent: float = Field(default=2.0, ge=0, le=100)
     exitMode: Literal["strategy", "atr_comparison"] = "strategy"
 
 
@@ -452,24 +485,135 @@ def get_strategy_settings(strategy_id: str):
 # ==============================================================================
 # REAL BACKTESTER ENDPOINTS
 # ==============================================================================
+_SAFE_ID_CHARACTERS = set(
+    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_."
+)
+
+
+def _saved_backtest_path(backtest_id: str, suffix: str = "") -> Optional[Path]:
+    """The file a saved run lives in, or None when the id is not a safe file name."""
+    text = str(backtest_id or "")
+    if not text or any(character not in _SAFE_ID_CHARACTERS for character in text):
+        return None
+    if ".." in text:
+        return None
+    return SAVED_BACKTESTS_DIR / f"{text}{suffix}.json"
+
+
+def _backtest_summary(result: dict) -> dict:
+    config = result.get("config") or {}
+    overview = result.get("overview") or {}
+    return {
+        "id": result.get("id"),
+        "name": result.get("name"),
+        "createdAt": result.get("createdAt"),
+        "strategyId": config.get("strategyId"),
+        "strategyName": result.get("strategyName"),
+        "pairs": config.get("pairs"),
+        "timeframe": config.get("timeframe"),
+        "historyLength": config.get("historyLength"),
+        "currency": config.get("currency"),
+        "startingBalance": config.get("startingBalance"),
+        "kind": result.get("kind", "single"),
+        "netProfit": overview.get("netProfit"),
+        "netReturnPercent": overview.get("netReturnPercent"),
+        "winRate": overview.get("winRate"),
+        "profitFactor": overview.get("profitFactor", overview.get("profitFactorR", 0)),
+        "maxDrawdownPercent": overview.get("maxDrawdownPercent"),
+        "expectancyR": overview.get("expectancyR"),
+        "totalTrades": overview.get("totalTrades"),
+    }
+
+
+def _is_finished_backtest(result: Any) -> bool:
+    """True for a complete result (not a test stub); only those are written to disk."""
+    return (
+        isinstance(result, dict)
+        and isinstance(result.get("config"), dict)
+        and isinstance(result.get("overview"), dict)
+        and bool(result.get("createdAt"))
+    )
+
+
+def _save_backtest(result: dict) -> None:
+    """Remember a finished run in memory and on disk so it survives a restart."""
+    if not _is_finished_backtest(result):
+        return
+    summary = _backtest_summary(result)
+    SAVED_BACKTEST_SUMMARIES[str(summary["id"])] = summary
+    full_path = _saved_backtest_path(summary["id"])
+    summary_path = _saved_backtest_path(summary["id"], ".summary")
+    if full_path is None or summary_path is None:
+        return
+    try:
+        SAVED_BACKTESTS_DIR.mkdir(parents=True, exist_ok=True)
+        full_path.write_text(
+            json.dumps(jsonable_encoder(result)), encoding="utf-8"
+        )
+        summary_path.write_text(json.dumps(summary), encoding="utf-8")
+    except Exception as error:  # the run still stays in memory for this session
+        print(
+            f"Could not save backtest {summary['id']} to {SAVED_BACKTESTS_DIR}: "
+            f"{type(error).__name__}: {error}",
+            flush=True,
+        )
+
+
+def _load_saved_backtest_summaries() -> None:
+    """Read the small summary file of every run saved by an earlier backend."""
+    if not SAVED_BACKTESTS_DIR.is_dir():
+        return
+    for path in sorted(SAVED_BACKTESTS_DIR.glob("*.summary.json")):
+        try:
+            summary = json.loads(path.read_text(encoding="utf-8"))
+        except Exception as error:
+            print(
+                f"Could not read saved backtest summary {path.name}: "
+                f"{type(error).__name__}: {error}",
+                flush=True,
+            )
+            continue
+        backtest_id = str(summary.get("id") or "")
+        if backtest_id and _saved_backtest_path(backtest_id) is not None:
+            SAVED_BACKTEST_SUMMARIES[backtest_id] = summary
+
+
+def _get_backtest(backtest_id: str) -> Optional[dict]:
+    """A run from memory, or read back from disk after a restart."""
+    result = BACKTESTS.get(backtest_id)
+    if result is not None:
+        return result
+    path = _saved_backtest_path(backtest_id)
+    if path is None or not path.is_file():
+        return None
+    try:
+        result = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as error:
+        print(
+            f"Could not read saved backtest {path.name}: "
+            f"{type(error).__name__}: {error}",
+            flush=True,
+        )
+        return None
+    BACKTESTS[backtest_id] = result
+    return result
+
+
+_load_saved_backtest_summaries()
+
+
 @app.get("/api/backtests")
 def get_saved_backtests():
-    summaries = []
-    for bid, res in BACKTESTS.items():
-        summaries.append({
-            "id": bid, "name": res["name"], "createdAt": res["createdAt"],
-            "strategyId": res["config"]["strategyId"], "strategyName": res["strategyName"],
-            "pairs": res["config"]["pairs"], "timeframe": res["config"]["timeframe"],
-            "historyLength": res["config"]["historyLength"], "currency": res["config"]["currency"],
-            "startingBalance": res["config"]["startingBalance"],
-            "kind": res.get("kind", "single"),
-            "netProfit": res["overview"].get("netProfit"),
-            "netReturnPercent": res["overview"]["netReturnPercent"], "winRate": res["overview"]["winRate"],
-            "profitFactor": res["overview"].get(
-                "profitFactor", res["overview"].get("profitFactorR", 0)
-            ), "maxDrawdownPercent": res["overview"]["maxDrawdownPercent"],
-            "expectancyR": res["overview"]["expectancyR"], "totalTrades": res["overview"]["totalTrades"],
-        })
+    """Every run saved on this computer, newest first."""
+    summaries = list(SAVED_BACKTEST_SUMMARIES.values())
+    known = {summary.get("id") for summary in summaries}
+    for backtest_id, result in BACKTESTS.items():
+        if backtest_id not in known and _is_finished_backtest(result):
+            summaries.append(_backtest_summary(result))
+    summaries.sort(
+        key=lambda summary: str(summary.get("createdAt") or ""),
+        reverse=True,
+    )
     return summaries
 
 class ProgressStrategy:
@@ -663,6 +807,17 @@ def _simulator_config(
     symbol: str,
 ) -> Tuple[SimulatorConfig, Optional[str]]:
     apply_live_risk_rules = getattr(req, "applyLiveRiskRules", True)
+    mode = getattr(req, "backtestMode", "follows_rules")
+    if mode == "all_possible":
+        apply_live_risk_rules = False
+        daily_trade_cap = None
+        daily_loss_limit = None
+    else:
+        # The live tier already enforces two trades and the daily loss stop. When
+        # it is switched off, only an explicitly supplied cap is used, so OFF
+        # keeps the old behaviour and existing results do not change.
+        daily_trade_cap = 2 if apply_live_risk_rules else getattr(req, "maxDailyTrades", None)
+        daily_loss_limit = getattr(req, "dailyLossLimitPercent", 2.0) if apply_live_risk_rules else None
     if req.strategyId == "validation_trivial":
         costs = resolve_costs(
             "EURUSD",
@@ -678,6 +833,8 @@ def _simulator_config(
                 slippage_pips=costs.slippage_pips,
                 exit_mode=req.exitMode,
                 apply_live_risk_rules=apply_live_risk_rules,
+                max_daily_trades=daily_trade_cap,
+                daily_loss_limit_percent=daily_loss_limit,
             ),
             None,
         )
@@ -750,6 +907,8 @@ def _simulator_config(
         maximum_lots=broker_spec.maximum_volume_cents / broker_spec.lot_size_cents,
         exit_mode=req.exitMode,
         apply_live_risk_rules=apply_live_risk_rules,
+        max_daily_trades=daily_trade_cap,
+        daily_loss_limit_percent=daily_loss_limit,
         quote_to_usd_rate_at=conversion_rate_at,
         quote_currency=(
             conversion_spec["quoteCurrency"] if conversion_spec is not None else "USD"
@@ -1322,6 +1481,7 @@ def _simulate_and_store(
     if job.get("_cancel"):
         return pooled_trade_inputs
     BACKTESTS[result_id] = result
+    _save_backtest(result)
     if mark_job_complete:
         job.update(
             {
@@ -1736,6 +1896,7 @@ def _run_all_backtests_job(job, result_id, started_at, req, changed):
             failures,
         )
         BACKTESTS[result_id] = pooled
+        _save_backtest(pooled)
         job.update(
             {
                 "status": "completed",
@@ -1921,7 +2082,7 @@ def get_backtest_symbol_check():
 
 @app.get("/api/backtests/{backtest_id}")
 def get_backtest_result(backtest_id: str):
-    return BACKTESTS.get(backtest_id, {})
+    return _get_backtest(backtest_id) or {}
 
 
 def build_full_backtest_export(
@@ -2074,7 +2235,7 @@ def build_full_backtest_export(
 
 @app.get("/api/backtests/{backtest_id}/export/full")
 def get_full_backtest_export(backtest_id: str):
-    result = BACKTESTS.get(backtest_id)
+    result = _get_backtest(backtest_id)
     if result is None:
         raise HTTPException(status_code=404, detail=f"Backtest {backtest_id} not found.")
     return jsonable_encoder(build_full_backtest_export(result))
@@ -2082,7 +2243,7 @@ def get_full_backtest_export(backtest_id: str):
 
 @app.get("/api/backtests/{backtest_id}/trades/{trade_id}/candles")
 def get_backtest_trade_candles(backtest_id: str, trade_id: str):
-    result = BACKTESTS.get(backtest_id)
+    result = _get_backtest(backtest_id)
     if result is None:
         raise HTTPException(status_code=404, detail=f"Backtest {backtest_id} not found.")
 
@@ -2352,9 +2513,17 @@ def _asia_fade_inspector_details(
 
 @app.delete("/api/backtests/{backtest_id}")
 def delete_backtest(backtest_id: str):
-    if backtest_id not in BACKTESTS:
+    if (
+        backtest_id not in BACKTESTS
+        and backtest_id not in SAVED_BACKTEST_SUMMARIES
+    ):
         raise HTTPException(status_code=404, detail=f"Backtest {backtest_id} not found.")
-    del BACKTESTS[backtest_id]
+    BACKTESTS.pop(backtest_id, None)
+    SAVED_BACKTEST_SUMMARIES.pop(backtest_id, None)
+    for suffix in ("", ".summary"):
+        path = _saved_backtest_path(backtest_id, suffix)
+        if path is not None and path.is_file():
+            path.unlink()
     return {"deleted": True, "id": backtest_id}
 
 if __name__ == "__main__":

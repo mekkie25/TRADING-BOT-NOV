@@ -24,4 +24,7 @@ trading-engine/data/*.parquet
 old-bot/
 
 trading-engine/reports/
+
+# Saved backtest results written by the backend (local run output)
+trading-engine/data/saved_backtests/
 __pycache__/

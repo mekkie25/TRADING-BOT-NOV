@@ -1,0 +1,12 @@
+INFO:     Started server process [12524]
+INFO:     Waiting for application startup.
+Strategy warm-up: imports 0.05s, settings 0.69s, total 0.73s
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+cTrader did not answer ProtoOASubscribeLiveTrendbarReq for BTCUSD in time (TimeoutError).
+cTrader did not answer ProtoOASubscribeSpotsReq for DAX in time (TimeoutError).
+cTrader did not answer ProtoOASymbolByIdReq for DAX in time (TimeoutError).
+cTrader did not answer ProtoOASubscribeLiveTrendbarReq for DAX in time (TimeoutError).
+cTrader did not answer ProtoOASubscribeLiveTrendbarReq for DAX in time (TimeoutError).
+INFO:     127.0.0.1:59566 - "GET /api/bot/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59572 - "GET /api/account/facts HTTP/1.1" 200 OK

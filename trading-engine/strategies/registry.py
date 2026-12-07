@@ -33,6 +33,7 @@ STRATEGY_MODULES: Dict[str, str] = {
     "asia_fade": "strategies.asia_fade",
     "cracker": "strategies.cracker",
     "ema_200_pullback": "strategies.ema_200_pullback",
+    "five_thirteen": "strategies.five_thirteen",
     "first_pullback": "strategies.first_pullback",
     "grabber": "strategies.grabber",
     "grids": "strategies.grids",
@@ -177,6 +178,7 @@ class EvaluateStrategy:
             acs_lookback_days=self.acs_lookback_days,
             average_candle_size_override=ctx.average_candle_size,
             acs_candles=ctx.df,
+            profile_window=str(self.parameters.get("volume_profile_window", "session")),
         )
         return self._run(candles, facts, spec)
 

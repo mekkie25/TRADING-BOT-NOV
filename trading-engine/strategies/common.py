@@ -58,6 +58,28 @@ def default_confluence_reasons(
     )
 
 
+def resolve_opening_session(
+    settings: Dict[str, object],
+    facts: MarketFacts,
+    fallback: str = "New York",
+) -> str:
+    """Name of the session whose opening range should be used.
+
+    The audit found that opening-range strategies asked for the session that is
+    open *now*. Outside the three short windows that name is "Off Session" and
+    the box could not be found, so ORB, Power Ranger, Intra-Range and the OES
+    fade stopped trading after the first hour. When a strategy is explicit (or
+    the run is off-session) the box is resolved from that session's start clock
+    on the current local day instead, so it stands for the whole day.
+    """
+    explicit = settings.get("opening_session")
+    if explicit:
+        return str(explicit)
+    if facts.session.name in ("Asia", "London", "New York"):
+        return facts.session.name
+    return str(settings.get("fallback_opening_session", fallback))
+
+
 def instrument_default_distance_unit(instrument_spec: InstrumentSpec) -> DistanceUnit:
     if instrument_spec.pip_size is not None:
         return "pips"

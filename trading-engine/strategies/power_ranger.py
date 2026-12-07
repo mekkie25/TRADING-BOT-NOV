@@ -27,8 +27,14 @@ import pandas as pd
 
 from broker.instrument_specs import InstrumentSpec
 from engine.models import Direction, Signal
-from strategies.common import instrument_default_distance_unit, make_signal, opening_range
+from strategies.common import (
+    instrument_default_distance_unit,
+    make_signal,
+    opening_range,
+    resolve_opening_session,
+)
 from strategies.context import MarketFacts
+from strategies.stop_presets import preset_stop, preset_unit
 
 
 def evaluate(
@@ -42,14 +48,31 @@ def evaluate(
         return None
     # Spec defaults: fixed stop and target. Callers can still choose another mode.
     settings = dict(parameters or {})
+    # A named stop preset (gold 30/40/50/100, US30 40/60, indices 30, NAS 50,
+    # OES 52) is selectable instead of the code silently choosing one.
+    preset = preset_stop(instrument_spec.symbol, settings.get("stop_preset", ""))
+    if preset is not None:
+        settings["fixed_stop"] = preset
+        settings["fixed_stop_unit"] = preset_unit(
+            settings.get("stop_preset", ""),
+            instrument_default_distance_unit(instrument_spec),
+        )
     settings.setdefault("sl_mode", "fixed")
     settings.setdefault("tp_mode", "fixed")
+    dossier = bool(settings.get("dossier_rules", False))
+    # The dossier says the New York opening range, with no short cut-off. Resolve
+    # the box from the New York open even when New York's first hour is over.
+    opening_session = (
+        str(settings.get("opening_session", "New York"))
+        if dossier
+        else resolve_opening_session(settings, facts)
+    )
     duration = int(settings.get("range_minutes", 15))
     levels = opening_range(
         candles,
         timeframe,
         facts.current_time,
-        str(settings.get("opening_session", facts.session.name)),
+        opening_session,
         duration,
     )
     if levels is None:
@@ -58,11 +81,25 @@ def evaluate(
     breakout = candles.iloc[-3]
     retest = candles.iloc[-2]
     confirmation = candles.iloc[-1]
+    # The dossier asks for two-candle confirmation on NAS100. The setting can
+    # request it on any instrument; the default for other instruments is one.
+    nas100 = instrument_spec.symbol.upper() in ("NAS100", "NASDAQ")
+    required_closes = int(
+        settings.get(
+            "confirmation_candles",
+            2 if (dossier and nas100) else 1,
+        )
+    )
+    if required_closes < 1:
+        raise ValueError("confirmation_candles must be a whole number of 1 or more.")
+    confirmation_candles = candles.tail(required_closes)
+    if len(candles) < required_closes + 2:
+        return None
     if (
         breakout["close"] > range_high
         and retest["low"] <= range_high
         and retest["close"] > range_high
-        and confirmation["close"] > retest["high"]
+        and (confirmation_candles["close"] > retest["high"]).all()
     ):
         direction = Direction.BUY
         stop = float(retest["low"])
@@ -71,13 +108,19 @@ def evaluate(
         breakout["close"] < range_low
         and retest["high"] >= range_low
         and retest["close"] < range_low
-        and confirmation["close"] < retest["low"]
+        and (confirmation_candles["close"] < retest["low"]).all()
     ):
         direction = Direction.SELL
         stop = float(retest["high"])
         target = facts.previous_day.pivots.get("S1")
     else:
         return None
+    # Dossier: a 50-pip stop and about 1:3. Both stay ordinary fixed settings;
+    # the volatility-scaled and structural modes are still selectable.
+    default_stop = float(settings.get("dossier_stop", 50.0)) if dossier else 40.0
+    default_target = (
+        float(settings.get("dossier_target", default_stop * 3.0)) if dossier else 120.0
+    )
     return make_signal(
         name="power_ranger",
         variant="15m_range_5m_retest",
@@ -88,8 +131,8 @@ def evaluate(
         parameters=settings,
         structural_stop_price=stop,
         structural_target_price=target,
-        default_stop=40,
-        default_target=120,
+        default_stop=default_stop,
+        default_target=default_target,
         default_distance_unit=instrument_default_distance_unit(instrument_spec),
     )
 
@@ -114,7 +157,7 @@ def breakout_killed(
         candles,
         timeframe,
         facts.current_time,
-        str(settings.get("opening_session", facts.session.name)),
+        resolve_opening_session(settings, facts),
         int(settings.get("range_minutes", 15)),
     )
     if levels is None:

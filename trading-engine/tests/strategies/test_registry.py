@@ -43,7 +43,7 @@ def random_candles(count, minutes, seed=1):
 
 class RegistryTests(unittest.TestCase):
     def test_every_listed_strategy_loads_and_looks_like_a_strategy(self):
-        self.assertEqual(len(list_strategy_ids()), 19)
+        self.assertEqual(len(list_strategy_ids()), 20)
         for strategy_id in list_strategy_ids():
             strategy = build_strategy(strategy_id)
             self.assertIsInstance(strategy, EvaluateStrategy)

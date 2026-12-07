@@ -16,6 +16,7 @@ import { SystemStatusPage } from './pages/SystemStatusPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { LoginPage } from './pages/LoginPage';
 import { EconomicCalendarPage } from './pages/EconomicCalendarPage';
+import { ResearchLabPage } from './pages/ResearchLabPage';
 
 function AppRoutes() {
   const { isAuthenticated } = useAppContext();
@@ -35,6 +36,7 @@ function AppRoutes() {
         <Route path="/" element={<DashboardPage />} />
         <Route path="/journal" element={<JournalPage />} />
         <Route path="/backtester" element={<BacktesterPage />} />
+        <Route path="/research" element={<ResearchLabPage />} />
         <Route path="/live-vs-backtest" element={<LiveVsBacktestPage />} />
         <Route path="/strategies" element={<StrategiesPage />} />
         <Route path="/strategies/:strategyId" element={<StrategyDetailPage />} />
