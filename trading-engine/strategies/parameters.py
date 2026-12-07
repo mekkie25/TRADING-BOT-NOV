@@ -32,6 +32,9 @@ CHOICES: Dict[str, List[str]] = {
         "nas_power_ranger_50", "oes_52",
     ],
     "opening_session": ["Asia", "London", "New York"],
+    "range_minutes": ["5", "15", "60"],
+    "dossier_rules": ["on", "off"],
+    "entry_model": ["classic", "dossier"],
     "volume_profile_window": ["session", "day"],
 }
 
@@ -47,6 +50,24 @@ HINTS: Dict[str, str] = {
     "stop_preset": "Named stop where sources disagree (gold 30/40/50/100, US30 40/60, indices 30, NAS 50, OES 52). Empty uses the strategy default.",
     "opening_session": "Which session's opening range to use; empty follows the active session and then New York off-session.",
     "volume_profile_window": "session = the old short window; day = the whole UTC day (fixes the empty profile outside sessions).",
+    "range_minutes": (
+        "Power Ranger / Intra-Range opening range length in minutes. The dossier names "
+        "5, 15 and 60 but does not pin one; this is 'not stated in the dossier'."
+    ),
+    "dossier_rules": (
+        "On means the strategy uses the dossier's defaults where they exist "
+        "(Power Ranger NAS100 two-candle confirmation, Intra-Range 30-pip default stop)."
+    ),
+    "entry_model": (
+        "Grabber entry rule. 'classic' = screen's default (EQ hold / confirmation). "
+        "'dossier' = dossier's reclaim/EQ-close entry and the dossier target ladder; "
+        "stop_preset and fixed_stop really apply in dossier mode."
+    ),
+    "stop_preset": (
+        "Named stop where sources disagree (gold 30/40/50/100, US30 40/60, indices 30, "
+        "NAS 50, OES 52). Empty uses the strategy default. In dossier mode the default "
+        "stop is 30 pips and these presets apply."
+    ),
 }
 
 

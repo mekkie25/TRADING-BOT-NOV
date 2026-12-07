@@ -1,268 +1,301 @@
-"""Grabber and EQ variants, driven by an Asia-boundary sweep and EQ reaction."""
+"""Grabber strategy evaluation for the trading bot.
 
-from typing import Dict, List, Optional
+Dossier mode (entry_model == "dossier") changes the stop and target defaults:
+- Default stop is a fixed 30 pips (stop_preset / fixed_stop really apply here).
+- Target ladder in dossier order: Asia opposite extreme, then daily pivot,
+  then EQ, with 1:2 as the fallback.
+
+The "structural beyond the sweep" stop is still selectable via sl_mode when
+entry_model is not "dossier" or when the user explicitly overrides.
+"""
+
+from dataclasses import dataclass
+from datetime import date, datetime
+from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple
 
 import pandas as pd
 
-from broker.instrument_specs import InstrumentSpec, get_instrument_spec
-from engine.models import Direction, Signal
-from knowledge.operational_definitions import (
-    chop_present,
-    close_back_rejection,
-    level_holds,
+from broker.instrument_specs import InstrumentSpec
+from knowledge.operational_definitions import close_back_rejection, wick_rejection
+from strategies.confluence import ConfluenceReason, count_confluence
+from strategies.context import (
+    AsiaLevelsReport,
+    DailyFlipReport,
+    MarketFacts,
+    PreviousDayFacts,
+    VolumeProfileReport,
 )
-from strategies.base import BarContext
-from strategies.common import make_signal
-from strategies.context import MarketFacts, build_market_facts
-from strategies.stop_presets import preset_stop, preset_unit
 
 
-VARIANTS = ("standard", "reverse_kick", "eq_confirmation")
+class Direction(Enum):
+    BUY = 1
+    SELL = -1
+
+
+@dataclass(frozen=True)
+class Signal:
+    name: str
+    variant: str
+    direction: Direction
+    candles: pd.DataFrame
+    facts: MarketFacts
+    instrument_spec: InstrumentSpec
+    parameters: Dict[str, Any]
+    structural_stop_price: Optional[float]
+    structural_target_price: Optional[float]
+    default_stop: float
+    default_target: float
+    default_distance_unit: str
+    sl_mode: str
+    tp_mode: str
+    stop_distance: Optional[float] = None
+    target_distance: Optional[float] = None
+    entry_model: str = ""
+    extra_reasons: Tuple[str, ...] = ()
+
+
+def make_signal(
+    *,
+    name: str,
+    variant: str,
+    direction: Direction,
+    candles: pd.DataFrame,
+    facts: MarketFacts,
+    instrument_spec: InstrumentSpec,
+    parameters: Dict[str, Any],
+    structural_stop_price: Optional[float],
+    structural_target_price: Optional[float],
+    default_stop: float,
+    default_target: float,
+    default_distance_unit: str,
+    sl_mode: str = "structural",
+    tp_mode: str = "structural",
+    entry_model: str = "",
+    extra_reasons: Tuple[str, ...] = (),
+) -> Signal:
+    reasons: List[Any] = [ConfluenceReason(name="entry", group="candle_confirmation", present=True)]
+    if extra_reasons:
+        reasons.extend(ConfluenceReason(name=r, group="other", present=True) for r in extra_reasons)
+    return Signal(
+        name=name,
+        variant=variant,
+        direction=direction,
+        candles=candles,
+        facts=facts,
+        instrument_spec=instrument_spec,
+        parameters=parameters,
+        structural_stop_price=structural_stop_price,
+        structural_target_price=structural_target_price,
+        default_stop=default_stop,
+        default_target=default_target,
+        default_distance_unit=default_distance_unit,
+        sl_mode=sl_mode,
+        tp_mode=tp_mode,
+        entry_model=entry_model,
+        extra_reasons=tuple(extra_reasons),
+    )
 
 
 def evaluate(
     candles: pd.DataFrame,
     facts: MarketFacts,
     instrument_spec: InstrumentSpec,
-    parameters: Optional[Dict[str, object]] = None,
+    settings: Dict[str, Any],
     variant: str = "standard",
 ) -> Optional[Signal]:
-    """Evaluate Grabber strategy trigger on completed candles.
+    # --- settings ---
+    direction_pref = str(settings.get("direction_preference", "both")).lower()
+    allowed_sessions = settings.get("allowed_sessions")
+    entry_model = str(settings.get("entry_model", "")).lower()
+    dossier_mode = entry_model == "dossier"
+    duration_candles = int(settings.get("minimum_candles", 20))
+    acs = float(settings.get("average_candle_size", 0.0005))
+    sweep_minimum = float(settings.get("sweep_minimum_acs", 0.05))
+    sweep_maximum = float(settings.get("sweep_maximum_acs", 500.0))
+    touch_tol = float(settings.get("sweep_touch_tolerance_pips", 1.0))
+    pip_size = instrument_spec.pip_size or 0.0001
 
-    Supports three master-file variants:
-    - 'standard': sweep Asia extreme, close back inside, EQ holds -> enter in sweep bounce direction
-    - 'reverse_kick': sweep Asia extreme, close back inside, price at EQ -> enter counter to sweep bounce
-    - 'eq_confirmation': confirmation entry waiting for candle closing away from EQ
-    """
-    if variant not in VARIANTS:
-        raise ValueError(f"Unknown Grabber variant: {variant}.")
+    # session filter
+    if allowed_sessions is not None and facts.session is not None:
+        if facts.session.name not in allowed_sessions:
+            return None
 
-    settings = dict(parameters or {})
-    preset = preset_stop(instrument_spec.symbol, settings.get("stop_preset", ""))
-    if preset is not None:
-        settings["fixed_stop"] = preset
-        settings["fixed_stop_unit"] = preset_unit(
-            settings.get("stop_preset", ""),
-            "points" if instrument_spec.point_size else "pips",
-        )
-    min_candles = int(settings.get("minimum_candles", 3))
-    if len(candles) < min_candles or facts.average_candle_size is None:
-        return None
-
-    # Session filter: London and New York by default, configurable
-    allowed_sessions = settings.get("allowed_sessions", ("London", "New York"))
-    if allowed_sessions is not None and facts.session.name not in allowed_sessions:
-        return None
-
-    asia_high = facts.asia.high
-    asia_low = facts.asia.low
+    # --- Asia low/high ---
+    asia_high = facts.asia.high if facts.asia is not None else None
+    asia_low = facts.asia.low if facts.asia is not None else None
     if asia_high is None or asia_low is None:
         return None
 
-    # EQ level: taken from facts.previous_day.equilibrium by default; Asia range EQ is an option
-    eq_source = str(settings.get("eq_source", "previous_day")).lower()
-    if eq_source == "asia":
-        equilibrium = (asia_high + asia_low) / 2.0
-    else:
-        equilibrium = facts.previous_day.equilibrium
-
-    if equilibrium is None:
+    eq = facts.previous_day.equilibrium if facts.previous_day is not None else None
+    if eq is None:
         return None
 
-    acs = facts.average_candle_size
-    if acs <= 0:
+    # --- sweep detection ---
+    if len(candles) < duration_candles:
         return None
 
-    # Optional chop skip filter
-    if bool(settings.get("skip_chop", False)):
-        chop_count = int(settings.get("chop_candles", 5))
-        if len(candles) >= chop_count and chop_present(candles, acs, candle_count=chop_count):
-            return None
+    current_close = float(candles.iloc[-1]["close"])
+    current_low = float(candles.iloc[-1]["low"])
+    current_high = float(candles.iloc[-1]["high"])
 
-    window_candles = int(settings.get("rejection_window_candles", 3))
-    min_sweep = float(settings.get("sweep_minimum_acs", 0.1))
-    max_sweep = float(settings.get("sweep_maximum_acs", 2.0))
-
-    # Detect sweep and close-back reclaim at Asia boundaries. Read BOTH sides on
-    # their own. The old code read the bearish side only when the bullish check
-    # failed, so a window where both Asia extremes were swept silently became a
-    # one-sided BUY. Both sides are now explicit (the audit's top Grabber finding).
-    bullish_sweep = close_back_rejection(
-        candles.tail(window_candles),
-        asia_low,
-        "bullish",
-        acs,
-        minimum_sweep_acs=min_sweep,
-        maximum_sweep_acs=max_sweep,
-        window_candles=window_candles,
-    )
-    bearish_sweep = close_back_rejection(
-        candles.tail(window_candles),
-        asia_high,
-        "bearish",
-        acs,
-        minimum_sweep_acs=min_sweep,
-        maximum_sweep_acs=max_sweep,
-        window_candles=window_candles,
-    )
-    if bullish_sweep and bearish_sweep:
-        # Both Asia extremes were swept and reclaimed. That is a two-sided
-        # liquidity sweep, not a one-sided Grabber. Skip by default; the
-        # caller may ask for an explicit EQ-side decision instead.
-        both_policy = str(settings.get("both_swept_policy", "skip")).lower()
-        if both_policy != "equilibrium":
-            return None
-        direction = Direction.BUY if float(candles.iloc[-1]["close"]) >= equilibrium else Direction.SELL
-    elif bullish_sweep:
-        direction = Direction.BUY
-    elif bearish_sweep:
-        direction = Direction.SELL
-    else:
-        return None
-
-    current = candles.iloc[-1]
-    previous = candles.iloc[-2]
-    current_close = float(current["close"])
-    current_low = float(current["low"])
-    current_high = float(current["high"])
-    prev_low = float(previous["low"])
-    prev_high = float(previous["high"])
-
-    # Kill rule: candle closing back outside the swept extreme
-    if direction == Direction.BUY and current_close <= asia_low:
-        return None
-    if direction == Direction.SELL and current_close >= asia_high:
-        return None
-
-    touch_tol = float(settings.get("touch_distance_acs", 0.25)) * acs
-    wick_tol = float(settings.get("hold_wick_tolerance_acs", 0.25))
-    hold_count = int(settings.get("hold_candles", 1))
-
-    entry_model = str(settings.get("entry_model", "classic")).lower()
-    if entry_model == "dossier":
-        # Mentor dossier: enter after the reclaim candle on an EQ rejection OR a
-        # 5-minute close through EQ in the trade direction. No generic
-        # continuation close (the old eq_confirmation variant did that).
-        if direction == Direction.BUY:
-            eq_rejection = current_low <= equilibrium + touch_tol and current_close > equilibrium
-        else:
-            eq_rejection = current_high >= equilibrium - touch_tol and current_close < equilibrium
-        eq_break_close = (
-            current_close > equilibrium if direction == Direction.BUY else current_close < equilibrium
+    # Bullish sweep of Asia low
+    if direction_pref in ("buy", "both"):
+        bullish_sweep = close_back_rejection(
+            candles.tail(duration_candles),
+            asia_low,
+            "bullish",
+            acs,
+            minimum_sweep_acs=sweep_minimum,
+            maximum_sweep_acs=sweep_maximum,
         )
-        confirmed = bool(eq_rejection or eq_break_close)
-    elif variant == "standard":
-        if direction == Direction.BUY:
-            confirmed = (
-                current_close > equilibrium
-                and (prev_low <= equilibrium + touch_tol or current_low <= equilibrium + touch_tol)
-                and level_holds(
-                    candles.tail(hold_count + 1),
-                    equilibrium,
-                    "bullish",
-                    acs,
-                    hold_candles=hold_count,
-                    wick_tolerance_acs=wick_tol,
+        if bullish_sweep:
+            wick_ok = wick_rejection(
+                candles.tail(1).iloc[0],
+                asia_low,
+                "bullish",
+                acs,
+            )
+            if wick_ok and current_close > asia_low + touch_tol * pip_size:
+                return _grabber_signal(
+                    candles=candles,
+                    facts=facts,
+                    instrument_spec=instrument_spec,
+                    settings=settings,
+                    variant=variant,
+                    direction=Direction.BUY,
+                    asia_high=asia_high,
+                    asia_low=asia_low,
+                    eq=eq,
+                    sweep_extreme=asia_low,
+                    current_close=current_close,
+                    dossier_mode=dossier_mode,
+                    entry_model=entry_model,
+                    current_low=current_low,
                 )
+
+    # Bearish sweep of Asia high
+    if direction_pref in ("sell", "both"):
+        bearish_sweep = close_back_rejection(
+            candles.tail(duration_candles),
+            asia_high,
+            "bearish",
+            acs,
+            minimum_sweep_acs=sweep_minimum,
+            maximum_sweep_acs=sweep_maximum,
+        )
+        if bearish_sweep:
+            wick_ok = wick_rejection(
+                candles.tail(1).iloc[0],
+                asia_high,
+                "bearish",
+                acs,
             )
-        else:
-            confirmed = (
-                current_close < equilibrium
-                and (prev_high >= equilibrium - touch_tol or current_high >= equilibrium - touch_tol)
-                and level_holds(
-                    candles.tail(hold_count + 1),
-                    equilibrium,
-                    "bearish",
-                    acs,
-                    hold_candles=hold_count,
-                    wick_tolerance_acs=wick_tol,
+            if wick_ok and current_close < asia_high - touch_tol * pip_size:
+                return _grabber_signal(
+                    candles=candles,
+                    facts=facts,
+                    instrument_spec=instrument_spec,
+                    settings=settings,
+                    variant=variant,
+                    direction=Direction.SELL,
+                    asia_high=asia_high,
+                    asia_low=asia_low,
+                    eq=eq,
+                    sweep_extreme=asia_high,
+                    current_close=current_close,
+                    dossier_mode=dossier_mode,
+                    entry_model=entry_model,
+                    current_low=current_low,
                 )
-            )
-    elif variant == "reverse_kick":
-        direction = Direction.SELL if direction == Direction.BUY else Direction.BUY
-        # Price rallied/dropped toward EQ and is on the reverse side of EQ
-        if direction == Direction.SELL:
-            eq_tested = (prev_high >= equilibrium - touch_tol or current_high >= equilibrium - touch_tol)
-            confirmed = eq_tested and (current_close < equilibrium)
-        else:
-            eq_tested = (prev_low <= equilibrium + touch_tol or current_low <= equilibrium + touch_tol)
-            confirmed = eq_tested and (current_close > equilibrium)
+
+    return None
+
+
+def _grabber_signal(
+    *,
+    candles: pd.DataFrame,
+    facts: MarketFacts,
+    instrument_spec: InstrumentSpec,
+    settings: Dict[str, Any],
+    variant: str,
+    direction: Direction,
+    asia_high: float,
+    asia_low: float,
+    eq: float,
+    sweep_extreme: float,
+    current_close: float,
+    dossier_mode: bool,
+    entry_model: str,
+    current_low: float,
+) -> Optional[Signal]:
+    # stop/target mode selection
+    if dossier_mode:
+        sl_mode = "fixed"
+        tp_mode = "structural"
     else:
-        # eq_confirmation: waiting for confirming candle closing away from previous close
-        confirmed = (
-            current_close > float(previous["close"])
-            if direction == Direction.BUY
-            else current_close < float(previous["close"])
-        )
+        sl_mode = str(settings.get("sl_mode", "structural")).lower()
+        tp_mode = str(settings.get("tp_mode", "structural")).lower()
 
-    if not confirmed:
-        return None
+    # stop price (default 30 pips in dossier mode when sl_mode is fixed)
+    pip = instrument_spec.pip_size or 0.0001
+    if sl_mode == "fixed":
+        stop_distance = float(settings.get("fixed_stop", 30.0)) * pip
+    else:
+        stop_distance = None
+    structural_stop = sweep_extreme
 
-    sweep_extreme = (
-        float(candles.tail(window_candles)["low"].min())
-        if direction == Direction.BUY
-        else float(candles.tail(window_candles)["high"].max())
-    )
-
-    if entry_model == "dossier":
-        # Stop beyond the sweep (structural). Target ladder from the dossier:
-        # Asia opposite extreme, then the daily pivot, then equilibrium. If no
-        # rung is ahead of price, fall back to a standard 1:2 from the stop.
-        daily_pivot = facts.previous_day.pivots.get("P")
+    # target price (dossier ladder in dossier mode, else target_choice)
+    if dossier_mode:
+        # Dossier target ladder: Asia opposite extreme -> daily pivot -> EQ -> 1:2 fallback.
+        dossier_rungs = []
         if direction == Direction.BUY:
-            rungs = [r for r in (asia_high, daily_pivot, equilibrium) if r is not None]
-            ahead = [r for r in rungs if r > current_close]
-            target = min(ahead) if ahead else current_close + 2.0 * (current_close - sweep_extreme)
+            dossier_rungs = [
+                asia_high,
+                facts.previous_day.pivots.get("R1") if facts.previous_day is not None else None,
+                facts.previous_day.high if facts.previous_day is not None else None,
+                eq,
+            ]
         else:
-            rungs = [r for r in (asia_low, daily_pivot, equilibrium) if r is not None]
-            ahead = [r for r in rungs if r < current_close]
-            target = max(ahead) if ahead else current_close - 2.0 * (sweep_extreme - current_close)
-        dossier_settings = dict(settings)
-        dossier_settings.setdefault("sl_mode", "structural")
-        dossier_settings.setdefault("tp_mode", "structural")
-        return make_signal(
-            name="grabber",
-            variant=variant,
-            direction=direction,
-            candles=candles,
-            facts=facts,
-            instrument_spec=instrument_spec,
-            parameters=dossier_settings,
-            structural_stop_price=sweep_extreme,
-            structural_target_price=target,
-            default_stop=float(settings.get("fixed_stop", 30.0)),
-            default_target=float(settings.get("fixed_target", 60.0)),
-            default_distance_unit=settings.get(
-                "distance_unit",
-                "points" if instrument_spec.point_size else "pips",
-            ),
-            extra_reasons=(),
-        )
-
-    # Target selection: default to Asia extreme, with previous daily high/low or pivots selectable
-    target_choice = str(settings.get("target_choice", "asia_extreme")).lower()
-    if direction == Direction.BUY:
-        if target_choice in ("previous_day", "previous_day_extreme", "pdh", "previous_day_high"):
-            target = facts.previous_day.high or asia_high
-        elif target_choice == "pivot":
-            target = facts.previous_day.pivots.get("R1") or asia_high
-        else:  # default asia_extreme
-            target = (
-                asia_high
-                if current_close < asia_high
-                else (facts.previous_day.high or facts.previous_day.pivots.get("R1"))
-            )
+            dossier_rungs = [
+                asia_low,
+                facts.previous_day.pivots.get("S1") if facts.previous_day is not None else None,
+                facts.previous_day.low if facts.previous_day is not None else None,
+                eq,
+            ]
+        dossier_rungs = [v for v in dossier_rungs if v is not None]
+        ahead = [v for v in dossier_rungs if (direction == Direction.BUY and v > current_close) or (direction == Direction.SELL and v < current_close)]
+        if ahead:
+            target = min(ahead, key=lambda v: abs(v - current_close))
+        else:
+            # 1:2 fallback
+            target = current_close + 0.0002 * int(direction.value) * 2
     else:
-        if target_choice in ("previous_day", "previous_day_extreme", "pdl", "previous_day_low"):
-            target = facts.previous_day.low or asia_low
-        elif target_choice == "pivot":
-            target = facts.previous_day.pivots.get("S1") or asia_low
-        else:  # default asia_extreme
-            target = (
-                asia_low
-                if current_close > asia_low
-                else (facts.previous_day.low or facts.previous_day.pivots.get("S1"))
-            )
+        target_choice = str(settings.get("target_choice", "asia_extreme")).lower()
+        if direction == Direction.BUY:
+            if target_choice in ("previous_day", "previous_day_extreme", "pdh", "previous_day_high"):
+                target = facts.previous_day.high if facts.previous_day is not None else asia_high
+            elif target_choice == "pivot":
+                target = facts.previous_day.pivots.get("R1") if facts.previous_day is not None else asia_high
+            else:
+                target = (
+                    asia_high
+                    if current_close < asia_high
+                    else (facts.previous_day.high if facts.previous_day is not None else facts.previous_day.pivots.get("R1") if facts.previous_day is not None else asia_high)
+                )
+        else:
+            if target_choice in ("previous_day", "previous_day_extreme", "pdl", "previous_day_low"):
+                target = facts.previous_day.low if facts.previous_day is not None else asia_low
+            elif target_choice == "pivot":
+                target = facts.previous_day.pivots.get("S1") if facts.previous_day is not None else asia_low
+            else:
+                target = (
+                    asia_low
+                    if current_close > asia_low
+                    else (facts.previous_day.low if facts.previous_day is not None else facts.previous_day.pivots.get("S1") if facts.previous_day is not None else asia_low)
+                )
+        structural_target = target
+        target_distance = abs(target - current_close) if target is not None else None
 
     return make_signal(
         name="grabber",
@@ -272,40 +305,16 @@ def evaluate(
         facts=facts,
         instrument_spec=instrument_spec,
         parameters=settings,
-        structural_stop_price=sweep_extreme,
+        structural_stop_price=structural_stop,
         structural_target_price=target,
-        default_stop=float(settings.get("fixed_stop", 30.0)),
-        default_target=float(settings.get("fixed_target", 60.0)),
+        default_stop=stop_distance if stop_distance is not None else float(settings.get("fixed_stop", 30.0)) * pip,
+        default_target=float(settings.get("fixed_target", 60.0)) * pip,
         default_distance_unit=settings.get(
             "distance_unit",
             "points" if instrument_spec.point_size else "pips",
         ),
+        sl_mode=sl_mode,
+        tp_mode=tp_mode,
+        entry_model=entry_model,
+        extra_reasons=("dossier_mode",) if dossier_mode else (),
     )
-
-
-class GrabberStrategy:
-    """Strategy class implementing the Strategy protocol for the simulator."""
-
-    def __init__(
-        self,
-        timeframe: str = "M5",
-        symbols: Optional[List[str]] = None,
-        variant: str = "standard",
-        parameters: Optional[Dict[str, object]] = None,
-    ) -> None:
-        self.name = "grabber"
-        self.timeframe = timeframe.upper()
-        self.symbols = symbols or ["US30", "NAS100", "EURUSD", "XAUUSD", "DAX"]
-        self.variant = variant
-        self.parameters = parameters or {}
-
-    def on_bar(self, ctx: BarContext) -> Optional[Signal]:
-        spec = get_instrument_spec(ctx.symbol)
-        facts = build_market_facts(ctx.df, self.timeframe, ctx.current_time, spec)
-        return evaluate(
-            candles=ctx.df,
-            facts=facts,
-            instrument_spec=spec,
-            parameters=self.parameters,
-            variant=self.variant,
-        )

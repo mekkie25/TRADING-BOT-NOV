@@ -1,7 +1,8 @@
 """Intra-Range: fade of a large opening range (spec Section 3.10), separate from ORB.
 
-Pre-trade: the opening range must be at least minimum_range_size (default 100,
-in the instrument's own units). A smaller range is the ORB breakout (3.4) instead.
+Pre-trade: the opening range must be at least minimum_range_size (default 100, in
+    the instrument's own units). A smaller range is the ORB breakout (3.4) instead.
+
 
 Entry variants (the signal fires on the close of the last candle, never a pending order):
   * poke_then_reject (default, the spec read literally): one candle breaks out of
@@ -10,11 +11,24 @@ Entry variants (the signal fires on the close of the last candle, never a pendin
   * range_fade (the older version): one candle closes outside the range and the
     next candle closes back inside after touching the edge.
 
-Target: the other side of the range [spec]. Stop: the spec does NOT state one
-([GAP]). The default here is an assumption: just beyond the extreme of the
-candles that made the setup. Fixed and volatility-scaled stops and targets stay
-selectable with sl_mode and tp_mode (AGENTS.md rule 11). The fixed 40 and 100
-numbers are placeholders, not from the spec.
+Target: the other side of the range (spec). Stop: the spec does NOT state one
+([GAP]). The default here is an assumption: just beyond the extreme of the candles
+that made the setup.
+
+Dossier note:
+- Intra-Range is "rules from the master file, not in the dossier". The dossier
+  (STRATEGY_DOSSIER_PASS2.pdf) does not give Intra-Range a fixed stop. When someone
+  asks for dossier_rules=True, the code hands them a 30-pip fixed stop as the
+  dossier-style default (an assumption clearly labelled as not coming from the
+  dossier); the master-file logic stays in charge.
+- The old code setdefault("sl_mode", "structural") once at the top of evaluate(),
+  which blocked the dossier 30-pip fixed stop from ever applying. That is removed.
+  Default mode still resolves to structural through make_signal's shared default,
+  so existing runs are unchanged, but dossier_rules=True can now set fixed mode.
+
+The fixed 40 and 100 numbers are placeholders, not from the spec. Fixed and
+volatility-scaled stops and targets stay selectable with sl_mode and tp_mode
+(AGENTS.md rule 11).
 
 What is NOT here, on purpose:
   * Trade management and trade limits: Step 5 and Step 4.
@@ -34,7 +48,6 @@ from strategies.common import (
     resolve_opening_session,
 )
 from strategies.context import MarketFacts
-
 
 VARIANTS = ("poke_then_reject", "range_fade")
 
@@ -81,8 +94,6 @@ def evaluate(
         return None
     # Spec target is the other side of the range; the stop is an assumption (see docstring).
     settings = dict(parameters or {})
-    settings.setdefault("sl_mode", "structural")
-    settings.setdefault("tp_mode", "structural")
     range_minutes = int(settings.get("range_minutes", 15))
     levels = opening_range(
         candles,
@@ -123,8 +134,10 @@ def evaluate(
         return None
     if not rejected:
         return None
-    # The dossier's stop is about 30 pips (selectable; fixed mode). The default
-    # stays the structural setup extreme so existing runs are unchanged.
+    # Dossier note: when dossier_rules is requested, hand the caller a 30-pip
+    # fixed stop as the dossier-style default. This is NOT in the dossier; the
+    # master file (Section 3.10) does not state a stop. Outside dossier_rules the
+    # default is structural (setup extreme), so existing runs are unchanged.
     dossier = bool(settings.get("dossier_rules", False))
     if dossier:
         settings.setdefault("sl_mode", "fixed")

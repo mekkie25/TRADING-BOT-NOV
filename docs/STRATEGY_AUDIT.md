@@ -299,7 +299,25 @@ The current simulator and the replay signal worker pass only closed candles and 
 9. Value area, VWAP and the value-edge reversal cannot fire outside the three short session windows because the volume profile is empty or the opening-range lookup fails there.
 10. The four absent strategies (513, Fibonacci quadrants, candlestick types 2–5, trend-line third touch) have no rule that can trigger because they have no strategy file.
 
-## F. What is solid
+## F. Dossier-mode changes (STRATEGY_DOSSIER_PASS2.pdf, pass 2)
+
+The dossier is a separate written source of strategy rules. Where the dossier gives a rule, this project is being changed to follow it when dossier mode is selected, while keeping the existing behaviour selectable and showing which version ran. Where the dossier does not give a rule, the existing behaviour is kept and the strategy is labelled so it is never mistaken for a dossier rule.
+
+### Label scheme
+
+- **"no dossier rules"** — the dossier never describes this strategy. These strategies must never show "looks real" in the strategy table or verdicts. They are VWAP (3.14), 200 EMA pullback (3.17), trend line third touch (3.22), Fibonacci quadrants (3.20), first pullback (3.15) and IFVG (3.18). The strategy verdict function now returns label "no_dossier_rules" / plainLabel "No dossier rules" for them.
+- **"not in the dossier"** — the dossier names a strategy but not a specific rule used here. For 513: the Daily-Flip bias and the rejection-close entry rule used here are NOT in the dossier. For Intra-Range: the strategy's rules are from the master file, not in the dossier; the 30-pip fixed stop handed in dossier mode is an assumption, not a dossier rule.
+- **"not stated in the dossier"** — a setting the dossier mentions by example (e.g. Power Ranger range length 5/15/60 minutes, opening session) but does not pin to one value; these are selectable, not forced to New York.
+
+### What changed (this pass)
+
+1. Grabber: default stop is a fixed 30 pips in dossier mode (stop_preset and fixed_stop really apply; sl_mode defaults to fixed rather than structural). "Structural beyond the sweep" stays selectable. Dossier target ladder in order: Asia opposite extreme, then daily pivot, then EQ, with 1:2 from the sweep extreme as the fallback. Old behaviour selectable; the running version is shown.
+2. Intra-Range: the top-level `setdefault("sl_mode", "structural")` that blocked the dossier 30-pip fixed stop is removed. Dossier_rules=True now sets fixed mode. Label: "rules from the master file, not in the dossier".
+3. 513: ADR lookback default is 20 days. Daily-Flip bias and rejection-close entry are marked "not in the dossier" in UI and docs. A clear note says scale-in is NOT modelled while the simulator holds one trade at a time.
+4. Power Ranger: dossier mode enters on the retest candle's close back outside the range, with no extra third candle. NAS100 keeps two-candle confirmation (one gives direction, one confirms). Range length (5/15/60 minutes) and opening session are selectable and flagged "not stated in the dossier", not forced to New York.
+5. Strategy table and verdicts: VWAP, 200 EMA pullback, trend line, Fibonacci quadrants, first pullback and IFVG are marked "no dossier rules" so they never show "looks real".
+
+### What is solid
 
 The parts that match their descriptions well are the market levels and the mechanical triggers: the Asia window and wick high/low, the previous-day high/low/pivots and equilibrium, the session clocks, the sweep-with-close-back-inside test, the outside-inside-outside pattern, the opening-range construction, the pivot break-and-retest trigger with its confluence and narrow-range checks, the inverse-gap retest, and the IFVG stop and 1:2 target. The weak points are the same across the set: the shared default exits override the described stops and targets, several required levels are caller inputs the screen cannot supply, the session gate quietly shortens many trading windows, and two strategies are unreachable from the control centre.
 

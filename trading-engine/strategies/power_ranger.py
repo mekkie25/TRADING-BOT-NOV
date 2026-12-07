@@ -60,13 +60,16 @@ def evaluate(
     settings.setdefault("sl_mode", "fixed")
     settings.setdefault("tp_mode", "fixed")
     dossier = bool(settings.get("dossier_rules", False))
-    # The dossier says the New York opening range, with no short cut-off. Resolve
-    # the box from the New York open even when New York's first hour is over.
-    opening_session = (
-        str(settings.get("opening_session", "New York"))
-        if dossier
-        else resolve_opening_session(settings, facts)
-    )
+    # When dossier_rules is on, the box is resolved from a fixed session for the
+    # whole day, not from whichever session is active now. That avoids the empty-
+    # box problem the audit found when the active session is outside its window.
+    # The session is selectable: opening_session can be Asia, London, or New York.
+    # No single session is stated in the dossier for the Power Ranger; whatever is
+    # chosen is flagged "not stated in the dossier" in the UI/docs.
+    if dossier:
+        opening_session = str(settings.get("opening_session", "New York"))
+    else:
+        opening_session = resolve_opening_session(settings, facts)
     duration = int(settings.get("range_minutes", 15))
     levels = opening_range(
         candles,
@@ -81,13 +84,16 @@ def evaluate(
     breakout = candles.iloc[-3]
     retest = candles.iloc[-2]
     confirmation = candles.iloc[-1]
-    # The dossier asks for two-candle confirmation on NAS100. The setting can
-    # request it on any instrument; the default for other instruments is one.
+    # Dossier entry: enter on the retest candle's close back outside the range,
+    # with no extra third candle. For NAS100 the dossier wants two-candle
+    # confirmation (one gives direction, one confirms). The "no extra third
+    # candle" rule is the default; an explicit confirmation_candles setting can
+    # request more closes, and NAS100 still defaults to two in dossier mode.
     nas100 = instrument_spec.symbol.upper() in ("NAS100", "NASDAQ")
     required_closes = int(
         settings.get(
             "confirmation_candles",
-            2 if (dossier and nas100) else 1,
+            1 if not dossier else (2 if nas100 else 1),
         )
     )
     if required_closes < 1:
@@ -115,8 +121,10 @@ def evaluate(
         target = facts.previous_day.pivots.get("S1")
     else:
         return None
-    # Dossier: a 50-pip stop and about 1:3. Both stay ordinary fixed settings;
-    # the volatility-scaled and structural modes are still selectable.
+    # Dossier stop/target: 50 pips and about 1:3, as ordinary fixed settings.
+    # Range length (5, 15, 60 minutes) and opening session are selectable and
+    # flagged "not stated in the dossier" when not the dossier default; they are
+    # not forced to New York.
     default_stop = float(settings.get("dossier_stop", 50.0)) if dossier else 40.0
     default_target = (
         float(settings.get("dossier_target", default_stop * 3.0)) if dossier else 120.0

@@ -167,10 +167,11 @@ def get_result_verdict(result_id: str):
         raise HTTPException(status_code=404, detail="Unknown backtest result.")
     summary = summarise_result(result)
     periods = extract_period_rows(result.get("trades") or [], period="half_year")
+    strategy_id = str(result.get("config", {}).get("strategyId", ""))
     return {
         "resultId": result_id,
         "summary": summary,
-        "verdict": pair_verdict(summary, periods),
+        "verdict": pair_verdict(summary, periods, strategy_id=strategy_id),
     }
 
 
@@ -271,11 +272,12 @@ def _matrix_thread(job: dict, request: MatrixRequest) -> None:
                 raise RuntimeError("simulation did not save a result")
             summary = summarise_result(saved)
             periods = extract_period_rows(saved.get("trades") or [], "half_year")
+            child_strategy = str(saved.get("config", {}).get("strategyId", "")) or str(saved.get("strategyId", ""))
             results.append(
                 {
                     "resultId": child_id,
                     **summary,
-                    "verdict": pair_verdict(summary, periods),
+                    "verdict": pair_verdict(summary, periods, strategy_id=child_strategy),
                 }
             )
         except Exception as error:

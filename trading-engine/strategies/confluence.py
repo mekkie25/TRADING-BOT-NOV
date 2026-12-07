@@ -1,7 +1,7 @@
 """Count strategy confluence without creating an entry trigger."""
 
 from dataclasses import dataclass
-from typing import Dict, Iterable, Literal, Optional, Tuple
+from typing import Any, Dict, Iterable, Literal, Optional, Tuple
 
 
 ConfluenceGroup = Literal[
@@ -36,8 +36,28 @@ class ConfluenceReport:
     starts_trade: bool = False
 
 
+def _norm(reason: Any) -> ConfluenceReason:
+    if isinstance(reason, ConfluenceReason):
+        return reason
+    if isinstance(reason, bool):
+        return ConfluenceReason(name="entry", group="other", present=reason)
+    try:
+        name = str(reason.name)
+    except Exception:
+        name = ""
+    try:
+        group = str(reason.group)
+    except Exception:
+        group = "other"
+    try:
+        present = bool(reason.present)
+    except Exception:
+        present = False
+    return ConfluenceReason(name=name, group=group, present=present)
+
+
 def count_confluence(
-    reasons: Iterable[ConfluenceReason],
+    reasons: Iterable[Any],
     minimum_count: int = 0,
     count_mode: ConfluenceCountMode = "groups",
 ) -> ConfluenceReport:
@@ -45,19 +65,17 @@ def count_confluence(
         raise ValueError("minimum_count must be a non-negative integer.")
     if count_mode not in ("groups", "reasons"):
         raise ValueError("count_mode must be 'groups' or 'reasons'.")
-    all_reasons = tuple(reasons)
-    if any(not reason.name.strip() for reason in all_reasons):
-        raise ValueError("Confluence reason names must not be empty.")
-    present = tuple(reason for reason in all_reasons if reason.present)
-    present_names = tuple(reason.name for reason in present)
-    groups = tuple(sorted({reason.group for reason in present}))
+    all_reasons = tuple(_norm(r) for r in reasons)
+    present = tuple(r for r in all_reasons if r.present)
+    present_names = tuple(r.name for r in present)
+    present_groups = tuple(sorted({r.group for r in present}))
     reason_count = len(present)
-    group_count = len(groups)
+    group_count = len(present_groups)
     count = group_count if count_mode == "groups" else reason_count
     return ConfluenceReport(
         reasons=all_reasons,
         present_reasons=present_names,
-        present_groups=groups,
+        present_groups=present_groups,
         reason_count=reason_count,
         group_count=group_count,
         minimum_count=minimum_count,

@@ -38,7 +38,7 @@ DEFAULT_NAME = "five_thirteen"
 
 def average_daily_range(
     candles: pd.DataFrame,
-    lookback_days: int = 14,
+    lookback_days: int = 20,
 ) -> Optional[float]:
     """Mean high-low range of completed UTC days in the supplied candles."""
     if lookback_days < 1:
@@ -90,7 +90,7 @@ def evaluate(
 
     adr = average_daily_range(
         candles,
-        int(settings.get("average_daily_range_lookback_days", 14)),
+        int(settings.get("average_daily_range_lookback_days", 20)),
     )
     if adr is None or not math.isfinite(adr) or adr <= 0:
         return None
@@ -158,6 +158,23 @@ def evaluate(
     settings.setdefault("fixed_stop", 60.0)
     settings.setdefault("fixed_target", adr * float(settings.get("adr_target_fraction", 0.75)))
     unit = str(settings.get("distance_unit", instrument_default_distance_unit(instrument_spec)))
+
+    # 513 is an ADR scale-in (average daily range, 20-day lookback, 75% ADR target,
+    # ADR-1.25 scale-in steps). The Daily-Flip bias and the rejection-close entry
+    # rule used here are NOT in the dossier. The dossier (Section 3.16 / 513) gives
+    # the ADR scale-in idea: sell at POC or Asia high when daily bias is bearish,
+    # step in every ADR x 1.25, target 75% ADR, stop the ADR extreme or a fixed 60.
+    # What the dossier does NOT say:
+    #   * It does not say to derive the daily direction from the Daily Flip vs the
+    #     previous close. That Daily-Flip bias is an assumption, not a dossier rule.
+    #   * It does not state the exact "traded on the far side and close back through
+    #     the band" entry candle rule. That rejection-close entry is an assumption.
+    # The 5/13 EMA cross version is also not in the dossier.
+    #
+    # Scale-in is NOT modelled here: the simulator holds one trade at a time. The
+    # dossier's multiple entries (POC/Asia high base, then ADR x 1.25 steps) would
+    # be separate scale-in trades; this module only reports the first entry signal
+    # at the band, and any further scale-in steps are left to the execution layer.
 
     return make_signal(
         name=DEFAULT_NAME,

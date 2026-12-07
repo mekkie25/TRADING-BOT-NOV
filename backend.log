@@ -10,3 +10,80 @@ cTrader did not answer ProtoOASubscribeLiveTrendbarReq for DAX in time (TimeoutE
 cTrader did not answer ProtoOASubscribeLiveTrendbarReq for DAX in time (TimeoutError).
 INFO:     127.0.0.1:59566 - "GET /api/bot/status HTTP/1.1" 200 OK
 INFO:     127.0.0.1:59572 - "GET /api/account/facts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61287 - "GET /api/account/facts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53044 - "GET /api/backtests/symbol-check HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62410 - "GET /api/backtests/symbol-check HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52504 - "POST /api/backtests/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63747 - "GET /api/backtests/jobs/9105e474-792a-4fef-95be-b4fafe60cab3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60937 - "GET /api/backtests/jobs/9105e474-792a-4fef-95be-b4fafe60cab3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60946 - "GET /api/backtests/jobs/9105e474-792a-4fef-95be-b4fafe60cab3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56979 - "GET /api/backtests/jobs/9105e474-792a-4fef-95be-b4fafe60cab3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56985 - "GET /api/backtests/jobs/9105e474-792a-4fef-95be-b4fafe60cab3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56991 - "GET /api/backtests/jobs/9105e474-792a-4fef-95be-b4fafe60cab3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49680 - "GET /api/backtests/jobs/9105e474-792a-4fef-95be-b4fafe60cab3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58395 - "GET /api/backtests/jobs/9105e474-792a-4fef-95be-b4fafe60cab3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50551 - "GET /api/backtests/jobs/9105e474-792a-4fef-95be-b4fafe60cab3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64692 - "GET /api/backtests/jobs/9105e474-792a-4fef-95be-b4fafe60cab3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65214 - "GET /api/backtests/jobs/9105e474-792a-4fef-95be-b4fafe60cab3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52025 - "GET /api/backtests/jobs/9105e474-792a-4fef-95be-b4fafe60cab3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52031 - "GET /api/backtests/jobs/9105e474-792a-4fef-95be-b4fafe60cab3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52038 - "GET /api/backtests/jobs/9105e474-792a-4fef-95be-b4fafe60cab3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52046 - "GET /api/backtests/jobs/9105e474-792a-4fef-95be-b4fafe60cab3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52052 - "GET /api/backtests/jobs/9105e474-792a-4fef-95be-b4fafe60cab3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54445 - "GET /api/backtests/jobs/9105e474-792a-4fef-95be-b4fafe60cab3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51949 - "GET /api/backtests/jobs/9105e474-792a-4fef-95be-b4fafe60cab3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51955 - "GET /api/backtests/jobs/9105e474-792a-4fef-95be-b4fafe60cab3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53003 - "GET /api/backtests/jobs/9105e474-792a-4fef-95be-b4fafe60cab3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61677 - "GET /api/backtests/jobs/9105e474-792a-4fef-95be-b4fafe60cab3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61683 - "GET /api/backtests/jobs/9105e474-792a-4fef-95be-b4fafe60cab3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61692 - "GET /api/backtests/jobs/9105e474-792a-4fef-95be-b4fafe60cab3 HTTP/1.1" 200 OK
+Could not build the one-minute market snapshot.
+Traceback (most recent call last):
+  File "C:\Users\mcnei\Downloads\TB 2\CODE\trading-engine\data\live_feed_manager.py", line 362, in _store_market_snapshot
+    snapshot = future.result()
+               ^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\concurrent\futures\thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mcnei\Downloads\TB 2\CODE\trading-engine\market\market_snapshot.py", line 105, in build_market_snapshot
+    "equilibrium": analyze_equilibrium(candles),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mcnei\Downloads\TB 2\CODE\trading-engine\knowledge\equilibrium.py", line 171, in analyze
+    range_info = get_equilibrium(df, range_mode, high, low, config)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mcnei\Downloads\TB 2\CODE\trading-engine\knowledge\equilibrium.py", line 109, in get_equilibrium
+    return _build_range_info(swing_high.price, swing_low.price, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mcnei\Downloads\TB 2\CODE\trading-engine\knowledge\equilibrium.py", line 68, in _build_range_info
+    raise ValueError(f"Invalid range: High ({high}) must be > Low ({low})")
+ValueError: Invalid range: High (17.38127) must be > Low (17.38907)
+Could not build the one-minute market snapshot.
+Traceback (most recent call last):
+  File "C:\Users\mcnei\Downloads\TB 2\CODE\trading-engine\data\live_feed_manager.py", line 362, in _store_market_snapshot
+    snapshot = future.result()
+               ^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\concurrent\futures\thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mcnei\Downloads\TB 2\CODE\trading-engine\market\market_snapshot.py", line 105, in build_market_snapshot
+    "equilibrium": analyze_equilibrium(candles),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mcnei\Downloads\TB 2\CODE\trading-engine\knowledge\equilibrium.py", line 171, in analyze
+    range_info = get_equilibrium(df, range_mode, high, low, config)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mcnei\Downloads\TB 2\CODE\trading-engine\knowledge\equilibrium.py", line 109, in get_equilibrium
+    return _build_range_info(swing_high.price, swing_low.price, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mcnei\Downloads\TB 2\CODE\trading-engine\knowledge\equilibrium.py", line 68, in _build_range_info
+    raise ValueError(f"Invalid range: High ({high}) must be > Low ({low})")
+ValueError: Invalid range: High (17.38127) must be > Low (17.38907)
