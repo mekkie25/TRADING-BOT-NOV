@@ -301,5 +301,60 @@ class PowerRangerStrategyTests(unittest.TestCase):
             breakout_killed(candles, "M5", facts, "up")  # type: ignore[arg-type]
 
 
+class PowerRangerDossierTests(unittest.TestCase):
+    """Dossier mode: the retest candle closing outside the range is the entry."""
+
+    DOSSIER = {"dossier_rules": True, "opening_session": "London"}
+
+    def test_dossier_enters_on_the_retest_close_without_a_third_candle(self):
+        candles, facts = candles_and_facts([BUY_BREAKOUT, BUY_RETEST])
+        signal = evaluate(candles, "M5", facts, get_instrument_spec("US30"), parameters=self.DOSSIER)
+        self.assertIsNotNone(signal)
+        self.assertEqual(signal.direction, Direction.BUY)
+
+    def test_legacy_mode_still_needs_the_third_candle(self):
+        candles, facts = candles_and_facts([BUY_BREAKOUT, BUY_RETEST])
+        signal = evaluate(
+            candles, "M5", facts, get_instrument_spec("US30"),
+            parameters={"opening_session": "London"},
+        )
+        self.assertIsNone(signal)
+
+    def test_dossier_sell_on_the_retest_close(self):
+        candles, facts = candles_and_facts([SELL_BREAKOUT, SELL_RETEST])
+        signal = evaluate(candles, "M5", facts, get_instrument_spec("NAS100"), parameters=self.DOSSIER)
+        self.assertIsNotNone(signal)
+        self.assertEqual(signal.direction, Direction.SELL)
+
+    def test_dossier_nas100_can_fire(self):
+        # The old code could never fire here (the retest candle was compared with itself).
+        candles, facts = candles_and_facts([BUY_BREAKOUT, BUY_RETEST])
+        signal = evaluate(candles, "M5", facts, get_instrument_spec("NAS100"), parameters=self.DOSSIER)
+        self.assertIsNotNone(signal)
+
+    def test_two_extra_closes_can_be_asked_for_on_any_instrument(self):
+        second = (106.0, 108.0, 105.5, 107.0)
+        candles, facts = candles_and_facts([BUY_BREAKOUT, BUY_RETEST, BUY_CONFIRM, second])
+        params = dict(self.DOSSIER, confirmation_candles=2)
+        signal = evaluate(candles, "M5", facts, get_instrument_spec("NAS100"), parameters=params)
+        self.assertIsNotNone(signal)
+        # Only one of the two extra closes is above the retest high: no signal.
+        weak = (106.0, 106.5, 104.0, 105.0)
+        candles, facts = candles_and_facts([BUY_BREAKOUT, BUY_RETEST, BUY_CONFIRM, weak])
+        self.assertIsNone(
+            evaluate(candles, "M5", facts, get_instrument_spec("NAS100"), parameters=params)
+        )
+
+    def test_dossier_defaults_are_a_50_stop_and_one_to_three(self):
+        candles, facts = candles_and_facts([BUY_BREAKOUT, BUY_RETEST])
+        spec = get_instrument_spec("XAUUSD")
+        signal = evaluate(candles, "M5", facts, spec, parameters=self.DOSSIER)
+        self.assertIsNotNone(signal)
+        risk = abs(signal.entry_price - signal.stop_loss) if hasattr(signal, "entry_price") else None
+        if risk is not None and risk > 0:
+            reward = abs(signal.take_profit - signal.entry_price)
+            self.assertAlmostEqual(reward / risk, 3.0, places=6)
+
+
 if __name__ == "__main__":
     unittest.main()

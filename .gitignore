@@ -28,3 +28,11 @@ trading-engine/reports/
 # Saved backtest results written by the backend (local run output)
 trading-engine/data/saved_backtests/
 __pycache__/
+
+*.log
+run.json
+sc.json
+
+*.log
+run.json
+sc.json

@@ -15,7 +15,7 @@ TABLE_PATH = Path(__file__).resolve().parent.parent / "data" / "strategy_pair_ta
 
 # Strategy -> designed instruments. Anything not listed uses DEFAULT_PAIRS.
 DEFAULT_PAIR_TABLE: Dict[str, List[str]] = {
-    "grabber": ["any"],
+    "grabber": ["XAUUSD", "US30", "NAS100", "DAX"],
     "power_ranger": ["NAS100", "XAUUSD", "US30", "DAX"],
     "intra_range": ["XAUUSD", "US30", "NAS100", "DAX"],
     "orb": ["XAUUSD", "US30", "NAS100", "DAX"],
@@ -25,18 +25,23 @@ DEFAULT_PAIR_TABLE: Dict[str, List[str]] = {
     "five_thirteen": ["NAS100", "DAX", "BTCUSD"],
     "grids": ["XAUUSD"],
     "oes": ["XAUUSD"],
-    "asia_breakout": ["XAUUSD", "EURUSD", "GBPUSD", "USDJPY"],
-    "asia_fade": ["XAUUSD", "EURUSD", "GBPUSD", "USDJPY"],
+    "asia_breakout": ["XAUUSD", "US30", "NAS100"],
+    "asia_fade": ["XAUUSD", "US30"],
     "cracker": ["US30", "NAS100"],
-    "reversal": ["XAUUSD", "EURUSD", "GBPUSD"],
-    "first_pullback": ["XAUUSD", "US30", "NAS100", "EURUSD"],
-    "ema_200_pullback": ["XAUUSD", "US30", "NAS100", "EURUSD"],
-    "ifvg": ["XAUUSD", "EURUSD", "NAS100"],
-    "all_time_high": ["XAUUSD", "BTCUSD", "NAS100"],
-    "pdh_pdl_reversal": ["XAUUSD", "EURUSD", "GBPUSD"],
-    "session_low_reversal": ["XAUUSD", "EURUSD", "GBPUSD"],
+    "reversal": ["XAUUSD", "US30", "NAS100", "DAX"],
+    "first_pullback": ["XAUUSD"],
+    "ema_200_pullback": ["XAUUSD", "US30", "NAS100", "DAX"],
+    "ifvg": ["XAUUSD", "NAS100"],
+    "all_time_high": ["XAUUSD", "US30", "NAS100", "DAX"],
+    "pdh_pdl_reversal": ["XAUUSD", "US30", "NAS100", "DAX"],
+    "session_low_reversal": ["XAUUSD", "NAS100", "DAX"],
 }
 
+# STRATEGY_DOSSIER_PASS2 never gives EURUSD, GBPUSD or USDJPY a strategy. The
+# table below lists only the pairs the dossier names with a quote for each
+# strategy (restricted to XAUUSD, US30, NAS100, DAX, plus BTCUSD for 513).
+# A saved data/strategy_pair_table.json overrides these on purpose (it is the
+# editable table), so delete that file if it still holds the old forex pairs.
 DEFAULT_PAIRS = ["XAUUSD", "US30", "NAS100", "DAX"]
 RETIRED_STRATEGIES = {"cracker"}
 

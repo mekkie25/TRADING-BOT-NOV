@@ -276,5 +276,40 @@ class IntraRangeStrategyTests(unittest.TestCase):
         self.assertEqual(parameters, {"rejection_wick_fraction": 0.5})
 
 
+class IntraRangeDossierStopTests(unittest.TestCase):
+    """Dossier mode really uses a fixed 30-pip stop; the default stays structural."""
+
+    def setUp(self):
+        self.spec = get_instrument_spec("US30")
+        self.candles, self.facts = candles_and_facts([POKE_TOP, REJECT_TOP])
+
+    def test_default_stop_is_still_structural(self):
+        signal = evaluate(self.candles, "M5", self.facts, self.spec)
+        self.assertEqual(signal.sl_mode, "structural")
+        self.assertEqual(signal.tp_mode, "structural")
+
+    def test_dossier_rules_give_a_fixed_30_stop(self):
+        signal = evaluate(
+            self.candles, "M5", self.facts, self.spec, parameters={"dossier_rules": True}
+        )
+        self.assertEqual(signal.sl_mode, "fixed")
+        self.assertEqual(signal.tp_mode, "structural")
+        self.assertAlmostEqual(signal.stop_distance, self.spec.price_distance(30.0, "points"))
+
+    def test_an_explicit_stop_mode_beats_the_dossier_default(self):
+        signal = evaluate(
+            self.candles, "M5", self.facts, self.spec,
+            parameters={"dossier_rules": True, "sl_mode": "structural"},
+        )
+        self.assertEqual(signal.sl_mode, "structural")
+
+    def test_stop_preset_applies_in_dossier_mode(self):
+        signal = evaluate(
+            self.candles, "M5", self.facts, self.spec,
+            parameters={"dossier_rules": True, "stop_preset": "us30_60"},
+        )
+        self.assertAlmostEqual(signal.stop_distance, self.spec.price_distance(60.0, "points"))
+
+
 if __name__ == "__main__":
     unittest.main()
