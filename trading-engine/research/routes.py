@@ -59,6 +59,21 @@ class MatrixRequest(BaseModel):
     dailyLossLimitPercent: float = Field(default=2.0, ge=0, le=100)
     backtestMode: str = "follows_rules"
     useStoredData: bool = True
+    dataPart: str = "tuning"  # "tuning" keeps the final 20% untouched; "all" uses everything
+    strategyVersion: str = "dossier"  # "dossier" = mentor-dossier settings, "legacy" = old logic
+
+
+# Settings that switch a strategy to its mentor-dossier version. They are set on
+# the strategy directly, not through clean_parameters, because the value
+# strategies do not list volume_profile_window as a user-facing setting.
+DOSSIER_PARAMETERS = {
+    "grabber": {"entry_model": "dossier"},
+    "power_ranger": {"dossier_rules": True},
+    "intra_range": {"dossier_rules": True},
+    "value_area": {"volume_profile_window": "day"},
+    "vwap": {"volume_profile_window": "day"},
+    "orb_value_reversal": {"volume_profile_window": "day"},
+}
 
 
 @router.get("/pairs")
@@ -213,6 +228,9 @@ def _matrix_thread(job: dict, request: MatrixRequest) -> None:
         job["completedPairs"] = index
         job["progressPercent"] = int(index / max(1, len(plan)) * 100)
         job["currentStep"] = f"{strategy} on {pair} ({index + 1} of {len(plan)})"
+        version_params = (
+            dict(DOSSIER_PARAMETERS.get(strategy, {})) if request.strategyVersion == "dossier" else {}
+        )
         try:
             req = backend.RunAllBacktestsRequest(
                 strategyId=strategy,
@@ -221,7 +239,7 @@ def _matrix_thread(job: dict, request: MatrixRequest) -> None:
                 parameters={},
                 acsLookbackDays=0,
                 afterExitCandles=24,
-                dataPart="all",
+                dataPart=request.dataPart,
                 finalCheckPercent=20.0,
                 pairs=[pair],
                 timeframe=request.timeframe,
@@ -248,6 +266,8 @@ def _matrix_thread(job: dict, request: MatrixRequest) -> None:
                 )
             except ValueError as error:
                 raise RuntimeError(f"strategy cannot start: {error}") from error
+            if version_params:
+                strategy_obj.parameters = dict(version_params)
             df, data_quality = backend._load_backtest_candles(
                 req, pair, child_job, refresh_history=not request.useStoredData
             )
@@ -261,8 +281,8 @@ def _matrix_thread(job: dict, request: MatrixRequest) -> None:
                 strategy_obj,
                 df,
                 data_quality,
-                f"{strategy} · {pair}",
-                {},
+                f"{strategy} · {pair}" + (" · dossier" if version_params else ""),
+                dict(version_params),
                 config,
                 max_exposure_note,
                 mark_job_complete=False,
@@ -276,6 +296,9 @@ def _matrix_thread(job: dict, request: MatrixRequest) -> None:
             results.append(
                 {
                     "resultId": child_id,
+                    "strategyVersion": request.strategyVersion,
+                    "settingsUsed": dict(version_params),
+                    "dataPart": request.dataPart,
                     **summary,
                     "verdict": pair_verdict(summary, periods, strategy_id=child_strategy),
                 }
