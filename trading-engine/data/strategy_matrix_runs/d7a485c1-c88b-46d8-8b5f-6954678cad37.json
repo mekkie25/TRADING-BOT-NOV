@@ -1,0 +1,90 @@
+{
+  "jobId": "d7a485c1-c88b-46d8-8b5f-6954678cad37",
+  "status": "completed",
+  "startedAt": "2026-12-08T14:07:18.106739+00:00",
+  "finishedAt": "2026-12-08T14:31:09.513604+00:00",
+  "results": [
+    {
+      "resultId": "bt-matrix-3c89f10d-3713-479f-a0ec-3163649d9512",
+      "strategyVersion": "dossier",
+      "settingsUsed": {
+        "entry_model": "dossier"
+      },
+      "dataPart": "tuning",
+      "trades": 65,
+      "wins": 6,
+      "losses": 59,
+      "winRate": 9.2,
+      "profitFactor": 1.284,
+      "grossProfitFactor": null,
+      "expectancyR": 0.26,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-08T14:07:24.522146+00:00",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 65 trades; 100 are needed before judging."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-a1e92e6b-65bc-4e67-a1c8-1ed74664b677",
+      "strategyVersion": "dossier",
+      "settingsUsed": {
+        "entry_model": "dossier"
+      },
+      "dataPart": "tuning",
+      "trades": 91,
+      "wins": 28,
+      "losses": 63,
+      "winRate": 30.8,
+      "profitFactor": 1.24,
+      "grossProfitFactor": null,
+      "expectancyR": 0.17,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-08T14:08:13.119906+00:00",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 91 trades; 100 are needed before judging."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-1e01160b-f310-4592-92ca-d41db0aae8f1",
+      "strategyVersion": "dossier",
+      "settingsUsed": {
+        "entry_model": "dossier"
+      },
+      "dataPart": "tuning",
+      "trades": 52,
+      "wins": 21,
+      "losses": 31,
+      "winRate": 40.4,
+      "profitFactor": 2.022,
+      "grossProfitFactor": null,
+      "expectancyR": 0.61,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-08T14:18:08.473377+00:00",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 52 trades; 100 are needed before judging."
+        ]
+      }
+    }
+  ],
+  "skips": [
+    {
+      "strategy": "grabber",
+      "pair": "DAX",
+      "reason": "RuntimeError: Fresh cTrader account and DAX specifications are unavailable; connect the selected cTrader environment and retry."
+    }
+  ]
+}
