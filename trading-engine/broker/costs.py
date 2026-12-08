@@ -52,6 +52,22 @@ class ResolvedCosts:
     commission_per_lot_per_side: float
 
 
+def default_spread_pips(symbol: str, pip_size: float) -> Optional[float]:
+    """This instrument's normal spread, measured in its own pips.
+
+    A strategy's max_spread_pips is written in FX pips (EURUSD's normal spread is
+    about 1 pip). Gold, indices and crypto quote a normal spread of tens of their
+    own pips, so one flat number rejects every signal on those instruments. Callers
+    use this to keep the limit meaningful on every instrument.
+    """
+    if isinstance(pip_size, bool) or not math.isfinite(pip_size) or pip_size <= 0:
+        return None
+    defaults = DEFAULT_COSTS.get(symbol.strip().upper())
+    if defaults is None:
+        return None
+    return defaults.spread_price / pip_size
+
+
 def resolve_costs(
     symbol: str,
     pip_size: float,

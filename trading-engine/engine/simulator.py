@@ -26,6 +26,10 @@ class BacktestConfig:
     pip_size: float = 0.0001
     pip_value_per_lot: float = 10.0
     spread_pips: float = 1.0
+    # This instrument's normal spread in its own pips. A strategy's max_spread_pips is
+    # written in FX pips, so on gold/indices/crypto the plain number would reject every
+    # signal. When supplied, the cap is never tighter than twice the normal spread.
+    normal_spread_pips: Optional[float] = None
     slippage_pips: float = 0.0
     commission_per_lot_per_side: float = 7.0
     atr_period: int = 14
@@ -290,7 +294,13 @@ class BacktestSimulator:
         if not math.isfinite(atr) or atr <= 0:
             self._record_skipped_signal(signal, signal_time, "atr_not_ready")
             return None
-        if self.config.spread_pips > signal.max_spread_pips:
+        spread_limit = signal.max_spread_pips
+        normal_spread = self.config.normal_spread_pips
+        if normal_spread is not None and math.isfinite(normal_spread) and normal_spread > 0:
+            # Keep the strategy's limit, but never below twice this instrument's normal
+            # spread: an FX-pip number cannot describe a wider-spread instrument.
+            spread_limit = max(spread_limit, 2.0 * normal_spread)
+        if self.config.spread_pips > spread_limit:
             self._record_skipped_signal(signal, signal_time, "spread_above_strategy_limit")
             return None
         if self.config.exit_mode == "atr_comparison" and (

@@ -207,10 +207,19 @@ def _coerce(key: str, row: Dict[str, object], value: object) -> object:
 
 
 def clean_parameters(strategy_id: str, raw: Optional[Dict[str, object]]) -> Dict[str, object]:
-    """Check the settings a person typed. Unknown names and wrong kinds are refused."""
+    """Check the settings a person typed. Unknown names and wrong kinds are refused.
+
+    Shared settings from strategies/common.py are accepted even when the
+    strategy's own source did not list them, because every strategy reads them
+    through the shared helper. Missing shared keys are still refused.
+    """
     if not raw:
         return {}
-    known = {row["key"]: row for row in settings_for(strategy_id)}
+    from strategies.shared_settings import shared_setting_rows_for
+
+    own = {row["key"]: row for row in settings_for(strategy_id)}
+    shared_rows = shared_setting_rows_for(strategy_id)
+    known = {**own, **shared_rows}
     cleaned: Dict[str, object] = {}
     for key, value in raw.items():
         row = known.get(key)
@@ -218,6 +227,7 @@ def clean_parameters(strategy_id: str, raw: Optional[Dict[str, object]]) -> Dict
             raise ValueError(f"'{key}' is not a setting of {strategy_id}.")
         cleaned[key] = _coerce(key, row, value)
     return cleaned
+
 
 
 def describe_changes(changed: Dict[str, object]) -> str:

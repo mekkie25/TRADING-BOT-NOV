@@ -36,3 +36,4 @@ sc.json
 *.log
 run.json
 sc.json
+backend.log

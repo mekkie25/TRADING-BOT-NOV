@@ -15,7 +15,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.middleware.cors import CORSMiddleware
 import numpy as np
 import pandas as pd
-from broker.costs import resolve_costs
+from broker.costs import default_spread_pips, resolve_costs
 from broker.ctrader_symbol_specs import build_ctrader_forex_spec
 from broker.lot_sizing import calculate_lot_size
 from broker.instrument_specs import get_instrument_spec
@@ -900,6 +900,7 @@ def _simulator_config(
         pip_size=pip_size,
         pip_value_per_lot=broker_spec.price_value_per_lot * pip_size,
         spread_pips=costs.spread_pips,
+        normal_spread_pips=default_spread_pips(symbol, pip_size),
         commission_per_lot_per_side=costs.commission_per_lot_per_side,
         slippage_pips=costs.slippage_pips,
         minimum_lots=broker_spec.minimum_volume_cents / broker_spec.lot_size_cents,
