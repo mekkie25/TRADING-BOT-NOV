@@ -48,9 +48,55 @@ STRATEGY_MODULES: Dict[str, str] = {
     "session_low_reversal": "strategies.session_low_reversal",
     "value_area": "strategies.value_area",
     "vwap": "strategies.vwap",
+    "the_flip": "strategies.the_flip",
+    "two_gs_grabber": "strategies.grabber",
+    "two_gs_asia_fade": "strategies.asia_fade",
+    "two_gs_asia_breakout": "strategies.asia_breakout",
+    "two_gs_power_ranger": "strategies.power_ranger",
+    "two_gs_intra_range": "strategies.intra_range",
+    "two_gs_first_five_fade": "strategies.oes",
+    "two_gs_grids": "strategies.grids",
+    "the_ride": "strategies.the_ride",
+    "the_rubber_band": "strategies.the_rubber_band",
+    "two_gs_pre_market_orb": "strategies.orb",
+    "two_gs_pivot_retest": "strategies.two_gs_pivot_retest",
+    "two_gs_first_pullback": "strategies.first_pullback",
+    "two_gs_513": "strategies.five_thirteen",
 }
 
 DEFAULT_TIMEFRAME = "M5"
+
+# Dedicated implementations from the v1.1 specification.
+TWO_GS_ASIA_STRATEGIES = {
+    "two_gs_grabber": "Grabber",
+    "two_gs_asia_fade": "Asia Sweep-and-Fade",
+    "two_gs_asia_breakout": "Asia First-Break Continuation",
+    "two_gs_power_ranger": "Power Ranger",
+    "two_gs_intra_range": "Intra-Range Fade",
+    "two_gs_first_five_fade": "First 5-Minute Candle Fade",
+    "two_gs_grids": "$5 Grids",
+    "two_gs_513": "513 ADR Scale-In",
+}
+TWO_GS_PLAYBOOK_NAMES = {"the_flip": "The Flip", "the_ride": "The Ride", "the_rubber_band": "The Rubber Band"}
+TWO_GS_NAMES = {
+    **TWO_GS_ASIA_STRATEGIES, **TWO_GS_PLAYBOOK_NAMES,
+    "two_gs_pre_market_orb": "Pre-Market ORB", "two_gs_pivot_retest": "Pivot Break-and-Retest",
+    "two_gs_first_pullback": "First Pullback",
+}
+TWO_GS_STRATEGIES = {name: ("XAUUSD", "NAS100", "US30") for name in TWO_GS_NAMES}
+TWO_GS_TIMEFRAMES = {name: ("M1", "M3", "M5") for name in TWO_GS_NAMES}
+TWO_GS_TIMEFRAMES["two_gs_grabber"] = ("M1", "M5", "M15")
+# The mentor's named Grabber play is on US30. Other documented instruments remain available.
+TWO_GS_STRATEGIES["two_gs_grabber"] = ("US30", "NAS100", "XAUUSD")
+for _strategy in ("two_gs_power_ranger", "two_gs_intra_range", "two_gs_first_five_fade"):
+    TWO_GS_TIMEFRAMES[_strategy] = ("M5",)
+TWO_GS_STRATEGIES["two_gs_power_ranger"] = ("NAS100", "US30")
+TWO_GS_STRATEGIES["two_gs_intra_range"] = ("NAS100", "US30")
+TWO_GS_STRATEGIES["two_gs_first_five_fade"] = ("XAUUSD",)
+TWO_GS_STRATEGIES["two_gs_grids"] = ("XAUUSD",)
+TWO_GS_STRATEGIES["two_gs_first_pullback"] = ("XAUUSD",)
+TWO_GS_STRATEGIES["two_gs_pre_market_orb"] = ("XAUUSD", "DAX", "NAS100")
+TWO_GS_TIMEFRAMES["two_gs_pre_market_orb"] = ("M5",)
 
 # Each candle, a strategy is shown only the most recent candles instead of the whole history.
 # The window is the longer of LOOKBACK_DAYS and MIN_LOOKBACK_BARS. The bar floor keeps the
@@ -106,12 +152,19 @@ def warm_all() -> Dict[str, float]:
 
 def variants_for(strategy_id: str) -> List[str]:
     """The variant names the strategy accepts (empty when it has no variants)."""
-    declared = getattr(_module(strategy_id), "VARIANTS", None)
+    module = _module(strategy_id)
+    declared = getattr(module, "TWO_GS_VARIANTS", None) if strategy_id in TWO_GS_STRATEGIES else None
+    if declared is None:
+        declared = getattr(module, "VARIANTS", None)
     return list(declared) if declared else []
 
 
 def default_variant_for(strategy_id: str) -> Optional[str]:
     """The variant the strategy uses when none is chosen (its evaluate() default)."""
+    if strategy_id in TWO_GS_PLAYBOOK_NAMES:
+        return "2gs_v1_1"
+    if strategy_id in TWO_GS_STRATEGIES:
+        return variants_for(strategy_id)[0]
     parameter = inspect.signature(_evaluate_function(strategy_id)).parameters.get("variant")
     if parameter is None or parameter.default is inspect.Parameter.empty:
         return None
@@ -197,7 +250,43 @@ def build_strategy(
     variant: Optional[str] = None,
     symbol: str = "EURUSD",
     acs_lookback_days: int = 0,
-) -> EvaluateStrategy:
+):
+    if strategy_id == "the_flip":
+        return _module(strategy_id).FlipStrategy(timeframe.upper(), [symbol.upper()])
+    if strategy_id in TWO_GS_PLAYBOOK_NAMES:
+        from strategies.the_flip import PlaybookStrategy
+
+        return PlaybookStrategy(strategy_id, timeframe.upper(), [symbol.upper()], _module(strategy_id).prepare_replay)
+    if strategy_id == "two_gs_pre_market_orb":
+        if timeframe.upper() != "M5":
+            raise ValueError("Pre-Market ORB supports M5 candles.")
+        chosen = variant or default_variant_for(strategy_id)
+        if chosen not in variants_for(strategy_id):
+            raise ValueError(f"Unknown Pre-Market ORB variant: {chosen}.")
+        return _module(strategy_id).PreMarketOrb(timeframe.upper(), [symbol.upper()], chosen)
+    if strategy_id in ("two_gs_pivot_retest", "two_gs_first_pullback"):
+        from functools import partial
+        from strategies.the_flip import PlaybookStrategy
+
+        chosen = variant or default_variant_for(strategy_id)
+        if chosen not in variants_for(strategy_id):
+            raise ValueError(f"Unknown {TWO_GS_NAMES[strategy_id]} variant: {chosen}.")
+        module = _module(strategy_id)
+        prepare = module.prepare_replay if strategy_id == "two_gs_pivot_retest" else module.prepare_replay_2gs
+        strategy = PlaybookStrategy(
+            strategy_id, timeframe.upper(), [symbol.upper()], partial(prepare, variant=chosen),
+        )
+        strategy.variant = chosen
+        return strategy
+    if strategy_id in TWO_GS_ASIA_STRATEGIES:
+        from strategies.two_gs_asia import AsiaReplay
+
+        if timeframe.upper() not in TWO_GS_TIMEFRAMES[strategy_id]:
+            raise ValueError(f"Choose a supported timeframe: {', '.join(TWO_GS_TIMEFRAMES[strategy_id])}.")
+        variants = variants_for(strategy_id)
+        if variant is not None and variant not in variants:
+            raise ValueError(f"Unknown variant for {strategy_id}: {variant}.")
+        return AsiaReplay(strategy_id, timeframe.upper(), [symbol.upper()], variant or variants[0], _module(strategy_id).evaluate_2gs)
     return EvaluateStrategy(
         strategy_id,
         timeframe=timeframe,

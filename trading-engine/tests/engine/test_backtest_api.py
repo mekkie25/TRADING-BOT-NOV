@@ -4,10 +4,40 @@ from uuid import uuid4
 from unittest.mock import patch
 
 from fastapi import HTTPException
+from fastapi.testclient import TestClient
 import pandas as pd
 
 import api
 from data.live_feed import BrokerSymbolDiagnostic, LiveCTraderFeed
+
+
+class BacktestResultEndpointTests(unittest.TestCase):
+    def test_compact_chart_keeps_endpoints_and_extremes_without_changing_saved_data(self):
+        for kind, equity_key in (("single", "equity"), ("pooled", "equityIndex")):
+            with self.subTest(kind=kind):
+                points = [{"date": index, equity_key: 100, "drawdownPercent": 0} for index in range(3000)]
+                points[1453][equity_key] = 190
+                points[1454][equity_key] = 50
+                points[1455]["drawdownPercent"] = -75
+                saved = {"kind": kind, "overview": {"equityCurve": points}, "trades": [{"id": "trade-1"}]}
+
+                with patch.object(api, "_get_backtest", return_value=saved):
+                    compact = api.get_backtest_result("saved", compactChart=True)
+                    full = api.get_backtest_result("saved")
+
+                chart = compact["overview"]["equityCurve"]
+                self.assertLessEqual(len(chart), 1000)
+                self.assertEqual([point["date"] for point in chart], sorted(point["date"] for point in chart))
+                for index in (0, 1453, 1454, 1455, len(points) - 1):
+                    self.assertIn(points[index], chart)
+                self.assertIs(full["overview"]["equityCurve"], points)
+                self.assertEqual(compact["trades"], saved["trades"])
+
+    def test_missing_result_returns_not_found(self):
+        with patch.object(api, "_get_backtest", return_value=None):
+            with self.assertRaises(HTTPException) as error:
+                api.get_backtest_result("missing", compactChart=True)
+        self.assertEqual(error.exception.status_code, 404)
 
 
 class BacktestDeleteEndpointTests(unittest.TestCase):
@@ -34,6 +64,103 @@ class BacktestDeleteEndpointTests(unittest.TestCase):
             api.delete_backtest(f"missing-{uuid4()}")
 
         self.assertEqual(error.exception.status_code, 404)
+
+
+class BacktestExitReviewTests(unittest.TestCase):
+    @staticmethod
+    def trade(reason="stop_loss", direction="BUY"):
+        short = direction == "SELL"
+        return {
+            "id": "trade-1",
+            "pair": "US30",
+            "direction": direction,
+            "entryPrice": 100.0,
+            "stopLoss": 110.0 if short else 90.0,
+            "takeProfit": 80.0 if short else 120.0,
+            "openedAt": "2026-04-01T12:00:00Z",
+            "closedAt": "2026-04-01T12:05:00Z",
+            "exitReason": reason,
+        }
+
+    @staticmethod
+    def candles(rows):
+        start = pd.Timestamp("2026-04-01T12:00:00Z")
+        return pd.DataFrame(
+            [(start + pd.Timedelta(minutes=minute), opening, high, low)
+             for minute, opening, high, low in rows],
+            columns=["time", "open", "high", "low"],
+        )
+
+    def test_long_target_extension_stops_at_entry_and_flags_same_minute_order(self):
+        trade = self.trade("take_profit")
+        candles = self.candles([
+            (0, 100, 111, 96), (1, 111, 112, 98), (2, 109, 118, 108),
+            (3, 118, 121, 92), (4, 121, 135, 95),
+            (5, 121, 126, 120), (6, 125, 135, 120), (7, 132, 140, 99),
+            (8, 133, 160, 131),
+        ])
+        point, = api.analyse_exit_review([trade], candles, 0.5, 300, 60)
+        self.assertEqual(point["beforeExitMove"], {"price": 4.5, "r": 0.45})
+        self.assertEqual(point["moveBeyondExit"], {"price": 14.5, "r": 1.45})
+        self.assertEqual(point["moveMinute"], 2)
+        self.assertEqual(point["barrierMinute"], 3)
+        self.assertEqual(point["status"], "ambiguous")
+        self.assertEqual(api.summarize_exit_review([point])["targetExtension"]["count"], 0)
+
+    def test_short_stop_uses_ask_and_measures_overshoot_before_recovery(self):
+        trade = self.trade(direction="SELL")
+        candles = self.candles([
+            (0, 100, 101, 90), (1, 90, 96, 80), (2, 96, 104, 94),
+            (3, 104, 110, 84), (4, 101, 125, 79),
+            (5, 112, 113, 90), (6, 91, 108, 85), (7, 79, 155, 78),
+        ])
+        point, = api.analyse_exit_review([trade], candles, 0.5, 300, 60)
+        self.assertEqual(point["beforeExitMove"], {"price": 0.5, "r": 0.05})
+        self.assertTrue(point["beforeExitComplete"])
+        self.assertEqual(point["moveBeyondExit"], {"price": 3.5, "r": 0.35})
+        self.assertEqual(point["barrierMinute"], 2)
+        self.assertEqual(point["status"], "barrier")
+        summary = api.summarize_exit_review([point])
+        self.assertEqual(summary["stopsRecovered"], 1)
+        self.assertEqual(summary["recoveredStopOvershoot"]["medianR"], 0.35)
+
+    def test_saved_http_route_uses_clock_cutoff_and_accepts_longer_window(self):
+        saved = {
+            "config": {"timeframe": "M5", "costs": {"spreadPips": 0}},
+            "trades": [self.trade("stop_loss_gap")],
+        }
+        rows = [(minute, 90, 95, 87) for minute in range(5, 65)]
+        candles = self.candles([*rows, (65, 90, 121, 88)])
+        client = TestClient(api.app)
+        with (
+            patch.object(api, "_get_backtest", return_value=saved),
+            patch.object(api.bar_store, "store_path") as store_path,
+            patch.object(api.pd, "read_parquet", return_value=candles) as read,
+        ):
+            store_path.return_value.is_file.return_value = True
+            short = client.get("/api/backtests/saved/exit-review")
+            long = client.get("/api/backtests/saved/exit-review?windowMinutes=120&tradeId=trade-1")
+            invalid = client.get("/api/backtests/saved/exit-review?windowMinutes=55")
+        self.assertEqual(short.status_code, 200)
+        point, = short.json()["trades"]
+        self.assertEqual(point["status"], "window")
+        self.assertIsNone(point["barrierMinute"])
+        self.assertEqual(point["minutesObserved"], 60)
+        self.assertEqual(point["moveBeyondExit"]["price"], 3.0)
+        self.assertEqual(long.status_code, 200)
+        self.assertEqual(long.json()["trades"][0]["barrierMinute"], 61)
+        self.assertEqual(invalid.status_code, 422)
+        self.assertEqual(read.call_args_list[0].kwargs["filters"][1][2].isoformat(), "2026-04-01T13:05:00+00:00")
+        self.assertNotIn("afterExitAnalysis", saved)
+
+    def test_missing_minute_ends_observation_before_later_target(self):
+        candles = self.candles([(5, 89, 91, 85), (7, 90, 121, 89)])
+        trade = self.trade("stop_loss_gap")
+        point, = api.analyse_exit_review([trade], candles, 0, 300, 60)
+        self.assertEqual(point["status"], "gap")
+        self.assertIsNone(point["barrierMinute"])
+        self.assertEqual(point["minutesObserved"], 1)
+        self.assertEqual(api.summarize_exit_review([point])["stopsCheckedForRecovery"], 0)
 
 
 class BacktestSizingConfigTests(unittest.TestCase):

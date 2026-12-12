@@ -1,0 +1,154 @@
+﻿stage,profile,entry,stop,stop_scale,target_r,management,rule,costs,period,trades,netReturnPercent,expectancyR,profitFactor,maxDrawdownPercent,winRate
+training,Grid hold,All entries,Saved stop,1.0,,Saved management,,saved,full,598,-52.9642999999905,-0.12686519246430347,0.7116614649087256,53.47429999999047,54.18060200668896
+training,Grid hold,All entries,Saved stop,1.0,,Saved management,,saved,early,236,-14.998399999994271,-0.06750736578613364,0.8189204819161369,19.475199999995095,
+training,Grid hold,All entries,Saved stop,1.0,,Saved management,,saved,year2025,362,-44.664923954365186,-0.16556256013294457,0.6235789736685277,45.46380562548772,
+training,Grid hold,Entry within 15% of grid,Saved stop,1.0,,Saved management,,saved,full,95,-31.2170999999963,-0.3974486489542359,0.4518468962029936,32.10784507264335,28.421052631578945
+training,Grid hold,Entry within 15% of grid,Saved stop,1.0,,Saved management,,saved,early,55,-15.4550999999978,-0.30486876422302533,0.5367551187404296,18.505902558431746,
+training,Grid hold,Entry within 15% of grid,Saved stop,1.0,,Saved management,,saved,year2025,40,-18.643348090775536,-0.5247459904596503,0.3317477074138903,18.940567957770345,
+training,Grid hold,Entry within 25% of grid,Saved stop,1.0,,Saved management,,saved,full,174,-38.1218999999942,-0.2770075381446223,0.5578849584001576,38.1218999999942,36.7816091954023
+training,Grid hold,Entry within 25% of grid,Saved stop,1.0,,Saved management,,saved,early,94,-19.081699999996594,-0.2216581004942531,0.6058485378655808,24.603699999997232,
+training,Grid hold,Entry within 25% of grid,Saved stop,1.0,,Saved management,,saved,year2025,80,-23.530153253339247,-0.34204312738380616,0.49647882668109,23.81036225664776,
+training,Grid hold,Entry within 35% of grid,Saved stop,1.0,,Saved management,,saved,full,228,-40.91609999999276,-0.2321881134413852,0.6058995487447674,40.91609999999275,41.228070175438596
+training,Grid hold,Entry within 35% of grid,Saved stop,1.0,,Saved management,,saved,early,120,-18.528399999995727,-0.1696458310471637,0.6752827282111864,23.0941999999968,
+training,Grid hold,Entry within 35% of grid,Saved stop,1.0,,Saved management,,saved,year2025,108,-27.479146107350118,-0.3016795383238535,0.521235463437831,27.743086638973885,
+training,Grid hold,Next grid offers at least 0.75R net,Saved stop,1.0,,Saved management,,saved,full,155,-33.90919999999477,-0.26907056846093336,0.573979870670799,33.90919999999476,36.774193548387096
+training,Grid hold,Next grid offers at least 0.75R net,Saved stop,1.0,,Saved management,,saved,early,88,-16.6527999999968,-0.20905224907137535,0.6355534935023934,22.614299999997385,
+training,Grid hold,Next grid offers at least 0.75R net,Saved stop,1.0,,Saved management,,saved,year2025,67,-20.704234815323485,-0.34790059989796485,0.49099018049139453,20.99807308874463,
+training,Grid hold,Next grid offers at least 1R net,Saved stop,1.0,,Saved management,,saved,full,70,-29.204499999997445,-0.497835417912099,0.36207416274215815,30.10992590983564,22.857142857142858
+training,Grid hold,Next grid offers at least 1R net,Saved stop,1.0,,Saved management,,saved,early,41,-15.494999999998328,-0.4118370690088935,0.43355255221226474,17.06976124309436,
+training,Grid hold,Next grid offers at least 1R net,Saved stop,1.0,,Saved management,,saved,year2025,29,-16.22330039642489,-0.6194192904993895,0.2559577112402938,16.52950539409165,
+training,Grid hold,Next grid offers at least 1.25R net,Saved stop,1.0,,Saved management,,saved,full,20,-14.001799999999076,-0.7647928442180827,0.1549042448531349,14.975584629240469,10.0
+training,Grid hold,Next grid offers at least 1.25R net,Saved stop,1.0,,Saved management,,saved,early,14,-8.791199999999277,-0.6639897774543958,0.22597004675244187,9.823985889605714,
+training,Grid hold,Next grid offers at least 1.25R net,Saved stop,1.0,,Saved management,,saved,year2025,6,-5.71282595539,-1.0000000000000189,0.0,5.978370199329702,
+training,Grid hold,Grid at least 2 recent candle ranges,Saved stop,1.0,,Saved management,,saved,full,156,-17.27939999999517,-0.12242070194036761,0.7288791399145798,17.510899999995726,51.92307692307693
+training,Grid hold,Grid at least 2 recent candle ranges,Saved stop,1.0,,Saved management,,saved,early,108,-13.31039999999668,-0.1326208492353953,0.7188096138449395,16.089799999997282,
+training,Grid hold,Grid at least 2 recent candle ranges,Saved stop,1.0,,Saved management,,saved,year2025,48,-4.57840386851287,-0.09947037052655532,0.7579479548463002,5.198018664090993,
+training,Grid hold,Grid at least 3 recent candle ranges,Saved stop,1.0,,Saved management,,saved,full,56,-2.789299999998307,-0.0447221522958448,0.8730670865454486,6.954299999999766,58.92857142857143
+training,Grid hold,Grid at least 3 recent candle ranges,Saved stop,1.0,,Saved management,,saved,early,45,-4.0535999999986805,-0.08715865505507359,0.787444679824716,6.954299999999766,
+training,Grid hold,Grid at least 3 recent candle ranges,Saved stop,1.0,,Saved management,,saved,year2025,11,1.3177148908144032,0.128881722628273,1.4353949996557853,1.7205177509380196,
+training,$7.50 grid,All entries,Saved stop,1.0,,Saved management,,saved,full,423,-35.44039999999228,-0.0994616365518233,0.7749271411052846,35.44039999999228,50.35460992907801
+training,$7.50 grid,All entries,Saved stop,1.0,,Saved management,,saved,early,167,-20.146799999995622,-0.13204871564285448,0.7187666201825492,28.548899999996575,
+training,$7.50 grid,All entries,Saved stop,1.0,,Saved management,,saved,year2025,256,-19.152144184573462,-0.07820365917603343,0.8218040049123774,23.840195544099725,
+training,$7.50 grid,Entry within 15% of grid,Saved stop,1.0,,Saved management,,saved,full,105,-30.038599999996187,-0.33741618257147127,0.5447462266281645,30.36844467755869,24.761904761904763
+training,$7.50 grid,Entry within 15% of grid,Saved stop,1.0,,Saved management,,saved,early,59,-15.833299999997784,-0.2902237765763121,0.585017075491268,19.94860346538274,
+training,$7.50 grid,Entry within 15% of grid,Saved stop,1.0,,Saved management,,saved,year2025,46,-16.877577474224402,-0.39794557286961024,0.4895321259163731,20.053251057019775,
+training,$7.50 grid,Entry within 25% of grid,Saved stop,1.0,,Saved management,,saved,full,166,-34.296799999994654,-0.2524595653067022,0.6223368408998196,34.296799999994654,30.72289156626506
+training,$7.50 grid,Entry within 25% of grid,Saved stop,1.0,,Saved management,,saved,early,89,-20.532199999997015,-0.25628300559134415,0.6076639685706572,26.11449999999753,
+training,$7.50 grid,Entry within 25% of grid,Saved stop,1.0,,Saved management,,saved,year2025,77,-17.320977804843128,-0.24804026419847972,0.6422920997921407,21.510930593712953,
+training,$7.50 grid,Entry within 35% of grid,Saved stop,1.0,,Saved management,,saved,full,221,-36.77229999999373,-0.207102476221411,0.6592614488220315,36.77229999999373,35.294117647058826
+training,$7.50 grid,Entry within 35% of grid,Saved stop,1.0,,Saved management,,saved,early,114,-25.095099999996386,-0.2548585396151875,0.5978562031175003,29.37049999999719,
+training,$7.50 grid,Entry within 35% of grid,Saved stop,1.0,,Saved management,,saved,year2025,107,-15.589367317754622,-0.15622218438131263,0.7434490213353524,20.495403453661332,
+training,$7.50 grid,Next grid offers at least 0.75R net,Saved stop,1.0,,Saved management,,saved,full,215,-37.406899999993946,-0.21832691898357626,0.6432725896017323,37.406899999993946,34.418604651162795
+training,$7.50 grid,Next grid offers at least 0.75R net,Saved stop,1.0,,Saved management,,saved,early,109,-26.833899999996504,-0.28646342984099543,0.5610584755910389,30.480599999996706,
+training,$7.50 grid,Next grid offers at least 0.75R net,Saved stop,1.0,,Saved management,,saved,year2025,106,-14.450681394794774,-0.14826201630943764,0.7582103956037886,19.485188658247516,
+training,$7.50 grid,Next grid offers at least 1R net,Saved stop,1.0,,Saved management,,saved,full,162,-35.580499999994686,-0.2722962141050861,0.6049889702658282,35.58049999999468,29.629629629629626
+training,$7.50 grid,Next grid offers at least 1R net,Saved stop,1.0,,Saved management,,saved,early,88,-19.697599999997006,-0.24783167610942777,0.6196713714738459,25.47229999999753,
+training,$7.50 grid,Next grid offers at least 1R net,Saved stop,1.0,,Saved management,,saved,year2025,74,-19.778860905772532,-0.3013891782080311,0.5851263070184292,23.81529619073178,
+training,$7.50 grid,Next grid offers at least 1.25R net,Saved stop,1.0,,Saved management,,saved,full,119,-34.5300999999959,-0.3557053041055933,0.5236485134924794,34.5300999999959,24.369747899159663
+training,$7.50 grid,Next grid offers at least 1.25R net,Saved stop,1.0,,Saved management,,saved,early,65,-18.79789999999758,-0.31933251524394063,0.5513959587715808,21.600099999997994,
+training,$7.50 grid,Next grid offers at least 1.25R net,Saved stop,1.0,,Saved management,,saved,year2025,54,-19.374129486796342,-0.3994873647723975,0.4856337622933955,21.6917806744515,
+training,$7.50 grid,Grid at least 2 recent candle ranges,Saved stop,1.0,,Saved management,,saved,full,229,-20.19459999999418,-0.09417272969381045,0.7919371605840585,25.907399999996567,47.59825327510917
+training,$7.50 grid,Grid at least 2 recent candle ranges,Saved stop,1.0,,Saved management,,saved,early,130,-20.552099999996422,-0.17606373735472214,0.6642450123833156,25.907399999996567,
+training,$7.50 grid,Grid at least 2 recent candle ranges,Saved stop,1.0,,Saved management,,saved,year2025,99,0.4499804274275654,0.01336091672960892,1.0099725232576602,6.925475946712857,
+training,$7.50 grid,Grid at least 3 recent candle ranges,Saved stop,1.0,,Saved management,,saved,full,103,-20.47379999999682,-0.2219882734351213,0.6022774954543737,26.679199999997838,38.83495145631068
+training,$7.50 grid,Grid at least 3 recent candle ranges,Saved stop,1.0,,Saved management,,saved,early,73,-23.431799999997715,-0.36963495212182473,0.44562162264474997,26.679199999997838,
+training,$7.50 grid,Grid at least 3 recent candle ranges,Saved stop,1.0,,Saved management,,saved,year2025,30,3.863222591102833,0.1372853113691905,1.32114474312775,2.891584186028985,
+training,$10 grid,All entries,Saved stop,1.0,,Saved management,,saved,full,291,-49.122399999993426,-0.23450648957552464,0.620139656812363,50.473083834668245,38.83161512027492
+training,$10 grid,All entries,Saved stop,1.0,,Saved management,,saved,early,108,-18.1163999999962,-0.1825539845889483,0.721649294458966,22.371474333928816,
+training,$10 grid,All entries,Saved stop,1.0,,Saved management,,saved,year2025,183,-37.86594629449094,-0.2651669843217009,0.5172826090341219,38.29294291151228,
+training,$10 grid,Entry within 15% of grid,Saved stop,1.0,,Saved management,,saved,full,88,-33.90179999999603,-0.46953086126303456,0.4606210642543122,35.4039173069406,15.909090909090908
+training,$10 grid,Entry within 15% of grid,Saved stop,1.0,,Saved management,,saved,early,50,-13.070699999997437,-0.27432976199535003,0.6437006264209437,17.501519661782574,
+training,$10 grid,Entry within 15% of grid,Saved stop,1.0,,Saved management,,saved,year2025,38,-23.963266700638307,-0.7263744129310405,0.2039719054752338,24.244226760049326,
+training,$10 grid,Entry within 25% of grid,Saved stop,1.0,,Saved management,,saved,full,134,-33.87589999999481,-0.30729565168135986,0.6066330073457898,37.283421720875445,24.62686567164179
+training,$10 grid,Entry within 25% of grid,Saved stop,1.0,,Saved management,,saved,early,70,-8.734699999996941,-0.12567181690675402,0.8137951911250165,14.934232371913103,
+training,$10 grid,Entry within 25% of grid,Saved stop,1.0,,Saved management,,saved,year2025,64,-27.54738109664574,-0.5059467209660851,0.35878516757762474,28.65640976374143,
+training,$10 grid,Entry within 35% of grid,Saved stop,1.0,,Saved management,,saved,full,181,-47.03799999999423,-0.3564881223441402,0.5620819865044339,48.53541360572296,24.30939226519337
+training,$10 grid,Entry within 35% of grid,Saved stop,1.0,,Saved management,,saved,early,86,-13.370899999996599,-0.1635563852595935,0.7630818898307962,18.261561603580194,
+training,$10 grid,Entry within 35% of grid,Saved stop,1.0,,Saved management,,saved,year2025,95,-38.86349967851023,-0.531142115915414,0.33954998430635763,39.09018245803268,
+training,$10 grid,Next grid offers at least 0.75R net,Saved stop,1.0,,Saved management,,saved,full,197,-47.41459999999401,-0.33394640132479336,0.5780079922391944,48.901365858962485,26.39593908629442
+training,$10 grid,Next grid offers at least 0.75R net,Saved stop,1.0,,Saved management,,saved,early,88,-13.485799999996562,-0.1618905101322426,0.7648611655987572,18.373212994704012,
+training,$10 grid,Next grid offers at least 0.75R net,Saved stop,1.0,,Saved management,,saved,year2025,109,-39.21760820766546,-0.47285390981052244,0.38318562351723967,39.434627672925394,
+training,$10 grid,Next grid offers at least 1R net,Saved stop,1.0,,Saved management,,saved,full,168,-41.967899999994515,-0.3306723943645468,0.5881053961187852,43.65957256375677,25.0
+training,$10 grid,Next grid offers at least 1R net,Saved stop,1.0,,Saved management,,saved,early,81,-10.739599999996862,-0.1366934351561603,0.7977518356494044,15.717348836845563,
+training,$10 grid,Next grid offers at least 1R net,Saved stop,1.0,,Saved management,,saved,year2025,87,-34.985615121595416,-0.5112734943171825,0.3599289181123722,35.35355001182867,
+training,$10 grid,Next grid offers at least 1.25R net,Saved stop,1.0,,Saved management,,saved,full,128,-37.05149999999491,-0.36402945395529335,0.5534376676047864,38.244068787636984,21.875
+training,$10 grid,Next grid offers at least 1.25R net,Saved stop,1.0,,Saved management,,saved,early,68,-11.033299999996993,-0.167563470830181,0.7606171323437383,15.295626163160414,
+training,$10 grid,Next grid offers at least 1.25R net,Saved stop,1.0,,Saved management,,saved,year2025,60,-29.244874767746843,-0.5866909014970874,0.2945154406601069,29.50035334659774,
+training,$10 grid,Grid at least 2 recent candle ranges,Saved stop,1.0,,Saved management,,saved,full,203,-44.010299999993784,-0.28959788193986763,0.5849576708749392,45.318286584883495,32.51231527093596
+training,$10 grid,Grid at least 2 recent candle ranges,Saved stop,1.0,,Saved management,,saved,early,103,-19.566899999996334,-0.21196371160557492,0.6881475708473409,23.788088913192944,
+training,$10 grid,Grid at least 2 recent candle ranges,Saved stop,1.0,,Saved management,,saved,year2025,100,-30.389727612135232,-0.3695610773841891,0.4354090636116149,30.646334046399097,
+training,$10 grid,Grid at least 3 recent candle ranges,Saved stop,1.0,,Saved management,,saved,full,125,-26.38579999999552,-0.24651843940192317,0.6455508135897366,30.100425949875785,30.4
+training,$10 grid,Grid at least 3 recent candle ranges,Saved stop,1.0,,Saved management,,saved,early,76,-16.70619999999724,-0.24374294769406524,0.6653003165444961,21.79420994321069,
+training,$10 grid,Grid at least 3 recent candle ranges,Saved stop,1.0,,Saved management,,saved,year2025,49,-11.621033018061311,-0.25082328368349865,0.6053604699992706,13.58922203206568,
+evaluations,Grid hold,All entries,Saved stop,1.0,,Saved management,Reference,saved,full,1094,-71.3000999999951,-0.1204802782482802,0.7182210724498977,71.93729999999515,52.925045703839125
+evaluations,Grid hold,All entries,Saved stop,1.0,,Saved management,Reference,saved,train,598,-52.9642999999905,-0.1268651924643035,0.7116614649087256,53.47429999999047,
+evaluations,Grid hold,All entries,Saved stop,1.0,,Saved management,Reference,saved,check,496,-38.98273013902392,-0.11278233731847796,0.7355961336856993,41.228347578050546,
+evaluations,Grid hold,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,full,1097,-81.41309999999584,-0.16253018980958658,0.6246620946432477,81.45214999999584,50.4102096627165
+evaluations,Grid hold,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,train,596,-62.20735000000076,-0.16811103167060307,0.6242204779870179,62.59210000000075,
+evaluations,Grid hold,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,check,501,-50.81874385626692,-0.15589110448191032,0.6260853905459832,51.577060791527465,
+evaluations,$7.50 grid,All entries,Saved stop,1.0,,Saved management,Reference,saved,full,826,-51.43639999999792,-0.08436822045567481,0.7947786993788315,51.56959999999792,52.17917675544794
+evaluations,$7.50 grid,All entries,Saved stop,1.0,,Saved management,Reference,saved,train,423,-35.44039999999228,-0.0994616365518233,0.7749271411052846,35.44039999999228,
+evaluations,$7.50 grid,All entries,Saved stop,1.0,,Saved management,Reference,saved,check,403,-24.777105186531102,-0.06852575145152887,0.8283263645026954,28.49891782242115,
+evaluations,$7.50 grid,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,full,824,-61.4218999999903,-0.11782721566879141,0.7252130070171291,61.50229999999029,50.970873786407765
+evaluations,$7.50 grid,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,train,423,-42.76879999999898,-0.13478482418902457,0.7086667434131456,42.76879999999898,
+evaluations,$7.50 grid,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,check,401,-32.59253693787828,-0.09993926453647564,0.7568735352925375,35.43405998113433,
+evaluations,$10 grid,All entries,Saved stop,1.0,,Saved management,Reference,saved,full,580,-62.049699999996434,-0.1722403824274239,0.6648956364934581,64.2118524884722,44.48275862068966
+evaluations,$10 grid,All entries,Saved stop,1.0,,Saved management,Reference,saved,train,291,-49.122399999993426,-0.23450648957552464,0.620139656812363,50.473083834668245,
+evaluations,$10 grid,All entries,Saved stop,1.0,,Saved management,Reference,saved,check,289,-25.408627765463265,-0.10954336796341936,0.7685283168869484,28.443552261074768,
+evaluations,$10 grid,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,full,577,-68.27709999999355,-0.20824539820693821,0.6096684899680553,69.05409766437062,43.154246100519934
+evaluations,$10 grid,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,train,291,-52.162849999998315,-0.2599569685834335,0.5813829097835619,53.19852158619348,
+evaluations,$10 grid,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,check,286,-33.68563971723789,-0.15562977939728745,0.6797215445236329,34.15622958585223,
+evaluations,$7.50 grid,Entry within 15% of grid,Saved stop,1.0,,Saved management,Reference,saved,full,143,-32.965899999996765,-0.2767171018298095,0.5991295761700126,36.47621218288653,27.27272727272727
+evaluations,$7.50 grid,Entry within 15% of grid,Saved stop,1.0,,Saved management,Reference,saved,train,105,-30.038599999996187,-0.33741618257147127,0.5447462266281645,30.36844467755869,
+evaluations,$7.50 grid,Entry within 15% of grid,Saved stop,1.0,,Saved management,Reference,saved,check,38,-4.184164410661328,-0.10899595767521786,0.8198994690439374,8.771551169645344,
+evaluations,$7.50 grid,Entry within 15% of grid,Saved stop,1.0,,Saved management,Reference,50% higher,full,143,-36.07929999999705,-0.3143610772277788,0.5506880534004355,38.90691469824688,27.27272727272727
+evaluations,$7.50 grid,Entry within 15% of grid,Saved stop,1.0,,Saved management,Reference,50% higher,train,105,-32.24779999999908,-0.3724016004583936,0.501378454059524,32.286498266239875,
+evaluations,$7.50 grid,Entry within 15% of grid,Saved stop,1.0,,Saved management,Reference,50% higher,check,38,-5.655166917085963,-0.15398594724844827,0.7547855693724597,9.777099489017036,
+evaluations,$7.50 grid,Entry within 25% of grid,Saved stop,1.0,,Saved management,Reference,saved,full,247,-36.26659999999593,-0.17875796691400528,0.698130263134917,39.445399999995495,34.41295546558704
+evaluations,$7.50 grid,Entry within 25% of grid,Saved stop,1.0,,Saved management,Reference,saved,train,166,-34.296799999994654,-0.2524595653067022,0.6223368408998196,34.296799999994654,
+evaluations,$7.50 grid,Entry within 25% of grid,Saved stop,1.0,,Saved management,Reference,saved,check,81,-2.9980274933353646,-0.027715185022799307,0.9328325382671312,11.69233057663202,
+evaluations,$7.50 grid,Entry within 25% of grid,Saved stop,1.0,,Saved management,Reference,50% higher,full,247,-41.740899999995406,-0.21769590415501527,0.6384479060920574,43.52599999999667,34.41295546558704
+evaluations,$7.50 grid,Entry within 25% of grid,Saved stop,1.0,,Saved management,Reference,50% higher,train,166,-38.041149999999256,-0.28872775692288377,0.5697554217208155,38.04114999999926,
+evaluations,$7.50 grid,Entry within 25% of grid,Saved stop,1.0,,Saved management,Reference,50% higher,check,81,-5.971301920542594,-0.07212445280358108,0.8631329143192439,12.200089395025799,
+evaluations,$7.50 grid,Entry within 35% of grid,Saved stop,1.0,,Saved management,Reference,saved,full,333,-45.5002999999954,-0.1809499978710813,0.6891945615554855,46.00169999999556,36.63663663663664
+evaluations,$7.50 grid,Entry within 35% of grid,Saved stop,1.0,,Saved management,Reference,saved,train,221,-36.77229999999373,-0.20710247622141104,0.6592614488220315,36.77229999999373,
+evaluations,$7.50 grid,Entry within 35% of grid,Saved stop,1.0,,Saved management,Reference,saved,check,112,-13.804076377917907,-0.12934555398337713,0.7731537553865181,15.892987590710996,
+evaluations,$7.50 grid,Entry within 35% of grid,Saved stop,1.0,,Saved management,Reference,50% higher,full,333,-51.87839999999475,-0.2232848011419893,0.6237245096862629,52.212249999994754,36.33633633633634
+evaluations,$7.50 grid,Entry within 35% of grid,Saved stop,1.0,,Saved management,Reference,50% higher,train,221,-42.187549999999284,-0.251372630686182,0.5928522553666248,42.187549999999284,
+evaluations,$7.50 grid,Entry within 35% of grid,Saved stop,1.0,,Saved management,Reference,50% higher,check,112,-16.76256584869754,-0.16786149463068042,0.7171062714287385,18.44098725355644,
+evaluations,$7.50 grid,Next grid offers at least 0.75R net,Saved stop,1.0,,Saved management,Reference,saved,full,325,-44.846799999995625,-0.1824750697958433,0.6845624319053073,45.41599999999579,36.30769230769231
+evaluations,$7.50 grid,Next grid offers at least 0.75R net,Saved stop,1.0,,Saved management,Reference,saved,train,215,-37.406899999993946,-0.21832691898357626,0.6432725896017323,37.406899999993946,
+evaluations,$7.50 grid,Next grid offers at least 0.75R net,Saved stop,1.0,,Saved management,Reference,saved,check,110,-11.886134414178173,-0.11240100092891074,0.8006030231560471,14.131951490783523,
+evaluations,$7.50 grid,Next grid offers at least 0.75R net,Saved stop,1.0,,Saved management,Reference,50% higher,full,325,-51.58324999999484,-0.2250410141561494,0.6156326609688562,51.91709999999485,36.0
+evaluations,$7.50 grid,Next grid offers at least 0.75R net,Saved stop,1.0,,Saved management,Reference,50% higher,train,215,-43.01904999999929,-0.2626453691361604,0.5745944614970824,43.0190499999993,
+evaluations,$7.50 grid,Next grid offers at least 0.75R net,Saved stop,1.0,,Saved management,Reference,50% higher,check,110,-15.029935443328757,-0.15154159305885526,0.74109232062215,16.75592762287506,
+evaluations,$7.50 grid,Next grid offers at least 1R net,Saved stop,1.0,,Saved management,Reference,saved,full,240,-36.75449999999587,-0.18927450912129923,0.6876744666260705,39.930499999995476,33.75
+evaluations,$7.50 grid,Next grid offers at least 1R net,Saved stop,1.0,,Saved management,Reference,saved,train,162,-35.580499999994686,-0.2722962141050861,0.6049889702658282,35.58049999999468,
+evaluations,$7.50 grid,Next grid offers at least 1R net,Saved stop,1.0,,Saved management,Reference,saved,check,78,-1.8224295438509897,-0.01684481415497263,0.9574720887941759,10.819614206626229,
+evaluations,$7.50 grid,Next grid offers at least 1R net,Saved stop,1.0,,Saved management,Reference,50% higher,full,240,-42.15279999999545,-0.22794021707981882,0.6279718354112254,44.166649999995414,33.75
+evaluations,$7.50 grid,Next grid offers at least 1R net,Saved stop,1.0,,Saved management,Reference,50% higher,train,162,-38.96474999999919,-0.30789589891605607,0.5555677853298243,38.96474999999919,
+evaluations,$7.50 grid,Next grid offers at least 1R net,Saved stop,1.0,,Saved management,Reference,50% higher,check,78,-5.223293097015603,-0.06187841634301844,0.8756237247536673,11.707991267786177,
+evaluations,$7.50 grid,Next grid offers at least 1.25R net,Saved stop,1.0,,Saved management,Reference,saved,full,166,-38.25649999999666,-0.2905089656995078,0.5800797328773192,41.30619999999677,27.10843373493976
+evaluations,$7.50 grid,Next grid offers at least 1.25R net,Saved stop,1.0,,Saved management,Reference,saved,train,119,-34.5300999999959,-0.35570530410559337,0.5236485134924794,34.5300999999959,
+evaluations,$7.50 grid,Next grid offers at least 1.25R net,Saved stop,1.0,,Saved management,Reference,saved,check,47,-5.69177591534511,-0.12543738547984443,0.7998227283714787,10.731184267561588,
+evaluations,$7.50 grid,Next grid offers at least 1.25R net,Saved stop,1.0,,Saved management,Reference,50% higher,full,166,-41.64639999999673,-0.3269924802348266,0.5316814258806524,44.13489999999663,27.10843373493976
+evaluations,$7.50 grid,Next grid offers at least 1.25R net,Saved stop,1.0,,Saved management,Reference,50% higher,train,119,-36.819349999999,-0.3893466936445918,0.4820500881318209,36.819349999999,
+evaluations,$7.50 grid,Next grid offers at least 1.25R net,Saved stop,1.0,,Saved management,Reference,50% higher,check,47,-7.640076510763438,-0.16911691862286798,0.7294375812744796,11.842359619087857,
+evaluations,Grid hold,Grid at least 2 recent candle ranges,Saved stop,1.0,,Saved management,Reference,saved,full,156,-17.27939999999517,-0.12242070194036761,0.7288791399145798,17.510899999995726,51.92307692307693
+evaluations,Grid hold,Grid at least 2 recent candle ranges,Saved stop,1.0,,Saved management,Reference,saved,train,156,-17.27939999999517,-0.1224207019403676,0.7288791399145798,17.510899999995726,
+evaluations,Grid hold,Grid at least 2 recent candle ranges,Saved stop,1.0,,Saved management,Reference,saved,check,0,0.0,,,0.0,
+evaluations,Grid hold,Grid at least 2 recent candle ranges,Saved stop,1.0,,Saved management,Reference,50% higher,full,155,-23.591900000000642,-0.17391684920225442,0.6216882346338133,23.69695000000076,50.967741935483865
+evaluations,Grid hold,Grid at least 2 recent candle ranges,Saved stop,1.0,,Saved management,Reference,50% higher,train,155,-23.591900000000642,-0.1739168492022544,0.6216882346338133,23.69695000000076,
+evaluations,Grid hold,Grid at least 2 recent candle ranges,Saved stop,1.0,,Saved management,Reference,50% higher,check,0,0.0,,,0.0,
+evaluations,$10 grid,Grid at least 3 recent candle ranges,Saved stop,1.0,,Saved management,Reference,saved,full,131,-26.132299999995634,-0.23233274964015593,0.6616722510215369,31.42960999386662,30.53435114503817
+evaluations,$10 grid,Grid at least 3 recent candle ranges,Saved stop,1.0,,Saved management,Reference,saved,train,125,-26.38579999999552,-0.24651843940192317,0.6455508135897366,30.100425949875785,
+evaluations,$10 grid,Grid at least 3 recent candle ranges,Saved stop,1.0,,Saved management,Reference,saved,check,6,0.3443629082430677,0.06320245372999471,1.0906036670359476,3.6479374903208885,
+evaluations,$10 grid,Grid at least 3 recent candle ranges,Saved stop,1.0,,Saved management,Reference,50% higher,full,131,-28.892199999999136,-0.26518455718250483,0.618222444802399,33.62959511536841,30.53435114503817
+evaluations,$10 grid,Grid at least 3 recent candle ranges,Saved stop,1.0,,Saved management,Reference,50% higher,train,125,-28.977799999999476,-0.278388462558453,0.6028038856350226,32.14144267450964,
+evaluations,$10 grid,Grid at least 3 recent candle ranges,Saved stop,1.0,,Saved management,Reference,50% higher,check,6,0.1205256947832467,0.009896804816414603,1.0314451546544536,3.7303828943621395,
+evaluations,$7.50 grid,Grid at least 2 recent candle ranges,Saved stop,1.0,,Saved management,Reference,saved,full,254,-18.568999999994652,-0.07659164339340685,0.8213601984096107,25.907399999996567,49.21259842519685
+evaluations,$7.50 grid,Grid at least 2 recent candle ranges,Saved stop,1.0,,Saved management,Reference,saved,train,229,-20.19459999999418,-0.09417272969381045,0.7919371605840585,25.907399999996567,
+evaluations,$7.50 grid,Grid at least 2 recent candle ranges,Saved stop,1.0,,Saved management,Reference,saved,check,25,2.036954892775933,0.08445110711829024,1.2360560516952845,3.846481566410164,
+evaluations,$7.50 grid,Grid at least 2 recent candle ranges,Saved stop,1.0,,Saved management,Reference,50% higher,full,254,-26.522799999999304,-0.11994966095802635,0.7331978674177687,30.142449999999787,48.4251968503937
+evaluations,$7.50 grid,Grid at least 2 recent candle ranges,Saved stop,1.0,,Saved management,Reference,50% higher,train,229,-27.21970000000039,-0.13798220136231285,0.7078490930556984,29.6433000000004,
+evaluations,$7.50 grid,Grid at least 2 recent candle ranges,Saved stop,1.0,,Saved management,Reference,50% higher,check,25,0.957539334134494,0.04522840914523794,1.111682692307878,4.015853191041273,

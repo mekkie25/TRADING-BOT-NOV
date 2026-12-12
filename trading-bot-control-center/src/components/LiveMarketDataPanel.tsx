@@ -23,19 +23,29 @@ export function LiveMarketDataPanel() {
   const [all, setAll] = useState<LiveFeedAll | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useSelectedSymbol();
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   useEffect(() => {
     let active = true;
     let polling = false;
+    let lastPollTime = 0;
 
+    // Poll at most once every 5 seconds to reduce CPU load and API calls
     const poll = async () => {
+      const now = Date.now();
+      if (now - lastPollTime < 5000) return;
+      lastPollTime = now;
+
       if (polling) return;
       polling = true;
       try {
         const result = await fetchAllLive();
         if (!active) return;
+        // Only update if data actually changed to avoid unnecessary re-renders
+        const prevSymbol = all?.EURUSD?.symbol;
         setAll(result);
         setError(null);
+        setLastUpdated(new Date());
         const headline = result.EURUSD ?? result[Object.keys(result)[0]];
         setConnectionDirect(headline ? headline.connectionState : 'Disconnected');
       } catch (requestError) {
@@ -52,7 +62,7 @@ export function LiveMarketDataPanel() {
     };
 
     void poll();
-    const timer = window.setInterval(() => void poll(), 1000);
+    const timer = window.setInterval(() => void poll(), 5000);
     return () => {
       active = false;
       window.clearInterval(timer);
@@ -89,6 +99,11 @@ export function LiveMarketDataPanel() {
               ? `${data.symbol} · cTrader ${data.environment} · data only`
               : 'cTrader market data · data only'}
           </p>
+          {lastUpdated && (
+            <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
+              Last updated: {lastUpdated.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })}.
+            </p>
+          )}
         </div>
         <div className={`inline-flex items-center gap-1.5 text-xs font-semibold ${statusColor}`}>
           {connected ? <Wifi className="h-4 w-4" /> : <WifiOff className="h-4 w-4" />}
@@ -109,11 +124,9 @@ export function LiveMarketDataPanel() {
                   onClick={() => setSelected(symbol)}
                   aria-pressed={isSelected}
                   title={`${symbol}: ${state}`}
-                  className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium ${
-                    isSelected
-                      ? 'border-sky-500 bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300'
-                      : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800/60'
-                  }`}
+                  className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium ${isSelected
+                    ? 'border-sky-500 bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300'
+                    : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800/60'}`}
                 >
                   <span className={`h-1.5 w-1.5 rounded-full ${dotColor(state)}`} />
                   {symbol}

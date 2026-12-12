@@ -1,0 +1,471 @@
+{
+  "label": "Prototype - unverified",
+  "symbol": "XAUUSD",
+  "strategy": "two_gs_pivot_retest",
+  "timeframe": "M5",
+  "sourceResultId": "bt-matrix-00950523-6b88-4f74-a293-a33bbafc593a",
+  "matrixId": "9625bfc0-e7c8-43fc-8f48-a134dfbe84e8",
+  "method": "Compare actual historical fills and targets with pivots from prior completed New York broker-date weeks, months, and years. Exclude any clipped first aggregate and missing immediately prior aggregate. Weekly P alignment is a price-location observation. Test two readings of advancing beyond the original breakout: its close and its extreme. Pre-breakout measures use twelve contiguous M5 bars before the breakout, excluding the breakout bar. These comparisons describe existing fills and are not filter replays.",
+  "cohorts": {
+    "Daily pivot, two closes": {
+      "overall": {
+        "trades": 106,
+        "wins": 16,
+        "losses": 90,
+        "expectancyR": -0.4524848579074635
+      },
+      "conditions": {
+        "weeklyObstacle": {
+          "yes": {
+            "trades": 41,
+            "wins": 2,
+            "losses": 39,
+            "expectancyR": -0.8300549194215547
+          },
+          "no": {
+            "trades": 65,
+            "wins": 14,
+            "losses": 51,
+            "expectancyR": -0.214325280644729
+          },
+          "unavailable": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "expectancyR": null
+          }
+        },
+        "monthlyObstacle": {
+          "yes": {
+            "trades": 13,
+            "wins": 2,
+            "losses": 11,
+            "expectancyR": -0.2363885121693394
+          },
+          "no": {
+            "trades": 90,
+            "wins": 13,
+            "losses": 77,
+            "expectancyR": -0.4946688945015012
+          },
+          "unavailable": {
+            "trades": 3,
+            "wins": 1,
+            "losses": 2,
+            "expectancyR": -0.12338125828486939
+          }
+        },
+        "yearlyObstacle": {
+          "yes": {
+            "trades": 4,
+            "wins": 0,
+            "losses": 4,
+            "expectancyR": -0.9229901143355088
+          },
+          "no": {
+            "trades": 65,
+            "wins": 8,
+            "losses": 57,
+            "expectancyR": -0.4789418638847316
+          },
+          "unavailable": {
+            "trades": 37,
+            "wins": 8,
+            "losses": 29,
+            "expectancyR": -0.35514090076598764
+          }
+        },
+        "weeklyCentralAlignment": {
+          "yes": {
+            "trades": 89,
+            "wins": 15,
+            "losses": 74,
+            "expectancyR": -0.385782242312145
+          },
+          "no": {
+            "trades": 17,
+            "wins": 1,
+            "losses": 16,
+            "expectancyR": -0.8016926689653077
+          },
+          "unavailable": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "expectancyR": null
+          }
+        },
+        "m5EmaConfluence": {
+          "yes": {
+            "trades": 106,
+            "wins": 16,
+            "losses": 90,
+            "expectancyR": -0.4524848579074635
+          },
+          "no": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "expectancyR": null
+          },
+          "unavailable": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "expectancyR": null
+          }
+        },
+        "confirmationBeyondBreakoutClose": {
+          "yes": {
+            "trades": 77,
+            "wins": 13,
+            "losses": 64,
+            "expectancyR": -0.4434229002267097
+          },
+          "no": {
+            "trades": 29,
+            "wins": 3,
+            "losses": 26,
+            "expectancyR": -0.4765459179563615
+          },
+          "unavailable": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "expectancyR": null
+          }
+        },
+        "confirmationBeyondBreakoutWick": {
+          "yes": {
+            "trades": 71,
+            "wins": 13,
+            "losses": 58,
+            "expectancyR": -0.3976196313787184
+          },
+          "no": {
+            "trades": 35,
+            "wins": 3,
+            "losses": 32,
+            "expectancyR": -0.563782888865775
+          },
+          "unavailable": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "expectancyR": null
+          }
+        },
+        "confirmationBeyondRetestArea": {
+          "yes": {
+            "trades": 39,
+            "wins": 10,
+            "losses": 29,
+            "expectancyR": -0.13146140131100564
+          },
+          "no": {
+            "trades": 67,
+            "wins": 6,
+            "losses": 61,
+            "expectancyR": -0.6393492580158494
+          },
+          "unavailable": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "expectancyR": null
+          }
+        },
+        "extendedApproach": {
+          "yes": {
+            "trades": 22,
+            "wins": 6,
+            "losses": 16,
+            "expectancyR": -0.29939927697067503
+          },
+          "no": {
+            "trades": 84,
+            "wins": 10,
+            "losses": 74,
+            "expectancyR": -0.49257870053376523
+          },
+          "unavailable": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "expectancyR": null
+          }
+        },
+        "consolidatingApproach": {
+          "yes": {
+            "trades": 65,
+            "wins": 8,
+            "losses": 57,
+            "expectancyR": -0.5189403490034359
+          },
+          "no": {
+            "trades": 41,
+            "wins": 8,
+            "losses": 33,
+            "expectancyR": -0.34712859153580006
+          },
+          "unavailable": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "expectancyR": null
+          }
+        },
+        "allApproachClosesInAdjacentDailyBand": {
+          "yes": {
+            "trades": 28,
+            "wins": 5,
+            "losses": 23,
+            "expectancyR": -0.5372189551149182
+          },
+          "no": {
+            "trades": 78,
+            "wins": 11,
+            "losses": 67,
+            "expectancyR": -0.42206748967914637
+          },
+          "unavailable": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "expectancyR": null
+          }
+        }
+      }
+    },
+    "Daily confirmed, High and days 1\u201320": {
+      "overall": {
+        "trades": 12,
+        "wins": 6,
+        "losses": 6,
+        "expectancyR": 0.551469047351524
+      },
+      "conditions": {
+        "weeklyObstacle": {
+          "yes": {
+            "trades": 6,
+            "wins": 3,
+            "losses": 3,
+            "expectancyR": 0.6346156505004561
+          },
+          "no": {
+            "trades": 6,
+            "wins": 3,
+            "losses": 3,
+            "expectancyR": 0.4683224442025919
+          },
+          "unavailable": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "expectancyR": null
+          }
+        },
+        "monthlyObstacle": {
+          "yes": {
+            "trades": 2,
+            "wins": 2,
+            "losses": 0,
+            "expectancyR": 1.962288377449713
+          },
+          "no": {
+            "trades": 10,
+            "wins": 4,
+            "losses": 6,
+            "expectancyR": 0.2693051813318862
+          },
+          "unavailable": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "expectancyR": null
+          }
+        },
+        "yearlyObstacle": {
+          "yes": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "expectancyR": null
+          },
+          "no": {
+            "trades": 6,
+            "wins": 4,
+            "losses": 2,
+            "expectancyR": 0.962924899133082
+          },
+          "unavailable": {
+            "trades": 6,
+            "wins": 2,
+            "losses": 4,
+            "expectancyR": 0.14001319556996594
+          }
+        },
+        "weeklyCentralAlignment": {
+          "yes": {
+            "trades": 10,
+            "wins": 6,
+            "losses": 4,
+            "expectancyR": 0.8341858279049756
+          },
+          "no": {
+            "trades": 2,
+            "wins": 0,
+            "losses": 2,
+            "expectancyR": -0.8621148554157336
+          },
+          "unavailable": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "expectancyR": null
+          }
+        },
+        "m5EmaConfluence": {
+          "yes": {
+            "trades": 12,
+            "wins": 6,
+            "losses": 6,
+            "expectancyR": 0.551469047351524
+          },
+          "no": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "expectancyR": null
+          },
+          "unavailable": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "expectancyR": null
+          }
+        },
+        "confirmationBeyondBreakoutClose": {
+          "yes": {
+            "trades": 11,
+            "wins": 5,
+            "losses": 6,
+            "expectancyR": 0.42272853078503
+          },
+          "no": {
+            "trades": 1,
+            "wins": 1,
+            "losses": 0,
+            "expectancyR": 1.9676147295829585
+          },
+          "unavailable": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "expectancyR": null
+          }
+        },
+        "confirmationBeyondBreakoutWick": {
+          "yes": {
+            "trades": 11,
+            "wins": 5,
+            "losses": 6,
+            "expectancyR": 0.42272853078503
+          },
+          "no": {
+            "trades": 1,
+            "wins": 1,
+            "losses": 0,
+            "expectancyR": 1.9676147295829585
+          },
+          "unavailable": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "expectancyR": null
+          }
+        },
+        "confirmationBeyondRetestArea": {
+          "yes": {
+            "trades": 8,
+            "wins": 3,
+            "losses": 5,
+            "expectancyR": 0.1497923313117363
+          },
+          "no": {
+            "trades": 4,
+            "wins": 3,
+            "losses": 1,
+            "expectancyR": 1.3548224794310995
+          },
+          "unavailable": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "expectancyR": null
+          }
+        },
+        "extendedApproach": {
+          "yes": {
+            "trades": 5,
+            "wins": 3,
+            "losses": 2,
+            "expectancyR": 0.883857983544883
+          },
+          "no": {
+            "trades": 7,
+            "wins": 3,
+            "losses": 4,
+            "expectancyR": 0.3140483786419818
+          },
+          "unavailable": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "expectancyR": null
+          }
+        },
+        "consolidatingApproach": {
+          "yes": {
+            "trades": 7,
+            "wins": 3,
+            "losses": 4,
+            "expectancyR": 0.3140483786419818
+          },
+          "no": {
+            "trades": 5,
+            "wins": 3,
+            "losses": 2,
+            "expectancyR": 0.883857983544883
+          },
+          "unavailable": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "expectancyR": null
+          }
+        },
+        "allApproachClosesInAdjacentDailyBand": {
+          "yes": {
+            "trades": 6,
+            "wins": 3,
+            "losses": 3,
+            "expectancyR": 0.471770831231682
+          },
+          "no": {
+            "trades": 6,
+            "wins": 3,
+            "losses": 3,
+            "expectancyR": 0.631167263471366
+          },
+          "unavailable": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "expectancyR": null
+          }
+        }
+      }
+    }
+  }
+}

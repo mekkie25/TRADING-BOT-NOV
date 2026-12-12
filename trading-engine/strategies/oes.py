@@ -40,6 +40,7 @@ import pandas as pd
 from broker.instrument_specs import InstrumentSpec
 from engine.models import Direction, Signal
 from knowledge.strategy_sessions import NEW_YORK, SAST, StrategySessionConfig
+from strategies.two_gs_asia import asia_signal
 from strategies.common import instrument_default_distance_unit, make_signal, opening_range
 from strategies.context import MarketFacts
 
@@ -167,4 +168,36 @@ def evaluate(
         default_stop=50,
         default_target=100,
         default_distance_unit=instrument_default_distance_unit(instrument_spec),
+    )
+
+
+TWO_GS_VARIANTS = ("touch", "close_back_inside")
+
+
+def evaluate_2gs(bars, low, high, first_side, first_close, sides_taken, instrument, variant, parameters):
+    settings = dict(parameters)
+    if not bars or not first_side or len(sides_taken) != 1:
+        return None
+    row = bars[-1]
+    earlier = list(bars)[:-1]
+    wick = "high" if first_side == 1 else "low"
+    boundary = high if first_side == 1 else low
+    first_break = next((index for index, bar in enumerate(bars)
+                        if first_side * (getattr(bar, wick) - boundary) > 0), None)
+    if first_break is None:
+        return None
+    if variant == "touch":
+        if first_break != len(earlier):
+            return None
+    elif not low < row.close < high or any(low < bar.close < high for bar in earlier[first_break:]):
+        return None
+
+    settings.setdefault("sl_mode", "structural")
+    settings.setdefault("tp_mode", "risk_multiple")
+    excursion = [getattr(bar, wick) for bar in list(bars)[first_break:]]
+    extreme = max(excursion) if first_side == 1 else min(excursion)
+    return asia_signal(
+        "two_gs_first_five_fade", variant, row, -first_side, instrument, settings,
+        structural_stop=extreme, target_levels=(), invalidation=extreme, fixed_stop=50.0, target_r=1.0,
+        reasons=("First five-minute range", "First side taken", "Fade confirmed at candle close"),
     )

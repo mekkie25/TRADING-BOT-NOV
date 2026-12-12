@@ -54,6 +54,63 @@ export interface HeatmapRow {
   values: { value: string; runs: number; averageProfitFactor: number }[];
 }
 
+export interface AiStudyRequest {
+  resultId: string;
+  kind: 'exits' | 'weekday';
+  exitStyle?: 'managed' | 'stop_only' | 'bracket';
+  weekday?: number;
+  multipliers?: { stop: number; target: number };
+}
+
+export interface StudyMetrics {
+  trades: number;
+  expectancyR: number | null;
+  netReturnPercent: number;
+  maxDrawdownPercent: number;
+  profitFactor: number | null;
+}
+
+export interface StudyTrial {
+  basis: 'fixed' | 'last_20_m5' | 'trailing_7_days_m5' | 'weekday';
+  label: string;
+  stop: number | null;
+  target: number | null;
+  train: StudyMetrics;
+}
+
+interface WeekdayMetrics {
+  trades: number;
+  wins: number;
+  expectancyR: number | null;
+}
+
+export interface AiStudyResult {
+  baseline: { train: StudyMetrics; check: StudyMetrics };
+  variants: Array<StudyTrial & { check: StudyMetrics }>;
+  trainingTrials?: StudyTrial[];
+  selectedBasis: StudyTrial['basis'];
+  fixedPriceUnit?: number;
+  firstTime: string;
+  checkStart: string;
+  lastTime: string;
+  findings: Array<{ tone: 'positive' | 'caution'; title: string; detail: string }>;
+  weekdays: Array<{ weekday: number; label: string; train: WeekdayMetrics; check: WeekdayMetrics; negativeBoth: boolean }>;
+}
+
+export interface AiStudyJob {
+  jobId: string;
+  name: string;
+  symbol: string;
+  timeframe: string;
+  startedAt: string;
+  status: 'running' | 'cancelling' | 'completed' | 'cancelled' | 'failed';
+  progressPercent: number;
+  currentStep: string;
+  request: AiStudyRequest;
+  result?: AiStudyResult | null;
+  error?: string;
+}
+
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const baseUrl = getActiveApiBaseUrl().replace(/\/+$/, '');
   const response = await fetch(`${baseUrl}${path}`, {
@@ -74,6 +131,14 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 export const researchApi = {
+  getAiStudies: () => request<{ studies: AiStudyJob[] }>('/api/research/ai/studies'),
+  startAiStudy: (payload: AiStudyRequest) => request<AiStudyJob>('/api/research/ai/studies', {
+    method: 'POST', body: JSON.stringify(payload),
+  }),
+  getAiStudy: (jobId: string) => request<AiStudyJob>(`/api/research/ai/studies/${encodeURIComponent(jobId)}`),
+  cancelAiStudy: (jobId: string) => request<AiStudyJob>(`/api/research/ai/studies/${encodeURIComponent(jobId)}/cancel`, {
+    method: 'POST',
+  }),
   getPairs: () =>
     request<{ table: PairTable; defaults: PairTable; instruments: string[]; retired: string[] }>(
       '/api/research/pairs'

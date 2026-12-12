@@ -12,17 +12,16 @@ from typing import Dict, Iterable, List
 
 from data.live_feed_manager import LiveFeedManager
 
-# TEST ORDER: US30 and NAS100 come right after EURUSD, to see whether the last
-# requests in the list are the ones cTrader does not answer.
+# Subscribe to the instruments used most often in the control center first.
 WATCHED_INSTRUMENTS = (
     "EURUSD",
+    "XAUUSD",
     "US30",
     "NAS100",
     "GBPUSD",
     "USDJPY",
     "AUDUSD",
     "USDZAR",
-    "XAUUSD",
     "BTCUSD",
     "DAX",
 )

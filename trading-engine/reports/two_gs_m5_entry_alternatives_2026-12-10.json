@@ -1,0 +1,142 @@
+{
+  "label": "Prototype - unverified",
+  "matrixId": "9625bfc0-e7c8-43fc-8f48-a134dfbe84e8",
+  "checkStart": "2026-01-01T00:00:00+00:00",
+  "status": "completed",
+  "minimumTradesPerPeriod": 30,
+  "method": "Test two existing entry alternatives with their strategy exits on the same chronological split.",
+  "results": [
+    {
+      "strategy": "two_gs_grabber",
+      "pair": "XAUUSD",
+      "variant": "continuation",
+      "parameters": {},
+      "status": "completed",
+      "train": {
+        "trades": 12,
+        "expectancyR": 0.20120426581074238,
+        "netReturnPercent": 2.2808666666669364,
+        "maxDrawdownPercent": 3.928994855818304,
+        "profitFactor": 1.4697877832932318
+      },
+      "check": {
+        "trades": 6,
+        "expectancyR": -0.7301304863582762,
+        "netReturnPercent": -4.167934960791008,
+        "maxDrawdownPercent": 6.621429714631241,
+        "profitFactor": 0.10437413336694466
+      }
+    },
+    {
+      "strategy": "two_gs_grabber",
+      "pair": "NAS100",
+      "variant": "continuation",
+      "parameters": {},
+      "status": "completed",
+      "train": {
+        "trades": 4,
+        "expectancyR": 0.12909829819659235,
+        "netReturnPercent": 0.5082599999999715,
+        "maxDrawdownPercent": 3.0535186186282,
+        "profitFactor": 1.2581965963931847
+      },
+      "check": {
+        "trades": 3,
+        "expectancyR": -0.40909321818641936,
+        "netReturnPercent": -1.2018415202889043,
+        "maxDrawdownPercent": 3.6842548884937973,
+        "profitFactor": 0.3863601727203709
+      }
+    },
+    {
+      "strategy": "two_gs_grabber",
+      "pair": "US30",
+      "variant": "continuation",
+      "parameters": {},
+      "status": "completed",
+      "train": {
+        "trades": 5,
+        "expectancyR": -0.7343958333333436,
+        "netReturnPercent": -3.5891000000000672,
+        "maxDrawdownPercent": 4.9041800934871755,
+        "profitFactor": 0.08066086065572502
+      },
+      "check": {
+        "trades": 3,
+        "expectancyR": 1.8008599537037246,
+        "netReturnPercent": 5.3131717126037925,
+        "maxDrawdownPercent": 1.2078289252822605,
+        "profitFactor": 6.002418619791724
+      }
+    },
+    {
+      "strategy": "the_rubber_band",
+      "pair": "XAUUSD",
+      "variant": "2gs_v1_1",
+      "parameters": {
+        "rb_allow_trend_day": true
+      },
+      "status": "completed",
+      "train": {
+        "trades": 71,
+        "expectancyR": -0.22340542785873993,
+        "netReturnPercent": -7.728765349725942,
+        "maxDrawdownPercent": 10.457887400123075,
+        "profitFactor": 0.6785053915479506
+      },
+      "check": {
+        "trades": 35,
+        "expectancyR": 0.08792030090075145,
+        "netReturnPercent": 1.3561220402652951,
+        "maxDrawdownPercent": 3.4161706432160903,
+        "profitFactor": 1.1436093200569413
+      }
+    },
+    {
+      "strategy": "the_rubber_band",
+      "pair": "NAS100",
+      "variant": "2gs_v1_1",
+      "parameters": {
+        "rb_allow_trend_day": true
+      },
+      "status": "completed",
+      "train": {
+        "trades": 39,
+        "expectancyR": -0.061263541658946215,
+        "netReturnPercent": -1.2479429481166204,
+        "maxDrawdownPercent": 5.929661131472117,
+        "profitFactor": 0.9011399177224196
+      },
+      "check": {
+        "trades": 18,
+        "expectancyR": 0.5833242574997755,
+        "netReturnPercent": 4.901166395054357,
+        "maxDrawdownPercent": 2.853205335613138,
+        "profitFactor": 1.9549374599470262
+      }
+    },
+    {
+      "strategy": "the_rubber_band",
+      "pair": "US30",
+      "variant": "2gs_v1_1",
+      "parameters": {
+        "rb_allow_trend_day": true
+      },
+      "status": "completed",
+      "train": {
+        "trades": 39,
+        "expectancyR": -0.5132904195982734,
+        "netReturnPercent": -8.5548200715177,
+        "maxDrawdownPercent": 9.751575988098702,
+        "profitFactor": 0.40493400795728907
+      },
+      "check": {
+        "trades": 20,
+        "expectancyR": -0.08928696463791136,
+        "netReturnPercent": -1.0484164366431625,
+        "maxDrawdownPercent": 4.056933745220329,
+        "profitFactor": 0.852904298549422
+      }
+    }
+  ]
+}

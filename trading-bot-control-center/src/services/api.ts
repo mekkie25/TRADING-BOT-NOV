@@ -19,6 +19,7 @@ import type {
   DisplayCurrency,
   EquityPoint,
   ErrorLogEntry,
+  ExitReview,
   ForexPair,
   HistoricalDataset,
   Indicator,
@@ -153,12 +154,74 @@ const mockStore = {
 
 const delay = (ms = 130) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function requestJson<T>(
+const requestsInFlight = new Map<string, Promise<unknown>>();
+type CachedRead = { value: unknown; expiresAt: number };
+const referenceReads = new Map<string, CachedRead>();
+const backtestDetails = new Map<string, CachedRead>();
+
+function clearReads() {
+  requestsInFlight.clear();
+  referenceReads.clear();
+  backtestDetails.clear();
+}
+
+export async function requestJson<T>(
   path: string,
-  options?: RequestInit
+  options?: RequestInit,
+  refresh = false,
 ): Promise<T> {
   const baseUrl = getActiveApiBaseUrl().replace(/\/+$/, '');
-  const response = await fetch(`${baseUrl}${path}`, {
+  const url = `${baseUrl}${path}`;
+  if (options) {
+    const write = !!options.method && options.method.toUpperCase() !== 'GET';
+    if (write) clearReads();
+    try {
+      return await fetchJson<T>(url, options);
+    } finally {
+      if (write) clearReads();
+    }
+  }
+
+  const isBacktest = /^\/api\/backtests\/bt-(?:run|pooled|matrix)-[^/?]+(?:\?compactChart=true)?$/.test(path);
+  const cache = isBacktest ? backtestDetails : referenceReads;
+  const cacheTime = path === '/api/backtests' ? 5_000
+    : path === '/api/strategies' || /^\/api\/strategies\/[^/]+\/settings$/.test(path) ? 120_000
+    : isBacktest || ['/api/market/pairs', '/api/indicators', '/api/data/datasets'].includes(path) ? 60_000
+    : 0;
+
+  if (refresh) {
+    cache.delete(url);
+    requestsInFlight.delete(url);
+  }
+  const cached = cache.get(url);
+  if (cached && cached.expiresAt > Date.now()) {
+    cache.delete(url);
+    cache.set(url, cached);
+    return cached.value as T;
+  }
+  cache.delete(url);
+
+  const inFlight = requestsInFlight.get(url);
+  if (inFlight) return inFlight as Promise<T>;
+
+  const request = fetchJson<T>(url).then((value) => {
+    if (cacheTime && requestsInFlight.get(url) === request) {
+      cache.set(url, { value, expiresAt: Date.now() + cacheTime });
+      if (cache.size > (isBacktest ? 2 : 32)) {
+        const oldest = cache.keys().next().value;
+        if (oldest !== undefined) cache.delete(oldest);
+      }
+    }
+    return value;
+  }).finally(() => {
+    if (requestsInFlight.get(url) === request) requestsInFlight.delete(url);
+  });
+  requestsInFlight.set(url, request);
+  return request;
+}
+
+async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
+  const response = await fetch(url, {
     headers: {
       'Content-Type': 'application/json',
       ...(options?.headers ?? {}),
@@ -731,7 +794,7 @@ export const api = {
   },
 
   // --- Backtester ---
-  async getSavedBacktests(): Promise<SavedBacktestSummary[]> {
+  async getSavedBacktests(refresh = false): Promise<SavedBacktestSummary[]> {
     if (USE_MOCK) {
       await delay(110);
       return Object.values(mockStore.backtests)
@@ -739,11 +802,12 @@ export const api = {
         .map(toSavedSummary);
     }
     // Real FastAPI call replaces mock data
-    return requestJson<SavedBacktestSummary[]>('/api/backtests');
+    return requestJson<SavedBacktestSummary[]>('/api/backtests', undefined, refresh);
   },
 
   async getBacktestResult(
-    backtestId: string
+    backtestId: string,
+    compactChart = false,
   ): Promise<BacktestResult | PooledBacktestResult> {
     if (USE_MOCK) {
       await delay(130);
@@ -753,13 +817,13 @@ export const api = {
     }
     // Real FastAPI call replaces mock data
     return requestJson<BacktestResult | PooledBacktestResult>(
-      `/api/backtests/${encodeURIComponent(backtestId)}`
+      `/api/backtests/${encodeURIComponent(backtestId)}${compactChart ? '?compactChart=true' : ''}`
     );
   },
 
   async getFullBacktestExport(
     backtestId: string
-  ): Promise<Record<string, unknown>> {
+  ): Promise<(BacktestResult | PooledBacktestResult) & Record<string, unknown>> {
     if (USE_MOCK) {
       await delay(80);
       const result = mockStore.backtests[backtestId];
@@ -773,10 +837,23 @@ export const api = {
           candlesNote: 'Candle data is not included in this export.',
         },
         ...clone(result),
-      } as Record<string, unknown>;
+      };
     }
-    return requestJson<Record<string, unknown>>(
+    return requestJson<(BacktestResult | PooledBacktestResult) & Record<string, unknown>>(
       `/api/backtests/${encodeURIComponent(backtestId)}/export/full`
+    );
+  },
+
+  async getBacktestExitReview(
+    backtestId: string, windowMinutes: 60 | 120, tradeId?: string
+  ): Promise<ExitReview> {
+    if (USE_MOCK) {
+      throw new Error('Exit review requires stored 1-minute candles from the backtest API.');
+    }
+    const query = new URLSearchParams({ windowMinutes: String(windowMinutes) });
+    if (tradeId) query.set('tradeId', tradeId);
+    return requestJson<ExitReview>(
+      `/api/backtests/${encodeURIComponent(backtestId)}/exit-review?${query}`
     );
   },
 

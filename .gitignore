@@ -37,3 +37,6 @@ sc.json
 run.json
 sc.json
 backend.log
+
+# Account-scoped cTrader metadata for stored-candle replay
+trading-engine/data/backtest_broker_cache/

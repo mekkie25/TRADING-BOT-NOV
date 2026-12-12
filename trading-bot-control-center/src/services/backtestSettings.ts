@@ -1,4 +1,4 @@
-import { getActiveApiBaseUrl, USE_MOCK } from './api';
+import { requestJson, USE_MOCK } from './api';
 
 export type SettingKind = 'boolean' | 'integer' | 'number' | 'text' | 'list';
 
@@ -39,14 +39,7 @@ export async function getStrategySettings(strategyId: string): Promise<StrategyS
   if (USE_MOCK || !strategyId) {
     return { ...EMPTY, strategyId };
   }
-  const baseUrl = getActiveApiBaseUrl().replace(/\/+$/, '');
-  const response = await fetch(
-    `${baseUrl}/api/strategies/${encodeURIComponent(strategyId)}/settings`
-  );
-  if (!response.ok) {
-    throw new Error(`Could not load strategy settings (HTTP ${response.status}).`);
-  }
-  return (await response.json()) as StrategySettingsInfo;
+  return requestJson<StrategySettingsInfo>(`/api/strategies/${encodeURIComponent(strategyId)}/settings`);
 }
 
 // How a default value is shown in an input box.

@@ -228,6 +228,11 @@ class OneConnectionTests(unittest.TestCase):
             [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
         )
         self.assertTrue(all(request.subscribeToSpotTimestamp for request in spot_requests))
+        self.assertEqual(sent_requests(self.client, "ProtoOASubscribeLiveTrendbarReq"), [])
+        acknowledgements = list(self.client.send.return_value.addCallback.call_args_list)
+        self.assertEqual(len(acknowledgements), len(spot_requests))
+        for acknowledgement in acknowledgements:
+            acknowledgement.args[0](make_message(ProtoOASubscribeSpotsRes()))
         trendbar_requests = sent_requests(self.client, "ProtoOASubscribeLiveTrendbarReq")
         self.assertEqual(len(trendbar_requests), 20)
         for symbol_id in range(1, 11):
@@ -262,16 +267,13 @@ class OneConnectionTests(unittest.TestCase):
 
         self.assertIsNone(hub.get("EURUSD").get_snapshot()["quote"])
 
-    def test_all_instruments_show_connected_only_after_every_subscription_is_confirmed(self):
+    def test_instruments_become_connected_as_each_one_receives_quotes(self):
         hub = self.start_hub()
         self.log_in_and_list_symbols()
-        self.assertEqual(hub.get("DAX").get_snapshot()["connectionState"], "Connecting")
-
-        for _ in range(29):
-            self.feed._on_message(self.client, make_message(ProtoOASubscribeSpotsRes()))
-        self.feed._on_message(self.client, make_message(ProtoOASubscribeLiveTrendbarRes()))
-        # cTrader answers 30 times (3 for each of the 10 instruments). All 30 have arrived.
         for symbol in WATCHED_INSTRUMENTS:
+            self.assertEqual(hub.get(symbol).get_snapshot()["connectionState"], "Connecting")
+            instrument = hub.get(symbol)._feed
+            self.feed._on_message(self.client, self.spot_event(instrument.symbol_id, 100000000))
             self.assertEqual(hub.get(symbol).get_snapshot()["connectionState"], "Connected")
 
     def test_first_real_price_marks_only_that_instrument_connected(self):
@@ -330,10 +332,7 @@ class OneConnectionTests(unittest.TestCase):
         self.assertIn("DAX", hub.get("DAX").get_snapshot()["message"])
         spot_requests = sent_requests(self.client, "ProtoOASubscribeSpotsReq")
         self.assertEqual(len(spot_requests), 9)
-        # 9 available instruments x 3 answers = 27 answers.
-        for _ in range(26):
-            self.feed._on_message(self.client, make_message(ProtoOASubscribeSpotsRes()))
-        self.feed._on_message(self.client, make_message(ProtoOASubscribeLiveTrendbarRes()))
+        self.feed._on_message(self.client, self.spot_event(1, 110000))
         self.assertEqual(hub.get("EURUSD").get_snapshot()["connectionState"], "Connected")
         self.assertEqual(hub.get("DAX").get_snapshot()["connectionState"], "Error")
 
@@ -361,15 +360,15 @@ class OneConnectionTests(unittest.TestCase):
     def test_a_connection_error_is_shown_for_every_instrument(self):
         hub = self.start_hub()
         error = ProtoOAErrorRes()
-        error.errorCode = "ALREADY_LOGGED_IN"
-        error.description = "Trading account is already authorized in this channel"
+        error.errorCode = "CH_ACCESS_TOKEN_INVALID"
 
         self.feed._on_message(self.client, make_message(error))
 
         for symbol in WATCHED_INSTRUMENTS:
             snapshot = hub.get(symbol).get_snapshot()
             self.assertEqual(snapshot["connectionState"], "Error")
-            self.assertIn("already authorized", snapshot["message"])
+            self.assertIn("CH_ACCESS_TOKEN_INVALID", snapshot["message"])
+        self.client.stopService.assert_called_once()
 
     def test_disconnect_clears_every_instrument(self):
         hub = self.start_hub()

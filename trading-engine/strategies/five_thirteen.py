@@ -34,6 +34,7 @@ from strategies.context import MarketFacts
 
 VARIANTS = ("adr_scale_in",)
 DEFAULT_NAME = "five_thirteen"
+TWO_GS_VARIANTS = ("adr_target", "opposite_asia_target", "poc_target")
 
 
 def average_daily_range(
@@ -73,6 +74,94 @@ def _daily_bias(facts: MarketFacts) -> Optional[Direction]:
     if close is not None and equilibrium is not None:
         return Direction.BUY if close >= equilibrium else Direction.SELL
     return None
+
+
+def causal_poc(frame, minute_candles, bin_size):
+    """Use completed M1 candles to update the current broker day's tick-volume POC."""
+    result = pd.Series(float("nan"), index=frame.index)
+    if minute_candles is None or minute_candles.empty:
+        return result
+    minute_candles = minute_candles.copy()
+    minute_candles["time"] = pd.to_datetime(minute_candles["time"], utc=True)
+    volume_field = next((field for field in ("tick_volume", "volume") if field in minute_candles), None)
+    if volume_field is None:
+        return result
+    minute_candles["volume"] = pd.to_numeric(minute_candles[volume_field], errors="coerce").fillna(0)
+    broker_day = (
+        minute_candles["time"].dt.tz_convert("America/New_York").dt.tz_localize(None) + pd.Timedelta(hours=7)
+    ).dt.normalize()
+    minute_groups = {day: group for day, group in minute_candles.groupby(broker_day)}
+    for day, rows in frame.groupby("broker_day"):
+        candles = minute_groups.get(day)
+        if candles is None:
+            continue
+        source = iter(candles.itertuples(index=False))
+        current = next(source, None)
+        bins = {}
+        for row in rows.itertuples():
+            while current is not None and current.time < row.closed_at:
+                if current.volume > 0:
+                    first_bin = math.floor(current.low / bin_size)
+                    last_bin = math.floor(current.high / bin_size)
+                    weight = current.volume / (last_bin - first_bin + 1)
+                    for index in range(first_bin, last_bin + 1):
+                        bins[index] = bins.get(index, 0.0) + weight
+                current = next(source, None)
+            if bins:
+                poc = max(bins, key=lambda index: (bins[index], -index))
+                result.iat[row.Index] = (poc + 0.5) * bin_size
+    return result
+
+
+def evaluate_2gs(bars, low, high, first_side, first_close, sides_taken, instrument, variant, parameters):
+    from strategies.two_gs_asia import asia_signal
+
+    settings = {"sl_mode": "adr", "be_rule": "80pct_of_target", **parameters}
+    if len(bars) < 2 or len(sides_taken) == 2:
+        return None
+    row = bars[-1]
+    previous = bars[-2]
+    if not row.adr > 0 or not row.acs > 0 or abs(row.close - row.daily_open) >= row.adr:
+        return None
+    side = 1 if row.previous_close > row.previous_open else -1 if row.previous_close < row.previous_open else 0
+    if not side:
+        return None
+    wick = row.low if side == 1 else row.high
+    level = next((
+        level for level in (low if side == 1 else high, row.poc)
+        if math.isfinite(level) and side * (previous.close - level) > 0
+        and side * (wick - level) <= 0 < side * (row.close - level)
+    ), None)
+    if level is None:
+        return None
+    adr_stop = row.adr * float(settings.get("adr_stop_multiple", 1.25))
+    target = {
+        "adr_target": row.close + side * row.adr * float(settings.get("adr_target_multiple", 0.75)),
+        "opposite_asia_target": high if side == 1 else low,
+        "poc_target": row.poc,
+    }[variant]
+    if settings.get("tp_mode", "structural") == "structural" and not side * (target - row.close) > 0:
+        return None
+    fixed = float(settings.get("scale_in_gold_stop", 50.0)) if instrument.symbol == "XAUUSD" else float(
+        settings.get("scale_in_index_stop", 60.0)
+    )
+    signal = asia_signal(
+        "two_gs_513", variant, row, side, instrument, settings,
+        structural_stop=row.close - side * adr_stop, target_levels=(target,),
+        invalidation=None, fixed_stop=fixed, reasons=("Daily candle bias", "Asia extreme or POC rejection"),
+    )
+    if signal is not None:
+        if variant == "adr_target" and "tp_mode" not in parameters:
+            signal.tp_mode = "adr"
+        entries = int(settings.get("scale_in_entries", 3))
+        if not 1 <= entries <= 3:
+            raise ValueError("513 permits one to three equal-sized entries.")
+        second = float(settings.get("scale_in_second_fraction", 0.25))
+        third = float(settings.get("scale_in_third_fraction", 0.5))
+        if not 0 < second < third < 1:
+            raise ValueError("The 513 add levels must be ordered between entry and the shared stop.")
+        signal.scale_in_fractions = (second, third)[:entries - 1]
+    return signal
 
 
 def evaluate(

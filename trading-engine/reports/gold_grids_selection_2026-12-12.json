@@ -1,0 +1,6330 @@
+{
+  "label": "Prototype - unverified",
+  "strategy": "two_gs_grids",
+  "symbol": "XAUUSD",
+  "timeframe": "M5",
+  "matrixId": "9625bfc0-e7c8-43fc-8f48-a134dfbe84e8",
+  "sourceResultId": "bt-matrix-226347cf-981d-4f57-97c6-d398dfc9f5d3",
+  "candidate": {
+    "profile": "Grid hold",
+    "entry": "Confirmation close advances toward target + 35 minutes or later + New York",
+    "stop": "Saved stop",
+    "target_r": 3.0,
+    "management": "Saved management",
+    "stop_scale": 1.0
+  },
+  "method": "Compare losing and winning trades from the late New York A++ reference. Candidate features are known at signal close. A structural break closes through a prior confirmed M15 swing, with two complete confirming M15 candles. Prior break checks the previous six M5 closes. Last-hour consolidation uses close-to-close efficiency at or below 0.30. Round levels are the $100 grid, halves $50 and quarters $25 or $75. Quality uses the three best distinct pre-2026 condition families with an edge in both early periods, and opens the first eligible setup that passes the threshold and the UTC daily cap.",
+  "checks": [
+    "After first hour",
+    "Extreme volatility only",
+    "Ranging market"
+  ],
+  "trainingCutoff": "2026-01-01T00:00:00+00:00",
+  "scoreGroups": [
+    {
+      "score": 0,
+      "before 2025": {
+        "trades": 2,
+        "wins": 0,
+        "losses": 2,
+        "expectancyR": -0.99999999999999
+      },
+      "2025": {
+        "trades": 3,
+        "wins": 1,
+        "losses": 2,
+        "expectancyR": 0.3023679417122116
+      },
+      "2026": {
+        "trades": 4,
+        "wins": 1,
+        "losses": 3,
+        "expectancyR": -0.007664562669096209
+      }
+    },
+    {
+      "score": 1,
+      "before 2025": {
+        "trades": 16,
+        "wins": 4,
+        "losses": 12,
+        "expectancyR": -0.03217274803728319
+      },
+      "2025": {
+        "trades": 29,
+        "wins": 5,
+        "losses": 24,
+        "expectancyR": -0.3257717201401057
+      },
+      "2026": {
+        "trades": 42,
+        "wins": 14,
+        "losses": 28,
+        "expectancyR": 0.30422622241787994
+      }
+    },
+    {
+      "score": 2,
+      "before 2025": {
+        "trades": 27,
+        "wins": 10,
+        "losses": 17,
+        "expectancyR": 0.4442126437429059
+      },
+      "2025": {
+        "trades": 43,
+        "wins": 9,
+        "losses": 34,
+        "expectancyR": -0.18398342720755467
+      },
+      "2026": {
+        "trades": 52,
+        "wins": 15,
+        "losses": 37,
+        "expectancyR": 0.13470092515851578
+      }
+    },
+    {
+      "score": 3,
+      "before 2025": {
+        "trades": 15,
+        "wins": 8,
+        "losses": 7,
+        "expectancyR": 1.0717561996057199
+      },
+      "2025": {
+        "trades": 12,
+        "wins": 4,
+        "losses": 8,
+        "expectancyR": 0.388253864318531
+      },
+      "2026": {
+        "trades": 12,
+        "wins": 4,
+        "losses": 8,
+        "expectancyR": 0.31290378184267
+      }
+    }
+  ],
+  "entryHoursSast": {
+    "17": 80,
+    "16": 177
+  },
+  "entriesOutsideNewYorkWindow": 0,
+  "categories": {
+    "monthWeek": [
+      {
+        "condition": 1,
+        "full": {
+          "trades": 67,
+          "wins": 15,
+          "losses": 52,
+          "expectancyR": -0.12351218884491949
+        },
+        "before 2025": {
+          "trades": 12,
+          "wins": 2,
+          "losses": 10,
+          "expectancyR": -0.35167006906135906
+        },
+        "2025": {
+          "trades": 24,
+          "wins": 5,
+          "losses": 19,
+          "expectancyR": -0.18209756723068812
+        },
+        "2026": {
+          "trades": 31,
+          "wins": 8,
+          "losses": 23,
+          "expectancyR": 0.010163412569781247
+        }
+      },
+      {
+        "condition": 2,
+        "full": {
+          "trades": 55,
+          "wins": 20,
+          "losses": 35,
+          "expectancyR": 0.4234619163553173
+        },
+        "before 2025": {
+          "trades": 17,
+          "wins": 7,
+          "losses": 10,
+          "expectancyR": 0.6014627671712367
+        },
+        "2025": {
+          "trades": 17,
+          "wins": 3,
+          "losses": 14,
+          "expectancyR": -0.3135647740606819
+        },
+        "2026": {
+          "trades": 21,
+          "wins": 10,
+          "losses": 11,
+          "expectancyR": 0.87600664365062
+        }
+      },
+      {
+        "condition": 3,
+        "full": {
+          "trades": 59,
+          "wins": 21,
+          "losses": 38,
+          "expectancyR": 0.4090566253274971
+        },
+        "before 2025": {
+          "trades": 18,
+          "wins": 9,
+          "losses": 9,
+          "expectancyR": 0.9472581724722807
+        },
+        "2025": {
+          "trades": 15,
+          "wins": 5,
+          "losses": 10,
+          "expectancyR": 0.3704186892274764
+        },
+        "2026": {
+          "trades": 26,
+          "wins": 7,
+          "losses": 19,
+          "expectancyR": 0.05874667120804347
+        }
+      },
+      {
+        "condition": 4,
+        "full": {
+          "trades": 48,
+          "wins": 12,
+          "losses": 36,
+          "expectancyR": -0.01617590261393309
+        },
+        "before 2025": {
+          "trades": 8,
+          "wins": 2,
+          "losses": 6,
+          "expectancyR": -0.03188451609502736
+        },
+        "2025": {
+          "trades": 18,
+          "wins": 3,
+          "losses": 15,
+          "expectancyR": -0.35651637944893616
+        },
+        "2026": {
+          "trades": 22,
+          "wins": 7,
+          "losses": 15,
+          "expectancyR": 0.267996710607831
+        }
+      },
+      {
+        "condition": 5,
+        "full": {
+          "trades": 28,
+          "wins": 7,
+          "losses": 21,
+          "expectancyR": -0.03943022803707574
+        },
+        "before 2025": {
+          "trades": 5,
+          "wins": 2,
+          "losses": 3,
+          "expectancyR": 0.550984643526439
+        },
+        "2025": {
+          "trades": 13,
+          "wins": 3,
+          "losses": 10,
+          "expectancyR": -0.09465844559939211
+        },
+        "2026": {
+          "trades": 10,
+          "wins": 2,
+          "losses": 8,
+          "expectancyR": -0.2628409809878218
+        }
+      }
+    ],
+    "volatility": [
+      {
+        "condition": "Extreme",
+        "full": {
+          "trades": 127,
+          "wins": 40,
+          "losses": 87,
+          "expectancyR": 0.2407147794308565
+        },
+        "before 2025": {
+          "trades": 37,
+          "wins": 15,
+          "losses": 22,
+          "expectancyR": 0.5775109938650002
+        },
+        "2025": {
+          "trades": 43,
+          "wins": 10,
+          "losses": 33,
+          "expectancyR": -0.06862528067946103
+        },
+        "2026": {
+          "trades": 47,
+          "wins": 15,
+          "losses": 32,
+          "expectancyR": 0.2585905805091615
+        }
+      },
+      {
+        "condition": "High",
+        "full": {
+          "trades": 110,
+          "wins": 31,
+          "losses": 79,
+          "expectancyR": 0.10024167794033163
+        },
+        "before 2025": {
+          "trades": 21,
+          "wins": 7,
+          "losses": 14,
+          "expectancyR": 0.29463874445441435
+        },
+        "2025": {
+          "trades": 36,
+          "wins": 7,
+          "losses": 29,
+          "expectancyR": -0.24097613164877008
+        },
+        "2026": {
+          "trades": 53,
+          "wins": 17,
+          "losses": 36,
+          "expectancyR": 0.25498701281602837
+        }
+      },
+      {
+        "condition": "Normal",
+        "full": {
+          "trades": 20,
+          "wins": 4,
+          "losses": 16,
+          "expectancyR": -0.21642108152034942
+        },
+        "before 2025": {
+          "trades": 2,
+          "wins": 0,
+          "losses": 2,
+          "expectancyR": -0.9999999999999825
+        },
+        "2025": {
+          "trades": 8,
+          "wins": 2,
+          "losses": 6,
+          "expectancyR": -0.020811156057045366
+        },
+        "2026": {
+          "trades": 10,
+          "wins": 2,
+          "losses": 8,
+          "expectancyR": -0.21619323819506606
+        }
+      }
+    ],
+    "levelKind": [
+      {
+        "condition": "Half hundred",
+        "full": {
+          "trades": 16,
+          "wins": 7,
+          "losses": 9,
+          "expectancyR": 0.7116232245202522
+        },
+        "before 2025": {
+          "trades": 4,
+          "wins": 1,
+          "losses": 3,
+          "expectancyR": -0.035196687370585344
+        },
+        "2025": {
+          "trades": 5,
+          "wins": 2,
+          "losses": 3,
+          "expectancyR": 0.5606099327029461
+        },
+        "2026": {
+          "trades": 7,
+          "wins": 4,
+          "losses": 3,
+          "expectancyR": 1.2462440968988064
+        }
+      },
+      {
+        "condition": "Other $10 line",
+        "full": {
+          "trades": 101,
+          "wins": 32,
+          "losses": 69,
+          "expectancyR": 0.24343241426676057
+        },
+        "before 2025": {
+          "trades": 22,
+          "wins": 10,
+          "losses": 12,
+          "expectancyR": 0.7662863239418541
+        },
+        "2025": {
+          "trades": 36,
+          "wins": 6,
+          "losses": 30,
+          "expectancyR": -0.3473540505669761
+        },
+        "2026": {
+          "trades": 43,
+          "wins": 16,
+          "losses": 27,
+          "expectancyR": 0.4705376868519341
+        }
+      },
+      {
+        "condition": "Other $5 line",
+        "full": {
+          "trades": 102,
+          "wins": 27,
+          "losses": 75,
+          "expectancyR": 0.045950595398727354
+        },
+        "before 2025": {
+          "trades": 28,
+          "wins": 10,
+          "losses": 18,
+          "expectancyR": 0.39132522410440146
+        },
+        "2025": {
+          "trades": 34,
+          "wins": 7,
+          "losses": 27,
+          "expectancyR": -0.1653406432955333
+        },
+        "2026": {
+          "trades": 40,
+          "wins": 10,
+          "losses": 30,
+          "expectancyR": -0.016214091805122934
+        }
+      },
+      {
+        "condition": "Quarter hundred",
+        "full": {
+          "trades": 27,
+          "wins": 6,
+          "losses": 21,
+          "expectancyR": -0.15276546192896595
+        },
+        "before 2025": {
+          "trades": 4,
+          "wins": 1,
+          "losses": 3,
+          "expectancyR": -0.02982456140349496
+        },
+        "2025": {
+          "trades": 7,
+          "wins": 2,
+          "losses": 5,
+          "expectancyR": 0.10542672071944444
+        },
+        "2026": {
+          "trades": 16,
+          "wins": 3,
+          "losses": 13,
+          "expectancyR": -0.29645976696901327
+        }
+      },
+      {
+        "condition": "Whole hundred",
+        "full": {
+          "trades": 11,
+          "wins": 3,
+          "losses": 8,
+          "expectancyR": 0.0667273853539369
+        },
+        "before 2025": {
+          "trades": 2,
+          "wins": 0,
+          "losses": 2,
+          "expectancyR": -0.9999999999999825
+        },
+        "2025": {
+          "trades": 5,
+          "wins": 2,
+          "losses": 3,
+          "expectancyR": 0.5585547853759041
+        },
+        "2026": {
+          "trades": 4,
+          "wins": 1,
+          "losses": 3,
+          "expectancyR": -0.014693171996562476
+        }
+      }
+    ],
+    "market": [
+      {
+        "condition": "Breakout",
+        "full": {
+          "trades": 9,
+          "wins": 3,
+          "losses": 6,
+          "expectancyR": 0.3260630410601432
+        },
+        "before 2025": {
+          "trades": 1,
+          "wins": 0,
+          "losses": 1,
+          "expectancyR": -0.9999999999999909
+        },
+        "2025": {
+          "trades": 3,
+          "wins": 0,
+          "losses": 3,
+          "expectancyR": -0.9999999999999994
+        },
+        "2026": {
+          "trades": 5,
+          "wins": 3,
+          "losses": 2,
+          "expectancyR": 1.3869134739082556
+        }
+      },
+      {
+        "condition": "Ranging",
+        "full": {
+          "trades": 221,
+          "wins": 68,
+          "losses": 153,
+          "expectancyR": 0.2067046768770158
+        },
+        "before 2025": {
+          "trades": 50,
+          "wins": 22,
+          "losses": 28,
+          "expectancyR": 0.7111064081309517
+        },
+        "2025": {
+          "trades": 72,
+          "wins": 16,
+          "losses": 56,
+          "expectancyR": -0.1178461404206484
+        },
+        "2026": {
+          "trades": 99,
+          "wins": 30,
+          "losses": 69,
+          "expectancyR": 0.1879932857935312
+        }
+      },
+      {
+        "condition": "Trending",
+        "full": {
+          "trades": 27,
+          "wins": 4,
+          "losses": 23,
+          "expectancyR": -0.42027263068938936
+        },
+        "before 2025": {
+          "trades": 9,
+          "wins": 0,
+          "losses": 9,
+          "expectancyR": -0.9999999999999835
+        },
+        "2025": {
+          "trades": 12,
+          "wins": 3,
+          "losses": 9,
+          "expectancyR": -0.025632912228518972
+        },
+        "2026": {
+          "trades": 6,
+          "wins": 1,
+          "losses": 5,
+          "expectancyR": -0.3399610136452389
+        }
+      }
+    ],
+    "priorBreak": [
+      {
+        "condition": false,
+        "full": {
+          "trades": 218,
+          "wins": 64,
+          "losses": 154,
+          "expectancyR": 0.154138477539304
+        },
+        "before 2025": {
+          "trades": 54,
+          "wins": 20,
+          "losses": 34,
+          "expectancyR": 0.4398893739488822
+        },
+        "2025": {
+          "trades": 75,
+          "wins": 17,
+          "losses": 58,
+          "expectancyR": -0.10104472338882373
+        },
+        "2026": {
+          "trades": 89,
+          "wins": 27,
+          "losses": 62,
+          "expectancyR": 0.19580355241000463
+        }
+      },
+      {
+        "condition": true,
+        "full": {
+          "trades": 39,
+          "wins": 11,
+          "losses": 28,
+          "expectancyR": 0.09401927761999995
+        },
+        "before 2025": {
+          "trades": 6,
+          "wins": 2,
+          "losses": 4,
+          "expectancyR": 0.30021570221801774
+        },
+        "2025": {
+          "trades": 12,
+          "wins": 2,
+          "losses": 10,
+          "expectancyR": -0.35118023357226075
+        },
+        "2026": {
+          "trades": 21,
+          "wins": 7,
+          "losses": 14,
+          "expectancyR": 0.28950573413042957
+        }
+      }
+    ],
+    "heldAtOneSast": [
+      {
+        "condition": false,
+        "full": {
+          "trades": 191,
+          "wins": 45,
+          "losses": 146,
+          "expectancyR": -0.08050444544112857
+        },
+        "before 2025": {
+          "trades": 37,
+          "wins": 10,
+          "losses": 27,
+          "expectancyR": 0.051348679869130096
+        },
+        "2025": {
+          "trades": 62,
+          "wins": 11,
+          "losses": 51,
+          "expectancyR": -0.3064267216583885
+        },
+        "2026": {
+          "trades": 92,
+          "wins": 24,
+          "losses": 68,
+          "expectancyR": 0.018719635960942612
+        }
+      },
+      {
+        "condition": true,
+        "full": {
+          "trades": 66,
+          "wins": 30,
+          "losses": 36,
+          "expectancyR": 0.797655894090967
+        },
+        "before 2025": {
+          "trades": 23,
+          "wins": 12,
+          "losses": 11,
+          "expectancyR": 1.0284964891908666
+        },
+        "2025": {
+          "trades": 25,
+          "wins": 8,
+          "losses": 17,
+          "expectancyR": 0.28823758743164724
+        },
+        "2026": {
+          "trades": 18,
+          "wins": 10,
+          "losses": 8,
+          "expectancyR": 1.2102183373790396
+        }
+      }
+    ],
+    "heldAfterNewYorkClose": [
+      {
+        "condition": false,
+        "full": {
+          "trades": 184,
+          "wins": 42,
+          "losses": 142,
+          "expectancyR": -0.10629812007001337
+        },
+        "before 2025": {
+          "trades": 36,
+          "wins": 9,
+          "losses": 27,
+          "expectancyR": -0.02757427456490746
+        },
+        "2025": {
+          "trades": 59,
+          "wins": 11,
+          "losses": 48,
+          "expectancyR": -0.27116028377661233
+        },
+        "2026": {
+          "trades": 89,
+          "wins": 22,
+          "losses": 67,
+          "expectancyR": -0.02885082545759173
+        }
+      },
+      {
+        "condition": true,
+        "full": {
+          "trades": 73,
+          "wins": 33,
+          "losses": 40,
+          "expectancyR": 0.7784629318305579
+        },
+        "before 2025": {
+          "trades": 24,
+          "wins": 13,
+          "losses": 11,
+          "expectancyR": 1.1061664287868507
+        },
+        "2025": {
+          "trades": 28,
+          "wins": 8,
+          "losses": 20,
+          "expectancyR": 0.15021213163540065
+        },
+        "2026": {
+          "trades": 21,
+          "wins": 12,
+          "losses": 9,
+          "expectancyR": 1.2416123831883379
+        }
+      }
+    ]
+  },
+  "conditionDiagnostics": [
+    {
+      "condition": "After first hour",
+      "family": "time",
+      "trainingEdge": 0.1910293129354621,
+      "full": {
+        "kept": {
+          "trades": 100,
+          "wins": 31,
+          "losses": 69,
+          "expectancyR": 0.2220735539416558
+        },
+        "omitted": {
+          "trades": 157,
+          "wins": 44,
+          "losses": 113,
+          "expectancyR": 0.09593365946867956
+        }
+      },
+      "before 2025": {
+        "kept": {
+          "trades": 28,
+          "wins": 11,
+          "losses": 17,
+          "expectancyR": 0.5278043070080422
+        },
+        "omitted": {
+          "trades": 32,
+          "wins": 11,
+          "losses": 21,
+          "expectancyR": 0.33677499407258005
+        }
+      },
+      "2025": {
+        "kept": {
+          "trades": 36,
+          "wins": 9,
+          "losses": 27,
+          "expectancyR": 0.003972046418273793
+        },
+        "omitted": {
+          "trades": 51,
+          "wins": 10,
+          "losses": 41,
+          "expectancyR": -0.23402962211934833
+        }
+      },
+      "2026": {
+        "kept": {
+          "trades": 36,
+          "wins": 11,
+          "losses": 25,
+          "expectancyR": 0.20238447574673715
+        },
+        "omitted": {
+          "trades": 74,
+          "wins": 23,
+          "losses": 51,
+          "expectancyR": 0.21919318181549854
+        }
+      }
+    },
+    {
+      "condition": "Minute 35\u201360",
+      "family": "time",
+      "trainingEdge": -0.2380016685376221,
+      "full": {
+        "kept": {
+          "trades": 157,
+          "wins": 44,
+          "losses": 113,
+          "expectancyR": 0.09593365946867956
+        },
+        "omitted": {
+          "trades": 100,
+          "wins": 31,
+          "losses": 69,
+          "expectancyR": 0.2220735539416558
+        }
+      },
+      "before 2025": {
+        "kept": {
+          "trades": 32,
+          "wins": 11,
+          "losses": 21,
+          "expectancyR": 0.33677499407258005
+        },
+        "omitted": {
+          "trades": 28,
+          "wins": 11,
+          "losses": 17,
+          "expectancyR": 0.5278043070080422
+        }
+      },
+      "2025": {
+        "kept": {
+          "trades": 51,
+          "wins": 10,
+          "losses": 41,
+          "expectancyR": -0.23402962211934833
+        },
+        "omitted": {
+          "trades": 36,
+          "wins": 9,
+          "losses": 27,
+          "expectancyR": 0.003972046418273793
+        }
+      },
+      "2026": {
+        "kept": {
+          "trades": 74,
+          "wins": 23,
+          "losses": 51,
+          "expectancyR": 0.21919318181549854
+        },
+        "omitted": {
+          "trades": 36,
+          "wins": 11,
+          "losses": 25,
+          "expectancyR": 0.20238447574673715
+        }
+      }
+    },
+    {
+      "condition": "High volatility only",
+      "family": "volatility",
+      "trainingEdge": -0.20197424972520212,
+      "full": {
+        "kept": {
+          "trades": 110,
+          "wins": 31,
+          "losses": 79,
+          "expectancyR": 0.10024167794033163
+        },
+        "omitted": {
+          "trades": 147,
+          "wins": 44,
+          "losses": 103,
+          "expectancyR": 0.17851942419939992
+        }
+      },
+      "before 2025": {
+        "kept": {
+          "trades": 21,
+          "wins": 7,
+          "losses": 14,
+          "expectancyR": 0.29463874445441435
+        },
+        "omitted": {
+          "trades": 39,
+          "wins": 15,
+          "losses": 24,
+          "expectancyR": 0.49661299417961646
+        }
+      },
+      "2025": {
+        "kept": {
+          "trades": 36,
+          "wins": 7,
+          "losses": 29,
+          "expectancyR": -0.24097613164877008
+        },
+        "omitted": {
+          "trades": 51,
+          "wins": 12,
+          "losses": 39,
+          "expectancyR": -0.06112502583672916
+        }
+      },
+      "2026": {
+        "kept": {
+          "trades": 53,
+          "wins": 17,
+          "losses": 36,
+          "expectancyR": 0.25498701281602837
+        },
+        "omitted": {
+          "trades": 57,
+          "wins": 17,
+          "losses": 40,
+          "expectancyR": 0.17529517371894615
+        }
+      }
+    },
+    {
+      "condition": "Extreme volatility only",
+      "family": "volatility",
+      "trainingEdge": 0.13232085540717728,
+      "full": {
+        "kept": {
+          "trades": 127,
+          "wins": 40,
+          "losses": 87,
+          "expectancyR": 0.2407147794308565
+        },
+        "omitted": {
+          "trades": 130,
+          "wins": 35,
+          "losses": 95,
+          "expectancyR": 0.05152433033099609
+        }
+      },
+      "before 2025": {
+        "kept": {
+          "trades": 37,
+          "wins": 15,
+          "losses": 22,
+          "expectancyR": 0.5775109938650002
+        },
+        "omitted": {
+          "trades": 23,
+          "wins": 7,
+          "losses": 16,
+          "expectancyR": 0.18206146232794504
+        }
+      },
+      "2025": {
+        "kept": {
+          "trades": 43,
+          "wins": 10,
+          "losses": 33,
+          "expectancyR": -0.06862528067946103
+        },
+        "omitted": {
+          "trades": 44,
+          "wins": 9,
+          "losses": 35,
+          "expectancyR": -0.2009461360866383
+        }
+      },
+      "2026": {
+        "kept": {
+          "trades": 47,
+          "wins": 15,
+          "losses": 32,
+          "expectancyR": 0.2585905805091615
+        },
+        "omitted": {
+          "trades": 63,
+          "wins": 19,
+          "losses": 44,
+          "expectancyR": 0.18019649678252128
+        }
+      }
+    },
+    {
+      "condition": "Skip Extreme volatility",
+      "family": "volatility",
+      "trainingEdge": -0.3954495315370551,
+      "full": {
+        "kept": {
+          "trades": 130,
+          "wins": 35,
+          "losses": 95,
+          "expectancyR": 0.05152433033099609
+        },
+        "omitted": {
+          "trades": 127,
+          "wins": 40,
+          "losses": 87,
+          "expectancyR": 0.2407147794308565
+        }
+      },
+      "before 2025": {
+        "kept": {
+          "trades": 23,
+          "wins": 7,
+          "losses": 16,
+          "expectancyR": 0.18206146232794504
+        },
+        "omitted": {
+          "trades": 37,
+          "wins": 15,
+          "losses": 22,
+          "expectancyR": 0.5775109938650002
+        }
+      },
+      "2025": {
+        "kept": {
+          "trades": 44,
+          "wins": 9,
+          "losses": 35,
+          "expectancyR": -0.2009461360866383
+        },
+        "omitted": {
+          "trades": 43,
+          "wins": 10,
+          "losses": 33,
+          "expectancyR": -0.06862528067946103
+        }
+      },
+      "2026": {
+        "kept": {
+          "trades": 63,
+          "wins": 19,
+          "losses": 44,
+          "expectancyR": 0.18019649678252128
+        },
+        "omitted": {
+          "trades": 47,
+          "wins": 15,
+          "losses": 32,
+          "expectancyR": 0.2585905805091615
+        }
+      }
+    },
+    {
+      "condition": "Low or Normal volatility",
+      "family": "volatility",
+      "trainingEdge": null,
+      "full": {
+        "kept": {
+          "trades": 20,
+          "wins": 4,
+          "losses": 16,
+          "expectancyR": -0.21642108152034942
+        },
+        "omitted": {
+          "trades": 237,
+          "wins": 71,
+          "losses": 166,
+          "expectancyR": 0.1755162935069842
+        }
+      },
+      "before 2025": {
+        "kept": {
+          "trades": 2,
+          "wins": 0,
+          "losses": 2,
+          "expectancyR": -0.9999999999999825
+        },
+        "omitted": {
+          "trades": 58,
+          "wins": 22,
+          "losses": 36,
+          "expectancyR": 0.47509173114737435
+        }
+      },
+      "2025": {
+        "kept": {
+          "trades": 8,
+          "wins": 2,
+          "losses": 6,
+          "expectancyR": -0.020811156057045366
+        },
+        "omitted": {
+          "trades": 79,
+          "wins": 17,
+          "losses": 62,
+          "expectancyR": -0.14716490896927273
+        }
+      },
+      "2026": {
+        "kept": {
+          "trades": 10,
+          "wins": 2,
+          "losses": 8,
+          "expectancyR": -0.21619323819506606
+        },
+        "omitted": {
+          "trades": 100,
+          "wins": 32,
+          "losses": 68,
+          "expectancyR": 0.25668068963180096
+        }
+      }
+    },
+    {
+      "condition": "Whole or half hundred",
+      "family": "level",
+      "trainingEdge": null,
+      "full": {
+        "kept": {
+          "trades": 27,
+          "wins": 10,
+          "losses": 17,
+          "expectancyR": 0.4488878826376793
+        },
+        "omitted": {
+          "trades": 230,
+          "wins": 65,
+          "losses": 165,
+          "expectancyR": 0.10934333521535186
+        }
+      },
+      "before 2025": {
+        "kept": {
+          "trades": 6,
+          "wins": 1,
+          "losses": 5,
+          "expectancyR": -0.3567977915803844
+        },
+        "omitted": {
+          "trades": 54,
+          "wins": 21,
+          "losses": 33,
+          "expectancyR": 0.5128908732598157
+        }
+      },
+      "2025": {
+        "kept": {
+          "trades": 10,
+          "wins": 4,
+          "losses": 6,
+          "expectancyR": 0.5595823590394251
+        },
+        "omitted": {
+          "trades": 77,
+          "wins": 15,
+          "losses": 62,
+          "expectancyR": -0.22582260581069039
+        }
+      },
+      "2026": {
+        "kept": {
+          "trades": 11,
+          "wins": 5,
+          "losses": 6,
+          "expectancyR": 0.7877214536641268
+        },
+        "omitted": {
+          "trades": 99,
+          "wins": 29,
+          "losses": 70,
+          "expectancyR": 0.14991111708004076
+        }
+      }
+    },
+    {
+      "condition": "Quarter hundreds only",
+      "family": "level",
+      "trainingEdge": null,
+      "full": {
+        "kept": {
+          "trades": 27,
+          "wins": 6,
+          "losses": 21,
+          "expectancyR": -0.15276546192896595
+        },
+        "omitted": {
+          "trades": 230,
+          "wins": 69,
+          "losses": 161,
+          "expectancyR": 0.17997220609926237
+        }
+      },
+      "before 2025": {
+        "kept": {
+          "trades": 4,
+          "wins": 1,
+          "losses": 3,
+          "expectancyR": -0.02982456140349496
+        },
+        "omitted": {
+          "trades": 56,
+          "wins": 21,
+          "losses": 35,
+          "expectancyR": 0.45847533307431654
+        }
+      },
+      "2025": {
+        "kept": {
+          "trades": 7,
+          "wins": 2,
+          "losses": 5,
+          "expectancyR": 0.10542672071944444
+        },
+        "omitted": {
+          "trades": 80,
+          "wins": 17,
+          "losses": 63,
+          "expectancyR": -0.15663130127581276
+        }
+      },
+      "2026": {
+        "kept": {
+          "trades": 16,
+          "wins": 3,
+          "losses": 13,
+          "expectancyR": -0.29645976696901327
+        },
+        "omitted": {
+          "trades": 94,
+          "wins": 31,
+          "losses": 63,
+          "expectancyR": 0.3005265197099324
+        }
+      }
+    },
+    {
+      "condition": "Other $5 and $10 lines",
+      "family": "level",
+      "trainingEdge": -0.6315246346654899,
+      "full": {
+        "kept": {
+          "trades": 203,
+          "wins": 59,
+          "losses": 144,
+          "expectancyR": 0.14420509641188675
+        },
+        "omitted": {
+          "trades": 54,
+          "wins": 16,
+          "losses": 38,
+          "expectancyR": 0.14806121035435665
+        }
+      },
+      "before 2025": {
+        "kept": {
+          "trades": 50,
+          "wins": 20,
+          "losses": 30,
+          "expectancyR": 0.5563081080328807
+        },
+        "omitted": {
+          "trades": 10,
+          "wins": 2,
+          "losses": 8,
+          "expectancyR": -0.22600849950962862
+        }
+      },
+      "2025": {
+        "kept": {
+          "trades": 70,
+          "wins": 13,
+          "losses": 57,
+          "expectancyR": -0.2589475384637039
+        },
+        "omitted": {
+          "trades": 17,
+          "wins": 6,
+          "losses": 11,
+          "expectancyR": 0.37257709620178603
+        }
+      },
+      "2026": {
+        "kept": {
+          "trades": 83,
+          "wins": 26,
+          "losses": 57,
+          "expectancyR": 0.23595851641479815
+        },
+        "omitted": {
+          "trades": 27,
+          "wins": 8,
+          "losses": 19,
+          "expectancyR": 0.14524369328893272
+        }
+      }
+    },
+    {
+      "condition": "Other $10 lines only",
+      "family": "level",
+      "trainingEdge": -0.3613193204372159,
+      "full": {
+        "kept": {
+          "trades": 101,
+          "wins": 32,
+          "losses": 69,
+          "expectancyR": 0.24343241426676057
+        },
+        "omitted": {
+          "trades": 156,
+          "wins": 43,
+          "losses": 113,
+          "expectancyR": 0.08129657749875288
+        }
+      },
+      "before 2025": {
+        "kept": {
+          "trades": 22,
+          "wins": 10,
+          "losses": 12,
+          "expectancyR": 0.7662863239418541
+        },
+        "omitted": {
+          "trades": 38,
+          "wins": 12,
+          "losses": 26,
+          "expectancyR": 0.22886898104807774
+        }
+      },
+      "2025": {
+        "kept": {
+          "trades": 36,
+          "wins": 6,
+          "losses": 30,
+          "expectancyR": -0.3473540505669761
+        },
+        "omitted": {
+          "trades": 51,
+          "wins": 13,
+          "losses": 38,
+          "expectancyR": 0.013965269870239796
+        }
+      },
+      "2026": {
+        "kept": {
+          "trades": 43,
+          "wins": 16,
+          "losses": 27,
+          "expectancyR": 0.4705376868519341
+        },
+        "omitted": {
+          "trades": 67,
+          "wins": 18,
+          "losses": 49,
+          "expectancyR": 0.048850985770093516
+        }
+      }
+    },
+    {
+      "condition": "Other $5 lines only",
+      "family": "level",
+      "trainingEdge": -0.06486896750886428,
+      "full": {
+        "kept": {
+          "trades": 102,
+          "wins": 27,
+          "losses": 75,
+          "expectancyR": 0.045950595398727354
+        },
+        "omitted": {
+          "trades": 155,
+          "wins": 48,
+          "losses": 107,
+          "expectancyR": 0.21020631741985854
+        }
+      },
+      "before 2025": {
+        "kept": {
+          "trades": 28,
+          "wins": 10,
+          "losses": 18,
+          "expectancyR": 0.39132522410440146
+        },
+        "omitted": {
+          "trades": 32,
+          "wins": 12,
+          "losses": 20,
+          "expectancyR": 0.45619419161326574
+        }
+      },
+      "2025": {
+        "kept": {
+          "trades": 34,
+          "wins": 7,
+          "losses": 27,
+          "expectancyR": -0.1653406432955333
+        },
+        "omitted": {
+          "trades": 53,
+          "wins": 12,
+          "losses": 41,
+          "expectancyR": -0.11643273933925993
+        }
+      },
+      "2026": {
+        "kept": {
+          "trades": 40,
+          "wins": 10,
+          "losses": 30,
+          "expectancyR": -0.016214091805122934
+        },
+        "omitted": {
+          "trades": 70,
+          "wins": 24,
+          "losses": 46,
+          "expectancyR": 0.34506714647763354
+        }
+      }
+    },
+    {
+      "condition": "Confirmed break before signal",
+      "family": "structure",
+      "trainingEdge": null,
+      "full": {
+        "kept": {
+          "trades": 39,
+          "wins": 11,
+          "losses": 28,
+          "expectancyR": 0.09401927761999995
+        },
+        "omitted": {
+          "trades": 218,
+          "wins": 64,
+          "losses": 154,
+          "expectancyR": 0.154138477539304
+        }
+      },
+      "before 2025": {
+        "kept": {
+          "trades": 6,
+          "wins": 2,
+          "losses": 4,
+          "expectancyR": 0.30021570221801774
+        },
+        "omitted": {
+          "trades": 54,
+          "wins": 20,
+          "losses": 34,
+          "expectancyR": 0.4398893739488822
+        }
+      },
+      "2025": {
+        "kept": {
+          "trades": 12,
+          "wins": 2,
+          "losses": 10,
+          "expectancyR": -0.35118023357226075
+        },
+        "omitted": {
+          "trades": 75,
+          "wins": 17,
+          "losses": 58,
+          "expectancyR": -0.10104472338882373
+        }
+      },
+      "2026": {
+        "kept": {
+          "trades": 21,
+          "wins": 7,
+          "losses": 14,
+          "expectancyR": 0.28950573413042957
+        },
+        "omitted": {
+          "trades": 89,
+          "wins": 27,
+          "losses": 62,
+          "expectancyR": 0.19580355241000463
+        }
+      }
+    },
+    {
+      "condition": "Confirmed break by signal close",
+      "family": "structure",
+      "trainingEdge": null,
+      "full": {
+        "kept": {
+          "trades": 47,
+          "wins": 14,
+          "losses": 33,
+          "expectancyR": 0.15941129484784958
+        },
+        "omitted": {
+          "trades": 210,
+          "wins": 61,
+          "losses": 149,
+          "expectancyR": 0.1417933765376159
+        }
+      },
+      "before 2025": {
+        "kept": {
+          "trades": 8,
+          "wins": 3,
+          "losses": 5,
+          "expectancyR": 0.4677252062348189
+        },
+        "omitted": {
+          "trades": 52,
+          "wins": 19,
+          "losses": 33,
+          "expectancyR": 0.4194907453205614
+        }
+      },
+      "2025": {
+        "kept": {
+          "trades": 15,
+          "wins": 2,
+          "losses": 13,
+          "expectancyR": -0.4809441868578079
+        },
+        "omitted": {
+          "trades": 72,
+          "wins": 17,
+          "losses": 55,
+          "expectancyR": -0.06358825353002488
+        }
+      },
+      "2026": {
+        "kept": {
+          "trades": 24,
+          "wins": 9,
+          "losses": 15,
+          "expectancyR": 0.45686216711822897
+        },
+        "omitted": {
+          "trades": 86,
+          "wins": 25,
+          "losses": 61,
+          "expectancyR": 0.14583075081851088
+        }
+      }
+    },
+    {
+      "condition": "No confirmed break by signal close",
+      "family": "structure",
+      "trainingEdge": null,
+      "full": {
+        "kept": {
+          "trades": 210,
+          "wins": 61,
+          "losses": 149,
+          "expectancyR": 0.1417933765376159
+        },
+        "omitted": {
+          "trades": 47,
+          "wins": 14,
+          "losses": 33,
+          "expectancyR": 0.15941129484784958
+        }
+      },
+      "before 2025": {
+        "kept": {
+          "trades": 52,
+          "wins": 19,
+          "losses": 33,
+          "expectancyR": 0.4194907453205614
+        },
+        "omitted": {
+          "trades": 8,
+          "wins": 3,
+          "losses": 5,
+          "expectancyR": 0.4677252062348189
+        }
+      },
+      "2025": {
+        "kept": {
+          "trades": 72,
+          "wins": 17,
+          "losses": 55,
+          "expectancyR": -0.06358825353002488
+        },
+        "omitted": {
+          "trades": 15,
+          "wins": 2,
+          "losses": 13,
+          "expectancyR": -0.4809441868578079
+        }
+      },
+      "2026": {
+        "kept": {
+          "trades": 86,
+          "wins": 25,
+          "losses": 61,
+          "expectancyR": 0.14583075081851088
+        },
+        "omitted": {
+          "trades": 24,
+          "wins": 9,
+          "losses": 15,
+          "expectancyR": 0.45686216711822897
+        }
+      }
+    },
+    {
+      "condition": "Ranging market",
+      "family": "consolidation",
+      "trainingEdge": 0.10266018936216667,
+      "full": {
+        "kept": {
+          "trades": 221,
+          "wins": 68,
+          "losses": 153,
+          "expectancyR": 0.2067046768770158
+        },
+        "omitted": {
+          "trades": 36,
+          "wins": 7,
+          "losses": 29,
+          "expectancyR": -0.2336887127520062
+        }
+      },
+      "before 2025": {
+        "kept": {
+          "trades": 50,
+          "wins": 22,
+          "losses": 28,
+          "expectancyR": 0.7111064081309517
+        },
+        "omitted": {
+          "trades": 10,
+          "wins": 0,
+          "losses": 10,
+          "expectancyR": -0.9999999999999842
+        }
+      },
+      "2025": {
+        "kept": {
+          "trades": 72,
+          "wins": 16,
+          "losses": 56,
+          "expectancyR": -0.1178461404206484
+        },
+        "omitted": {
+          "trades": 15,
+          "wins": 3,
+          "losses": 12,
+          "expectancyR": -0.22050632978281506
+        }
+      },
+      "2026": {
+        "kept": {
+          "trades": 99,
+          "wins": 30,
+          "losses": 69,
+          "expectancyR": 0.1879932857935312
+        },
+        "omitted": {
+          "trades": 11,
+          "wins": 4,
+          "losses": 7,
+          "expectancyR": 0.4449819352427131
+        }
+      }
+    },
+    {
+      "condition": "Trending or breakout market",
+      "family": "consolidation",
+      "trainingEdge": -1.711106408130936,
+      "full": {
+        "kept": {
+          "trades": 36,
+          "wins": 7,
+          "losses": 29,
+          "expectancyR": -0.2336887127520062
+        },
+        "omitted": {
+          "trades": 221,
+          "wins": 68,
+          "losses": 153,
+          "expectancyR": 0.2067046768770158
+        }
+      },
+      "before 2025": {
+        "kept": {
+          "trades": 10,
+          "wins": 0,
+          "losses": 10,
+          "expectancyR": -0.9999999999999842
+        },
+        "omitted": {
+          "trades": 50,
+          "wins": 22,
+          "losses": 28,
+          "expectancyR": 0.7111064081309517
+        }
+      },
+      "2025": {
+        "kept": {
+          "trades": 15,
+          "wins": 3,
+          "losses": 12,
+          "expectancyR": -0.22050632978281506
+        },
+        "omitted": {
+          "trades": 72,
+          "wins": 16,
+          "losses": 56,
+          "expectancyR": -0.1178461404206484
+        }
+      },
+      "2026": {
+        "kept": {
+          "trades": 11,
+          "wins": 4,
+          "losses": 7,
+          "expectancyR": 0.4449819352427131
+        },
+        "omitted": {
+          "trades": 99,
+          "wins": 30,
+          "losses": 69,
+          "expectancyR": 0.1879932857935312
+        }
+      }
+    },
+    {
+      "condition": "Consolidating last hour",
+      "family": "consolidation",
+      "trainingEdge": -0.2196168979729117,
+      "full": {
+        "kept": {
+          "trades": 153,
+          "wins": 49,
+          "losses": 104,
+          "expectancyR": 0.25240103925864577
+        },
+        "omitted": {
+          "trades": 104,
+          "wins": 26,
+          "losses": 78,
+          "expectancyR": -0.012965568036774372
+        }
+      },
+      "before 2025": {
+        "kept": {
+          "trades": 36,
+          "wins": 16,
+          "losses": 20,
+          "expectancyR": 0.7283717109257661
+        },
+        "omitted": {
+          "trades": 24,
+          "wins": 6,
+          "losses": 18,
+          "expectancyR": -0.027752549449159822
+        }
+      },
+      "2025": {
+        "kept": {
+          "trades": 59,
+          "wins": 12,
+          "losses": 47,
+          "expectancyR": -0.20622747356632687
+        },
+        "omitted": {
+          "trades": 28,
+          "wins": 7,
+          "losses": 21,
+          "expectancyR": 0.013389424406584832
+        }
+      },
+      "2026": {
+        "kept": {
+          "trades": 58,
+          "wins": 21,
+          "losses": 37,
+          "expectancyR": 0.423506868166526
+        },
+        "omitted": {
+          "trades": 52,
+          "wins": 13,
+          "losses": 39,
+          "expectancyR": -0.020331957162097583
+        }
+      }
+    },
+    {
+      "condition": "Directional last hour",
+      "family": "consolidation",
+      "trainingEdge": -0.756124260374926,
+      "full": {
+        "kept": {
+          "trades": 104,
+          "wins": 26,
+          "losses": 78,
+          "expectancyR": -0.012965568036774372
+        },
+        "omitted": {
+          "trades": 153,
+          "wins": 49,
+          "losses": 104,
+          "expectancyR": 0.25240103925864577
+        }
+      },
+      "before 2025": {
+        "kept": {
+          "trades": 24,
+          "wins": 6,
+          "losses": 18,
+          "expectancyR": -0.027752549449159822
+        },
+        "omitted": {
+          "trades": 36,
+          "wins": 16,
+          "losses": 20,
+          "expectancyR": 0.7283717109257661
+        }
+      },
+      "2025": {
+        "kept": {
+          "trades": 28,
+          "wins": 7,
+          "losses": 21,
+          "expectancyR": 0.013389424406584832
+        },
+        "omitted": {
+          "trades": 59,
+          "wins": 12,
+          "losses": 47,
+          "expectancyR": -0.20622747356632687
+        }
+      },
+      "2026": {
+        "kept": {
+          "trades": 52,
+          "wins": 13,
+          "losses": 39,
+          "expectancyR": -0.020331957162097583
+        },
+        "omitted": {
+          "trades": 58,
+          "wins": 21,
+          "losses": 37,
+          "expectancyR": 0.423506868166526
+        }
+      }
+    },
+    {
+      "condition": "Skip days 1\u20137",
+      "family": "week",
+      "trainingEdge": 0.06428525860382472,
+      "full": {
+        "kept": {
+          "trades": 190,
+          "wins": 60,
+          "losses": 130,
+          "expectancyR": 0.23970661359662038
+        },
+        "omitted": {
+          "trades": 67,
+          "wins": 15,
+          "losses": 52,
+          "expectancyR": -0.12351218884491949
+        }
+      },
+      "before 2025": {
+        "kept": {
+          "trades": 48,
+          "wins": 20,
+          "losses": 28,
+          "expectancyR": 0.6203200257350845
+        },
+        "omitted": {
+          "trades": 12,
+          "wins": 2,
+          "losses": 10,
+          "expectancyR": -0.35167006906135906
+        }
+      },
+      "2025": {
+        "kept": {
+          "trades": 63,
+          "wins": 14,
+          "losses": 49,
+          "expectancyR": -0.1178123086268634
+        },
+        "omitted": {
+          "trades": 24,
+          "wins": 5,
+          "losses": 19,
+          "expectancyR": -0.18209756723068812
+        }
+      },
+      "2026": {
+        "kept": {
+          "trades": 79,
+          "wins": 26,
+          "losses": 53,
+          "expectancyR": 0.2935578581210913
+        },
+        "omitted": {
+          "trades": 31,
+          "wins": 8,
+          "losses": 23,
+          "expectancyR": 0.010163412569781247
+        }
+      }
+    },
+    {
+      "condition": "Skip days 8\u201314",
+      "family": "week",
+      "trainingEdge": -0.2449405959006153,
+      "full": {
+        "kept": {
+          "trades": 202,
+          "wins": 55,
+          "losses": 147,
+          "expectancyR": 0.06920066599606839
+        },
+        "omitted": {
+          "trades": 55,
+          "wins": 20,
+          "losses": 35,
+          "expectancyR": 0.4234619163553173
+        }
+      },
+      "before 2025": {
+        "kept": {
+          "trades": 43,
+          "wins": 15,
+          "losses": 28,
+          "expectancyR": 0.3565221712706214
+        },
+        "omitted": {
+          "trades": 17,
+          "wins": 7,
+          "losses": 10,
+          "expectancyR": 0.6014627671712367
+        }
+      },
+      "2025": {
+        "kept": {
+          "trades": 70,
+          "wins": 16,
+          "losses": 54,
+          "expectancyR": -0.09231308425710454
+        },
+        "omitted": {
+          "trades": 17,
+          "wins": 3,
+          "losses": 14,
+          "expectancyR": -0.3135647740606819
+        }
+      },
+      "2026": {
+        "kept": {
+          "trades": 89,
+          "wins": 24,
+          "losses": 65,
+          "expectancyR": 0.05741569735467878
+        },
+        "omitted": {
+          "trades": 21,
+          "wins": 10,
+          "losses": 11,
+          "expectancyR": 0.87600664365062
+        }
+      }
+    },
+    {
+      "condition": "Skip days 15\u201321",
+      "family": "week",
+      "trainingEdge": -0.7447659509949786,
+      "full": {
+        "kept": {
+          "trades": 198,
+          "wins": 54,
+          "losses": 144,
+          "expectancyR": 0.06633635876982796
+        },
+        "omitted": {
+          "trades": 59,
+          "wins": 21,
+          "losses": 38,
+          "expectancyR": 0.4090566253274971
+        }
+      },
+      "before 2025": {
+        "kept": {
+          "trades": 42,
+          "wins": 13,
+          "losses": 29,
+          "expectancyR": 0.2024922214773022
+        },
+        "omitted": {
+          "trades": 18,
+          "wins": 9,
+          "losses": 9,
+          "expectancyR": 0.9472581724722807
+        }
+      },
+      "2025": {
+        "kept": {
+          "trades": 72,
+          "wins": 14,
+          "losses": 58,
+          "expectancyR": -0.24095551938112575
+        },
+        "omitted": {
+          "trades": 15,
+          "wins": 5,
+          "losses": 10,
+          "expectancyR": 0.3704186892274764
+        }
+      },
+      "2026": {
+        "kept": {
+          "trades": 84,
+          "wins": 27,
+          "losses": 57,
+          "expectancyR": 0.2616514658311941
+        },
+        "omitted": {
+          "trades": 26,
+          "wins": 7,
+          "losses": 19,
+          "expectancyR": 0.05874667120804347
+        }
+      }
+    },
+    {
+      "condition": "Skip days 22\u201328",
+      "family": "week",
+      "trainingEdge": null,
+      "full": {
+        "kept": {
+          "trades": 209,
+          "wins": 63,
+          "losses": 146,
+          "expectancyR": 0.18203532658477062
+        },
+        "omitted": {
+          "trades": 48,
+          "wins": 12,
+          "losses": 36,
+          "expectancyR": -0.01617590261393309
+        }
+      },
+      "before 2025": {
+        "kept": {
+          "trades": 52,
+          "wins": 20,
+          "losses": 32,
+          "expectancyR": 0.49635377952515314
+        },
+        "omitted": {
+          "trades": 8,
+          "wins": 2,
+          "losses": 6,
+          "expectancyR": -0.03188451609502736
+        }
+      },
+      "2025": {
+        "kept": {
+          "trades": 69,
+          "wins": 16,
+          "losses": 53,
+          "expectancyR": -0.07790177140504433
+        },
+        "omitted": {
+          "trades": 18,
+          "wins": 3,
+          "losses": 15,
+          "expectancyR": -0.35651637944893616
+        }
+      },
+      "2026": {
+        "kept": {
+          "trades": 88,
+          "wins": 27,
+          "losses": 61,
+          "expectancyR": 0.20011601077110397
+        },
+        "omitted": {
+          "trades": 22,
+          "wins": 7,
+          "losses": 15,
+          "expectancyR": 0.267996710607831
+        }
+      }
+    },
+    {
+      "condition": "Skip days 29\u201331",
+      "family": "week",
+      "trainingEdge": null,
+      "full": {
+        "kept": {
+          "trades": 229,
+          "wins": 68,
+          "losses": 161,
+          "expectancyR": 0.16756762583312831
+        },
+        "omitted": {
+          "trades": 28,
+          "wins": 7,
+          "losses": 21,
+          "expectancyR": -0.03943022803707574
+        }
+      },
+      "before 2025": {
+        "kept": {
+          "trades": 55,
+          "wins": 20,
+          "losses": 35,
+          "expectancyR": 0.4145526761621009
+        },
+        "omitted": {
+          "trades": 5,
+          "wins": 2,
+          "losses": 3,
+          "expectancyR": 0.550984643526439
+        }
+      },
+      "2025": {
+        "kept": {
+          "trades": 74,
+          "wins": 16,
+          "losses": 58,
+          "expectancyR": -0.14272915221941637
+        },
+        "omitted": {
+          "trades": 13,
+          "wins": 3,
+          "losses": 10,
+          "expectancyR": -0.09465844559939211
+        }
+      },
+      "2026": {
+        "kept": {
+          "trades": 100,
+          "wins": 32,
+          "losses": 68,
+          "expectancyR": 0.2613454639110765
+        },
+        "omitted": {
+          "trades": 10,
+          "wins": 2,
+          "losses": 8,
+          "expectancyR": -0.2628409809878218
+        }
+      }
+    }
+  ],
+  "replays": [
+    {
+      "case": {
+        "name": "A++ baseline",
+        "condition": null,
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 257,
+        "winRate": 29.18287937743191,
+        "netReturnPercent": 33.89079999999674,
+        "maxDrawdownPercent": 28.42038311089435,
+        "expectancyR": 0.1450153304698376,
+        "profitFactor": 1.1616532602722864,
+        "wins": 75,
+        "losses": 182,
+        "netProfit": 3389.0799999996725
+      },
+      "train": {
+        "trades": 147,
+        "expectancyR": 0.09362451258176077,
+        "netReturnPercent": 11.665800000000925,
+        "maxDrawdownPercent": 23.549058477237764,
+        "profitFactor": 1.0934777591876867
+      },
+      "check": {
+        "trades": 110,
+        "expectancyR": 0.21369215073844935,
+        "netReturnPercent": 19.903139546750758,
+        "maxDrawdownPercent": 16.410562536834767,
+        "profitFactor": 1.261921709862582
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.690500000000087,
+          "netProfit": 569.0500000000084
+        },
+        {
+          "year": 2024,
+          "returnPercent": 19.81199824014528,
+          "netProfit": 2093.940000000075
+        },
+        {
+          "year": 2025,
+          "returnPercent": -11.817193253725867,
+          "netProfit": -1496.4099999999908
+        },
+        {
+          "year": 2026,
+          "returnPercent": 19.903139546750758,
+          "netProfit": 2222.49999999958
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 231,
+        "2": 13
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "A++ baseline",
+        "condition": null,
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 258,
+        "winRate": 29.069767441860467,
+        "netReturnPercent": 30.911199999999738,
+        "maxDrawdownPercent": 28.52946731744172,
+        "expectancyR": 0.12897066833500567,
+        "profitFactor": 1.1492441398842763,
+        "wins": 75,
+        "losses": 183,
+        "netProfit": 3091.1199999999735
+      },
+      "train": {
+        "trades": 147,
+        "expectancyR": 0.08044185248983995,
+        "netReturnPercent": 10.235649999998486,
+        "maxDrawdownPercent": 23.672514770504787,
+        "profitFactor": 1.0832406914190582
+      },
+      "check": {
+        "trades": 111,
+        "expectancyR": 0.1932385595894143,
+        "netReturnPercent": 18.75577456113473,
+        "maxDrawdownPercent": 16.052797439374352,
+        "profitFactor": 1.245687511623079
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.542800000000003,
+          "netProfit": 554.2800000000007
+        },
+        {
+          "year": 2024,
+          "returnPercent": 18.508699788141513,
+          "netProfit": 1953.4599999998627
+        },
+        {
+          "year": 2025,
+          "returnPercent": -11.866052540267303,
+          "netProfit": -1484.1750000000138
+        },
+        {
+          "year": 2026,
+          "returnPercent": 18.75577456113473,
+          "netProfit": 2067.555000000124
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 230,
+        "2": 14
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "After first hour",
+        "condition": "After first hour",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 131,
+        "winRate": 32.82442748091603,
+        "netReturnPercent": 41.636299999997625,
+        "maxDrawdownPercent": 14.757307988009616,
+        "expectancyR": 0.2914706104321221,
+        "profitFactor": 1.4136971356578025,
+        "wins": 43,
+        "losses": 88,
+        "netProfit": 4163.629999999763
+      },
+      "train": {
+        "trades": 77,
+        "expectancyR": 0.2260069867312152,
+        "netReturnPercent": 17.5142000000003,
+        "maxDrawdownPercent": 14.757307988009616,
+        "profitFactor": 1.2937869976331722
+      },
+      "check": {
+        "trades": 54,
+        "expectancyR": 0.3848168886723041,
+        "netReturnPercent": 20.526966102817568,
+        "maxDrawdownPercent": 11.627449425315627,
+        "profitFactor": 1.5879266179369513
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.607399999999951,
+          "netProfit": 560.7399999999943
+        },
+        {
+          "year": 2024,
+          "returnPercent": 12.710378250009224,
+          "netProfit": 1342.3100000000231
+        },
+        {
+          "year": 2025,
+          "returnPercent": -1.2738751832512385,
+          "netProfit": -151.62999999998647
+        },
+        {
+          "year": 2026,
+          "returnPercent": 20.526966102817568,
+          "netProfit": 2412.2099999997317
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 131
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "After first hour",
+        "condition": "After first hour",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 132,
+        "winRate": 32.57575757575758,
+        "netReturnPercent": 37.71585000000008,
+        "maxDrawdownPercent": 15.134978339594769,
+        "expectancyR": 0.2683131313338091,
+        "profitFactor": 1.3729287422059113,
+        "wins": 43,
+        "losses": 89,
+        "netProfit": 3771.585000000008
+      },
+      "train": {
+        "trades": 77,
+        "expectancyR": 0.2104985986409862,
+        "netReturnPercent": 16.152849999999418,
+        "maxDrawdownPercent": 15.134978339594769,
+        "profitFactor": 1.273375395816653
+      },
+      "check": {
+        "trades": 55,
+        "expectancyR": 0.3492534771037612,
+        "netReturnPercent": 18.564331396087795,
+        "maxDrawdownPercent": 11.692192680958946,
+        "profitFactor": 1.512824781497148
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.491199999999852,
+          "netProfit": 549.1199999999862
+        },
+        {
+          "year": 2024,
+          "returnPercent": 11.94222835648775,
+          "netProfit": 1259.7999999999192
+        },
+        {
+          "year": 2025,
+          "returnPercent": -1.6397350477432737,
+          "netProfit": -193.63499999996384
+        },
+        {
+          "year": 2026,
+          "returnPercent": 18.564331396087795,
+          "netProfit": 2156.3000000000666
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 130,
+        "2": 1
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Minute 35\u201360",
+        "condition": "Minute 35\u201360",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 157,
+        "winRate": 28.02547770700637,
+        "netReturnPercent": 13.841899999997942,
+        "maxDrawdownPercent": 19.93715306303527,
+        "expectancyR": 0.09593365946867959,
+        "profitFactor": 1.1223496031254823,
+        "wins": 44,
+        "losses": 113,
+        "netProfit": 1384.189999999795
+      },
+      "train": {
+        "trades": 83,
+        "expectancyR": -0.01396037250318316,
+        "netReturnPercent": -1.8263999999997615,
+        "maxDrawdownPercent": 15.457521912034986,
+        "profitFactor": 0.9715453297666381
+      },
+      "check": {
+        "trades": 74,
+        "expectancyR": 0.21919318181549868,
+        "netReturnPercent": 15.959789597200945,
+        "maxDrawdownPercent": 8.604616454263327,
+        "profitFactor": 1.3201028853244914
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 2.7949000000000446,
+          "netProfit": 279.4900000000034
+        },
+        {
+          "year": 2024,
+          "returnPercent": 7.4074686584648886,
+          "netProfit": 761.4500000000335
+        },
+        {
+          "year": 2025,
+          "returnPercent": -11.082208580066633,
+          "netProfit": -1223.5800000000127
+        },
+        {
+          "year": 2026,
+          "returnPercent": 15.959789597200945,
+          "netProfit": 1566.8299999997707
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 151,
+        "2": 3
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Minute 35\u201360",
+        "condition": "Minute 35\u201360",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 157,
+        "winRate": 28.02547770700637,
+        "netReturnPercent": 12.026200000000165,
+        "maxDrawdownPercent": 20.359295454230093,
+        "expectancyR": 0.08515399065213157,
+        "profitFactor": 1.1070077046757507,
+        "wins": 44,
+        "losses": 113,
+        "netProfit": 1202.6200000000172
+      },
+      "train": {
+        "trades": 83,
+        "expectancyR": -0.025658410147905434,
+        "netReturnPercent": -2.8075000000006956,
+        "maxDrawdownPercent": 15.735670490643496,
+        "profitFactor": 0.9560328559459274
+      },
+      "check": {
+        "trades": 74,
+        "expectancyR": 0.20944357533325417,
+        "netReturnPercent": 15.262185868252143,
+        "maxDrawdownPercent": 8.243648995003596,
+        "profitFactor": 1.3056490795725952
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 2.6999999999999913,
+          "netProfit": 270.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": 7.144206426484412,
+          "netProfit": 733.70999999995
+        },
+        {
+          "year": 2025,
+          "returnPercent": -11.672972115768454,
+          "netProfit": -1284.4600000000191
+        },
+        {
+          "year": 2026,
+          "returnPercent": 15.262185868252143,
+          "netProfit": 1483.3700000000863
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 151,
+        "2": 3
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "High volatility only",
+        "condition": "High volatility only",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 124,
+        "winRate": 28.225806451612907,
+        "netReturnPercent": 11.29039999999788,
+        "maxDrawdownPercent": 24.30403947871336,
+        "expectancyR": 0.10242352518721455,
+        "profitFactor": 1.1287092368690224,
+        "wins": 35,
+        "losses": 89,
+        "netProfit": 1129.039999999788
+      },
+      "train": {
+        "trades": 61,
+        "expectancyR": -0.043333336280913265,
+        "netReturnPercent": -3.059900000000071,
+        "maxDrawdownPercent": 18.732801946895258,
+        "profitFactor": 0.9341695082989994
+      },
+      "check": {
+        "trades": 63,
+        "expectancyR": 0.2435531847039732,
+        "netReturnPercent": 14.803265109070395,
+        "maxDrawdownPercent": 13.318535462084876,
+        "profitFactor": 1.347981386416104
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 2.7345999999998982,
+          "netProfit": 273.45999999999003
+        },
+        {
+          "year": 2024,
+          "returnPercent": 5.832309660036694,
+          "netProfit": 599.1800000000057
+        },
+        {
+          "year": 2025,
+          "returnPercent": -10.84032948759458,
+          "netProfit": -1178.6300000000028
+        },
+        {
+          "year": 2026,
+          "returnPercent": 14.803265109070395,
+          "netProfit": 1435.029999999795
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 106,
+        "2": 9
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "High volatility only",
+        "condition": "High volatility only",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 125,
+        "winRate": 28.000000000000004,
+        "netReturnPercent": 8.691200000000077,
+        "maxDrawdownPercent": 24.302340464993,
+        "expectancyR": 0.08238878461177579,
+        "profitFactor": 1.0990407253019272,
+        "wins": 35,
+        "losses": 90,
+        "netProfit": 869.1200000000081
+      },
+      "train": {
+        "trades": 61,
+        "expectancyR": -0.055354819941164785,
+        "netReturnPercent": -3.5337000000005947,
+        "maxDrawdownPercent": 18.53289703399466,
+        "profitFactor": 0.923413026092483
+      },
+      "check": {
+        "trades": 64,
+        "expectancyR": 0.21367565770129726,
+        "netReturnPercent": 12.672715756695085,
+        "maxDrawdownPercent": 13.340855983132915,
+        "profitFactor": 1.2937682179838335
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 2.6711999999998515,
+          "netProfit": 267.11999999998625
+        },
+        {
+          "year": 2024,
+          "returnPercent": 5.346971692158542,
+          "netProfit": 548.9799999999468
+        },
+        {
+          "year": 2025,
+          "returnPercent": -10.8123075785172,
+          "netProfit": -1169.469999999992
+        },
+        {
+          "year": 2026,
+          "returnPercent": 12.672715756695085,
+          "netProfit": 1222.490000000067
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 105,
+        "2": 10
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Extreme volatility only",
+        "condition": "Extreme volatility only",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 128,
+        "winRate": 31.25,
+        "netReturnPercent": 32.0373999999986,
+        "maxDrawdownPercent": 11.510431226223625,
+        "expectancyR": 0.2310216952165528,
+        "profitFactor": 1.310475121694989,
+        "wins": 40,
+        "losses": 88,
+        "netProfit": 3203.7399999998597
+      },
+      "train": {
+        "trades": 80,
+        "expectancyR": 0.23021274629735236,
+        "netReturnPercent": 18.63230000000047,
+        "maxDrawdownPercent": 10.72732963039447,
+        "profitFactor": 1.286889107874249
+      },
+      "check": {
+        "trades": 48,
+        "expectancyR": 0.23236994341522024,
+        "netReturnPercent": 11.299705055029774,
+        "maxDrawdownPercent": 6.477086114083365,
+        "profitFactor": 1.3505306950679747
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.690500000000087,
+          "netProfit": 569.0500000000084
+        },
+        {
+          "year": 2024,
+          "returnPercent": 15.676337986858258,
+          "netProfit": 1656.8400000000438
+        },
+        {
+          "year": 2025,
+          "returnPercent": -2.9663280137479098,
+          "netProfit": -362.6600000000053
+        },
+        {
+          "year": 2026,
+          "returnPercent": 11.299705055029774,
+          "netProfit": 1340.5099999998129
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 120,
+        "2": 4
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Extreme volatility only",
+        "condition": "Extreme volatility only",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 128,
+        "winRate": 31.25,
+        "netReturnPercent": 28.032049999999884,
+        "maxDrawdownPercent": 13.312631966445146,
+        "expectancyR": 0.21859751827913504,
+        "profitFactor": 1.2738210827791592,
+        "wins": 40,
+        "losses": 88,
+        "netProfit": 2803.204999999989
+      },
+      "train": {
+        "trades": 80,
+        "expectancyR": 0.2152785448013012,
+        "netReturnPercent": 16.634249999999383,
+        "maxDrawdownPercent": 11.779866140485842,
+        "profitFactor": 1.257954138385022
+      },
+      "check": {
+        "trades": 48,
+        "expectancyR": 0.22412914074219148,
+        "netReturnPercent": 9.77225814887186,
+        "maxDrawdownPercent": 6.485678577762792,
+        "profitFactor": 1.3008263764803618
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.542800000000003,
+          "netProfit": 554.2800000000007
+        },
+        {
+          "year": 2024,
+          "returnPercent": 15.06052520872978,
+          "netProfit": 1589.529999999926
+        },
+        {
+          "year": 2025,
+          "returnPercent": -3.9558013506468925,
+          "netProfit": -480.3849999999893
+        },
+        {
+          "year": 2026,
+          "returnPercent": 9.77225814887186,
+          "netProfit": 1139.7800000000516
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 120,
+        "2": 4
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Skip Extreme volatility",
+        "condition": "Skip Extreme volatility",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 141,
+        "winRate": 26.24113475177305,
+        "netReturnPercent": 1.8864999999980148,
+        "maxDrawdownPercent": 26.613756706311403,
+        "expectancyR": 0.024836935723535507,
+        "profitFactor": 1.0193604930998863,
+        "wins": 37,
+        "losses": 104,
+        "netProfit": 188.64999999980137
+      },
+      "train": {
+        "trades": 71,
+        "expectancyR": -0.06774398255763435,
+        "netReturnPercent": -4.967899999999914,
+        "maxDrawdownPercent": 19.377150523997276,
+        "profitFactor": 0.9066824453147758
+      },
+      "check": {
+        "trades": 70,
+        "expectancyR": 0.11874043855157923,
+        "netReturnPercent": 7.212720754353441,
+        "maxDrawdownPercent": 14.805213530083211,
+        "profitFactor": 1.155062188660756
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 2.7345999999998982,
+          "netProfit": 273.45999999999003
+        },
+        {
+          "year": 2024,
+          "returnPercent": 3.853229583801565,
+          "netProfit": 395.8600000000206
+        },
+        {
+          "year": 2025,
+          "returnPercent": -10.929562521322833,
+          "netProfit": -1166.1100000000024
+        },
+        {
+          "year": 2026,
+          "returnPercent": 7.212720754353441,
+          "netProfit": 685.4399999997931
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 123,
+        "2": 9
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Skip Extreme volatility",
+        "condition": "Skip Extreme volatility",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 142,
+        "winRate": 26.056338028169012,
+        "netReturnPercent": -0.3960999999998549,
+        "maxDrawdownPercent": 26.34276594978075,
+        "expectancyR": 0.007120929547489406,
+        "profitFactor": 0.9959117047963935,
+        "wins": 37,
+        "losses": 105,
+        "netProfit": -39.60999999998603
+      },
+      "train": {
+        "trades": 71,
+        "expectancyR": -0.07915547453068146,
+        "netReturnPercent": -5.802200000000668,
+        "maxDrawdownPercent": 19.773562720411164,
+        "profitFactor": 0.8891961363210872
+      },
+      "check": {
+        "trades": 71,
+        "expectancyR": 0.09339733362566022,
+        "netReturnPercent": 5.7390936943334525,
+        "maxDrawdownPercent": 15.027129881374531,
+        "profitFactor": 1.1214260445737412
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 2.6711999999998515,
+          "netProfit": 267.11999999998625
+        },
+        {
+          "year": 2024,
+          "returnPercent": 3.610652256912883,
+          "netProfit": 370.70999999995365
+        },
+        {
+          "year": 2025,
+          "returnPercent": -11.450173578634114,
+          "netProfit": -1218.0500000000065
+        },
+        {
+          "year": 2026,
+          "returnPercent": 5.7390936943334525,
+          "netProfit": 540.6100000000806
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 122,
+        "2": 10
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Low or Normal volatility",
+        "condition": "Low or Normal volatility",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 20,
+        "winRate": 20.0,
+        "netReturnPercent": -3.614700000000104,
+        "maxDrawdownPercent": 6.876916119512728,
+        "expectancyR": -0.21642108152034942,
+        "profitFactor": 0.7488797649069329,
+        "wins": 4,
+        "losses": 16,
+        "netProfit": -361.47000000001026
+      },
+      "train": {
+        "trades": 10,
+        "expectancyR": -0.21664892484563286,
+        "netReturnPercent": -2.1178999999998505,
+        "maxDrawdownPercent": 6.876916119512728,
+        "profitFactor": 0.720899279153441
+      },
+      "check": {
+        "trades": 10,
+        "expectancyR": -0.21619323819506592,
+        "netReturnPercent": -1.52918664393209,
+        "maxDrawdownPercent": 5.334227691636449,
+        "profitFactor": 0.7800764031736401
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": -1.9196999999998798,
+          "netProfit": -191.96999999998843
+        },
+        {
+          "year": 2025,
+          "returnPercent": -0.20207931664152357,
+          "netProfit": -19.81999999999607
+        },
+        {
+          "year": 2026,
+          "returnPercent": -1.52918664393209,
+          "netProfit": -149.68000000002576
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 20
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Low or Normal volatility",
+        "condition": "Low or Normal volatility",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 20,
+        "winRate": 20.0,
+        "netReturnPercent": -4.079499999999903,
+        "maxDrawdownPercent": 6.7112064980847315,
+        "expectancyR": -0.2239095029586211,
+        "profitFactor": 0.715696454829918,
+        "wins": 4,
+        "losses": 16,
+        "netProfit": -407.9499999999898
+      },
+      "train": {
+        "trades": 10,
+        "expectancyR": -0.22433946752673312,
+        "netReturnPercent": -2.3732000000000864,
+        "maxDrawdownPercent": 6.665284166289773,
+        "profitFactor": 0.6802177516068427
+      },
+      "check": {
+        "trades": 10,
+        "expectancyR": -0.22347953839050913,
+        "netReturnPercent": -1.747778273998335,
+        "maxDrawdownPercent": 5.454173457078041,
+        "profitFactor": 0.753702474089916
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": -1.887499999999942,
+          "netProfit": -188.74999999999454
+        },
+        {
+          "year": 2025,
+          "returnPercent": -0.4950439546440477,
+          "netProfit": -48.57000000001426
+        },
+        {
+          "year": 2026,
+          "returnPercent": -1.747778273998335,
+          "netProfit": -170.629999999981
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 20
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Whole or half hundred",
+        "condition": "Whole or half hundred",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 31,
+        "winRate": 32.25806451612903,
+        "netReturnPercent": 8.564399999999184,
+        "maxDrawdownPercent": 4.849646675398205,
+        "expectancyR": 0.2619346074586227,
+        "profitFactor": 1.426170121714515,
+        "wins": 10,
+        "losses": 21,
+        "netProfit": 856.4399999999187
+      },
+      "train": {
+        "trades": 18,
+        "expectancyR": 0.0808353800506625,
+        "netReturnPercent": 1.5581999999996876,
+        "maxDrawdownPercent": 4.849646675398205,
+        "profitFactor": 1.1242613459651907
+      },
+      "check": {
+        "trades": 13,
+        "expectancyR": 0.5126873838696445,
+        "netReturnPercent": 6.898704388222243,
+        "maxDrawdownPercent": 2.5562150008563504,
+        "profitFactor": 1.9271752795605748
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": -2.122799999999825,
+          "netProfit": -212.27999999998246
+        },
+        {
+          "year": 2025,
+          "returnPercent": 3.760835005496177,
+          "netProfit": 368.09999999995125
+        },
+        {
+          "year": 2026,
+          "returnPercent": 6.898704388222243,
+          "netProfit": 700.6199999999499
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 31
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Whole or half hundred",
+        "condition": "Whole or half hundred",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 31,
+        "winRate": 32.25806451612903,
+        "netReturnPercent": 7.562399999999969,
+        "maxDrawdownPercent": 4.8766666825796445,
+        "expectancyR": 0.2489676901473193,
+        "profitFactor": 1.3759750622697606,
+        "wins": 10,
+        "losses": 21,
+        "netProfit": 756.239999999998
+      },
+      "train": {
+        "trades": 18,
+        "expectancyR": 0.06723915524856433,
+        "netReturnPercent": 1.1766999999999195,
+        "maxDrawdownPercent": 4.8766666825796445,
+        "profitFactor": 1.0948622655046991
+      },
+      "check": {
+        "trades": 13,
+        "expectancyR": 0.5005918153917494,
+        "netReturnPercent": 6.311433363610464,
+        "maxDrawdownPercent": 2.9877671708994225,
+        "profitFactor": 1.828257542348735
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": -2.0731000000000166,
+          "netProfit": -207.3100000000013
+        },
+        {
+          "year": 2025,
+          "returnPercent": 3.3185978520712034,
+          "netProfit": 324.9799999999923
+        },
+        {
+          "year": 2026,
+          "returnPercent": 6.311433363610464,
+          "netProfit": 638.570000000007
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 31
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Quarter hundreds only",
+        "condition": "Quarter hundreds only",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 34,
+        "winRate": 17.647058823529413,
+        "netReturnPercent": -9.73630000000023,
+        "maxDrawdownPercent": 15.344623217131002,
+        "expectancyR": -0.3271961021200626,
+        "profitFactor": 0.6196861804559907,
+        "wins": 6,
+        "losses": 28,
+        "netProfit": -973.6300000000228
+      },
+      "train": {
+        "trades": 14,
+        "expectancyR": -0.17009365718412997,
+        "netReturnPercent": -2.2736999999999563,
+        "maxDrawdownPercent": 6.239069604756577,
+        "profitFactor": 0.7846507927487615
+      },
+      "check": {
+        "trades": 20,
+        "expectancyR": -0.43716781357521545,
+        "netReturnPercent": -7.6362248442847775,
+        "maxDrawdownPercent": 10.842117219213316,
+        "profitFactor": 0.5038989529665808
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": -1.1421999999999377,
+          "netProfit": -114.21999999999389
+        },
+        {
+          "year": 2025,
+          "returnPercent": -1.144573316420161,
+          "netProfit": -113.15000000000146
+        },
+        {
+          "year": 2026,
+          "returnPercent": -7.6362248442847775,
+          "netProfit": -746.2600000000275
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 32,
+        "2": 1
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Quarter hundreds only",
+        "condition": "Quarter hundreds only",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 34,
+        "winRate": 17.647058823529413,
+        "netReturnPercent": -10.40944999999982,
+        "maxDrawdownPercent": 15.581665776729569,
+        "expectancyR": -0.3343843941699735,
+        "profitFactor": 0.590805008874218,
+        "wins": 6,
+        "losses": 28,
+        "netProfit": -1040.9449999999815
+      },
+      "train": {
+        "trades": 14,
+        "expectancyR": -0.18208249073024194,
+        "netReturnPercent": -2.4952000000003083,
+        "maxDrawdownPercent": 6.205982809049362,
+        "profitFactor": 0.7631558964233868
+      },
+      "check": {
+        "trades": 20,
+        "expectancyR": -0.4409957265777855,
+        "netReturnPercent": -8.116779891861247,
+        "maxDrawdownPercent": 11.064121971430685,
+        "profitFactor": 0.46897236582985996
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": -1.2268000000000723,
+          "netProfit": -122.68000000000757
+        },
+        {
+          "year": 2025,
+          "returnPercent": -1.2841540012880404,
+          "netProfit": -126.84000000002379
+        },
+        {
+          "year": 2026,
+          "returnPercent": -8.116779891861247,
+          "netProfit": -791.4249999999502
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 32,
+        "2": 1
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Other $5 and $10 lines",
+        "condition": "Other $5 and $10 lines",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 213,
+        "winRate": 28.169014084507044,
+        "netReturnPercent": 19.81529999999796,
+        "maxDrawdownPercent": 30.22753072825555,
+        "expectancyR": 0.10869884058254324,
+        "profitFactor": 1.1179010538641583,
+        "wins": 60,
+        "losses": 153,
+        "netProfit": 1981.529999999797
+      },
+      "train": {
+        "trades": 127,
+        "expectancyR": 0.05171886757207525,
+        "netReturnPercent": 5.250800000001243,
+        "maxDrawdownPercent": 28.299245255959004,
+        "profitFactor": 1.0497232965026781
+      },
+      "check": {
+        "trades": 86,
+        "expectancyR": 0.19284368444683897,
+        "netReturnPercent": 13.837899569406176,
+        "maxDrawdownPercent": 17.303147768359477,
+        "profitFactor": 1.2331558523887332
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.690500000000087,
+          "netProfit": 569.0500000000084
+        },
+        {
+          "year": 2024,
+          "returnPercent": 21.706965148239867,
+          "netProfit": 2294.2200000000466
+        },
+        {
+          "year": 2025,
+          "returnPercent": -18.17725974810388,
+          "netProfit": -2338.1899999999314
+        },
+        {
+          "year": 2026,
+          "returnPercent": 13.837899569406176,
+          "netProfit": 1456.4499999996733
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 201,
+        "2": 6
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Other $5 and $10 lines",
+        "condition": "Other $5 and $10 lines",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 214,
+        "winRate": 28.037383177570092,
+        "netReturnPercent": 17.470550000000284,
+        "maxDrawdownPercent": 30.2620563134376,
+        "expectancyR": 0.09229367244578218,
+        "profitFactor": 1.1050155204085597,
+        "wins": 60,
+        "losses": 154,
+        "netProfit": 1747.0550000000294
+      },
+      "train": {
+        "trades": 127,
+        "expectancyR": 0.03928460517723791,
+        "netReturnPercent": 3.880249999999341,
+        "maxDrawdownPercent": 28.48441453428059,
+        "profitFactor": 1.0372516754973635
+      },
+      "check": {
+        "trades": 87,
+        "expectancyR": 0.16967472466538128,
+        "netReturnPercent": 13.082660082162922,
+        "maxDrawdownPercent": 16.998312327660145,
+        "profitFactor": 1.2184988383964455
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.542800000000003,
+          "netProfit": 554.2800000000007
+        },
+        {
+          "year": 2024,
+          "returnPercent": 21.222764603553014,
+          "netProfit": 2239.909999999876
+        },
+        {
+          "year": 2025,
+          "returnPercent": -18.806700541417364,
+          "netProfit": -2406.1649999999427
+        },
+        {
+          "year": 2026,
+          "returnPercent": 13.082660082162922,
+          "netProfit": 1359.0300000000952
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 200,
+        "2": 7
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Other $10 lines only",
+        "condition": "Other $10 lines only",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 114,
+        "winRate": 30.701754385964914,
+        "netReturnPercent": 21.87599999999823,
+        "maxDrawdownPercent": 24.30542659507419,
+        "expectancyR": 0.2057009452234764,
+        "profitFactor": 1.2705989023154614,
+        "wins": 35,
+        "losses": 79,
+        "netProfit": 2187.599999999824
+      },
+      "train": {
+        "trades": 63,
+        "expectancyR": -0.010261058630004859,
+        "netReturnPercent": -1.3954999999993722,
+        "maxDrawdownPercent": 23.938643060322732,
+        "profitFactor": 0.9715617307096767
+      },
+      "check": {
+        "trades": 51,
+        "expectancyR": 0.4724775382189533,
+        "netReturnPercent": 23.600849859790852,
+        "maxDrawdownPercent": 9.994124280935408,
+        "profitFactor": 1.7324600194511877
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.690500000000087,
+          "netProfit": 569.0500000000084
+        },
+        {
+          "year": 2024,
+          "returnPercent": 10.868337267777473,
+          "netProfit": 1148.6800000000349
+        },
+        {
+          "year": 2025,
+          "returnPercent": -15.850168932036956,
+          "netProfit": -1857.2799999999806
+        },
+        {
+          "year": 2026,
+          "returnPercent": 23.600849859790852,
+          "netProfit": 2327.1499999997613
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 112,
+        "2": 1
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Other $10 lines only",
+        "condition": "Other $10 lines only",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 114,
+        "winRate": 30.701754385964914,
+        "netReturnPercent": 22.290199999999505,
+        "maxDrawdownPercent": 23.682675589987323,
+        "expectancyR": 0.19407128122310732,
+        "profitFactor": 1.278047770398717,
+        "wins": 35,
+        "losses": 79,
+        "netProfit": 2229.0199999999513
+      },
+      "train": {
+        "trades": 63,
+        "expectancyR": -0.022016934185784598,
+        "netReturnPercent": -1.0500000000003062,
+        "maxDrawdownPercent": 23.517760348751036,
+        "profitFactor": 0.9784526543251604
+      },
+      "check": {
+        "trades": 51,
+        "expectancyR": 0.4610037826105621,
+        "netReturnPercent": 23.587872662960983,
+        "maxDrawdownPercent": 9.682064937311992,
+        "profitFactor": 1.742445979088284
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.542800000000003,
+          "netProfit": 554.2800000000007
+        },
+        {
+          "year": 2024,
+          "returnPercent": 10.770038316208908,
+          "netProfit": 1136.6999999999734
+        },
+        {
+          "year": 2025,
+          "returnPercent": -15.362099670002083,
+          "netProfit": -1795.980000000005
+        },
+        {
+          "year": 2026,
+          "returnPercent": 23.587872662960983,
+          "netProfit": 2334.0199999999822
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 112,
+        "2": 1
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Other $5 lines only",
+        "condition": "Other $5 lines only",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 123,
+        "winRate": 27.64227642276423,
+        "netReturnPercent": 9.9548999999993,
+        "maxDrawdownPercent": 17.818081519384208,
+        "expectancyR": 0.0894105413448792,
+        "profitFactor": 1.1040234653380443,
+        "wins": 34,
+        "losses": 89,
+        "netProfit": 995.4899999999307
+      },
+      "train": {
+        "trades": 73,
+        "expectancyR": 0.18885425751482823,
+        "netReturnPercent": 13.504600000000533,
+        "maxDrawdownPercent": 13.60122616011919,
+        "profitFactor": 1.242414560023854
+      },
+      "check": {
+        "trades": 50,
+        "expectancyR": -0.055777284263246324,
+        "netReturnPercent": -3.127362239064513,
+        "maxDrawdownPercent": 15.974124102685058,
+        "profitFactor": 0.9112350868594024
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": 18.421399999999988,
+          "netProfit": 1842.1399999999994
+        },
+        {
+          "year": 2025,
+          "returnPercent": -4.151952265384007,
+          "netProfit": -491.6799999999457
+        },
+        {
+          "year": 2026,
+          "returnPercent": -3.127362239064513,
+          "netProfit": -354.97000000012304
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 121,
+        "2": 1
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Other $5 lines only",
+        "condition": "Other $5 lines only",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 123,
+        "winRate": 27.64227642276423,
+        "netReturnPercent": 8.783450000000803,
+        "maxDrawdownPercent": 17.748886648384072,
+        "expectancyR": 0.07804037817815665,
+        "profitFactor": 1.0921858568133127,
+        "wins": 34,
+        "losses": 89,
+        "netProfit": 878.3450000000794
+      },
+      "train": {
+        "trades": 73,
+        "expectancyR": 0.1747469132992354,
+        "netReturnPercent": 12.491849999999571,
+        "maxDrawdownPercent": 13.561945860994484,
+        "profitFactor": 1.2248802406528279
+      },
+      "check": {
+        "trades": 50,
+        "expectancyR": -0.06315116309861839,
+        "netReturnPercent": -3.2965943755025817,
+        "maxDrawdownPercent": 15.949624034265863,
+        "profitFactor": 0.906662069069694
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": 17.408099999998996,
+          "netProfit": 1740.8099999998994
+        },
+        {
+          "year": 2025,
+          "returnPercent": -4.187317570082016,
+          "netProfit": -491.6249999999418
+        },
+        {
+          "year": 2026,
+          "returnPercent": -3.2965943755025817,
+          "netProfit": -370.8399999998783
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 121,
+        "2": 1
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Confirmed break before signal",
+        "condition": "Confirmed break before signal",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 41,
+        "winRate": 29.268292682926827,
+        "netReturnPercent": 3.1013999999992103,
+        "maxDrawdownPercent": 9.28227780594026,
+        "expectancyR": 0.13724013960715986,
+        "profitFactor": 1.1090142181760416,
+        "wins": 12,
+        "losses": 29,
+        "netProfit": 310.1399999999212
+      },
+      "train": {
+        "trades": 19,
+        "expectancyR": -0.17962466260837157,
+        "netReturnPercent": -3.282100000000132,
+        "maxDrawdownPercent": 8.868634940855612,
+        "profitFactor": 0.7715035610105785
+      },
+      "check": {
+        "trades": 22,
+        "expectancyR": 0.410896105156937,
+        "netReturnPercent": 6.600122624663429,
+        "maxDrawdownPercent": 4.487624971617034,
+        "profitFactor": 1.4531933321973693
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": 1.6643999999999437,
+          "netProfit": 166.43999999999505
+        },
+        {
+          "year": 2025,
+          "returnPercent": -4.865518313195272,
+          "netProfit": -494.65000000000873
+        },
+        {
+          "year": 2026,
+          "returnPercent": 6.600122624663429,
+          "netProfit": 638.3499999999349
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 41
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Confirmed break before signal",
+        "condition": "Confirmed break before signal",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 41,
+        "winRate": 29.268292682926827,
+        "netReturnPercent": 3.324900000000164,
+        "maxDrawdownPercent": 9.296303394845166,
+        "expectancyR": 0.1283010450711765,
+        "profitFactor": 1.1164792433000605,
+        "wins": 12,
+        "losses": 29,
+        "netProfit": 332.49000000001615
+      },
+      "train": {
+        "trades": 19,
+        "expectancyR": -0.189468473743016,
+        "netReturnPercent": -3.2259000000002036,
+        "maxDrawdownPercent": 8.856001503148077,
+        "profitFactor": 0.7771537520982975
+      },
+      "check": {
+        "trades": 22,
+        "expectancyR": 0.4027383567743428,
+        "netReturnPercent": 6.769166543528038,
+        "maxDrawdownPercent": 4.583919733755646,
+        "profitFactor": 1.4656161374928394
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": 1.6848999999998115,
+          "netProfit": 168.4899999999816
+        },
+        {
+          "year": 2025,
+          "returnPercent": -4.829428951594606,
+          "netProfit": -491.08000000000175
+        },
+        {
+          "year": 2026,
+          "returnPercent": 6.769166543528038,
+          "netProfit": 655.0800000000363
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 41
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Confirmed break by signal close",
+        "condition": "Confirmed break by signal close",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 51,
+        "winRate": 31.372549019607842,
+        "netReturnPercent": 9.8614999999991,
+        "maxDrawdownPercent": 10.049134954336045,
+        "expectancyR": 0.22202887891174589,
+        "profitFactor": 1.284117755523009,
+        "wins": 16,
+        "losses": 35,
+        "netProfit": 986.1499999999105
+      },
+      "train": {
+        "trades": 27,
+        "expectancyR": 0.01328817828376094,
+        "netReturnPercent": 0.21159999999986745,
+        "maxDrawdownPercent": 9.653350643262137,
+        "profitFactor": 1.0106856274271114
+      },
+      "check": {
+        "trades": 24,
+        "expectancyR": 0.45686216711822897,
+        "netReturnPercent": 9.629523927368933,
+        "maxDrawdownPercent": 4.80278150501069,
+        "profitFactor": 1.6473445183102533
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": 5.303399999999914,
+          "netProfit": 530.339999999991
+        },
+        {
+          "year": 2025,
+          "returnPercent": -4.835361441321028,
+          "netProfit": -509.18000000000393
+        },
+        {
+          "year": 2026,
+          "returnPercent": 9.629523927368933,
+          "netProfit": 964.9899999999234
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 51
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Confirmed break by signal close",
+        "condition": "Confirmed break by signal close",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 51,
+        "winRate": 31.372549019607842,
+        "netReturnPercent": 8.417399999999997,
+        "maxDrawdownPercent": 10.205507222084883,
+        "expectancyR": 0.21207349252094965,
+        "profitFactor": 1.2412450023644779,
+        "wins": 16,
+        "losses": 35,
+        "netProfit": 841.7399999999998
+      },
+      "train": {
+        "trades": 27,
+        "expectancyR": 0.002430372879717611,
+        "netReturnPercent": -0.42340000000032907,
+        "maxDrawdownPercent": 9.781944447590105,
+        "profitFactor": 0.9789045723367733
+      },
+      "check": {
+        "trades": 24,
+        "expectancyR": 0.4479220021173356,
+        "netReturnPercent": 8.878391107951433,
+        "maxDrawdownPercent": 4.31985431026803,
+        "profitFactor": 1.5965130087445023
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": 5.157499999999682,
+          "netProfit": 515.7499999999673
+        },
+        {
+          "year": 2025,
+          "returnPercent": -5.307182084016848,
+          "netProfit": -558.0900000000001
+        },
+        {
+          "year": 2026,
+          "returnPercent": 8.878391107951433,
+          "netProfit": 884.0800000000327
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 51
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "No confirmed break by signal close",
+        "condition": "No confirmed break by signal close",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 224,
+        "winRate": 28.57142857142857,
+        "netReturnPercent": 25.267599999997326,
+        "maxDrawdownPercent": 26.766027742161825,
+        "expectancyR": 0.1230072830744218,
+        "profitFactor": 1.1358183226483252,
+        "wins": 64,
+        "losses": 160,
+        "netProfit": 2526.759999999733
+      },
+      "train": {
+        "trades": 131,
+        "expectancyR": 0.13785858578732513,
+        "netReturnPercent": 16.73340000000081,
+        "maxDrawdownPercent": 20.311533030700453,
+        "profitFactor": 1.1496565663792901
+      },
+      "check": {
+        "trades": 93,
+        "expectancyR": 0.10208770613474079,
+        "netReturnPercent": 7.310846767074786,
+        "maxDrawdownPercent": 16.453162374123995,
+        "profitFactor": 1.1149732512255732
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.690500000000087,
+          "netProfit": 569.0500000000084
+        },
+        {
+          "year": 2024,
+          "returnPercent": 19.105596056410757,
+          "netProfit": 2019.2800000000825
+        },
+        {
+          "year": 2025,
+          "returnPercent": -7.268557465525638,
+          "netProfit": -914.9900000000107
+        },
+        {
+          "year": 2026,
+          "returnPercent": 7.310846767074786,
+          "netProfit": 853.4199999996526
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 198,
+        "2": 13
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "No confirmed break by signal close",
+        "condition": "No confirmed break by signal close",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 225,
+        "winRate": 28.444444444444443,
+        "netReturnPercent": 22.871600000000058,
+        "maxDrawdownPercent": 26.49759522735794,
+        "expectancyR": 0.10615789666161593,
+        "profitFactor": 1.1243042006119697,
+        "wins": 64,
+        "losses": 161,
+        "netProfit": 2287.1600000000053
+      },
+      "train": {
+        "trades": 131,
+        "expectancyR": 0.12409225635976938,
+        "netReturnPercent": 15.509249999998854,
+        "maxDrawdownPercent": 20.238988307055866,
+        "profitFactor": 1.1400192840524603
+      },
+      "check": {
+        "trades": 94,
+        "expectancyR": 0.08116426772057227,
+        "netReturnPercent": 6.373818547000587,
+        "maxDrawdownPercent": 16.007507851994095,
+        "profitFactor": 1.1005347396421696
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.542800000000003,
+          "netProfit": 554.2800000000007
+        },
+        {
+          "year": 2024,
+          "returnPercent": 18.121558268303417,
+          "netProfit": 1912.599999999893
+        },
+        {
+          "year": 2025,
+          "returnPercent": -7.347106894427613,
+          "netProfit": -915.955000000009
+        },
+        {
+          "year": 2026,
+          "returnPercent": 6.373818547000587,
+          "netProfit": 736.2350000001206
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 197,
+        "2": 14
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Ranging market",
+        "condition": "Ranging market",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 229,
+        "winRate": 30.131004366812224,
+        "netReturnPercent": 46.352899999995635,
+        "maxDrawdownPercent": 25.201823550953012,
+        "expectancyR": 0.18148887363445068,
+        "profitFactor": 1.2307733285538418,
+        "wins": 69,
+        "losses": 160,
+        "netProfit": 4635.289999999564
+      },
+      "train": {
+        "trades": 125,
+        "expectancyR": 0.22359693414983783,
+        "netReturnPercent": 29.039200000000264,
+        "maxDrawdownPercent": 16.850578342476403,
+        "profitFactor": 1.2617186303014443
+      },
+      "check": {
+        "trades": 104,
+        "expectancyR": 0.13087822397653337,
+        "netReturnPercent": 13.417395644110751,
+        "maxDrawdownPercent": 18.208476977552472,
+        "profitFactor": 1.192581576629033
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.690500000000087,
+          "netProfit": 569.0500000000084
+        },
+        {
+          "year": 2024,
+          "returnPercent": 30.962006992114087,
+          "netProfit": 3272.390000000036
+        },
+        {
+          "year": 2025,
+          "returnPercent": -6.773283704585764,
+          "netProfit": -937.5200000000186
+        },
+        {
+          "year": 2026,
+          "returnPercent": 13.417395644110751,
+          "netProfit": 1731.3699999995388
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 201,
+        "2": 14
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Ranging market",
+        "condition": "Ranging market",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 230,
+        "winRate": 30.0,
+        "netReturnPercent": 41.55480000000005,
+        "maxDrawdownPercent": 25.96848352492142,
+        "expectancyR": 0.16392604358882004,
+        "profitFactor": 1.2086894685260625,
+        "wins": 69,
+        "losses": 161,
+        "netProfit": 4155.480000000005
+      },
+      "train": {
+        "trades": 125,
+        "expectancyR": 0.20877741784015724,
+        "netReturnPercent": 26.227999999998698,
+        "maxDrawdownPercent": 17.26258146997952,
+        "profitFactor": 1.2386776450375216
+      },
+      "check": {
+        "trades": 105,
+        "expectancyR": 0.11053155043246628,
+        "netReturnPercent": 12.142155464715842,
+        "maxDrawdownPercent": 18.05169875119686,
+        "profitFactor": 1.1717599319092686
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.542800000000003,
+          "netProfit": 554.2800000000007
+        },
+        {
+          "year": 2024,
+          "returnPercent": 29.970400633675197,
+          "netProfit": 3163.1599999998543
+        },
+        {
+          "year": 2025,
+          "returnPercent": -7.979914619637462,
+          "netProfit": -1094.6399999999849
+        },
+        {
+          "year": 2026,
+          "returnPercent": 12.142155464715842,
+          "netProfit": 1532.680000000135
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 200,
+        "2": 15
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Trending or breakout market",
+        "condition": "Trending or breakout market",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 38,
+        "winRate": 18.421052631578945,
+        "netReturnPercent": -11.361599999999639,
+        "maxDrawdownPercent": 15.585399999999316,
+        "expectancyR": -0.2740208857650582,
+        "profitFactor": 0.5737311282528457,
+        "wins": 7,
+        "losses": 31,
+        "netProfit": -1136.1599999999635
+      },
+      "train": {
+        "trades": 27,
+        "expectancyR": -0.5669479609904464,
+        "netReturnPercent": -13.679299999999495,
+        "maxDrawdownPercent": 15.585399999999316,
+        "profitFactor": 0.3472464127732504
+      },
+      "check": {
+        "trades": 11,
+        "expectancyR": 0.44498193524271307,
+        "netReturnPercent": 2.6849874943088325,
+        "maxDrawdownPercent": 4.0164595684776865,
+        "profitFactor": 1.4068067330138514
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": -10.209899999999594,
+          "netProfit": -1020.9899999999598
+        },
+        {
+          "year": 2025,
+          "returnPercent": -3.863900363180217,
+          "netProfit": -346.9399999999896
+        },
+        {
+          "year": 2026,
+          "returnPercent": 2.6849874943088325,
+          "netProfit": 231.76999999998588
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 38
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Trending or breakout market",
+        "condition": "Trending or breakout market",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 38,
+        "winRate": 18.421052631578945,
+        "netReturnPercent": -11.49189999999991,
+        "maxDrawdownPercent": 15.410799999999872,
+        "expectancyR": -0.2790319770853562,
+        "profitFactor": 0.569593372309464,
+        "wins": 7,
+        "losses": 31,
+        "netProfit": -1149.1899999999914
+      },
+      "train": {
+        "trades": 27,
+        "expectancyR": -0.5721067573429509,
+        "netReturnPercent": -13.749100000000015,
+        "maxDrawdownPercent": 15.410799999999872,
+        "profitFactor": 0.3424755145764721
+      },
+      "check": {
+        "trades": 11,
+        "expectancyR": 0.44033339263783106,
+        "netReturnPercent": 2.617016170266173,
+        "maxDrawdownPercent": 4.044454249926665,
+        "profitFactor": 1.3898647598321376
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": -9.986199999999934,
+          "netProfit": -998.6199999999935
+        },
+        {
+          "year": 2025,
+          "returnPercent": -4.1803590116183065,
+          "netProfit": -376.29000000000815
+        },
+        {
+          "year": 2026,
+          "returnPercent": 2.617016170266173,
+          "netProfit": 225.72000000001026
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 38
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Consolidating last hour",
+        "condition": "Consolidating last hour",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 161,
+        "winRate": 31.67701863354037,
+        "netReturnPercent": 39.790799999998036,
+        "maxDrawdownPercent": 17.92356223294333,
+        "expectancyR": 0.23851501166370215,
+        "profitFactor": 1.3069687999759203,
+        "wins": 51,
+        "losses": 110,
+        "netProfit": 3979.0799999998035
+      },
+      "train": {
+        "trades": 97,
+        "expectancyR": 0.1637608909696763,
+        "netReturnPercent": 14.923200000000648,
+        "maxDrawdownPercent": 17.92356223294333,
+        "profitFactor": 1.189648336230836
+      },
+      "check": {
+        "trades": 64,
+        "expectancyR": 0.351814225840585,
+        "netReturnPercent": 21.63845072187098,
+        "maxDrawdownPercent": 10.902629883171015,
+        "profitFactor": 1.4882117005423914
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.690500000000087,
+          "netProfit": 569.0500000000084
+        },
+        {
+          "year": 2024,
+          "returnPercent": 23.35252458830295,
+          "netProfit": 2468.140000000034
+        },
+        {
+          "year": 2025,
+          "returnPercent": -11.849716081455986,
+          "netProfit": -1544.8699999999772
+        },
+        {
+          "year": 2026,
+          "returnPercent": 21.63845072187098,
+          "netProfit": 2486.7599999997383
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 147,
+        "2": 7
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Consolidating last hour",
+        "condition": "Consolidating last hour",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 162,
+        "winRate": 31.48148148148148,
+        "netReturnPercent": 36.28430000000016,
+        "maxDrawdownPercent": 18.145282102285325,
+        "expectancyR": 0.2180068880551317,
+        "profitFactor": 1.2813990732303246,
+        "wins": 51,
+        "losses": 111,
+        "netProfit": 3628.430000000015
+      },
+      "train": {
+        "trades": 97,
+        "expectancyR": 0.14940220633811332,
+        "netReturnPercent": 13.280199999999365,
+        "maxDrawdownPercent": 18.12176525589464,
+        "profitFactor": 1.1696224552225136
+      },
+      "check": {
+        "trades": 65,
+        "expectancyR": 0.3203861823097592,
+        "netReturnPercent": 20.307255813461577,
+        "maxDrawdownPercent": 10.56561534546187,
+        "profitFactor": 1.4541794834333308
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.542800000000003,
+          "netProfit": 554.2800000000007
+        },
+        {
+          "year": 2024,
+          "returnPercent": 22.406644508198692,
+          "netProfit": 2364.8599999999133
+        },
+        {
+          "year": 2025,
+          "returnPercent": -12.31599007364258,
+          "netProfit": -1591.1199999999772
+        },
+        {
+          "year": 2026,
+          "returnPercent": 20.307255813461577,
+          "netProfit": 2300.410000000078
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 146,
+        "2": 8
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Directional last hour",
+        "condition": "Directional last hour",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 118,
+        "winRate": 26.27118644067797,
+        "netReturnPercent": 2.5415999999983896,
+        "maxDrawdownPercent": 15.723493460713488,
+        "expectancyR": 0.03681158039193178,
+        "profitFactor": 1.030213656772556,
+        "wins": 31,
+        "losses": 87,
+        "netProfit": 254.15999999983796
+      },
+      "train": {
+        "trades": 59,
+        "expectancyR": 0.00932353595801414,
+        "netReturnPercent": -0.11349999999979987,
+        "maxDrawdownPercent": 10.943161113796295,
+        "profitFactor": 0.9973916920220318
+      },
+      "check": {
+        "trades": 59,
+        "expectancyR": 0.0642996248258494,
+        "netReturnPercent": 2.6581169627508894,
+        "maxDrawdownPercent": 12.759112109173268,
+        "profitFactor": 1.0653867276098452
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": -2.056499999999706,
+          "netProfit": -205.64999999997053
+        },
+        {
+          "year": 2025,
+          "returnPercent": 1.983796780796987,
+          "netProfit": 194.29999999999018
+        },
+        {
+          "year": 2026,
+          "returnPercent": 2.6581169627508894,
+          "netProfit": 265.5099999998183
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 112,
+        "2": 3
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Directional last hour",
+        "condition": "Directional last hour",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 118,
+        "winRate": 26.27118644067797,
+        "netReturnPercent": 1.330300000000073,
+        "maxDrawdownPercent": 16.343743022396442,
+        "expectancyR": 0.02706546982070015,
+        "profitFactor": 1.0159499022239709,
+        "wins": 31,
+        "losses": 87,
+        "netProfit": 133.03000000000793
+      },
+      "train": {
+        "trades": 59,
+        "expectancyR": -0.0023830403460693155,
+        "netReturnPercent": -0.757500000000777,
+        "maxDrawdownPercent": 11.041746668900947,
+        "profitFactor": 0.9824830785382268
+      },
+      "check": {
+        "trades": 59,
+        "expectancyR": 0.056513979987469605,
+        "netReturnPercent": 2.103735798675843,
+        "maxDrawdownPercent": 12.902505046317106,
+        "profitFactor": 1.0519857573267812
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": -2.1910000000004204,
+          "netProfit": -219.1000000000422
+        },
+        {
+          "year": 2025,
+          "returnPercent": 1.465611549039103,
+          "netProfit": 143.34999999996398
+        },
+        {
+          "year": 2026,
+          "returnPercent": 2.103735798675843,
+          "netProfit": 208.78000000008615
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 112,
+        "2": 3
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Skip days 1\u20137",
+        "condition": "Skip days 1\u20137",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 190,
+        "winRate": 31.57894736842105,
+        "netReturnPercent": 50.34029999999687,
+        "maxDrawdownPercent": 18.289487952909308,
+        "expectancyR": 0.2397066135966204,
+        "profitFactor": 1.3018209877653353,
+        "wins": 60,
+        "losses": 130,
+        "netProfit": 5034.029999999688
+      },
+      "train": {
+        "trades": 111,
+        "expectancyR": 0.20138005217830324,
+        "netReturnPercent": 22.103800000000582,
+        "maxDrawdownPercent": 18.289487952909308,
+        "profitFactor": 1.2299774535988532
+      },
+      "check": {
+        "trades": 79,
+        "expectancyR": 0.2935578581210913,
+        "netReturnPercent": 23.12499692883938,
+        "maxDrawdownPercent": 12.628537914874144,
+        "profitFactor": 1.3995220422294496
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.690500000000087,
+          "netProfit": 569.0500000000084
+        },
+        {
+          "year": 2024,
+          "returnPercent": 25.336714274225635,
+          "netProfit": 2677.850000000046
+        },
+        {
+          "year": 2025,
+          "returnPercent": -7.824623119371266,
+          "netProfit": -1036.5199999999968
+        },
+        {
+          "year": 2026,
+          "returnPercent": 23.12499692883938,
+          "netProfit": 2823.6499999996304
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 170,
+        "2": 10
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Skip days 1\u20137",
+        "condition": "Skip days 1\u20137",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 191,
+        "winRate": 31.413612565445025,
+        "netReturnPercent": 44.487400000000065,
+        "maxDrawdownPercent": 18.52100863779506,
+        "expectancyR": 0.2205926008020631,
+        "profitFactor": 1.2689950702517914,
+        "wins": 60,
+        "losses": 131,
+        "netProfit": 4448.740000000007
+      },
+      "train": {
+        "trades": 111,
+        "expectancyR": 0.18635994328571753,
+        "netReturnPercent": 20.699999999998763,
+        "maxDrawdownPercent": 18.52100863779506,
+        "profitFactor": 1.2179422253059267
+      },
+      "check": {
+        "trades": 80,
+        "expectancyR": 0.2680904131059926,
+        "netReturnPercent": 19.707870753936653,
+        "maxDrawdownPercent": 12.656235204605673,
+        "profitFactor": 1.3378680877899976
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.542800000000003,
+          "netProfit": 554.2800000000007
+        },
+        {
+          "year": 2024,
+          "returnPercent": 24.01101733135631,
+          "netProfit": 2534.189999999873
+        },
+        {
+          "year": 2025,
+          "returnPercent": -7.7814289981946505,
+          "netProfit": -1018.4699999999975
+        },
+        {
+          "year": 2026,
+          "returnPercent": 19.707870753936653,
+          "netProfit": 2378.7400000001307
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 169,
+        "2": 11
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Skip days 8\u201314",
+        "condition": "Skip days 8\u201314",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 204,
+        "winRate": 26.96078431372549,
+        "netReturnPercent": 9.249699999998008,
+        "maxDrawdownPercent": 29.33339651101366,
+        "expectancyR": 0.05871830652551839,
+        "profitFactor": 1.0606132689042422,
+        "wins": 55,
+        "losses": 149,
+        "netProfit": 924.9699999998011
+      },
+      "train": {
+        "trades": 115,
+        "expectancyR": 0.059726412753385555,
+        "netReturnPercent": 4.459300000000677,
+        "maxDrawdownPercent": 21.077495320901985,
+        "profitFactor": 1.0489804212318528
+      },
+      "check": {
+        "trades": 89,
+        "expectancyR": 0.057415697354678795,
+        "netReturnPercent": 4.585900920260144,
+        "maxDrawdownPercent": 17.852824884949925,
+        "profitFactor": 1.0778175225878956
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.690500000000087,
+          "netProfit": 569.0500000000084
+        },
+        {
+          "year": 2024,
+          "returnPercent": 8.861061306362128,
+          "netProfit": 936.530000000068
+        },
+        {
+          "year": 2025,
+          "returnPercent": -9.209879032608537,
+          "netProfit": -1059.6500000000087
+        },
+        {
+          "year": 2026,
+          "returnPercent": 4.585900920260144,
+          "netProfit": 479.0399999997335
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 184,
+        "2": 10
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Skip days 8\u201314",
+        "condition": "Skip days 8\u201314",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 205,
+        "winRate": 26.82926829268293,
+        "netReturnPercent": 6.05505000000055,
+        "maxDrawdownPercent": 30.098776645003706,
+        "expectancyR": 0.04275364250578017,
+        "profitFactor": 1.0397796795512164,
+        "wins": 55,
+        "losses": 150,
+        "netProfit": 605.5050000000556
+      },
+      "train": {
+        "trades": 115,
+        "expectancyR": 0.047184829190307274,
+        "netReturnPercent": 3.6978999999992546,
+        "maxDrawdownPercent": 21.080534397315766,
+        "profitFactor": 1.0408772598893397
+      },
+      "check": {
+        "trades": 90,
+        "expectancyR": 0.03709157063110665,
+        "netReturnPercent": 2.2730932834718276,
+        "maxDrawdownPercent": 17.65902178534109,
+        "profitFactor": 1.0381717587445944
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.542800000000003,
+          "netProfit": 554.2800000000007
+        },
+        {
+          "year": 2024,
+          "returnPercent": 8.617262380758728,
+          "netProfit": 909.4899999999416
+        },
+        {
+          "year": 2025,
+          "returnPercent": -9.542933956281596,
+          "netProfit": -1093.9800000000178
+        },
+        {
+          "year": 2026,
+          "returnPercent": 2.2730932834718276,
+          "netProfit": 235.7150000001311
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 183,
+        "2": 11
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Skip days 15\u201321",
+        "condition": "Skip days 15\u201321",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 198,
+        "winRate": 27.27272727272727,
+        "netReturnPercent": 10.613199999997924,
+        "maxDrawdownPercent": 28.533726535394404,
+        "expectancyR": 0.06633635876982798,
+        "profitFactor": 1.0783057415258162,
+        "wins": 54,
+        "losses": 144,
+        "netProfit": 1061.3199999997923
+      },
+      "train": {
+        "trades": 114,
+        "expectancyR": -0.07758003590696806,
+        "netReturnPercent": -9.213299999999801,
+        "maxDrawdownPercent": 23.460688788344445,
+        "profitFactor": 0.8911697132563565
+      },
+      "check": {
+        "trades": 84,
+        "expectancyR": 0.261651465831194,
+        "netReturnPercent": 21.83855124153393,
+        "maxDrawdownPercent": 12.19426118444509,
+        "profitFactor": 1.389687860544511
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 2.7949000000000446,
+          "netProfit": 279.4900000000034
+        },
+        {
+          "year": 2024,
+          "returnPercent": 5.101128557934609,
+          "netProfit": 524.3700000000317
+        },
+        {
+          "year": 2025,
+          "returnPercent": -15.968274301962538,
+          "netProfit": -1725.190000000015
+        },
+        {
+          "year": 2026,
+          "returnPercent": 21.83855124153393,
+          "netProfit": 1982.6499999997723
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 178,
+        "2": 10
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Skip days 15\u201321",
+        "condition": "Skip days 15\u201321",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 199,
+        "winRate": 27.1356783919598,
+        "netReturnPercent": 6.902799999999543,
+        "maxDrawdownPercent": 28.564280580786033,
+        "expectancyR": 0.05035838942247328,
+        "profitFactor": 1.0513211890236518,
+        "wins": 54,
+        "losses": 145,
+        "netProfit": 690.2799999999552
+      },
+      "train": {
+        "trades": 114,
+        "expectancyR": -0.08877984056412305,
+        "netReturnPercent": -10.04260000000119,
+        "maxDrawdownPercent": 23.516845284849488,
+        "profitFactor": 0.8799957937704636
+      },
+      "check": {
+        "trades": 85,
+        "expectancyR": 0.23696730963979082,
+        "netReturnPercent": 18.837138467764692,
+        "maxDrawdownPercent": 12.280551280536534,
+        "profitFactor": 1.333462228348859
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 2.6999999999999913,
+          "netProfit": 270.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": 4.368743914312656,
+          "netProfit": 448.6699999999091
+        },
+        {
+          "year": 2025,
+          "returnPercent": -16.074102477266695,
+          "netProfit": -1722.9300000000276
+        },
+        {
+          "year": 2026,
+          "returnPercent": 18.837138467764692,
+          "netProfit": 1694.5400000000736
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 177,
+        "2": 11
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Skip days 22\u201328",
+        "condition": "Skip days 22\u201328",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 211,
+        "winRate": 29.85781990521327,
+        "netReturnPercent": 37.84839999999707,
+        "maxDrawdownPercent": 22.72043289669986,
+        "expectancyR": 0.17083120026643125,
+        "profitFactor": 1.2144274714448011,
+        "wins": 63,
+        "losses": 148,
+        "netProfit": 3784.8399999997073
+      },
+      "train": {
+        "trades": 121,
+        "expectancyR": 0.16888573808561907,
+        "netReturnPercent": 20.42780000000093,
+        "maxDrawdownPercent": 20.793855988056876,
+        "profitFactor": 1.1984437536429147
+      },
+      "check": {
+        "trades": 90,
+        "expectancyR": 0.17344676608730097,
+        "netReturnPercent": 14.465596814021353,
+        "maxDrawdownPercent": 12.839720323871095,
+        "profitFactor": 1.2367923489616686
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 2.7485000000000426,
+          "netProfit": 274.850000000004
+        },
+        {
+          "year": 2024,
+          "returnPercent": 23.94526440775353,
+          "netProfit": 2460.340000000064
+        },
+        {
+          "year": 2025,
+          "returnPercent": -5.436982094495413,
+          "netProfit": -692.4099999999744
+        },
+        {
+          "year": 2026,
+          "returnPercent": 14.465596814021353,
+          "netProfit": 1742.0599999996139
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 185,
+        "2": 13
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Skip days 22\u201328",
+        "condition": "Skip days 22\u201328",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 212,
+        "winRate": 29.71698113207547,
+        "netReturnPercent": 30.6492999999999,
+        "maxDrawdownPercent": 24.279751545361204,
+        "expectancyR": 0.1535901054785422,
+        "profitFactor": 1.1747715373061682,
+        "wins": 63,
+        "losses": 149,
+        "netProfit": 3064.929999999991
+      },
+      "train": {
+        "trades": 121,
+        "expectancyR": 0.1553036708455584,
+        "netReturnPercent": 17.75019999999894,
+        "maxDrawdownPercent": 21.632672397641798,
+        "profitFactor": 1.1745790234110223
+      },
+      "check": {
+        "trades": 91,
+        "expectancyR": 0.1513116284520702,
+        "netReturnPercent": 10.954631074937527,
+        "maxDrawdownPercent": 13.216088282002517,
+        "profitFactor": 1.1750371471025443
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 2.6928000000000063,
+          "netProfit": 269.28000000000065
+        },
+        {
+          "year": 2024,
+          "returnPercent": 22.62846080737775,
+          "netProfit": 2323.7799999998824
+        },
+        {
+          "year": 2025,
+          "returnPercent": -6.4959588852907535,
+          "netProfit": -818.0399999999881
+        },
+        {
+          "year": 2026,
+          "returnPercent": 10.954631074937527,
+          "netProfit": 1289.9100000000963
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 184,
+        "2": 14
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Skip days 29\u201331",
+        "condition": "Skip days 29\u201331",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 229,
+        "winRate": 29.694323144104807,
+        "netReturnPercent": 38.004699999996426,
+        "maxDrawdownPercent": 27.168547340023295,
+        "expectancyR": 0.16756762583312834,
+        "profitFactor": 1.2080266460125237,
+        "wins": 68,
+        "losses": 161,
+        "netProfit": 3800.469999999643
+      },
+      "train": {
+        "trades": 129,
+        "expectancyR": 0.094871627323091,
+        "netReturnPercent": 10.552200000000699,
+        "maxDrawdownPercent": 19.042412729749998,
+        "profitFactor": 1.097033330206855
+      },
+      "check": {
+        "trades": 100,
+        "expectancyR": 0.26134546391107655,
+        "netReturnPercent": 24.832160734924823,
+        "maxDrawdownPercent": 15.296789478485213,
+        "profitFactor": 1.371264198378966
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.690500000000087,
+          "netProfit": 569.0500000000084
+        },
+        {
+          "year": 2024,
+          "returnPercent": 17.0808161566087,
+          "netProfit": 1805.2800000000534
+        },
+        {
+          "year": 2025,
+          "returnPercent": -10.660051897759192,
+          "netProfit": -1319.1099999999915
+        },
+        {
+          "year": 2026,
+          "returnPercent": 24.832160734924823,
+          "netProfit": 2745.2499999995725
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 209,
+        "2": 10
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Skip days 29\u201331",
+        "condition": "Skip days 29\u201331",
+        "min_score": 0,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 229,
+        "winRate": 29.694323144104807,
+        "netReturnPercent": 35.478949999999564,
+        "maxDrawdownPercent": 27.52771477939567,
+        "expectancyR": 0.1555354777219383,
+        "profitFactor": 1.1964955956102896,
+        "wins": 68,
+        "losses": 161,
+        "netProfit": 3547.894999999957
+      },
+      "train": {
+        "trades": 129,
+        "expectancyR": 0.08152525468545321,
+        "netReturnPercent": 9.190049999998706,
+        "maxDrawdownPercent": 19.441550699638746,
+        "profitFactor": 1.0853094096973617
+      },
+      "check": {
+        "trades": 100,
+        "expectancyR": 0.2510086654390041,
+        "netReturnPercent": 24.076278012512287,
+        "maxDrawdownPercent": 15.30760883037521,
+        "profitFactor": 1.3609506208775448
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.542800000000003,
+          "netProfit": 554.2800000000007
+        },
+        {
+          "year": 2024,
+          "returnPercent": 16.23909920904003,
+          "netProfit": 1713.919999999871
+        },
+        {
+          "year": 2025,
+          "returnPercent": -10.9974975954094,
+          "netProfit": -1349.1950000000015
+        },
+        {
+          "year": 2026,
+          "returnPercent": 24.076278012512287,
+          "netProfit": 2628.8900000000867
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 209,
+        "2": 10
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Flat at 01:00 SAST",
+        "condition": null,
+        "min_score": 0,
+        "cap": null,
+        "clock": "01:00 SAST"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 261,
+        "winRate": 38.31417624521073,
+        "netReturnPercent": 39.158199999996725,
+        "maxDrawdownPercent": 18.79274357186453,
+        "expectancyR": 0.14373581169231736,
+        "profitFactor": 1.2226746179641,
+        "wins": 100,
+        "losses": 161,
+        "netProfit": 3915.8199999996723
+      },
+      "train": {
+        "trades": 149,
+        "expectancyR": 0.12982378325634833,
+        "netReturnPercent": 19.305000000000327,
+        "maxDrawdownPercent": 13.442119032546652,
+        "profitFactor": 1.2017100161221823
+      },
+      "check": {
+        "trades": 112,
+        "expectancyR": 0.16224377809374046,
+        "netReturnPercent": 16.640710783283463,
+        "maxDrawdownPercent": 15.536927081988228,
+        "profitFactor": 1.24770921504427
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 3.8896000000000264,
+          "netProfit": 388.96000000000276
+        },
+        {
+          "year": 2024,
+          "returnPercent": 14.541686559579103,
+          "netProfit": 1510.7300000000487
+        },
+        {
+          "year": 2025,
+          "returnPercent": 0.25891430785156544,
+          "netProfit": 30.8099999999813
+        },
+        {
+          "year": 2026,
+          "returnPercent": 16.640710783283463,
+          "netProfit": 1985.3199999996395
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 233,
+        "2": 14
+      },
+      "timedExits": 65
+    },
+    {
+      "case": {
+        "name": "Flat at 01:00 SAST",
+        "condition": null,
+        "min_score": 0,
+        "cap": null,
+        "clock": "01:00 SAST"
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 262,
+        "winRate": 37.404580152671755,
+        "netReturnPercent": 28.917400000001024,
+        "maxDrawdownPercent": 20.524768758592433,
+        "expectancyR": 0.11784768786959464,
+        "profitFactor": 1.1687880401870825,
+        "wins": 98,
+        "losses": 164,
+        "netProfit": 2891.7400000001035
+      },
+      "train": {
+        "trades": 149,
+        "expectancyR": 0.10118684293317778,
+        "netReturnPercent": 14.048249999999518,
+        "maxDrawdownPercent": 15.304445863064931,
+        "profitFactor": 1.1493217503326922
+      },
+      "check": {
+        "trades": 113,
+        "expectancyR": 0.13981641260876373,
+        "netReturnPercent": 13.037595929794254,
+        "maxDrawdownPercent": 15.622444658678628,
+        "profitFactor": 1.192497477129124
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 3.5851999999999995,
+          "netProfit": 358.52000000000044
+        },
+        {
+          "year": 2024,
+          "returnPercent": 12.046701652358905,
+          "netProfit": 1247.8599999999278
+        },
+        {
+          "year": 2025,
+          "returnPercent": -1.7365879800590567,
+          "netProfit": -201.55499999997664
+        },
+        {
+          "year": 2026,
+          "returnPercent": 13.037595929794254,
+          "netProfit": 1486.9150000001518
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 232,
+        "2": 15
+      },
+      "timedExits": 64
+    },
+    {
+      "case": {
+        "name": "Flat at 16:00 New York",
+        "condition": null,
+        "min_score": 0,
+        "cap": null,
+        "clock": "16:00 New York"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 261,
+        "winRate": 39.46360153256705,
+        "netReturnPercent": 38.62149999999682,
+        "maxDrawdownPercent": 17.60121719545958,
+        "expectancyR": 0.14928677397948276,
+        "profitFactor": 1.228488890440207,
+        "wins": 103,
+        "losses": 158,
+        "netProfit": 3862.1499999996813
+      },
+      "train": {
+        "trades": 149,
+        "expectancyR": 0.13218929822092332,
+        "netReturnPercent": 18.40070000000049,
+        "maxDrawdownPercent": 14.654150536694141,
+        "profitFactor": 1.2002428940962266
+      },
+      "check": {
+        "trades": 112,
+        "expectancyR": 0.1720325229797092,
+        "netReturnPercent": 17.078277408829724,
+        "maxDrawdownPercent": 15.439048151352011,
+        "profitFactor": 1.2621373068077306
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 2.6535999999999893,
+          "netProfit": 265.35999999999876
+        },
+        {
+          "year": 2024,
+          "returnPercent": 14.321952664105941,
+          "netProfit": 1470.2000000000644
+        },
+        {
+          "year": 2025,
+          "returnPercent": 0.8905412268352286,
+          "netProfit": 104.50999999998567
+        },
+        {
+          "year": 2026,
+          "returnPercent": 17.078277408829724,
+          "netProfit": 2022.0799999996325
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 233,
+        "2": 14
+      },
+      "timedExits": 74
+    },
+    {
+      "case": {
+        "name": "Flat at 16:00 New York",
+        "condition": null,
+        "min_score": 0,
+        "cap": null,
+        "clock": "16:00 New York"
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 262,
+        "winRate": 38.93129770992366,
+        "netReturnPercent": 31.244300000001267,
+        "maxDrawdownPercent": 18.511492970318322,
+        "expectancyR": 0.12319873392493724,
+        "profitFactor": 1.1895619379980065,
+        "wins": 102,
+        "losses": 160,
+        "netProfit": 3124.4300000001276
+      },
+      "train": {
+        "trades": 149,
+        "expectancyR": 0.10414800296796467,
+        "netReturnPercent": 14.541050000000011,
+        "maxDrawdownPercent": 15.508541004684776,
+        "profitFactor": 1.1621544013265848
+      },
+      "check": {
+        "trades": 113,
+        "expectancyR": 0.14831872430183027,
+        "netReturnPercent": 14.58276312291642,
+        "maxDrawdownPercent": 15.645266334979063,
+        "profitFactor": 1.2222666521179322
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 2.4051999999999962,
+          "netProfit": 240.51999999999862
+        },
+        {
+          "year": 2024,
+          "returnPercent": 12.430032849893834,
+          "netProfit": 1272.8999999999487
+        },
+        {
+          "year": 2025,
+          "returnPercent": -0.5151814143837918,
+          "netProfit": -59.31499999994594
+        },
+        {
+          "year": 2026,
+          "returnPercent": 14.58276312291642,
+          "netProfit": 1670.3250000001262
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 232,
+        "2": 15
+      },
+      "timedExits": 75
+    },
+    {
+      "case": {
+        "name": "First 1 eligible per day",
+        "condition": null,
+        "min_score": 0,
+        "cap": 1,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 244,
+        "winRate": 29.508196721311474,
+        "netReturnPercent": 36.73309999999725,
+        "maxDrawdownPercent": 24.54296446449706,
+        "expectancyR": 0.15771738496283613,
+        "profitFactor": 1.1866031940844604,
+        "wins": 72,
+        "losses": 172,
+        "netProfit": 3673.309999999725
+      },
+      "train": {
+        "trades": 143,
+        "expectancyR": 0.09690200122380188,
+        "netReturnPercent": 12.411400000001072,
+        "maxDrawdownPercent": 21.610540770285844,
+        "profitFactor": 1.1039734139560091
+      },
+      "check": {
+        "trades": 101,
+        "expectancyR": 0.24382233421711247,
+        "netReturnPercent": 21.636328699754603,
+        "maxDrawdownPercent": 14.588849255963924,
+        "profitFactor": 1.3139073702414927
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.690500000000087,
+          "netProfit": 569.0500000000084
+        },
+        {
+          "year": 2024,
+          "returnPercent": 16.891300542622844,
+          "netProfit": 1785.2500000000819
+        },
+        {
+          "year": 2025,
+          "returnPercent": -9.010304104643529,
+          "netProfit": -1113.1599999999835
+        },
+        {
+          "year": 2026,
+          "returnPercent": 21.636328699754603,
+          "netProfit": 2432.169999999618
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 244
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "First 1 eligible per day",
+        "condition": null,
+        "min_score": 0,
+        "cap": 1,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 244,
+        "winRate": 29.508196721311474,
+        "netReturnPercent": 32.983099999999666,
+        "maxDrawdownPercent": 25.549039827084485,
+        "expectancyR": 0.14585369025224984,
+        "profitFactor": 1.1709580552005803,
+        "wins": 72,
+        "losses": 172,
+        "netProfit": 3298.3099999999667
+      },
+      "train": {
+        "trades": 143,
+        "expectancyR": 0.08365198327318625,
+        "netReturnPercent": 9.973749999998628,
+        "maxDrawdownPercent": 22.248855975898117,
+        "profitFactor": 1.0849925648815182
+      },
+      "check": {
+        "trades": 101,
+        "expectancyR": 0.23392145359884467,
+        "netReturnPercent": 20.922583798407658,
+        "maxDrawdownPercent": 14.481944384716567,
+        "profitFactor": 1.3044271520703776
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.542800000000003,
+          "netProfit": 554.2800000000007
+        },
+        {
+          "year": 2024,
+          "returnPercent": 15.714856911128772,
+          "netProfit": 1658.589999999882
+        },
+        {
+          "year": 2025,
+          "returnPercent": -9.952574620052722,
+          "netProfit": -1215.4950000000208
+        },
+        {
+          "year": 2026,
+          "returnPercent": 20.922583798407658,
+          "netProfit": 2300.935000000105
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 244
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "First 2 eligible per day",
+        "condition": null,
+        "min_score": 0,
+        "cap": 2,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 257,
+        "winRate": 29.18287937743191,
+        "netReturnPercent": 33.89079999999674,
+        "maxDrawdownPercent": 28.42038311089435,
+        "expectancyR": 0.1450153304698376,
+        "profitFactor": 1.1616532602722864,
+        "wins": 75,
+        "losses": 182,
+        "netProfit": 3389.0799999996725
+      },
+      "train": {
+        "trades": 147,
+        "expectancyR": 0.09362451258176077,
+        "netReturnPercent": 11.665800000000925,
+        "maxDrawdownPercent": 23.549058477237764,
+        "profitFactor": 1.0934777591876867
+      },
+      "check": {
+        "trades": 110,
+        "expectancyR": 0.21369215073844935,
+        "netReturnPercent": 19.903139546750758,
+        "maxDrawdownPercent": 16.410562536834767,
+        "profitFactor": 1.261921709862582
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.690500000000087,
+          "netProfit": 569.0500000000084
+        },
+        {
+          "year": 2024,
+          "returnPercent": 19.81199824014528,
+          "netProfit": 2093.940000000075
+        },
+        {
+          "year": 2025,
+          "returnPercent": -11.817193253725867,
+          "netProfit": -1496.4099999999908
+        },
+        {
+          "year": 2026,
+          "returnPercent": 19.903139546750758,
+          "netProfit": 2222.49999999958
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 231,
+        "2": 13
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "First 2 eligible per day",
+        "condition": null,
+        "min_score": 0,
+        "cap": 2,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 258,
+        "winRate": 29.069767441860467,
+        "netReturnPercent": 30.911199999999738,
+        "maxDrawdownPercent": 28.52946731744172,
+        "expectancyR": 0.12897066833500567,
+        "profitFactor": 1.1492441398842763,
+        "wins": 75,
+        "losses": 183,
+        "netProfit": 3091.1199999999735
+      },
+      "train": {
+        "trades": 147,
+        "expectancyR": 0.08044185248983995,
+        "netReturnPercent": 10.235649999998486,
+        "maxDrawdownPercent": 23.672514770504787,
+        "profitFactor": 1.0832406914190582
+      },
+      "check": {
+        "trades": 111,
+        "expectancyR": 0.1932385595894143,
+        "netReturnPercent": 18.75577456113473,
+        "maxDrawdownPercent": 16.052797439374352,
+        "profitFactor": 1.245687511623079
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.542800000000003,
+          "netProfit": 554.2800000000007
+        },
+        {
+          "year": 2024,
+          "returnPercent": 18.508699788141513,
+          "netProfit": 1953.4599999998627
+        },
+        {
+          "year": 2025,
+          "returnPercent": -11.866052540267303,
+          "netProfit": -1484.1750000000138
+        },
+        {
+          "year": 2026,
+          "returnPercent": 18.75577456113473,
+          "netProfit": 2067.555000000124
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 230,
+        "2": 14
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "First 4 eligible per day",
+        "condition": null,
+        "min_score": 0,
+        "cap": 4,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 257,
+        "winRate": 29.18287937743191,
+        "netReturnPercent": 33.89079999999674,
+        "maxDrawdownPercent": 28.42038311089435,
+        "expectancyR": 0.1450153304698376,
+        "profitFactor": 1.1616532602722864,
+        "wins": 75,
+        "losses": 182,
+        "netProfit": 3389.0799999996725
+      },
+      "train": {
+        "trades": 147,
+        "expectancyR": 0.09362451258176077,
+        "netReturnPercent": 11.665800000000925,
+        "maxDrawdownPercent": 23.549058477237764,
+        "profitFactor": 1.0934777591876867
+      },
+      "check": {
+        "trades": 110,
+        "expectancyR": 0.21369215073844935,
+        "netReturnPercent": 19.903139546750758,
+        "maxDrawdownPercent": 16.410562536834767,
+        "profitFactor": 1.261921709862582
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.690500000000087,
+          "netProfit": 569.0500000000084
+        },
+        {
+          "year": 2024,
+          "returnPercent": 19.81199824014528,
+          "netProfit": 2093.940000000075
+        },
+        {
+          "year": 2025,
+          "returnPercent": -11.817193253725867,
+          "netProfit": -1496.4099999999908
+        },
+        {
+          "year": 2026,
+          "returnPercent": 19.903139546750758,
+          "netProfit": 2222.49999999958
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 231,
+        "2": 13
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "First 4 eligible per day",
+        "condition": null,
+        "min_score": 0,
+        "cap": 4,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 258,
+        "winRate": 29.069767441860467,
+        "netReturnPercent": 30.911199999999738,
+        "maxDrawdownPercent": 28.52946731744172,
+        "expectancyR": 0.12897066833500567,
+        "profitFactor": 1.1492441398842763,
+        "wins": 75,
+        "losses": 183,
+        "netProfit": 3091.1199999999735
+      },
+      "train": {
+        "trades": 147,
+        "expectancyR": 0.08044185248983995,
+        "netReturnPercent": 10.235649999998486,
+        "maxDrawdownPercent": 23.672514770504787,
+        "profitFactor": 1.0832406914190582
+      },
+      "check": {
+        "trades": 111,
+        "expectancyR": 0.1932385595894143,
+        "netReturnPercent": 18.75577456113473,
+        "maxDrawdownPercent": 16.052797439374352,
+        "profitFactor": 1.245687511623079
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.542800000000003,
+          "netProfit": 554.2800000000007
+        },
+        {
+          "year": 2024,
+          "returnPercent": 18.508699788141513,
+          "netProfit": 1953.4599999998627
+        },
+        {
+          "year": 2025,
+          "returnPercent": -11.866052540267303,
+          "netProfit": -1484.1750000000138
+        },
+        {
+          "year": 2026,
+          "returnPercent": 18.75577456113473,
+          "netProfit": 2067.555000000124
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 230,
+        "2": 14
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Quality threshold",
+        "condition": null,
+        "min_score": 2,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 181,
+        "winRate": 32.04419889502763,
+        "netReturnPercent": 52.42639999999634,
+        "maxDrawdownPercent": 14.571224222523549,
+        "expectancyR": 0.2591383270198293,
+        "profitFactor": 1.3316231293127851,
+        "wins": 58,
+        "losses": 123,
+        "netProfit": 5242.639999999634
+      },
+      "train": {
+        "trades": 105,
+        "expectancyR": 0.27099498567033264,
+        "netReturnPercent": 30.531300000000037,
+        "maxDrawdownPercent": 14.210524870751861,
+        "profitFactor": 1.339379583180039
+      },
+      "check": {
+        "trades": 76,
+        "expectancyR": 0.2427574170421601,
+        "netReturnPercent": 16.773831257327764,
+        "maxDrawdownPercent": 12.48947090485739,
+        "profitFactor": 1.3213808672472782
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.690500000000087,
+          "netProfit": 569.0500000000084
+        },
+        {
+          "year": 2024,
+          "returnPercent": 25.711771635104718,
+          "netProfit": 2717.490000000038
+        },
+        {
+          "year": 2025,
+          "returnPercent": -1.7567402800130139,
+          "netProfit": -233.4100000000417
+        },
+        {
+          "year": 2026,
+          "returnPercent": 16.773831257327764,
+          "netProfit": 2189.509999999629
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 173,
+        "2": 4
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Quality threshold",
+        "condition": null,
+        "min_score": 2,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 182,
+        "winRate": 31.868131868131865,
+        "netReturnPercent": 49.07089999999985,
+        "maxDrawdownPercent": 15.015654500068079,
+        "expectancyR": 0.23931844649859235,
+        "profitFactor": 1.3128789371365328,
+        "wins": 58,
+        "losses": 124,
+        "netProfit": 4907.089999999986
+      },
+      "train": {
+        "trades": 105,
+        "expectancyR": 0.25552409701443757,
+        "netReturnPercent": 27.710599999998877,
+        "maxDrawdownPercent": 14.47486267951903,
+        "profitFactor": 1.311639383347498
+      },
+      "check": {
+        "trades": 77,
+        "expectancyR": 0.21721983215880358,
+        "netReturnPercent": 16.725549797746766,
+        "maxDrawdownPercent": 12.270478223952292,
+        "profitFactor": 1.3145017734647533
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.542800000000003,
+          "netProfit": 554.2800000000007
+        },
+        {
+          "year": 2024,
+          "returnPercent": 24.683351209176664,
+          "netProfit": 2605.1499999998905
+        },
+        {
+          "year": 2025,
+          "returnPercent": -2.951267646091116,
+          "netProfit": -388.37000000000444
+        },
+        {
+          "year": 2026,
+          "returnPercent": 16.725549797746766,
+          "netProfit": 2136.030000000099
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 172,
+        "2": 5
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Quality threshold, cap 1",
+        "condition": null,
+        "min_score": 2,
+        "cap": 1,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 177,
+        "winRate": 32.20338983050847,
+        "netReturnPercent": 53.27939999999671,
+        "maxDrawdownPercent": 14.35947458049673,
+        "expectancyR": 0.2655266667574804,
+        "profitFactor": 1.3526122921976202,
+        "wins": 57,
+        "losses": 120,
+        "netProfit": 5327.939999999671
+      },
+      "train": {
+        "trades": 103,
+        "expectancyR": 0.25775394486281306,
+        "netReturnPercent": 27.658700000000213,
+        "maxDrawdownPercent": 14.35947458049673,
+        "profitFactor": 1.3186827620931858
+      },
+      "check": {
+        "trades": 74,
+        "expectancyR": 0.2763454553405984,
+        "netReturnPercent": 20.06968581067836,
+        "maxDrawdownPercent": 10.677115652749078,
+        "profitFactor": 1.3984036300078415
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.690500000000087,
+          "netProfit": 569.0500000000084
+        },
+        {
+          "year": 2024,
+          "returnPercent": 22.380535620515076,
+          "netProfit": 2365.410000000051
+        },
+        {
+          "year": 2025,
+          "returnPercent": -1.3034173827128237,
+          "netProfit": -168.59000000003834
+        },
+        {
+          "year": 2026,
+          "returnPercent": 20.06968581067836,
+          "netProfit": 2562.0699999996505
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 177
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Quality threshold, cap 1",
+        "condition": null,
+        "min_score": 2,
+        "cap": 1,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 177,
+        "winRate": 32.20338983050847,
+        "netReturnPercent": 50.45669999999986,
+        "maxDrawdownPercent": 14.570254741183575,
+        "expectancyR": 0.252504172626005,
+        "profitFactor": 1.3382249336208674,
+        "wins": 57,
+        "losses": 120,
+        "netProfit": 5045.6699999999855
+      },
+      "train": {
+        "trades": 103,
+        "expectancyR": 0.24240108231626328,
+        "netReturnPercent": 25.340099999998955,
+        "maxDrawdownPercent": 14.570254741183575,
+        "profitFactor": 1.2953229834729278
+      },
+      "check": {
+        "trades": 74,
+        "expectancyR": 0.2665665821111861,
+        "netReturnPercent": 20.038758545749612,
+        "maxDrawdownPercent": 10.67386604500839,
+        "profitFactor": 1.3963096556751873
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.542800000000003,
+          "netProfit": 554.2800000000007
+        },
+        {
+          "year": 2024,
+          "returnPercent": 21.355696456792007,
+          "netProfit": 2253.9399999999077
+        },
+        {
+          "year": 2025,
+          "returnPercent": -2.1408907717076486,
+          "netProfit": -274.21000000001186
+        },
+        {
+          "year": 2026,
+          "returnPercent": 20.038758545749612,
+          "netProfit": 2511.660000000089
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 177
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Quality threshold, cap 2",
+        "condition": null,
+        "min_score": 2,
+        "cap": 2,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 181,
+        "winRate": 32.04419889502763,
+        "netReturnPercent": 52.42639999999634,
+        "maxDrawdownPercent": 14.571224222523549,
+        "expectancyR": 0.2591383270198293,
+        "profitFactor": 1.3316231293127851,
+        "wins": 58,
+        "losses": 123,
+        "netProfit": 5242.639999999634
+      },
+      "train": {
+        "trades": 105,
+        "expectancyR": 0.27099498567033264,
+        "netReturnPercent": 30.531300000000037,
+        "maxDrawdownPercent": 14.210524870751861,
+        "profitFactor": 1.339379583180039
+      },
+      "check": {
+        "trades": 76,
+        "expectancyR": 0.2427574170421601,
+        "netReturnPercent": 16.773831257327764,
+        "maxDrawdownPercent": 12.48947090485739,
+        "profitFactor": 1.3213808672472782
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.690500000000087,
+          "netProfit": 569.0500000000084
+        },
+        {
+          "year": 2024,
+          "returnPercent": 25.711771635104718,
+          "netProfit": 2717.490000000038
+        },
+        {
+          "year": 2025,
+          "returnPercent": -1.7567402800130139,
+          "netProfit": -233.4100000000417
+        },
+        {
+          "year": 2026,
+          "returnPercent": 16.773831257327764,
+          "netProfit": 2189.509999999629
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 173,
+        "2": 4
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Quality threshold, cap 2",
+        "condition": null,
+        "min_score": 2,
+        "cap": 2,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 182,
+        "winRate": 31.868131868131865,
+        "netReturnPercent": 49.07089999999985,
+        "maxDrawdownPercent": 15.015654500068079,
+        "expectancyR": 0.23931844649859235,
+        "profitFactor": 1.3128789371365328,
+        "wins": 58,
+        "losses": 124,
+        "netProfit": 4907.089999999986
+      },
+      "train": {
+        "trades": 105,
+        "expectancyR": 0.25552409701443757,
+        "netReturnPercent": 27.710599999998877,
+        "maxDrawdownPercent": 14.47486267951903,
+        "profitFactor": 1.311639383347498
+      },
+      "check": {
+        "trades": 77,
+        "expectancyR": 0.21721983215880358,
+        "netReturnPercent": 16.725549797746766,
+        "maxDrawdownPercent": 12.270478223952292,
+        "profitFactor": 1.3145017734647533
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.542800000000003,
+          "netProfit": 554.2800000000007
+        },
+        {
+          "year": 2024,
+          "returnPercent": 24.683351209176664,
+          "netProfit": 2605.1499999998905
+        },
+        {
+          "year": 2025,
+          "returnPercent": -2.951267646091116,
+          "netProfit": -388.37000000000444
+        },
+        {
+          "year": 2026,
+          "returnPercent": 16.725549797746766,
+          "netProfit": 2136.030000000099
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 172,
+        "2": 5
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Quality threshold, cap 4",
+        "condition": null,
+        "min_score": 2,
+        "cap": 4,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 181,
+        "winRate": 32.04419889502763,
+        "netReturnPercent": 52.42639999999634,
+        "maxDrawdownPercent": 14.571224222523549,
+        "expectancyR": 0.2591383270198293,
+        "profitFactor": 1.3316231293127851,
+        "wins": 58,
+        "losses": 123,
+        "netProfit": 5242.639999999634
+      },
+      "train": {
+        "trades": 105,
+        "expectancyR": 0.27099498567033264,
+        "netReturnPercent": 30.531300000000037,
+        "maxDrawdownPercent": 14.210524870751861,
+        "profitFactor": 1.339379583180039
+      },
+      "check": {
+        "trades": 76,
+        "expectancyR": 0.2427574170421601,
+        "netReturnPercent": 16.773831257327764,
+        "maxDrawdownPercent": 12.48947090485739,
+        "profitFactor": 1.3213808672472782
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.690500000000087,
+          "netProfit": 569.0500000000084
+        },
+        {
+          "year": 2024,
+          "returnPercent": 25.711771635104718,
+          "netProfit": 2717.490000000038
+        },
+        {
+          "year": 2025,
+          "returnPercent": -1.7567402800130139,
+          "netProfit": -233.4100000000417
+        },
+        {
+          "year": 2026,
+          "returnPercent": 16.773831257327764,
+          "netProfit": 2189.509999999629
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 173,
+        "2": 4
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Quality threshold, cap 4",
+        "condition": null,
+        "min_score": 2,
+        "cap": 4,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 182,
+        "winRate": 31.868131868131865,
+        "netReturnPercent": 49.07089999999985,
+        "maxDrawdownPercent": 15.015654500068079,
+        "expectancyR": 0.23931844649859235,
+        "profitFactor": 1.3128789371365328,
+        "wins": 58,
+        "losses": 124,
+        "netProfit": 4907.089999999986
+      },
+      "train": {
+        "trades": 105,
+        "expectancyR": 0.25552409701443757,
+        "netReturnPercent": 27.710599999998877,
+        "maxDrawdownPercent": 14.47486267951903,
+        "profitFactor": 1.311639383347498
+      },
+      "check": {
+        "trades": 77,
+        "expectancyR": 0.21721983215880358,
+        "netReturnPercent": 16.725549797746766,
+        "maxDrawdownPercent": 12.270478223952292,
+        "profitFactor": 1.3145017734647533
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 5.542800000000003,
+          "netProfit": 554.2800000000007
+        },
+        {
+          "year": 2024,
+          "returnPercent": 24.683351209176664,
+          "netProfit": 2605.1499999998905
+        },
+        {
+          "year": 2025,
+          "returnPercent": -2.951267646091116,
+          "netProfit": -388.37000000000444
+        },
+        {
+          "year": 2026,
+          "returnPercent": 16.725549797746766,
+          "netProfit": 2136.030000000099
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 172,
+        "2": 5
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Require every quality check",
+        "condition": null,
+        "min_score": 3,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 49,
+        "winRate": 36.734693877551024,
+        "netReturnPercent": 22.606099999999497,
+        "maxDrawdownPercent": 8.44534708675189,
+        "expectancyR": 0.45545603960807024,
+        "profitFactor": 1.6586590290605798,
+        "wins": 18,
+        "losses": 31,
+        "netProfit": 2260.6099999999497
+      },
+      "train": {
+        "trades": 32,
+        "expectancyR": 0.6129564949492822,
+        "netReturnPercent": 19.757600000000085,
+        "maxDrawdownPercent": 7.417846976309337,
+        "profitFactor": 1.950995634322827
+      },
+      "check": {
+        "trades": 17,
+        "expectancyR": 0.15898459425990655,
+        "netReturnPercent": 2.378554680454026,
+        "maxDrawdownPercent": 8.44534708675189,
+        "profitFactor": 1.2102881357182982
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 2.7485000000000426,
+          "netProfit": 274.850000000004
+        },
+        {
+          "year": 2024,
+          "returnPercent": 11.018652340423408,
+          "netProfit": 1132.149999999996
+        },
+        {
+          "year": 2025,
+          "returnPercent": 4.9860611904971375,
+          "netProfit": 568.7600000000093
+        },
+        {
+          "year": 2026,
+          "returnPercent": 2.378554680454026,
+          "netProfit": 284.84999999994034
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 49
+      },
+      "timedExits": 0
+    },
+    {
+      "case": {
+        "name": "Require every quality check",
+        "condition": null,
+        "min_score": 3,
+        "cap": null,
+        "clock": null
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 49,
+        "winRate": 36.734693877551024,
+        "netReturnPercent": 21.851500000000314,
+        "maxDrawdownPercent": 8.54109595995473,
+        "expectancyR": 0.43923266932596217,
+        "profitFactor": 1.6407482017764043,
+        "wins": 18,
+        "losses": 31,
+        "netProfit": 2185.1500000000306
+      },
+      "train": {
+        "trades": 32,
+        "expectancyR": 0.5925037394752289,
+        "netReturnPercent": 19.601399999999924,
+        "maxDrawdownPercent": 7.313318492635863,
+        "profitFactor": 1.9583677620288753
+      },
+      "check": {
+        "trades": 17,
+        "expectancyR": 0.1507224196332247,
+        "netReturnPercent": 1.8813324927637876,
+        "maxDrawdownPercent": 8.54109595995473,
+        "profitFactor": 1.1648400756033201
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 2.6928000000000063,
+          "netProfit": 269.28000000000065
+        },
+        {
+          "year": 2024,
+          "returnPercent": 10.732787498246644,
+          "netProfit": 1102.179999999944
+        },
+        {
+          "year": 2025,
+          "returnPercent": 5.176819863061133,
+          "netProfit": 588.6800000000476
+        },
+        {
+          "year": 2026,
+          "returnPercent": 1.8813324927637876,
+          "netProfit": 225.01000000003842
+        }
+      ],
+      "entriesPerSignalDay": {
+        "1": 49
+      },
+      "timedExits": 0
+    }
+  ]
+}

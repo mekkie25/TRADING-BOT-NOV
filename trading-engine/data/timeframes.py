@@ -5,6 +5,7 @@ from datetime import timedelta
 
 TIMEFRAME_LENGTHS = {
     "M1": timedelta(minutes=1),
+    "M3": timedelta(minutes=3),
     "M5": timedelta(minutes=5),
     "M15": timedelta(minutes=15),
     "M30": timedelta(minutes=30),

@@ -30,9 +30,9 @@ NEW_YORK = "America/New_York"
 ROLLOVER_SHIFT = pd.Timedelta(hours=7)
 
 COLUMNS = ["time", "open", "high", "low", "close", "volume"]
-FIXED_FREQUENCIES = {"M5": "5min", "M15": "15min", "M30": "30min", "H1": "1h"}
+FIXED_FREQUENCIES = {"M3": "3min", "M5": "5min", "M15": "15min", "M30": "30min", "H1": "1h"}
 ROLLOVER_TIMEFRAMES = ("H4", "D1", "W1", "MN1")
-TIMEFRAMES = ("M1", "M5", "M15", "M30", "H1", "H4", "D1", "W1", "MN1")
+TIMEFRAMES = ("M1", "M3", "M5", "M15", "M30", "H1", "H4", "D1", "W1", "MN1")
 
 
 def _prepare(m1: pd.DataFrame) -> pd.DataFrame:

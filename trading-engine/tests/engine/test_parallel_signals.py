@@ -1,11 +1,18 @@
 """The parallel signal search must give exactly the same backtest as the normal run."""
 
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import BoundedSemaphore, Lock
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
 
+from engine import parallel_signals
 from engine.parallel_signals import BacktestCancelled, PrecomputedSignals, find_signals
 from engine.simulator import BacktestSimulator
 from strategies.registry import build_strategy
@@ -70,6 +77,48 @@ class ParallelSignalTests(unittest.TestCase):
         with self.assertRaises(RuntimeError) as caught:
             find_signals(random_candles(50), "not_a_strategy", "M5", None, "EURUSD", workers=1)
         self.assertIn("Unknown strategy", str(caught.exception))
+
+
+    def test_simultaneous_runs_share_the_worker_budget(self):
+        active = 0
+        peak = 0
+        started = 0
+        lock = Lock()
+
+        def launch(*_args, **_kwargs):
+            nonlocal active, peak, started
+            with lock:
+                active += 1
+                started += 1
+                peak = max(peak, active)
+            polls = 0
+
+            def poll():
+                nonlocal polls, active
+                polls += 1
+                if polls < 2:
+                    return None
+                with lock:
+                    active -= 1
+                return 0
+
+            return SimpleNamespace(poll=poll)
+
+        with TemporaryDirectory() as directory:
+            folders = [Path(directory) / name for name in ("first", "second")]
+            for folder in folders:
+                folder.mkdir()
+            with patch.object(parallel_signals, "_worker_slots", BoundedSemaphore(1)), patch.object(
+                parallel_signals.subprocess, "Popen", side_effect=launch
+            ), ThreadPoolExecutor(max_workers=2) as pool:
+                runs = [
+                    pool.submit(parallel_signals._run_jobs, [("engine.signal_worker", [])], 2, folder, None, lambda: None)
+                    for folder in folders
+                ]
+                for run in runs:
+                    run.result(timeout=10)
+
+        self.assertEqual((started, active, peak), (2, 0, 1))
 
 
 if __name__ == "__main__":

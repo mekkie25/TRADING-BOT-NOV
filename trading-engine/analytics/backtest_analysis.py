@@ -550,7 +550,7 @@ def _after_exit_metrics(
     acs_value = float(acs) if acs is not None else float("nan")
 
     if observed > 0:
-        if stop_exit:
+        if stop_exit and trade.tp_price is not None:
             reached_target = False
             if trade.direction == Direction.BUY:
                 reached_target = bool(
@@ -576,6 +576,173 @@ def _after_exit_metrics(
         "favorableMoveAcs": favorable_acs,
         "averageCandleSize": (
             round(acs_value, 8) if math.isfinite(acs_value) and acs_value > 0 else None
+        ),
+    }
+
+
+def analyse_exit_review(trades, candles, half_spread, candle_seconds, window_minutes):
+    """Review saved bracket exits against completed M1 quotes, in recorded time order."""
+    times = (
+        _epoch_seconds(candles["time"])
+        if not candles.empty else np.array([], dtype=np.int64)
+    )
+    opens = candles["open"].to_numpy(dtype=float)
+    highs = candles["high"].to_numpy(dtype=float)
+    lows = candles["low"].to_numpy(dtype=float)
+    points = []
+    for trade in trades:
+        reason = trade.get("exitReason") or trade.get("notes") or ""
+        stopped = reason.startswith("stop_loss")
+        is_target_exit = reason.startswith("take_profit") or reason == "runner"
+        if not (stopped or is_target_exit):
+            continue
+        opened = pd.to_datetime(trade.get("openedAt"), utc=True, errors="coerce")
+        closed = pd.to_datetime(trade.get("closedAt"), utc=True, errors="coerce")
+        if pd.isna(opened) or pd.isna(closed) or closed < opened:
+            continue
+        direction = str(trade.get("direction", "")).lower()
+        entry, stop, target = (trade.get(key) for key in ("entryPrice", "stopLoss", "takeProfit"))
+        if direction not in ("buy", "sell") or entry is None or stop is None:
+            continue
+        side = 1 if direction == "buy" else -1
+        entry, stop = side * entry, side * stop
+        target = side * target if target is not None and side * target > entry else None
+        distance = entry - stop
+
+        def move(value):
+            return {
+                "price": round(value, 8),
+                "r": round(value / distance, 4) if distance > 0 else None,
+            } if value is not None else None
+
+        start, exit_stamp = int(opened.timestamp()), int(closed.timestamp())
+        # The replay stamps an intrabar fill at the replay candle's close. Refine
+        # its pre-exit range with M1 up to the first trigger, excluding that
+        # minute's wick because it may have happened after the fill.
+        exit_bar_start = max(start, exit_stamp - candle_seconds)
+        pre_end = exit_stamp if reason.endswith("_gap") else exit_bar_start
+        first, last = map(int, np.searchsorted(times, [start, pre_end]))
+        pre_complete = last - first == (pre_end - start) // 60
+        before_move = None
+        extension = extension_minute = barrier_minute = None
+        observed = 0
+        status = "unavailable"
+        if half_spread is not None:
+            stop_wick, target_wick = (lows, highs) if side == 1 else (highs, lows)
+            trigger = stop if stopped else target
+            trigger_open = None
+            if not reason.endswith("_gap") and trigger is not None:
+                pre_trigger_found = False
+                for stamp in range(pre_end, exit_stamp, 60):
+                    if last >= len(times) or times[last] != stamp:
+                        break
+                    wick = stop_wick[last] if stopped else target_wick[last]
+                    quote = side * float(wick) - half_spread
+                    if (quote <= trigger if stopped else quote >= trigger):
+                        opening = side * float(opens[last]) - half_spread
+                        if (opening > trigger if stopped else opening < trigger):
+                            trigger_open = opening
+                        pre_trigger_found = True
+                        break
+                    last += 1
+                pre_complete = pre_complete and pre_trigger_found
+            candidates = [trigger_open] if trigger_open is not None else []
+            if last > first:
+                if stopped:
+                    candidates.append(float(np.max(side * target_wick[first:last])) - half_spread)
+                else:
+                    candidates.append(float(np.min(side * stop_wick[first:last])) - half_spread)
+            if candidates and stopped and target is not None:
+                before_move = max(0.0, target - max(candidates))
+            elif candidates and is_target_exit:
+                before_move = max(0.0, entry - min(candidates))
+            if stopped or target is not None:
+                anchor = stop if stopped else target
+                barrier = target if stopped else entry
+                # Orient quotes so positive movement always means going farther
+                # beyond the exit level. The terminating barrier is on the other side.
+                travel_side = -1 if stopped else 1
+                anchor *= travel_side
+                barrier = barrier * travel_side if barrier is not None else None
+                status = "window"
+                first = int(np.searchsorted(times, exit_stamp))
+                for minute in range(window_minutes):
+                    index = first + minute
+                    if index >= len(times) or times[index] != exit_stamp + minute * 60:
+                        status = "gap"
+                        break
+                    observed += 1
+                    sign = side * travel_side
+                    spread = half_spread * travel_side
+                    opening = sign * float(opens[index]) - spread
+                    is_buy_travel = sign == 1
+                    farther = float(highs[index]) if is_buy_travel else -float(lows[index])
+                    nearer = float(lows[index]) if is_buy_travel else -float(highs[index])
+                    opening_move = max(0.0, opening - anchor)
+                    if extension is None or opening_move > extension:
+                        extension, extension_minute = opening_move, minute
+                    if barrier is not None and opening <= barrier:
+                        status, barrier_minute = "barrier", minute
+                        break
+                    candle_move = max(0.0, farther - spread - anchor)
+                    if barrier is not None and nearer - spread <= barrier:
+                        status = "ambiguous" if candle_move > extension + 1e-10 else "barrier"
+                        barrier_minute = minute + 1
+                        break
+                    if candle_move > extension:
+                        extension, extension_minute = candle_move, minute + 1
+
+        points.append({
+            "tradeId": trade["id"],
+            "pair": trade.get("pair"),
+            "exitReason": reason,
+            "kind": "stop" if stopped else "target",
+            "hasTarget": target is not None,
+            "minutesObserved": observed,
+            "status": status,
+            "moveBeyondExit": move(extension),
+            "moveMinute": extension_minute if extension else None,
+            "barrierMinute": barrier_minute,
+            "beforeExitMove": move(before_move),
+            "beforeExitComplete": pre_complete and reason != "stop_loss_both_touched",
+            "exitBarBothTouched": reason == "stop_loss_both_touched",
+        })
+    return points
+
+
+def summarize_exit_review(points):
+    def distribution(rows, key):
+        values = [point[key]["r"] for point in rows if point[key] is not None and point[key]["r"] is not None]
+        percentiles = np.percentile(values, [50, 75, 90]).tolist() if values else [None] * 3
+        return dict(zip(("count", "medianR", "p75R", "p90R"), [len(values), *percentiles]))
+
+    stopped = [point for point in points if point["kind"] == "stop"]
+    targets = [point for point in points if point["kind"] == "target"]
+    known_stops = [
+        point for point in stopped if point["hasTarget"] and (
+            point["barrierMinute"] is not None or point["status"] == "window"
+        )
+    ]
+    recovered = [point for point in known_stops if point["barrierMinute"] is not None]
+    return {
+        "targetExits": len(targets),
+        "originalStopExits": len(stopped),
+        "stopsCheckedForRecovery": len(known_stops),
+        "stopsRecovered": len(recovered),
+        "gaps": sum(point["status"] == "gap" for point in points),
+        "ambiguous": sum(point["status"] == "ambiguous" or point["exitBarBothTouched"] for point in points),
+        "unavailable": sum(point["status"] == "unavailable" for point in points),
+        "targetExtension": distribution(
+            [point for point in targets if point["status"] in ("barrier", "window")], "moveBeyondExit"
+        ),
+        "recoveredStopOvershoot": distribution(
+            [point for point in recovered if point["status"] == "barrier"], "moveBeyondExit"
+        ),
+        "targetShortfall": distribution(
+            [point for point in stopped if point["beforeExitComplete"]], "beforeExitMove"
+        ),
+        "targetTradeAdverseMove": distribution(
+            [point for point in targets if point["beforeExitComplete"]], "beforeExitMove"
         ),
     }
 

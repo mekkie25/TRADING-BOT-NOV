@@ -1,0 +1,3323 @@
+{
+  "label": "Prototype - unverified",
+  "matrixId": "9625bfc0-e7c8-43fc-8f48-a134dfbe84e8",
+  "checkStart": "2026-01-01T00:00:00+00:00",
+  "method": "Chronological M5 replays on the original pair-specific history. Validate original trade count and return against the source matrix. Compare saved costs and a simultaneous 50% increase in spread, commission and slippage. The 2026 check has been used in earlier studies. Recompute position size using the existing risk rules in each replay.",
+  "implementation": {
+    "orb": "Change initial stop only. Use three times the mean high-low range of completed M5 candles over the trailing seven days.",
+    "asia": "Treat the opposite Asia boundary as the final target. Retain EQ as a partial when it is closer than the boundary and ahead of entry. The runner version leaves up to 20% of original size for a target 0.5 initial stop distances beyond the boundary, subject to the broker's volume step and minimum. Cases too small to split follow the boundary-only plan. Existing R fallback remains available when structural targets are behind the fill.",
+    "gold": "Compare the touch entry with a close back inside the opening range, then require the same reclaim candle to have a body in the trade direction.",
+    "volatilityTargets": "Compare a fixed 1R final target with 1R in Low, Normal or Unknown volatility, 2R in High, and 3R in Extreme. Use the existing volatility rank of the latest 20-candle mean range against the last 500 candles, evaluated at the closed signal candle. R is the fill-to-stop distance. The ORB target comparison uses the weekly 3\u00d7 stop, Asia uses its boundary setup with EQ partials before the selected target, and Gold uses directional reclaim. Existing trailing stops and close exits still apply.",
+    "dailyStops": "On NAS100 ORB, compare multipliers of 1 and 3 on completed M5 high-low ranges for the signal candle's UTC date and for that date pooled with the previous UTC date with candles. The current date contributes only closed candles through the signal. Target and trailing logic follow the original ORB for each stop-only replay."
+  },
+  "results": [
+    {
+      "strategy": "two_gs_asia_fade",
+      "pair": "US30",
+      "sourceResultId": "bt-matrix-98cc1b0a-251a-4a34-a28e-e8f7a5f59ff1",
+      "timeframe": "M5",
+      "firstCandle": "2023-12-01T19:05:00+00:00",
+      "lastCandle": "2026-12-01T19:00:00+00:00",
+      "results": [
+        {
+          "variant": "Original management",
+          "costs": "saved",
+          "full": {
+            "trades": 247,
+            "winRate": 26.31578947368421,
+            "netReturnPercent": 60.18749500000011,
+            "maxDrawdownPercent": 24.785553624373843,
+            "expectancyR": 0.23400307360519368,
+            "profitFactor": 1.3834822497639943
+          },
+          "train": {
+            "trades": 167,
+            "expectancyR": -0.08014358785827093,
+            "netReturnPercent": -14.554065000000026,
+            "maxDrawdownPercent": 24.785553624373843,
+            "profitFactor": 0.855760226877824
+          },
+          "check": {
+            "trades": 80,
+            "expectancyR": 0.8897842294101761,
+            "netReturnPercent": 87.4723414285304,
+            "maxDrawdownPercent": 11.10608874748579,
+            "profitFactor": 2.3335276905509597
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 52,
+              "originalStopExits": 169,
+              "stopsCheckedForRecovery": 169,
+              "stopsRecovered": 21,
+              "gaps": 0,
+              "ambiguous": 10,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 51,
+                "medianR": 1.7286,
+                "p75R": 4.0419,
+                "p90R": 6.8048
+              },
+              "recoveredStopOvershoot": {
+                "count": 21,
+                "medianR": 0.0,
+                "p75R": 0.8175,
+                "p90R": 1.2381
+              },
+              "targetShortfall": {
+                "count": 158,
+                "medianR": 3.5357000000000003,
+                "p75R": 7.2453,
+                "p90R": 14.294500000000003
+              },
+              "targetTradeAdverseMove": {
+                "count": 49,
+                "medianR": 0.3571,
+                "p75R": 0.6349,
+                "p90R": 0.7999800000000001
+              }
+            },
+            "120": {
+              "targetExits": 52,
+              "originalStopExits": 169,
+              "stopsCheckedForRecovery": 169,
+              "stopsRecovered": 32,
+              "gaps": 1,
+              "ambiguous": 10,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 50,
+                "medianR": 2.1427,
+                "p75R": 4.9816,
+                "p90R": 7.745120000000001
+              },
+              "recoveredStopOvershoot": {
+                "count": 32,
+                "medianR": 0.32145,
+                "p75R": 1.059525,
+                "p90R": 1.8975900000000006
+              },
+              "targetShortfall": {
+                "count": 158,
+                "medianR": 3.5357000000000003,
+                "p75R": 7.2453,
+                "p90R": 14.294500000000003
+              },
+              "targetTradeAdverseMove": {
+                "count": 49,
+                "medianR": 0.3571,
+                "p75R": 0.6349,
+                "p90R": 0.7999800000000001
+              }
+            }
+          },
+          "runnerPartialsFilled": 0
+        },
+        {
+          "variant": "Asia boundary final target",
+          "costs": "saved",
+          "full": {
+            "trades": 247,
+            "winRate": 26.31578947368421,
+            "netReturnPercent": 14.744370000000151,
+            "maxDrawdownPercent": 26.61156891542204,
+            "expectancyR": 0.07915457378033164,
+            "profitFactor": 1.0975665001678974
+          },
+          "train": {
+            "trades": 167,
+            "expectancyR": -0.12376321536570803,
+            "netReturnPercent": -20.317550000000175,
+            "maxDrawdownPercent": 26.544258482684448,
+            "profitFactor": 0.8026765894498797
+          },
+          "check": {
+            "trades": 80,
+            "expectancyR": 0.5027454586226895,
+            "netReturnPercent": 44.002060679610636,
+            "maxDrawdownPercent": 12.789218882919517,
+            "profitFactor": 1.7280979327387387
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 61,
+              "originalStopExits": 160,
+              "stopsCheckedForRecovery": 160,
+              "stopsRecovered": 28,
+              "gaps": 0,
+              "ambiguous": 10,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 60,
+                "medianR": 1.7076500000000001,
+                "p75R": 5.1353,
+                "p90R": 7.993960000000001
+              },
+              "recoveredStopOvershoot": {
+                "count": 28,
+                "medianR": 0.0,
+                "p75R": 0.82145,
+                "p90R": 1.3519200000000002
+              },
+              "targetShortfall": {
+                "count": 150,
+                "medianR": 3.2246,
+                "p75R": 4.813125,
+                "p90R": 8.457299999999996
+              },
+              "targetTradeAdverseMove": {
+                "count": 59,
+                "medianR": 0.4048,
+                "p75R": 0.70635,
+                "p90R": 0.85078
+              }
+            },
+            "120": {
+              "targetExits": 61,
+              "originalStopExits": 160,
+              "stopsCheckedForRecovery": 160,
+              "stopsRecovered": 41,
+              "gaps": 1,
+              "ambiguous": 10,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 59,
+                "medianR": 1.8825,
+                "p75R": 5.8373,
+                "p90R": 9.652740000000005
+              },
+              "recoveredStopOvershoot": {
+                "count": 41,
+                "medianR": 0.5238,
+                "p75R": 1.6032,
+                "p90R": 1.9286
+              },
+              "targetShortfall": {
+                "count": 150,
+                "medianR": 3.2246,
+                "p75R": 4.813125,
+                "p90R": 8.457299999999996
+              },
+              "targetTradeAdverseMove": {
+                "count": 59,
+                "medianR": 0.4048,
+                "p75R": 0.70635,
+                "p90R": 0.85078
+              }
+            }
+          },
+          "runnerPartialsFilled": 0
+        },
+        {
+          "variant": "Asia boundary plus 20% runner at +0.5R",
+          "costs": "saved",
+          "full": {
+            "trades": 247,
+            "winRate": 26.31578947368421,
+            "netReturnPercent": 16.607570000000127,
+            "maxDrawdownPercent": 26.352220482817444,
+            "expectancyR": 0.08531514155220256,
+            "profitFactor": 1.1097593113852449
+          },
+          "train": {
+            "trades": 167,
+            "expectancyR": -0.1234463512056754,
+            "netReturnPercent": -20.006550000000168,
+            "maxDrawdownPercent": 26.352220482817444,
+            "profitFactor": 0.8052653323176061
+          },
+          "check": {
+            "trades": 80,
+            "expectancyR": 0.5211047576842728,
+            "netReturnPercent": 45.7713975331735,
+            "maxDrawdownPercent": 12.653720911245973,
+            "profitFactor": 1.7538190090896995
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 54,
+              "originalStopExits": 166,
+              "stopsCheckedForRecovery": 166,
+              "stopsRecovered": 26,
+              "gaps": 0,
+              "ambiguous": 9,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 54,
+                "medianR": 2.09525,
+                "p75R": 4.685325000000001,
+                "p90R": 8.067320000000002
+              },
+              "recoveredStopOvershoot": {
+                "count": 26,
+                "medianR": 0.2381,
+                "p75R": 0.9202250000000001,
+                "p90R": 1.55555
+              },
+              "targetShortfall": {
+                "count": 156,
+                "medianR": 3.5214,
+                "p75R": 5.05475,
+                "p90R": 8.79205
+              },
+              "targetTradeAdverseMove": {
+                "count": 52,
+                "medianR": 0.46825,
+                "p75R": 0.6984,
+                "p90R": 0.8444399999999999
+              }
+            },
+            "120": {
+              "targetExits": 54,
+              "originalStopExits": 166,
+              "stopsCheckedForRecovery": 166,
+              "stopsRecovered": 42,
+              "gaps": 1,
+              "ambiguous": 9,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 53,
+                "medianR": 2.273,
+                "p75R": 5.7365,
+                "p90R": 9.929860000000005
+              },
+              "recoveredStopOvershoot": {
+                "count": 42,
+                "medianR": 0.8254,
+                "p75R": 1.7718500000000001,
+                "p90R": 2.1471199999999997
+              },
+              "targetShortfall": {
+                "count": 156,
+                "medianR": 3.5214,
+                "p75R": 5.05475,
+                "p90R": 8.79205
+              },
+              "targetTradeAdverseMove": {
+                "count": 52,
+                "medianR": 0.46825,
+                "p75R": 0.6984,
+                "p90R": 0.8444399999999999
+              }
+            }
+          },
+          "runnerPartialsFilled": 61
+        },
+        {
+          "variant": "Fixed 1R target",
+          "costs": "saved",
+          "full": {
+            "trades": 266,
+            "winRate": 43.233082706766915,
+            "netReturnPercent": -28.524490000000245,
+            "maxDrawdownPercent": 31.462961676278482,
+            "expectancyR": -0.12285198287839252,
+            "profitFactor": 0.7479509659769676
+          },
+          "train": {
+            "trades": 183,
+            "expectancyR": -0.17069690544072333,
+            "netReturnPercent": -27.071960000000296,
+            "maxDrawdownPercent": 29.748240642401512,
+            "profitFactor": 0.6785867865635956
+          },
+          "check": {
+            "trades": 83,
+            "expectancyR": -0.017362575301205396,
+            "netReturnPercent": -1.9917304784277334,
+            "maxDrawdownPercent": 8.029089064681685,
+            "profitFactor": 0.9498132504102951
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 115,
+              "originalStopExits": 134,
+              "stopsCheckedForRecovery": 134,
+              "stopsRecovered": 75,
+              "gaps": 0,
+              "ambiguous": 31,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 112,
+                "medianR": 1.11035,
+                "p75R": 4.5595,
+                "p90R": 8.135740000000006
+              },
+              "recoveredStopOvershoot": {
+                "count": 73,
+                "medianR": 0.5635,
+                "p75R": 1.6111,
+                "p90R": 2.7364999999999995
+              },
+              "targetShortfall": {
+                "count": 107,
+                "medianR": 0.8175,
+                "p75R": 1.0794,
+                "p90R": 1.0794
+              },
+              "targetTradeAdverseMove": {
+                "count": 115,
+                "medianR": 0.2778,
+                "p75R": 0.5357000000000001,
+                "p90R": 0.7920800000000002
+              }
+            },
+            "120": {
+              "targetExits": 115,
+              "originalStopExits": 134,
+              "stopsCheckedForRecovery": 134,
+              "stopsRecovered": 82,
+              "gaps": 0,
+              "ambiguous": 31,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 112,
+                "medianR": 1.11035,
+                "p75R": 5.484125,
+                "p90R": 11.88337000000002
+              },
+              "recoveredStopOvershoot": {
+                "count": 80,
+                "medianR": 0.6905,
+                "p75R": 1.809525,
+                "p90R": 3.288120000000001
+              },
+              "targetShortfall": {
+                "count": 107,
+                "medianR": 0.8175,
+                "p75R": 1.0794,
+                "p90R": 1.0794
+              },
+              "targetTradeAdverseMove": {
+                "count": 115,
+                "medianR": 0.2778,
+                "p75R": 0.5357000000000001,
+                "p90R": 0.7920800000000002
+              }
+            }
+          },
+          "runnerPartialsFilled": 0,
+          "targetMultiples": {
+            "1": 266
+          }
+        },
+        {
+          "variant": "Volatility target 1R / 2R / 3R",
+          "costs": "saved",
+          "full": {
+            "trades": 259,
+            "winRate": 32.818532818532816,
+            "netReturnPercent": -18.252320000000545,
+            "maxDrawdownPercent": 26.875340522134195,
+            "expectancyR": -0.07042493176674328,
+            "profitFactor": 0.8709685856925301
+          },
+          "train": {
+            "trades": 177,
+            "expectancyR": -0.10124716357393458,
+            "netReturnPercent": -17.17321500000033,
+            "maxDrawdownPercent": 26.875340522134195,
+            "profitFactor": 0.8271767389827287
+          },
+          "check": {
+            "trades": 82,
+            "expectancyR": -0.00389401676829372,
+            "netReturnPercent": -1.3028454502975406,
+            "maxDrawdownPercent": 9.0220038445867,
+            "profitFactor": 0.9743605918586747
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 84,
+              "originalStopExits": 154,
+              "stopsCheckedForRecovery": 154,
+              "stopsRecovered": 58,
+              "gaps": 0,
+              "ambiguous": 17,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 83,
+                "medianR": 2.0476,
+                "p75R": 4.9246,
+                "p90R": 9.857459999999998
+              },
+              "recoveredStopOvershoot": {
+                "count": 57,
+                "medianR": 0.3492,
+                "p75R": 1.4048,
+                "p90R": 2.84446
+              },
+              "targetShortfall": {
+                "count": 138,
+                "medianR": 1.623,
+                "p75R": 2.0794,
+                "p90R": 2.7539899999999995
+              },
+              "targetTradeAdverseMove": {
+                "count": 84,
+                "medianR": 0.34125,
+                "p75R": 0.6626749999999999,
+                "p90R": 0.8349200000000001
+              }
+            },
+            "120": {
+              "targetExits": 84,
+              "originalStopExits": 154,
+              "stopsCheckedForRecovery": 154,
+              "stopsRecovered": 73,
+              "gaps": 1,
+              "ambiguous": 17,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 82,
+                "medianR": 2.0476,
+                "p75R": 5.561475,
+                "p90R": 12.48013
+              },
+              "recoveredStopOvershoot": {
+                "count": 72,
+                "medianR": 0.70635,
+                "p75R": 2.019825,
+                "p90R": 3.3706799999999997
+              },
+              "targetShortfall": {
+                "count": 138,
+                "medianR": 1.623,
+                "p75R": 2.0794,
+                "p90R": 2.7539899999999995
+              },
+              "targetTradeAdverseMove": {
+                "count": 84,
+                "medianR": 0.34125,
+                "p75R": 0.6626749999999999,
+                "p90R": 0.8349200000000001
+              }
+            }
+          },
+          "runnerPartialsFilled": 0,
+          "targetMultiples": {
+            "2": 136,
+            "3": 60,
+            "1": 63
+          }
+        },
+        {
+          "variant": "Original management",
+          "costs": "50% higher",
+          "full": {
+            "trades": 249,
+            "winRate": 25.702811244979916,
+            "netReturnPercent": 41.53064500000032,
+            "maxDrawdownPercent": 28.93158225925747,
+            "expectancyR": 0.18036131109608647,
+            "profitFactor": 1.2719111442488817
+          },
+          "train": {
+            "trades": 168,
+            "expectancyR": -0.12051813071838995,
+            "netReturnPercent": -20.14018499999982,
+            "maxDrawdownPercent": 28.93158225925747,
+            "profitFactor": 0.7995262033468477
+          },
+          "check": {
+            "trades": 81,
+            "expectancyR": 0.8044075607853709,
+            "netReturnPercent": 77.22385783137615,
+            "maxDrawdownPercent": 11.726053783936969,
+            "profitFactor": 2.1797800247775365
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 52,
+              "originalStopExits": 173,
+              "stopsCheckedForRecovery": 173,
+              "stopsRecovered": 22,
+              "gaps": 0,
+              "ambiguous": 11,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 51,
+                "medianR": 1.7349,
+                "p75R": 3.9324,
+                "p90R": 6.631
+              },
+              "recoveredStopOvershoot": {
+                "count": 22,
+                "medianR": 0.031,
+                "p75R": 0.825625,
+                "p90R": 1.2248
+              },
+              "targetShortfall": {
+                "count": 161,
+                "medianR": 3.4899,
+                "p75R": 7.1161,
+                "p90R": 13.9271
+              },
+              "targetTradeAdverseMove": {
+                "count": 49,
+                "medianR": 0.3876,
+                "p75R": 0.6589,
+                "p90R": 0.8201600000000002
+              }
+            },
+            "120": {
+              "targetExits": 52,
+              "originalStopExits": 173,
+              "stopsCheckedForRecovery": 173,
+              "stopsRecovered": 33,
+              "gaps": 1,
+              "ambiguous": 11,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 50,
+                "medianR": 2.0774,
+                "p75R": 4.850225,
+                "p90R": 7.54947
+              },
+              "recoveredStopOvershoot": {
+                "count": 33,
+                "medianR": 0.5194,
+                "p75R": 1.2248,
+                "p90R": 1.84654
+              },
+              "targetShortfall": {
+                "count": 161,
+                "medianR": 3.4899,
+                "p75R": 7.1161,
+                "p90R": 13.9271
+              },
+              "targetTradeAdverseMove": {
+                "count": 49,
+                "medianR": 0.3876,
+                "p75R": 0.6589,
+                "p90R": 0.8201600000000002
+              }
+            }
+          },
+          "runnerPartialsFilled": 0
+        },
+        {
+          "variant": "Asia boundary final target",
+          "costs": "50% higher",
+          "full": {
+            "trades": 249,
+            "winRate": 26.104417670682732,
+            "netReturnPercent": 2.973795000000501,
+            "maxDrawdownPercent": 30.529595639516078,
+            "expectancyR": 0.032005001374749174,
+            "profitFactor": 1.0201484775502123
+          },
+          "train": {
+            "trades": 168,
+            "expectancyR": -0.16337119475174916,
+            "netReturnPercent": -24.981759999999888,
+            "maxDrawdownPercent": 30.09191636683572,
+            "profitFactor": 0.7563231302214808
+          },
+          "check": {
+            "trades": 81,
+            "expectancyR": 0.43722970445193077,
+            "netReturnPercent": 37.26501048278439,
+            "maxDrawdownPercent": 13.925346781437625,
+            "profitFactor": 1.620214647024899
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 61,
+              "originalStopExits": 164,
+              "stopsCheckedForRecovery": 164,
+              "stopsRecovered": 29,
+              "gaps": 0,
+              "ambiguous": 11,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 60,
+                "medianR": 1.6524,
+                "p75R": 4.918975,
+                "p90R": 7.792540000000002
+              },
+              "recoveredStopOvershoot": {
+                "count": 29,
+                "medianR": 0.062,
+                "p75R": 0.8295,
+                "p90R": 1.2988999999999997
+              },
+              "targetShortfall": {
+                "count": 153,
+                "medianR": 3.2434,
+                "p75R": 4.7457,
+                "p90R": 8.581080000000005
+              },
+              "targetTradeAdverseMove": {
+                "count": 59,
+                "medianR": 0.4341,
+                "p75R": 0.72865,
+                "p90R": 0.86976
+              }
+            },
+            "120": {
+              "targetExits": 61,
+              "originalStopExits": 164,
+              "stopsCheckedForRecovery": 164,
+              "stopsRecovered": 42,
+              "gaps": 1,
+              "ambiguous": 11,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 59,
+                "medianR": 1.7659,
+                "p75R": 5.68605,
+                "p90R": 9.412720000000004
+              },
+              "recoveredStopOvershoot": {
+                "count": 42,
+                "medianR": 0.5465,
+                "p75R": 1.4922499999999999,
+                "p90R": 1.89843
+              },
+              "targetShortfall": {
+                "count": 153,
+                "medianR": 3.2434,
+                "p75R": 4.7457,
+                "p90R": 8.581080000000005
+              },
+              "targetTradeAdverseMove": {
+                "count": 59,
+                "medianR": 0.4341,
+                "p75R": 0.72865,
+                "p90R": 0.86976
+              }
+            }
+          },
+          "runnerPartialsFilled": 0
+        },
+        {
+          "variant": "Asia boundary plus 20% runner at +0.5R",
+          "costs": "50% higher",
+          "full": {
+            "trades": 249,
+            "winRate": 26.104417670682732,
+            "netReturnPercent": 3.176240000000363,
+            "maxDrawdownPercent": 31.057075564269315,
+            "expectancyR": 0.036632909521322525,
+            "profitFactor": 1.021702013017083
+          },
+          "train": {
+            "trades": 168,
+            "expectancyR": -0.1658659789364602,
+            "netReturnPercent": -25.717714999999984,
+            "maxDrawdownPercent": 30.804124568923243,
+            "profitFactor": 0.7463859498744301
+          },
+          "check": {
+            "trades": 81,
+            "expectancyR": 0.45663060410042755,
+            "netReturnPercent": 38.8975042972902,
+            "maxDrawdownPercent": 13.619269867973816,
+            "profitFactor": 1.6427735139704636
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 53,
+              "originalStopExits": 171,
+              "stopsCheckedForRecovery": 171,
+              "stopsRecovered": 24,
+              "gaps": 0,
+              "ambiguous": 10,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 53,
+                "medianR": 1.962,
+                "p75R": 4.5636,
+                "p90R": 7.945920000000004
+              },
+              "recoveredStopOvershoot": {
+                "count": 24,
+                "medianR": 0.24415,
+                "p75R": 0.8178749999999999,
+                "p90R": 1.2248
+              },
+              "targetShortfall": {
+                "count": 160,
+                "medianR": 3.5387500000000003,
+                "p75R": 4.96435,
+                "p90R": 8.776159999999997
+              },
+              "targetTradeAdverseMove": {
+                "count": 51,
+                "medianR": 0.5039,
+                "p75R": 0.7209,
+                "p90R": 0.8682
+              }
+            },
+            "120": {
+              "targetExits": 53,
+              "originalStopExits": 171,
+              "stopsCheckedForRecovery": 171,
+              "stopsRecovered": 41,
+              "gaps": 1,
+              "ambiguous": 10,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 52,
+                "medianR": 2.07055,
+                "p75R": 5.622125,
+                "p90R": 9.798289999999998
+              },
+              "recoveredStopOvershoot": {
+                "count": 41,
+                "medianR": 0.814,
+                "p75R": 1.7519,
+                "p90R": 2.124
+              },
+              "targetShortfall": {
+                "count": 160,
+                "medianR": 3.5387500000000003,
+                "p75R": 4.96435,
+                "p90R": 8.776159999999997
+              },
+              "targetTradeAdverseMove": {
+                "count": 51,
+                "medianR": 0.5039,
+                "p75R": 0.7209,
+                "p90R": 0.8682
+              }
+            }
+          },
+          "runnerPartialsFilled": 61
+        },
+        {
+          "variant": "Fixed 1R target",
+          "costs": "50% higher",
+          "full": {
+            "trades": 267,
+            "winRate": 41.57303370786517,
+            "netReturnPercent": -34.91369000000011,
+            "maxDrawdownPercent": 37.4396319134243,
+            "expectancyR": -0.160222070896229,
+            "profitFactor": 0.6883751028115115
+          },
+          "train": {
+            "trades": 183,
+            "expectancyR": -0.20605260252801327,
+            "netReturnPercent": -31.467640000000184,
+            "maxDrawdownPercent": 33.775361850768086,
+            "profitFactor": 0.626482667590934
+          },
+          "check": {
+            "trades": 84,
+            "expectancyR": -0.060376984126984765,
+            "netReturnPercent": -5.028354488302944,
+            "maxDrawdownPercent": 10.286218519297519,
+            "profitFactor": 0.8760001079495864
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 111,
+              "originalStopExits": 138,
+              "stopsCheckedForRecovery": 138,
+              "stopsRecovered": 78,
+              "gaps": 0,
+              "ambiguous": 30,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 109,
+                "medianR": 1.2326,
+                "p75R": 4.2791,
+                "p90R": 8.048060000000001
+              },
+              "recoveredStopOvershoot": {
+                "count": 76,
+                "medianR": 0.5465,
+                "p75R": 1.437975,
+                "p90R": 2.6511500000000003
+              },
+              "targetShortfall": {
+                "count": 111,
+                "medianR": 0.8605,
+                "p75R": 1.1163,
+                "p90R": 1.1163
+              },
+              "targetTradeAdverseMove": {
+                "count": 111,
+                "medianR": 0.3411,
+                "p75R": 0.562,
+                "p90R": 0.7984
+              }
+            },
+            "120": {
+              "targetExits": 111,
+              "originalStopExits": 138,
+              "stopsCheckedForRecovery": 138,
+              "stopsRecovered": 84,
+              "gaps": 0,
+              "ambiguous": 30,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 109,
+                "medianR": 1.2326,
+                "p75R": 4.7287,
+                "p90R": 11.93332
+              },
+              "recoveredStopOvershoot": {
+                "count": 82,
+                "medianR": 0.6782999999999999,
+                "p75R": 1.7073500000000001,
+                "p90R": 2.980620000000001
+              },
+              "targetShortfall": {
+                "count": 111,
+                "medianR": 0.8605,
+                "p75R": 1.1163,
+                "p90R": 1.1163
+              },
+              "targetTradeAdverseMove": {
+                "count": 111,
+                "medianR": 0.3411,
+                "p75R": 0.562,
+                "p90R": 0.7984
+              }
+            }
+          },
+          "runnerPartialsFilled": 0,
+          "targetMultiples": {
+            "1": 267
+          }
+        },
+        {
+          "variant": "Volatility target 1R / 2R / 3R",
+          "costs": "50% higher",
+          "full": {
+            "trades": 261,
+            "winRate": 30.65134099616858,
+            "netReturnPercent": -29.949760000000225,
+            "maxDrawdownPercent": 36.44201815611054,
+            "expectancyR": -0.1298359986406251,
+            "profitFactor": 0.7800234175945864
+          },
+          "train": {
+            "trades": 178,
+            "expectancyR": -0.1788075504817495,
+            "netReturnPercent": -27.853060000000074,
+            "maxDrawdownPercent": 32.88165844439133,
+            "profitFactor": 0.7195161525589967
+          },
+          "check": {
+            "trades": 83,
+            "expectancyR": -0.024812670595804085,
+            "netReturnPercent": -2.9061523607240236,
+            "maxDrawdownPercent": 9.945920362569563,
+            "profitFactor": 0.9430958186947604
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 80,
+              "originalStopExits": 161,
+              "stopsCheckedForRecovery": 161,
+              "stopsRecovered": 60,
+              "gaps": 0,
+              "ambiguous": 18,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 79,
+                "medianR": 1.969,
+                "p75R": 4.73645,
+                "p90R": 9.901060000000003
+              },
+              "recoveredStopOvershoot": {
+                "count": 59,
+                "medianR": 0.5039,
+                "p75R": 1.4845,
+                "p90R": 2.79224
+              },
+              "targetShortfall": {
+                "count": 144,
+                "medianR": 1.73255,
+                "p75R": 2.1163,
+                "p90R": 2.8132100000000007
+              },
+              "targetTradeAdverseMove": {
+                "count": 80,
+                "medianR": 0.39144999999999996,
+                "p75R": 0.6996249999999999,
+                "p90R": 0.8689800000000001
+              }
+            },
+            "120": {
+              "targetExits": 80,
+              "originalStopExits": 161,
+              "stopsCheckedForRecovery": 161,
+              "stopsRecovered": 74,
+              "gaps": 1,
+              "ambiguous": 18,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 78,
+                "medianR": 1.94185,
+                "p75R": 5.341075,
+                "p90R": 12.361999999999997
+              },
+              "recoveredStopOvershoot": {
+                "count": 73,
+                "medianR": 0.7209,
+                "p75R": 1.7752,
+                "p90R": 3.173679999999999
+              },
+              "targetShortfall": {
+                "count": 144,
+                "medianR": 1.73255,
+                "p75R": 2.1163,
+                "p90R": 2.8132100000000007
+              },
+              "targetTradeAdverseMove": {
+                "count": 80,
+                "medianR": 0.39144999999999996,
+                "p75R": 0.6996249999999999,
+                "p90R": 0.8689800000000001
+              }
+            }
+          },
+          "runnerPartialsFilled": 0,
+          "targetMultiples": {
+            "2": 137,
+            "3": 61,
+            "1": 63
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "two_gs_first_five_fade",
+      "pair": "XAUUSD",
+      "sourceResultId": "bt-matrix-cc720407-9b82-482d-8d44-41e270a37aad",
+      "timeframe": "M5",
+      "firstCandle": "2023-12-08T12:55:00+00:00",
+      "lastCandle": "2026-12-08T12:50:00+00:00",
+      "results": [
+        {
+          "variant": "Original management",
+          "costs": "saved",
+          "full": {
+            "trades": 1188,
+            "winRate": 37.03703703703704,
+            "netReturnPercent": -96.19713624998782,
+            "maxDrawdownPercent": 96.25164124998784,
+            "expectancyR": -0.30177638072451674,
+            "profitFactor": 0.42909187950718675
+          },
+          "train": {
+            "trades": 935,
+            "expectancyR": -0.3317765985325578,
+            "netReturnPercent": -94.52797499998702,
+            "maxDrawdownPercent": 94.66933874998696,
+            "profitFactor": 0.4217440413964258
+          },
+          "check": {
+            "trades": 253,
+            "expectancyR": -0.19090601056436482,
+            "netReturnPercent": -30.50353845234336,
+            "maxDrawdownPercent": 32.76038785536095,
+            "profitFactor": 0.6680027816251297
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 440,
+              "originalStopExits": 684,
+              "stopsCheckedForRecovery": 684,
+              "stopsRecovered": 363,
+              "gaps": 0,
+              "ambiguous": 76,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 431,
+                "medianR": 1.1832,
+                "p75R": 2.6439500000000002,
+                "p90R": 5.1492
+              },
+              "recoveredStopOvershoot": {
+                "count": 359,
+                "medianR": 0.5954,
+                "p75R": 1.6555,
+                "p90R": 3.109679999999999
+              },
+              "targetShortfall": {
+                "count": 619,
+                "medianR": 0.9701,
+                "p75R": 1.1622,
+                "p90R": 1.28682
+              },
+              "targetTradeAdverseMove": {
+                "count": 439,
+                "medianR": 0.4496,
+                "p75R": 0.65835,
+                "p90R": 0.82
+              }
+            },
+            "120": {
+              "targetExits": 440,
+              "originalStopExits": 684,
+              "stopsCheckedForRecovery": 683,
+              "stopsRecovered": 433,
+              "gaps": 1,
+              "ambiguous": 76,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 431,
+                "medianR": 1.1957,
+                "p75R": 2.8175999999999997,
+                "p90R": 6.0816
+              },
+              "recoveredStopOvershoot": {
+                "count": 429,
+                "medianR": 0.7772,
+                "p75R": 1.9806,
+                "p90R": 3.686
+              },
+              "targetShortfall": {
+                "count": 619,
+                "medianR": 0.9701,
+                "p75R": 1.1622,
+                "p90R": 1.28682
+              },
+              "targetTradeAdverseMove": {
+                "count": 439,
+                "medianR": 0.4496,
+                "p75R": 0.65835,
+                "p90R": 0.82
+              }
+            }
+          },
+          "runnerPartialsFilled": 0
+        },
+        {
+          "variant": "Close back inside with directional body",
+          "costs": "saved",
+          "full": {
+            "trades": 783,
+            "winRate": 44.18901660280971,
+            "netReturnPercent": -66.41997749999514,
+            "maxDrawdownPercent": 67.74203584962038,
+            "expectancyR": -0.13756622691451623,
+            "profitFactor": 0.7338908759410943
+          },
+          "train": {
+            "trades": 538,
+            "expectancyR": -0.1398689592749707,
+            "netReturnPercent": -53.572603749992176,
+            "maxDrawdownPercent": 56.37511696867447,
+            "profitFactor": 0.7353708585184595
+          },
+          "check": {
+            "trades": 245,
+            "expectancyR": -0.13250961462911007,
+            "netReturnPercent": -27.671966958519256,
+            "maxDrawdownPercent": 29.63134388070465,
+            "profitFactor": 0.7275367583113557
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 346,
+              "originalStopExits": 376,
+              "stopsCheckedForRecovery": 375,
+              "stopsRecovered": 82,
+              "gaps": 2,
+              "ambiguous": 3,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 345,
+                "medianR": 0.6842,
+                "p75R": 1.383,
+                "p90R": 2.8697400000000006
+              },
+              "recoveredStopOvershoot": {
+                "count": 81,
+                "medianR": 0.4847,
+                "p75R": 1.0889,
+                "p90R": 1.7317
+              },
+              "targetShortfall": {
+                "count": 368,
+                "medianR": 0.7639499999999999,
+                "p75R": 0.9585,
+                "p90R": 1.08246
+              },
+              "targetTradeAdverseMove": {
+                "count": 340,
+                "medianR": 0.41805000000000003,
+                "p75R": 0.6330250000000001,
+                "p90R": 0.8396300000000001
+              }
+            },
+            "120": {
+              "targetExits": 346,
+              "originalStopExits": 376,
+              "stopsCheckedForRecovery": 375,
+              "stopsRecovered": 123,
+              "gaps": 5,
+              "ambiguous": 3,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 342,
+                "medianR": 0.7217499999999999,
+                "p75R": 1.6353499999999999,
+                "p90R": 3.336250000000005
+              },
+              "recoveredStopOvershoot": {
+                "count": 122,
+                "medianR": 0.56645,
+                "p75R": 1.1942249999999999,
+                "p90R": 1.98854
+              },
+              "targetShortfall": {
+                "count": 368,
+                "medianR": 0.7639499999999999,
+                "p75R": 0.9585,
+                "p90R": 1.08246
+              },
+              "targetTradeAdverseMove": {
+                "count": 340,
+                "medianR": 0.41805000000000003,
+                "p75R": 0.6330250000000001,
+                "p90R": 0.8396300000000001
+              }
+            }
+          },
+          "runnerPartialsFilled": 0
+        },
+        {
+          "variant": "Fixed 1R target",
+          "costs": "saved",
+          "full": {
+            "trades": 783,
+            "winRate": 44.18901660280971,
+            "netReturnPercent": -66.41997749999514,
+            "maxDrawdownPercent": 67.74203584962038,
+            "expectancyR": -0.13756622691451623,
+            "profitFactor": 0.7338908759410943
+          },
+          "train": {
+            "trades": 538,
+            "expectancyR": -0.1398689592749707,
+            "netReturnPercent": -53.572603749992176,
+            "maxDrawdownPercent": 56.37511696867447,
+            "profitFactor": 0.7353708585184595
+          },
+          "check": {
+            "trades": 245,
+            "expectancyR": -0.13250961462911007,
+            "netReturnPercent": -27.671966958519256,
+            "maxDrawdownPercent": 29.63134388070465,
+            "profitFactor": 0.7275367583113557
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 346,
+              "originalStopExits": 376,
+              "stopsCheckedForRecovery": 375,
+              "stopsRecovered": 82,
+              "gaps": 2,
+              "ambiguous": 3,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 345,
+                "medianR": 0.6842,
+                "p75R": 1.383,
+                "p90R": 2.8697400000000006
+              },
+              "recoveredStopOvershoot": {
+                "count": 81,
+                "medianR": 0.4847,
+                "p75R": 1.0889,
+                "p90R": 1.7317
+              },
+              "targetShortfall": {
+                "count": 368,
+                "medianR": 0.7639499999999999,
+                "p75R": 0.9585,
+                "p90R": 1.08246
+              },
+              "targetTradeAdverseMove": {
+                "count": 340,
+                "medianR": 0.41805000000000003,
+                "p75R": 0.6330250000000001,
+                "p90R": 0.8396300000000001
+              }
+            },
+            "120": {
+              "targetExits": 346,
+              "originalStopExits": 376,
+              "stopsCheckedForRecovery": 375,
+              "stopsRecovered": 123,
+              "gaps": 5,
+              "ambiguous": 3,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 342,
+                "medianR": 0.7217499999999999,
+                "p75R": 1.6353499999999999,
+                "p90R": 3.336250000000005
+              },
+              "recoveredStopOvershoot": {
+                "count": 122,
+                "medianR": 0.56645,
+                "p75R": 1.1942249999999999,
+                "p90R": 1.98854
+              },
+              "targetShortfall": {
+                "count": 368,
+                "medianR": 0.7639499999999999,
+                "p75R": 0.9585,
+                "p90R": 1.08246
+              },
+              "targetTradeAdverseMove": {
+                "count": 340,
+                "medianR": 0.41805000000000003,
+                "p75R": 0.6330250000000001,
+                "p90R": 0.8396300000000001
+              }
+            }
+          },
+          "runnerPartialsFilled": 0,
+          "targetMultiples": {
+            "1": 783
+          }
+        },
+        {
+          "variant": "Volatility target 1R / 2R / 3R",
+          "costs": "saved",
+          "full": {
+            "trades": 765,
+            "winRate": 34.77124183006536,
+            "netReturnPercent": -64.17102624999542,
+            "maxDrawdownPercent": 67.05094249999549,
+            "expectancyR": -0.12541576427105122,
+            "profitFactor": 0.7594169944450055
+          },
+          "train": {
+            "trades": 525,
+            "expectancyR": -0.1306039067074536,
+            "netReturnPercent": -52.24830749999263,
+            "maxDrawdownPercent": 58.16532874999212,
+            "profitFactor": 0.7555090108142983
+          },
+          "check": {
+            "trades": 240,
+            "expectancyR": -0.11406670269142107,
+            "netReturnPercent": -24.968159505552524,
+            "maxDrawdownPercent": 31.267196404181945,
+            "profitFactor": 0.7751658528029975
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 266,
+              "originalStopExits": 419,
+              "stopsCheckedForRecovery": 418,
+              "stopsRecovered": 58,
+              "gaps": 3,
+              "ambiguous": 1,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 264,
+                "medianR": 0.6577500000000001,
+                "p75R": 1.4005,
+                "p90R": 2.8766700000000003
+              },
+              "recoveredStopOvershoot": {
+                "count": 57,
+                "medianR": 0.4847,
+                "p75R": 1.0889,
+                "p90R": 1.7596399999999996
+              },
+              "targetShortfall": {
+                "count": 398,
+                "medianR": 1.12725,
+                "p75R": 1.9217499999999998,
+                "p90R": 2.71837
+              },
+              "targetTradeAdverseMove": {
+                "count": 241,
+                "medianR": 0.4287,
+                "p75R": 0.6453,
+                "p90R": 0.8645
+              }
+            },
+            "120": {
+              "targetExits": 266,
+              "originalStopExits": 419,
+              "stopsCheckedForRecovery": 418,
+              "stopsRecovered": 88,
+              "gaps": 5,
+              "ambiguous": 1,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 262,
+                "medianR": 0.8886499999999999,
+                "p75R": 1.9581,
+                "p90R": 3.3463700000000003
+              },
+              "recoveredStopOvershoot": {
+                "count": 87,
+                "medianR": 0.643,
+                "p75R": 1.2603499999999999,
+                "p90R": 2.144440000000001
+              },
+              "targetShortfall": {
+                "count": 398,
+                "medianR": 1.12725,
+                "p75R": 1.9217499999999998,
+                "p90R": 2.71837
+              },
+              "targetTradeAdverseMove": {
+                "count": 241,
+                "medianR": 0.4287,
+                "p75R": 0.6453,
+                "p90R": 0.8645
+              }
+            }
+          },
+          "runnerPartialsFilled": 0,
+          "targetMultiples": {
+            "1": 366,
+            "3": 154,
+            "2": 245
+          }
+        },
+        {
+          "variant": "Original management",
+          "costs": "50% higher",
+          "full": {
+            "trades": 999,
+            "winRate": 32.932932932932935,
+            "netReturnPercent": -97.36820125000766,
+            "maxDrawdownPercent": 97.38759625000768,
+            "expectancyR": -0.4007381314913099,
+            "profitFactor": 0.29679191222813267
+          },
+          "train": {
+            "trades": 872,
+            "expectancyR": -0.4055197301646864,
+            "netReturnPercent": -96.21612125000793,
+            "maxDrawdownPercent": 96.24068625000794,
+            "profitFactor": 0.29426674511924367
+          },
+          "check": {
+            "trades": 127,
+            "expectancyR": -0.3679069972930084,
+            "netReturnPercent": -30.44706440453838,
+            "maxDrawdownPercent": 32.084453656228526,
+            "profitFactor": 0.4585807176245398
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 329,
+              "originalStopExits": 621,
+              "stopsCheckedForRecovery": 621,
+              "stopsRecovered": 306,
+              "gaps": 0,
+              "ambiguous": 53,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 321,
+                "medianR": 1.0291,
+                "p75R": 2.4329,
+                "p90R": 4.9626
+              },
+              "recoveredStopOvershoot": {
+                "count": 303,
+                "medianR": 0.5664,
+                "p75R": 1.5198,
+                "p90R": 2.706840000000001
+              },
+              "targetShortfall": {
+                "count": 578,
+                "medianR": 1.084,
+                "p75R": 1.28115,
+                "p90R": 1.4298100000000002
+              },
+              "targetTradeAdverseMove": {
+                "count": 328,
+                "medianR": 0.53075,
+                "p75R": 0.717025,
+                "p90R": 0.84948
+              }
+            },
+            "120": {
+              "targetExits": 329,
+              "originalStopExits": 621,
+              "stopsCheckedForRecovery": 620,
+              "stopsRecovered": 376,
+              "gaps": 1,
+              "ambiguous": 53,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 321,
+                "medianR": 1.0291,
+                "p75R": 2.5827,
+                "p90R": 6.0961
+              },
+              "recoveredStopOvershoot": {
+                "count": 373,
+                "medianR": 0.7652,
+                "p75R": 1.8546,
+                "p90R": 3.3884600000000007
+              },
+              "targetShortfall": {
+                "count": 578,
+                "medianR": 1.084,
+                "p75R": 1.28115,
+                "p90R": 1.4298100000000002
+              },
+              "targetTradeAdverseMove": {
+                "count": 328,
+                "medianR": 0.53075,
+                "p75R": 0.717025,
+                "p90R": 0.84948
+              }
+            }
+          },
+          "runnerPartialsFilled": 0
+        },
+        {
+          "variant": "Close back inside with directional body",
+          "costs": "50% higher",
+          "full": {
+            "trades": 776,
+            "winRate": 42.78350515463917,
+            "netReturnPercent": -73.6873612500051,
+            "maxDrawdownPercent": 73.7315287500051,
+            "expectancyR": -0.17921037771607837,
+            "profitFactor": 0.6648428149640424
+          },
+          "train": {
+            "trades": 536,
+            "expectancyR": -0.18962586059873085,
+            "netReturnPercent": -62.902872500006644,
+            "maxDrawdownPercent": 64.7109975000071,
+            "profitFactor": 0.657038087179908
+          },
+          "check": {
+            "trades": 240,
+            "expectancyR": -0.15594913261148782,
+            "netReturnPercent": -29.070953674244414,
+            "maxDrawdownPercent": 29.388919207904113,
+            "profitFactor": 0.7041166499616007
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 332,
+              "originalStopExits": 388,
+              "stopsCheckedForRecovery": 387,
+              "stopsRecovered": 79,
+              "gaps": 3,
+              "ambiguous": 3,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 330,
+                "medianR": 0.63195,
+                "p75R": 1.238275,
+                "p90R": 2.6058300000000005
+              },
+              "recoveredStopOvershoot": {
+                "count": 78,
+                "medianR": 0.481,
+                "p75R": 1.10645,
+                "p90R": 1.7086499999999993
+              },
+              "targetShortfall": {
+                "count": 381,
+                "medianR": 0.7964,
+                "p75R": 1.0071,
+                "p90R": 1.1388
+              },
+              "targetTradeAdverseMove": {
+                "count": 325,
+                "medianR": 0.4426,
+                "p75R": 0.6623,
+                "p90R": 0.8418600000000006
+              }
+            },
+            "120": {
+              "targetExits": 332,
+              "originalStopExits": 388,
+              "stopsCheckedForRecovery": 387,
+              "stopsRecovered": 123,
+              "gaps": 5,
+              "ambiguous": 3,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 328,
+                "medianR": 0.6997500000000001,
+                "p75R": 1.513625,
+                "p90R": 3.234020000000002
+              },
+              "recoveredStopOvershoot": {
+                "count": 122,
+                "medianR": 0.5061,
+                "p75R": 1.177025,
+                "p90R": 1.94662
+              },
+              "targetShortfall": {
+                "count": 381,
+                "medianR": 0.7964,
+                "p75R": 1.0071,
+                "p90R": 1.1388
+              },
+              "targetTradeAdverseMove": {
+                "count": 325,
+                "medianR": 0.4426,
+                "p75R": 0.6623,
+                "p90R": 0.8418600000000006
+              }
+            }
+          },
+          "runnerPartialsFilled": 0
+        },
+        {
+          "variant": "Fixed 1R target",
+          "costs": "50% higher",
+          "full": {
+            "trades": 776,
+            "winRate": 42.78350515463917,
+            "netReturnPercent": -73.6873612500051,
+            "maxDrawdownPercent": 73.7315287500051,
+            "expectancyR": -0.17921037771607837,
+            "profitFactor": 0.6648428149640424
+          },
+          "train": {
+            "trades": 536,
+            "expectancyR": -0.18962586059873085,
+            "netReturnPercent": -62.902872500006644,
+            "maxDrawdownPercent": 64.7109975000071,
+            "profitFactor": 0.657038087179908
+          },
+          "check": {
+            "trades": 240,
+            "expectancyR": -0.15594913261148782,
+            "netReturnPercent": -29.070953674244414,
+            "maxDrawdownPercent": 29.388919207904113,
+            "profitFactor": 0.7041166499616007
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 332,
+              "originalStopExits": 388,
+              "stopsCheckedForRecovery": 387,
+              "stopsRecovered": 79,
+              "gaps": 3,
+              "ambiguous": 3,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 330,
+                "medianR": 0.63195,
+                "p75R": 1.238275,
+                "p90R": 2.6058300000000005
+              },
+              "recoveredStopOvershoot": {
+                "count": 78,
+                "medianR": 0.481,
+                "p75R": 1.10645,
+                "p90R": 1.7086499999999993
+              },
+              "targetShortfall": {
+                "count": 381,
+                "medianR": 0.7964,
+                "p75R": 1.0071,
+                "p90R": 1.1388
+              },
+              "targetTradeAdverseMove": {
+                "count": 325,
+                "medianR": 0.4426,
+                "p75R": 0.6623,
+                "p90R": 0.8418600000000006
+              }
+            },
+            "120": {
+              "targetExits": 332,
+              "originalStopExits": 388,
+              "stopsCheckedForRecovery": 387,
+              "stopsRecovered": 123,
+              "gaps": 5,
+              "ambiguous": 3,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 328,
+                "medianR": 0.6997500000000001,
+                "p75R": 1.513625,
+                "p90R": 3.234020000000002
+              },
+              "recoveredStopOvershoot": {
+                "count": 122,
+                "medianR": 0.5061,
+                "p75R": 1.177025,
+                "p90R": 1.94662
+              },
+              "targetShortfall": {
+                "count": 381,
+                "medianR": 0.7964,
+                "p75R": 1.0071,
+                "p90R": 1.1388
+              },
+              "targetTradeAdverseMove": {
+                "count": 325,
+                "medianR": 0.4426,
+                "p75R": 0.6623,
+                "p90R": 0.8418600000000006
+              }
+            }
+          },
+          "runnerPartialsFilled": 0,
+          "targetMultiples": {
+            "1": 776
+          }
+        },
+        {
+          "variant": "Volatility target 1R / 2R / 3R",
+          "costs": "50% higher",
+          "full": {
+            "trades": 760,
+            "winRate": 33.81578947368421,
+            "netReturnPercent": -72.01480500000423,
+            "maxDrawdownPercent": 73.44072250000417,
+            "expectancyR": -0.161782966733078,
+            "profitFactor": 0.7039174385222307
+          },
+          "train": {
+            "trades": 523,
+            "expectancyR": -0.16751340297741552,
+            "netReturnPercent": -59.85686375000587,
+            "maxDrawdownPercent": 64.97181375000612,
+            "profitFactor": 0.7001761989151924
+          },
+          "check": {
+            "trades": 237,
+            "expectancyR": -0.1491373205061222,
+            "netReturnPercent": -30.286475810669,
+            "maxDrawdownPercent": 34.027471313295095,
+            "profitFactor": 0.7210539921902844
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 257,
+              "originalStopExits": 432,
+              "stopsCheckedForRecovery": 431,
+              "stopsRecovered": 59,
+              "gaps": 3,
+              "ambiguous": 1,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 255,
+                "medianR": 0.6038,
+                "p75R": 1.33075,
+                "p90R": 2.6842999999999995
+              },
+              "recoveredStopOvershoot": {
+                "count": 58,
+                "medianR": 0.481,
+                "p75R": 1.14455,
+                "p90R": 1.7415500000000008
+              },
+              "targetShortfall": {
+                "count": 410,
+                "medianR": 1.1892,
+                "p75R": 1.9651,
+                "p90R": 2.7371700000000003
+              },
+              "targetTradeAdverseMove": {
+                "count": 230,
+                "medianR": 0.45855,
+                "p75R": 0.673075,
+                "p90R": 0.8662099999999999
+              }
+            },
+            "120": {
+              "targetExits": 257,
+              "originalStopExits": 432,
+              "stopsCheckedForRecovery": 431,
+              "stopsRecovered": 93,
+              "gaps": 5,
+              "ambiguous": 1,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 253,
+                "medianR": 0.8629,
+                "p75R": 1.8709,
+                "p90R": 3.118680000000002
+              },
+              "recoveredStopOvershoot": {
+                "count": 92,
+                "medianR": 0.5192,
+                "p75R": 1.225575,
+                "p90R": 2.0218900000000004
+              },
+              "targetShortfall": {
+                "count": 410,
+                "medianR": 1.1892,
+                "p75R": 1.9651,
+                "p90R": 2.7371700000000003
+              },
+              "targetTradeAdverseMove": {
+                "count": 230,
+                "medianR": 0.45855,
+                "p75R": 0.673075,
+                "p90R": 0.8662099999999999
+              }
+            }
+          },
+          "runnerPartialsFilled": 0,
+          "targetMultiples": {
+            "1": 365,
+            "3": 152,
+            "2": 243
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "two_gs_pre_market_orb",
+      "pair": "NAS100",
+      "sourceResultId": "bt-matrix-9eb71c37-2938-417d-a8d5-e20998a576fb",
+      "timeframe": "M5",
+      "firstCandle": "2023-11-23T14:10:00+00:00",
+      "lastCandle": "2026-11-23T08:10:00+00:00",
+      "results": [
+        {
+          "variant": "Original management",
+          "costs": "saved",
+          "full": {
+            "trades": 1008,
+            "winRate": 31.746031746031743,
+            "netReturnPercent": 1.3894678536884308,
+            "maxDrawdownPercent": 28.378102836994017,
+            "expectancyR": 0.006584368500892353,
+            "profitFactor": 1.0043746803937623
+          },
+          "train": {
+            "trades": 706,
+            "expectancyR": 0.006980453863474942,
+            "netReturnPercent": 1.0058440323035933,
+            "maxDrawdownPercent": 25.278913854890888,
+            "profitFactor": 1.0045838478385172
+          },
+          "check": {
+            "trades": 302,
+            "expectancyR": 0.005658420600285381,
+            "netReturnPercent": 0.37980358964393446,
+            "maxDrawdownPercent": 28.378102836994017,
+            "profitFactor": 1.0039072084449823
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 0,
+              "originalStopExits": 80,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 0,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            },
+            "120": {
+              "targetExits": 0,
+              "originalStopExits": 80,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 0,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            }
+          },
+          "runnerPartialsFilled": 0
+        },
+        {
+          "variant": "3\u00d7 trailing 7-day M5 candle range stop",
+          "costs": "saved",
+          "full": {
+            "trades": 1004,
+            "winRate": 31.274900398406373,
+            "netReturnPercent": 10.667972196143506,
+            "maxDrawdownPercent": 30.312989634190934,
+            "expectancyR": 0.016961875842412075,
+            "profitFactor": 1.028723008027973
+          },
+          "train": {
+            "trades": 701,
+            "expectancyR": 0.015393992822870123,
+            "netReturnPercent": 6.182486119901198,
+            "maxDrawdownPercent": 30.312989634190934,
+            "profitFactor": 1.0249488621336984
+          },
+          "check": {
+            "trades": 303,
+            "expectancyR": 0.02058922236617082,
+            "netReturnPercent": 4.224318190456855,
+            "maxDrawdownPercent": 29.330411018171432,
+            "profitFactor": 1.0362896758175428
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 0,
+              "originalStopExits": 160,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 0,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            },
+            "120": {
+              "targetExits": 0,
+              "originalStopExits": 160,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 0,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            }
+          },
+          "runnerPartialsFilled": 0
+        },
+        {
+          "variant": "1\u00d7 today M5 candle range stop",
+          "costs": "saved",
+          "full": {
+            "trades": 1011,
+            "winRate": 16.419386745796242,
+            "netReturnPercent": -68.25550152361465,
+            "maxDrawdownPercent": 77.05594539726214,
+            "expectancyR": -0.08215053185469152,
+            "profitFactor": 0.817205260279964
+          },
+          "train": {
+            "trades": 708,
+            "expectancyR": -0.10724840998331195,
+            "netReturnPercent": -62.06927306759796,
+            "maxDrawdownPercent": 69.44831768139106,
+            "profitFactor": 0.7917454685078221
+          },
+          "check": {
+            "trades": 303,
+            "expectancyR": -0.023505984940291564,
+            "netReturnPercent": -16.30927998569981,
+            "maxDrawdownPercent": 53.13119786726246,
+            "profitFactor": 0.9179049428436475
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 0,
+              "originalStopExits": 801,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 0,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            },
+            "120": {
+              "targetExits": 0,
+              "originalStopExits": 801,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 1,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            }
+          },
+          "runnerPartialsFilled": 0
+        },
+        {
+          "variant": "3\u00d7 today M5 candle range stop",
+          "costs": "saved",
+          "full": {
+            "trades": 1010,
+            "winRate": 29.405940594059405,
+            "netReturnPercent": -7.415754454913226,
+            "maxDrawdownPercent": 35.487774998519875,
+            "expectancyR": 0.004013863865120905,
+            "profitFactor": 0.9824336931297116
+          },
+          "train": {
+            "trades": 707,
+            "expectancyR": -0.012707122540992296,
+            "netReturnPercent": -15.797072737773432,
+            "maxDrawdownPercent": 35.487774998519875,
+            "profitFactor": 0.9477957672618949
+          },
+          "check": {
+            "trades": 303,
+            "expectancyR": 0.04302949881271844,
+            "netReturnPercent": 9.953713671686181,
+            "maxDrawdownPercent": 31.611854693460895,
+            "profitFactor": 1.0701034218563124
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 0,
+              "originalStopExits": 311,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 0,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            },
+            "120": {
+              "targetExits": 0,
+              "originalStopExits": 311,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 0,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            }
+          },
+          "runnerPartialsFilled": 0
+        },
+        {
+          "variant": "1\u00d7 today + previous trading date M5 candle range stop",
+          "costs": "saved",
+          "full": {
+            "trades": 1011,
+            "winRate": 17.705242334322453,
+            "netReturnPercent": -63.175393658103495,
+            "maxDrawdownPercent": 73.17495408919547,
+            "expectancyR": -0.06816204507185632,
+            "profitFactor": 0.8216585024176537
+          },
+          "train": {
+            "trades": 708,
+            "expectancyR": -0.11680297894492395,
+            "netReturnPercent": -63.903433868326275,
+            "maxDrawdownPercent": 73.17495408919547,
+            "profitFactor": 0.7687414629895575
+          },
+          "check": {
+            "trades": 303,
+            "expectancyR": 0.04549399843352926,
+            "netReturnPercent": 2.0169237360889936,
+            "maxDrawdownPercent": 42.11955768662132,
+            "profitFactor": 1.0093447085687064
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 0,
+              "originalStopExits": 774,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 0,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            },
+            "120": {
+              "targetExits": 0,
+              "originalStopExits": 774,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 1,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            }
+          },
+          "runnerPartialsFilled": 0
+        },
+        {
+          "variant": "3\u00d7 today + previous trading date M5 candle range stop",
+          "costs": "saved",
+          "full": {
+            "trades": 1010,
+            "winRate": 29.9009900990099,
+            "netReturnPercent": -23.395569717417597,
+            "maxDrawdownPercent": 36.38265778656214,
+            "expectancyR": -0.01657691213403355,
+            "profitFactor": 0.9364967378252156
+          },
+          "train": {
+            "trades": 707,
+            "expectancyR": -0.022031593703583582,
+            "netReturnPercent": -19.24598905186432,
+            "maxDrawdownPercent": 35.67668041357056,
+            "profitFactor": 0.9285949553284605
+          },
+          "check": {
+            "trades": 303,
+            "expectancyR": -0.0038493218050833634,
+            "netReturnPercent": -5.138544348240915,
+            "maxDrawdownPercent": 32.402848761613,
+            "profitFactor": 0.9580352873323343
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 0,
+              "originalStopExits": 240,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 0,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            },
+            "120": {
+              "targetExits": 0,
+              "originalStopExits": 240,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 0,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            }
+          },
+          "runnerPartialsFilled": 0
+        },
+        {
+          "variant": "Fixed 1R target",
+          "costs": "saved",
+          "full": {
+            "trades": 990,
+            "winRate": 37.474747474747474,
+            "netReturnPercent": -41.54112905840782,
+            "maxDrawdownPercent": 44.499780727460795,
+            "expectancyR": -0.05408841260586842,
+            "profitFactor": 0.8436455126377251
+          },
+          "train": {
+            "trades": 692,
+            "expectancyR": -0.049966121849209684,
+            "netReturnPercent": -29.731122880261594,
+            "maxDrawdownPercent": 39.00119476361473,
+            "profitFactor": 0.8484068762831644
+          },
+          "check": {
+            "trades": 298,
+            "expectancyR": -0.06366098040321017,
+            "netReturnPercent": -16.806880460067607,
+            "maxDrawdownPercent": 23.44970588051906,
+            "profitFactor": 0.8302210510251846
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 328,
+              "originalStopExits": 155,
+              "stopsCheckedForRecovery": 155,
+              "stopsRecovered": 61,
+              "gaps": 1,
+              "ambiguous": 1,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 326,
+                "medianR": 1.0138,
+                "p75R": 1.9255499999999999,
+                "p90R": 3.3526499999999997
+              },
+              "recoveredStopOvershoot": {
+                "count": 61,
+                "medianR": 0.3339,
+                "p75R": 0.7949,
+                "p90R": 1.5348
+              },
+              "targetShortfall": {
+                "count": 155,
+                "medianR": 0.8796,
+                "p75R": 0.9935,
+                "p90R": 1.02792
+              },
+              "targetTradeAdverseMove": {
+                "count": 328,
+                "medianR": 0.2642,
+                "p75R": 0.4482,
+                "p90R": 0.6631900000000002
+              }
+            },
+            "120": {
+              "targetExits": 328,
+              "originalStopExits": 155,
+              "stopsCheckedForRecovery": 155,
+              "stopsRecovered": 72,
+              "gaps": 2,
+              "ambiguous": 1,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 325,
+                "medianR": 1.2181,
+                "p75R": 2.3128,
+                "p90R": 4.10806
+              },
+              "recoveredStopOvershoot": {
+                "count": 72,
+                "medianR": 0.4915,
+                "p75R": 0.977,
+                "p90R": 1.75853
+              },
+              "targetShortfall": {
+                "count": 155,
+                "medianR": 0.8796,
+                "p75R": 0.9935,
+                "p90R": 1.02792
+              },
+              "targetTradeAdverseMove": {
+                "count": 328,
+                "medianR": 0.2642,
+                "p75R": 0.4482,
+                "p90R": 0.6631900000000002
+              }
+            }
+          },
+          "runnerPartialsFilled": 0,
+          "targetMultiples": {
+            "1": 990
+          }
+        },
+        {
+          "variant": "Volatility target 1R / 2R / 3R",
+          "costs": "saved",
+          "full": {
+            "trades": 1002,
+            "winRate": 32.43512974051897,
+            "netReturnPercent": -28.19026615341165,
+            "maxDrawdownPercent": 39.874632257079654,
+            "expectancyR": -0.02935088263945462,
+            "profitFactor": 0.9046938662254801
+          },
+          "train": {
+            "trades": 700,
+            "expectancyR": -0.0258227748366486,
+            "netReturnPercent": -18.73573078232883,
+            "maxDrawdownPercent": 35.150439502139605,
+            "profitFactor": 0.9116366574644252
+          },
+          "check": {
+            "trades": 302,
+            "expectancyR": -0.037528615957216876,
+            "netReturnPercent": -11.634307995508198,
+            "maxDrawdownPercent": 25.58262087788045,
+            "profitFactor": 0.887117982046787
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 199,
+              "originalStopExits": 160,
+              "stopsCheckedForRecovery": 160,
+              "stopsRecovered": 28,
+              "gaps": 0,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 199,
+                "medianR": 1.2184,
+                "p75R": 2.3285,
+                "p90R": 3.4489600000000076
+              },
+              "recoveredStopOvershoot": {
+                "count": 28,
+                "medianR": 0.24545,
+                "p75R": 0.6678499999999999,
+                "p90R": 1.6035300000000001
+              },
+              "targetShortfall": {
+                "count": 160,
+                "medianR": 1.87765,
+                "p75R": 2.0276,
+                "p90R": 2.70163
+              },
+              "targetTradeAdverseMove": {
+                "count": 199,
+                "medianR": 0.2473,
+                "p75R": 0.4242,
+                "p90R": 0.6143400000000004
+              }
+            },
+            "120": {
+              "targetExits": 199,
+              "originalStopExits": 160,
+              "stopsCheckedForRecovery": 160,
+              "stopsRecovered": 44,
+              "gaps": 1,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 198,
+                "medianR": 1.47035,
+                "p75R": 2.729825,
+                "p90R": 4.170970000000001
+              },
+              "recoveredStopOvershoot": {
+                "count": 44,
+                "medianR": 0.31705,
+                "p75R": 0.8023250000000001,
+                "p90R": 1.1871200000000004
+              },
+              "targetShortfall": {
+                "count": 160,
+                "medianR": 1.87765,
+                "p75R": 2.0276,
+                "p90R": 2.70163
+              },
+              "targetTradeAdverseMove": {
+                "count": 199,
+                "medianR": 0.2473,
+                "p75R": 0.4242,
+                "p90R": 0.6143400000000004
+              }
+            }
+          },
+          "runnerPartialsFilled": 0,
+          "targetMultiples": {
+            "2": 572,
+            "3": 140,
+            "1": 290
+          }
+        },
+        {
+          "variant": "Original management",
+          "costs": "50% higher",
+          "full": {
+            "trades": 1008,
+            "winRate": 30.753968253968257,
+            "netReturnPercent": -21.67512934974445,
+            "maxDrawdownPercent": 34.60907202018622,
+            "expectancyR": -0.019948471867899983,
+            "profitFactor": 0.9253024209684774
+          },
+          "train": {
+            "trades": 706,
+            "expectancyR": -0.016882182184686317,
+            "netReturnPercent": -14.061598872948256,
+            "maxDrawdownPercent": 27.79487113373194,
+            "profitFactor": 0.9325904618889516
+          },
+          "check": {
+            "trades": 302,
+            "expectancyR": -0.027116685498194182,
+            "netReturnPercent": -8.859288021358825,
+            "maxDrawdownPercent": 30.141857941591706,
+            "profitFactor": 0.906665172533013
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 0,
+              "originalStopExits": 81,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 0,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            },
+            "120": {
+              "targetExits": 0,
+              "originalStopExits": 81,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 0,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            }
+          },
+          "runnerPartialsFilled": 0
+        },
+        {
+          "variant": "3\u00d7 trailing 7-day M5 candle range stop",
+          "costs": "50% higher",
+          "full": {
+            "trades": 1004,
+            "winRate": 30.378486055776893,
+            "netReturnPercent": -12.486721940198098,
+            "maxDrawdownPercent": 33.06178540627985,
+            "expectancyR": -0.0070883713980619345,
+            "profitFactor": 0.9623073675881768
+          },
+          "train": {
+            "trades": 701,
+            "expectancyR": -0.012980956785847528,
+            "netReturnPercent": -12.504902383395432,
+            "maxDrawdownPercent": 33.06178540627985,
+            "profitFactor": 0.9458797354047713
+          },
+          "check": {
+            "trades": 303,
+            "expectancyR": 0.0065443096476070235,
+            "netReturnPercent": 0.0207788135479392,
+            "maxDrawdownPercent": 30.355252419730544,
+            "profitFactor": 1.0001814056093012
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 0,
+              "originalStopExits": 166,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 0,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            },
+            "120": {
+              "targetExits": 0,
+              "originalStopExits": 166,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 0,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            }
+          },
+          "runnerPartialsFilled": 0
+        },
+        {
+          "variant": "1\u00d7 today M5 candle range stop",
+          "costs": "50% higher",
+          "full": {
+            "trades": 1012,
+            "winRate": 15.711462450592887,
+            "netReturnPercent": -86.11255366718407,
+            "maxDrawdownPercent": 89.3560888511823,
+            "expectancyR": -0.1714403227585281,
+            "profitFactor": 0.7037280428150364
+          },
+          "train": {
+            "trades": 708,
+            "expectancyR": -0.17898572718588154,
+            "netReturnPercent": -76.4287294676058,
+            "maxDrawdownPercent": 79.68554805340263,
+            "profitFactor": 0.7001982189554442
+          },
+          "check": {
+            "trades": 304,
+            "expectancyR": -0.15386747297377,
+            "netReturnPercent": -41.08316599340582,
+            "maxDrawdownPercent": 56.704892978848584,
+            "profitFactor": 0.7289180966419843
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 0,
+              "originalStopExits": 808,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 0,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            },
+            "120": {
+              "targetExits": 0,
+              "originalStopExits": 808,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 1,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            }
+          },
+          "runnerPartialsFilled": 0
+        },
+        {
+          "variant": "3\u00d7 today M5 candle range stop",
+          "costs": "50% higher",
+          "full": {
+            "trades": 1010,
+            "winRate": 28.613861386138613,
+            "netReturnPercent": -29.70143031539604,
+            "maxDrawdownPercent": 43.41189230332061,
+            "expectancyR": -0.024425757169752694,
+            "profitFactor": 0.9192029629478972
+          },
+          "train": {
+            "trades": 707,
+            "expectancyR": -0.04597959035892348,
+            "netReturnPercent": -32.991372069013224,
+            "maxDrawdownPercent": 39.516353648686476,
+            "profitFactor": 0.8801531201836794
+          },
+          "check": {
+            "trades": 303,
+            "expectancyR": 0.025866520271645935,
+            "netReturnPercent": 4.909728575558292,
+            "maxDrawdownPercent": 32.21967065253387,
+            "profitFactor": 1.0356339365972913
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 0,
+              "originalStopExits": 315,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 0,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            },
+            "120": {
+              "targetExits": 0,
+              "originalStopExits": 315,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 0,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            }
+          },
+          "runnerPartialsFilled": 0
+        },
+        {
+          "variant": "1\u00d7 today + previous trading date M5 candle range stop",
+          "costs": "50% higher",
+          "full": {
+            "trades": 1011,
+            "winRate": 17.11177052423343,
+            "netReturnPercent": -79.45457717895236,
+            "maxDrawdownPercent": 83.94844815740444,
+            "expectancyR": -0.13129388658963573,
+            "profitFactor": 0.7184481628836916
+          },
+          "train": {
+            "trades": 708,
+            "expectancyR": -0.18997965669269493,
+            "netReturnPercent": -77.77113981329087,
+            "maxDrawdownPercent": 79.85008336436735,
+            "profitFactor": 0.6724036325060472
+          },
+          "check": {
+            "trades": 303,
+            "expectancyR": 0.005833259393750317,
+            "netReturnPercent": -7.573205965225527,
+            "maxDrawdownPercent": 44.79272655574149,
+            "profitFactor": 0.9624258145112561
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 0,
+              "originalStopExits": 779,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 0,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            },
+            "120": {
+              "targetExits": 0,
+              "originalStopExits": 779,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 1,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            }
+          },
+          "runnerPartialsFilled": 0
+        },
+        {
+          "variant": "3\u00d7 today + previous trading date M5 candle range stop",
+          "costs": "50% higher",
+          "full": {
+            "trades": 1010,
+            "winRate": 29.108910891089106,
+            "netReturnPercent": -38.941856330889244,
+            "maxDrawdownPercent": 48.666170847219554,
+            "expectancyR": -0.040272154703910344,
+            "profitFactor": 0.8820017969655259
+          },
+          "train": {
+            "trades": 707,
+            "expectancyR": -0.049612438594407615,
+            "netReturnPercent": -33.34733942809326,
+            "maxDrawdownPercent": 38.91019871595875,
+            "profitFactor": 0.8665262157712141
+          },
+          "check": {
+            "trades": 303,
+            "expectancyR": -0.018478158959416666,
+            "netReturnPercent": -8.393538764683617,
+            "maxDrawdownPercent": 33.31785147956683,
+            "profitFactor": 0.9302245657350087
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 0,
+              "originalStopExits": 242,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 0,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            },
+            "120": {
+              "targetExits": 0,
+              "originalStopExits": 242,
+              "stopsCheckedForRecovery": 0,
+              "stopsRecovered": 0,
+              "gaps": 0,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "recoveredStopOvershoot": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetShortfall": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              },
+              "targetTradeAdverseMove": {
+                "count": 0,
+                "medianR": null,
+                "p75R": null,
+                "p90R": null
+              }
+            }
+          },
+          "runnerPartialsFilled": 0
+        },
+        {
+          "variant": "Fixed 1R target",
+          "costs": "50% higher",
+          "full": {
+            "trades": 991,
+            "winRate": 36.42785065590313,
+            "netReturnPercent": -51.62948453078944,
+            "maxDrawdownPercent": 54.10466669348962,
+            "expectancyR": -0.07434077544128602,
+            "profitFactor": 0.7876396054710729
+          },
+          "train": {
+            "trades": 693,
+            "expectancyR": -0.07571567610843002,
+            "netReturnPercent": -41.01392703781423,
+            "maxDrawdownPercent": 47.355297356592196,
+            "profitFactor": 0.7790197141399597
+          },
+          "check": {
+            "trades": 298,
+            "expectancyR": -0.07114343932608198,
+            "netReturnPercent": -17.996718479259556,
+            "maxDrawdownPercent": 24.6240132743548,
+            "profitFactor": 0.8154524323774675
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 320,
+              "originalStopExits": 161,
+              "stopsCheckedForRecovery": 161,
+              "stopsRecovered": 63,
+              "gaps": 1,
+              "ambiguous": 1,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 318,
+                "medianR": 1.0425499999999999,
+                "p75R": 1.8953000000000002,
+                "p90R": 3.3730300000000017
+              },
+              "recoveredStopOvershoot": {
+                "count": 63,
+                "medianR": 0.3381,
+                "p75R": 0.7242999999999999,
+                "p90R": 1.1956200000000003
+              },
+              "targetShortfall": {
+                "count": 161,
+                "medianR": 0.8998,
+                "p75R": 1.0042,
+                "p90R": 1.043
+              },
+              "targetTradeAdverseMove": {
+                "count": 320,
+                "medianR": 0.28054999999999997,
+                "p75R": 0.467225,
+                "p90R": 0.6721200000000003
+              }
+            },
+            "120": {
+              "targetExits": 320,
+              "originalStopExits": 161,
+              "stopsCheckedForRecovery": 161,
+              "stopsRecovered": 74,
+              "gaps": 2,
+              "ambiguous": 1,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 317,
+                "medianR": 1.1925,
+                "p75R": 2.2776,
+                "p90R": 4.021320000000001
+              },
+              "recoveredStopOvershoot": {
+                "count": 74,
+                "medianR": 0.48460000000000003,
+                "p75R": 0.914175,
+                "p90R": 1.4933600000000002
+              },
+              "targetShortfall": {
+                "count": 161,
+                "medianR": 0.8998,
+                "p75R": 1.0042,
+                "p90R": 1.043
+              },
+              "targetTradeAdverseMove": {
+                "count": 320,
+                "medianR": 0.28054999999999997,
+                "p75R": 0.467225,
+                "p90R": 0.6721200000000003
+              }
+            }
+          },
+          "runnerPartialsFilled": 0,
+          "targetMultiples": {
+            "1": 991
+          }
+        },
+        {
+          "variant": "Volatility target 1R / 2R / 3R",
+          "costs": "50% higher",
+          "full": {
+            "trades": 1003,
+            "winRate": 31.405782652043868,
+            "netReturnPercent": -43.131479335572344,
+            "maxDrawdownPercent": 51.41000294798212,
+            "expectancyR": -0.052728875086496485,
+            "profitFactor": 0.8381294258940463
+          },
+          "train": {
+            "trades": 701,
+            "expectancyR": -0.053203415533446555,
+            "netReturnPercent": -32.82544731294516,
+            "maxDrawdownPercent": 43.5270704397872,
+            "profitFactor": 0.8346545182529641
+          },
+          "check": {
+            "trades": 302,
+            "expectancyR": -0.051627375572218366,
+            "netReturnPercent": -15.342166952178681,
+            "maxDrawdownPercent": 26.96196020241624,
+            "profitFactor": 0.8482848715990332
+          },
+          "exitReview": {
+            "60": {
+              "targetExits": 191,
+              "originalStopExits": 166,
+              "stopsCheckedForRecovery": 166,
+              "stopsRecovered": 30,
+              "gaps": 0,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 191,
+                "medianR": 1.1925,
+                "p75R": 2.3413500000000003,
+                "p90R": 3.6673
+              },
+              "recoveredStopOvershoot": {
+                "count": 30,
+                "medianR": 0.2845,
+                "p75R": 0.692375,
+                "p90R": 1.5476900000000002
+              },
+              "targetShortfall": {
+                "count": 166,
+                "medianR": 1.89815,
+                "p75R": 2.042225,
+                "p90R": 2.6889000000000003
+              },
+              "targetTradeAdverseMove": {
+                "count": 191,
+                "medianR": 0.264,
+                "p75R": 0.43674999999999997,
+                "p90R": 0.6169
+              }
+            },
+            "120": {
+              "targetExits": 191,
+              "originalStopExits": 166,
+              "stopsCheckedForRecovery": 166,
+              "stopsRecovered": 47,
+              "gaps": 1,
+              "ambiguous": 0,
+              "unavailable": 0,
+              "targetExtension": {
+                "count": 190,
+                "medianR": 1.5354,
+                "p75R": 2.8174,
+                "p90R": 4.205579999999999
+              },
+              "recoveredStopOvershoot": {
+                "count": 47,
+                "medianR": 0.3342,
+                "p75R": 0.8067,
+                "p90R": 1.1466599999999998
+              },
+              "targetShortfall": {
+                "count": 166,
+                "medianR": 1.89815,
+                "p75R": 2.042225,
+                "p90R": 2.6889000000000003
+              },
+              "targetTradeAdverseMove": {
+                "count": 191,
+                "medianR": 0.264,
+                "p75R": 0.43674999999999997,
+                "p90R": 0.6169
+              }
+            }
+          },
+          "runnerPartialsFilled": 0,
+          "targetMultiples": {
+            "2": 573,
+            "3": 140,
+            "1": 290
+          }
+        }
+      ]
+    }
+  ]
+}

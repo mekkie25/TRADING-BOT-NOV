@@ -13,6 +13,7 @@ from indicators.exponential_moving_average import (
 from knowledge.average_candle_range import analyze_average_candle_range
 from knowledge.candlestick_anatomy import analyze as analyze_candlestick_anatomy
 from knowledge.cisd import analyze as analyze_cisd
+from knowledge.consolidation import analyze_consolidations
 from knowledge.daily_profiles import analyze as analyze_daily_profiles
 from knowledge.equilibrium import analyze as analyze_equilibrium
 from knowledge.fair_value_gap import analyze as analyze_fair_value_gaps
@@ -34,6 +35,7 @@ from knowledge.trend_lines import analyze_trend_lines
 
 
 ANALYSIS_CANDLE_LIMIT = 1_000
+CONSOLIDATION_OBSERVATION_CANDLES = 120
 
 
 UNAVAILABLE_REPORTS = {
@@ -99,6 +101,10 @@ def build_market_snapshot(
             "market_structure": analyze_market_structure(candles),
             "candlestick_anatomy": analyze_candlestick_anatomy(candles),
             "market_condition": get_market_condition(candles),
+            "consolidation": analyze_consolidations(
+                candles, timeframe, as_of,
+                observation_candles=CONSOLIDATION_OBSERVATION_CANDLES,
+            ),
             "fair_value_gaps": analyze_fair_value_gaps(candles),
             "inverse_fair_value_gaps": analyze_inverse_fvgs(candles),
             "liquidity": analyze_liquidity(candles),

@@ -23,7 +23,9 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections import deque
 from pathlib import Path
+from threading import BoundedSemaphore
 from typing import Callable, Dict, List, Optional, Tuple
 
 import pandas as pd
@@ -58,7 +60,12 @@ class PrecomputedSignals:
 
 
 def default_worker_count() -> int:
-    return max(1, (os.cpu_count() or 2) - 1)
+    # Share at most half the logical cores, with a memory-friendly ceiling.
+    return max(1, min(4, (os.cpu_count() or 2) // 2))
+
+
+_worker_slots = BoundedSemaphore(default_worker_count())
+_worker_creation_flags = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
 
 
 def _read_worker_error(error_path: Path, attempts: int = 40) -> str:
@@ -85,44 +92,53 @@ def _run_jobs(
     should_cancel: Optional[Callable[[], bool]],
     on_job_done: Callable[[], None],
 ) -> None:
-    """Run worker processes (module, arguments), at most `workers` at a time."""
-    waiting = list(enumerate(jobs))
-    running = []  # (process, error file handle, error path)
+    """Run jobs within both the per-run and shared backtest worker limits."""
+    waiting = deque(enumerate(jobs))
+    running = []
     try:
         while waiting or running:
             if should_cancel is not None and should_cancel():
                 raise BacktestCancelled()
-            while waiting and len(running) < workers:
-                number, (module, arguments) = waiting.pop(0)
+            while waiting and len(running) < workers and _worker_slots.acquire(blocking=False):
+                number, (module, arguments) = waiting.popleft()
                 error_path = Path(scratch) / f"{module.rsplit('.', 1)[-1]}_{number}.err"
-                error_handle = open(error_path, "wb")
-                process = subprocess.Popen(
-                    [sys.executable, "-m", module, *arguments],
-                    cwd=str(ENGINE_ROOT),
-                    stdout=subprocess.DEVNULL,
-                    stderr=error_handle,
-                )
-                running.append((process, error_handle, error_path))
+                try:
+                    with error_path.open("wb") as error_file:
+                        process = subprocess.Popen(
+                            [sys.executable, "-m", module, *arguments],
+                            cwd=str(ENGINE_ROOT),
+                            stdout=subprocess.DEVNULL,
+                            stderr=error_file,
+                            creationflags=_worker_creation_flags,
+                        )
+                except BaseException:
+                    _worker_slots.release()
+                    raise
+                running.append((process, error_path))
             time.sleep(0.1)
             for item in list(running):
-                process, error_handle, error_path = item
+                process, error_path = item
                 code = process.poll()
                 if code is None:
                     continue
-                error_handle.close()
                 running.remove(item)
+                _worker_slots.release()
                 if code != 0:
                     lines = _read_worker_error(error_path).splitlines()
                     if lines:
                         raise RuntimeError(lines[-1])
-                    raise RuntimeError(
-                        f"worker exited with {code} and left no readable error message"
-                    )
+                    raise RuntimeError(f"worker exited with {code} and left no readable error message")
                 on_job_done()
     finally:
-        for process, error_handle, _ in running:
-            process.kill()
-            error_handle.close()
+        for process, _ in running:
+            try:
+                process.kill()
+                process.wait()
+            except ProcessLookupError:
+                pass
+            finally:
+                _worker_slots.release()
+
 
 
 def find_signals(

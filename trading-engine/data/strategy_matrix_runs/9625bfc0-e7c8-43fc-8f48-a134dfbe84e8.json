@@ -1,0 +1,859 @@
+{
+  "jobId": "9625bfc0-e7c8-43fc-8f48-a134dfbe84e8",
+  "status": "completed",
+  "startedAt": "2026-12-10T07:54:41.151698+00:00",
+  "finishedAt": "2026-12-10T08:17:48.868224+00:00",
+  "results": [
+    {
+      "resultId": "bt-matrix-cd7ff9d3-3d69-4612-9b0f-fa8297fb7126",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 8,
+      "wins": 5,
+      "losses": 3,
+      "winRate": 62.5,
+      "profitFactor": 3.208,
+      "grossProfitFactor": null,
+      "expectancyR": 0.56,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T07:54:47.289710+00:00",
+      "strategy": "two_gs_grabber",
+      "pair": "XAUUSD",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 8 trades; 100 are needed before judging."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-a872992c-278a-413a-a035-6843f6323c85",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 5,
+      "wins": 2,
+      "losses": 3,
+      "winRate": 40.0,
+      "profitFactor": 1.12,
+      "grossProfitFactor": null,
+      "expectancyR": 0.05,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T07:55:05.593397+00:00",
+      "strategy": "two_gs_grabber",
+      "pair": "NAS100",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 5 trades; 100 are needed before judging."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-ddc8592b-54ea-4dfc-be5d-fdd9b364e1ba",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 2,
+      "wins": 1,
+      "losses": 1,
+      "winRate": 50.0,
+      "profitFactor": 3.56,
+      "grossProfitFactor": null,
+      "expectancyR": 1.28,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T07:55:29.346295+00:00",
+      "strategy": "two_gs_grabber",
+      "pair": "US30",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 2 trades; 100 are needed before judging."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-0b65d7b7-c5b3-4133-a51d-bca018b961a0",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 647,
+      "wins": 96,
+      "losses": 551,
+      "winRate": 14.8,
+      "profitFactor": 0.713,
+      "grossProfitFactor": null,
+      "expectancyR": -0.09,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T07:55:46.820929+00:00",
+      "strategy": "two_gs_asia_fade",
+      "pair": "XAUUSD",
+      "verdict": {
+        "label": "not_profitable",
+        "plainLabel": "Does not make money",
+        "reasons": [
+          "Profit factor is 0.713; below 1.0."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-be5a250c-5a77-4140-b836-60b990b953e5",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 312,
+      "wins": 91,
+      "losses": 221,
+      "winRate": 29.2,
+      "profitFactor": 1.006,
+      "grossProfitFactor": null,
+      "expectancyR": 0.0,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T07:56:19.218912+00:00",
+      "strategy": "two_gs_asia_fade",
+      "pair": "NAS100",
+      "verdict": {
+        "label": "looks_real",
+        "plainLabel": "Looks real (still unverified)",
+        "reasons": [
+          "312 trades, profit factor 1.01."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-98cc1b0a-251a-4a34-a28e-e8f7a5f59ff1",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 247,
+      "wins": 65,
+      "losses": 182,
+      "winRate": 26.3,
+      "profitFactor": 1.343,
+      "grossProfitFactor": null,
+      "expectancyR": 0.23,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T07:56:47.746901+00:00",
+      "strategy": "two_gs_asia_fade",
+      "pair": "US30",
+      "verdict": {
+        "label": "looks_real",
+        "plainLabel": "Looks real (still unverified)",
+        "reasons": [
+          "247 trades, profit factor 1.34."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-64deb7be-acca-4b6e-9d2a-e218635cd655",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 47,
+      "wins": 12,
+      "losses": 35,
+      "winRate": 25.5,
+      "profitFactor": 0.862,
+      "grossProfitFactor": null,
+      "expectancyR": -0.08,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T07:57:38.774067+00:00",
+      "strategy": "two_gs_asia_breakout",
+      "pair": "XAUUSD",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 47 trades; 100 are needed before judging."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-3200ac1d-8dc9-4a0b-869a-f7542eec18c3",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 13,
+      "wins": 2,
+      "losses": 11,
+      "winRate": 15.4,
+      "profitFactor": 0.189,
+      "grossProfitFactor": null,
+      "expectancyR": -0.59,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T07:58:08.873629+00:00",
+      "strategy": "two_gs_asia_breakout",
+      "pair": "NAS100",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 13 trades; 100 are needed before judging."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-fef421aa-c488-4280-8472-bd1a40360748",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 4,
+      "wins": 1,
+      "losses": 3,
+      "winRate": 25.0,
+      "profitFactor": 0.56,
+      "grossProfitFactor": null,
+      "expectancyR": -0.33,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T07:58:25.438672+00:00",
+      "strategy": "two_gs_asia_breakout",
+      "pair": "US30",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 4 trades; 100 are needed before judging."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-b13028e3-79fa-4afe-9632-026f68ea65d2",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 159,
+      "wins": 38,
+      "losses": 121,
+      "winRate": 23.9,
+      "profitFactor": 1.529,
+      "grossProfitFactor": null,
+      "expectancyR": 0.24,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T07:58:49.149509+00:00",
+      "strategy": "two_gs_power_ranger",
+      "pair": "NAS100",
+      "verdict": {
+        "label": "looks_real",
+        "plainLabel": "Looks real (still unverified)",
+        "reasons": [
+          "159 trades, profit factor 1.53."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-bc363abd-1b0e-4a6f-8d4f-06ec3d740844",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 51,
+      "wins": 9,
+      "losses": 42,
+      "winRate": 17.6,
+      "profitFactor": 1.099,
+      "grossProfitFactor": null,
+      "expectancyR": 0.05,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T07:59:10.653420+00:00",
+      "strategy": "two_gs_power_ranger",
+      "pair": "US30",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 51 trades; 100 are needed before judging."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-d86f82dd-aee8-46b3-9051-954cd6997752",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 60,
+      "wins": 14,
+      "losses": 46,
+      "winRate": 23.3,
+      "profitFactor": 0.826,
+      "grossProfitFactor": null,
+      "expectancyR": -0.09,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T07:59:34.025986+00:00",
+      "strategy": "two_gs_intra_range",
+      "pair": "NAS100",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 60 trades; 100 are needed before judging."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-33202133-a480-4193-8b66-6623fd43128f",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 92,
+      "wins": 30,
+      "losses": 62,
+      "winRate": 32.6,
+      "profitFactor": 1.377,
+      "grossProfitFactor": null,
+      "expectancyR": 0.17,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T07:59:54.573389+00:00",
+      "strategy": "two_gs_intra_range",
+      "pair": "US30",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 92 trades; 100 are needed before judging."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-cc720407-9b82-482d-8d44-41e270a37aad",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 1188,
+      "wins": 440,
+      "losses": 748,
+      "winRate": 37.0,
+      "profitFactor": 0.512,
+      "grossProfitFactor": null,
+      "expectancyR": -0.3,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T08:00:17.736371+00:00",
+      "strategy": "two_gs_first_five_fade",
+      "pair": "XAUUSD",
+      "verdict": {
+        "label": "not_profitable",
+        "plainLabel": "Does not make money",
+        "reasons": [
+          "Profit factor is 0.512; below 1.0."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-226347cf-981d-4f57-97c6-d398dfc9f5d3",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 1094,
+      "wins": 579,
+      "losses": 515,
+      "winRate": 52.9,
+      "profitFactor": 0.726,
+      "grossProfitFactor": null,
+      "expectancyR": -0.12,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T08:00:49.143408+00:00",
+      "strategy": "two_gs_grids",
+      "pair": "XAUUSD",
+      "verdict": {
+        "label": "not_profitable",
+        "plainLabel": "Does not make money",
+        "reasons": [
+          "Profit factor is 0.726; below 1.0."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-e741483e-16c7-4727-b9c1-aa100d1bd55d",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 14,
+      "wins": 7,
+      "losses": 7,
+      "winRate": 50.0,
+      "profitFactor": 1.072,
+      "grossProfitFactor": null,
+      "expectancyR": 0.03,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T08:01:41.563018+00:00",
+      "strategy": "two_gs_513",
+      "pair": "XAUUSD",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 14 trades; 100 are needed before judging."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-3d495947-8853-46ee-8db7-92bfa63d0463",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 26,
+      "wins": 18,
+      "losses": 8,
+      "winRate": 69.2,
+      "profitFactor": 5.573,
+      "grossProfitFactor": null,
+      "expectancyR": 0.53,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T08:02:22.163535+00:00",
+      "strategy": "two_gs_513",
+      "pair": "NAS100",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 26 trades; 100 are needed before judging."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-291b78c5-6cc0-44b8-93aa-6cea41b76a0e",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "winRate": 0.0,
+      "profitFactor": null,
+      "grossProfitFactor": null,
+      "expectancyR": 0.0,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T08:03:06.128300+00:00",
+      "strategy": "two_gs_513",
+      "pair": "US30",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 0 trades; 100 are needed before judging."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-727cb873-cd7d-46e0-8f40-0cd7201d310b",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "winRate": 0.0,
+      "profitFactor": null,
+      "grossProfitFactor": null,
+      "expectancyR": 0.0,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T08:03:52.892952+00:00",
+      "strategy": "the_flip",
+      "pair": "XAUUSD",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 0 trades; 100 are needed before judging."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-dee64ea6-b87e-4c64-8370-27907ff3f497",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 26,
+      "wins": 15,
+      "losses": 11,
+      "winRate": 57.7,
+      "profitFactor": 1.052,
+      "grossProfitFactor": null,
+      "expectancyR": 0.0,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T08:04:06.312708+00:00",
+      "strategy": "the_flip",
+      "pair": "NAS100",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 26 trades; 100 are needed before judging."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-e60aab62-d61a-42d7-93a6-362ec3142e71",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 23,
+      "wins": 14,
+      "losses": 9,
+      "winRate": 60.9,
+      "profitFactor": 1.083,
+      "grossProfitFactor": null,
+      "expectancyR": 0.01,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T08:04:20.142908+00:00",
+      "strategy": "the_flip",
+      "pair": "US30",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 23 trades; 100 are needed before judging."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-5574c70f-e6a8-419e-a0b2-035967451ae7",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 18,
+      "wins": 4,
+      "losses": 14,
+      "winRate": 22.2,
+      "profitFactor": 1.479,
+      "grossProfitFactor": null,
+      "expectancyR": 0.22,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T08:04:34.494785+00:00",
+      "strategy": "the_ride",
+      "pair": "XAUUSD",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 18 trades; 100 are needed before judging."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-1c1af1ba-905c-4bc4-a74d-653cef0116cd",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 89,
+      "wins": 23,
+      "losses": 66,
+      "winRate": 25.8,
+      "profitFactor": 0.702,
+      "grossProfitFactor": null,
+      "expectancyR": -0.18,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T08:04:53.022865+00:00",
+      "strategy": "the_ride",
+      "pair": "NAS100",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 89 trades; 100 are needed before judging."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-9a77cd4b-6fc8-48f8-8871-450e6b53bb6e",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 93,
+      "wins": 24,
+      "losses": 69,
+      "winRate": 25.8,
+      "profitFactor": 0.575,
+      "grossProfitFactor": null,
+      "expectancyR": -0.25,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T08:05:12.027998+00:00",
+      "strategy": "the_ride",
+      "pair": "US30",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 93 trades; 100 are needed before judging."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-1baefec8-a36d-41e6-bf61-b3e0d75fac33",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "winRate": 0.0,
+      "profitFactor": null,
+      "grossProfitFactor": null,
+      "expectancyR": 0.0,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T08:05:35.986185+00:00",
+      "strategy": "the_rubber_band",
+      "pair": "XAUUSD",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 0 trades; 100 are needed before judging."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-20852af0-b9b4-4a9b-a331-48fe32ff9a8c",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "winRate": 0.0,
+      "profitFactor": null,
+      "grossProfitFactor": null,
+      "expectancyR": 0.0,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T08:05:52.692707+00:00",
+      "strategy": "the_rubber_band",
+      "pair": "NAS100",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 0 trades; 100 are needed before judging."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-26cb86da-b2d9-4d75-9281-9a37a67d5afb",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "winRate": 0.0,
+      "profitFactor": null,
+      "grossProfitFactor": null,
+      "expectancyR": 0.0,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T08:06:10.152255+00:00",
+      "strategy": "the_rubber_band",
+      "pair": "US30",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 0 trades; 100 are needed before judging."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-309a3bd1-4986-491d-a9d5-346ab209492e",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 1371,
+      "wins": 363,
+      "losses": 1008,
+      "winRate": 26.5,
+      "profitFactor": 0.59,
+      "grossProfitFactor": null,
+      "expectancyR": -0.12,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T08:06:27.765028+00:00",
+      "strategy": "two_gs_pre_market_orb",
+      "pair": "XAUUSD",
+      "verdict": {
+        "label": "not_profitable",
+        "plainLabel": "Does not make money",
+        "reasons": [
+          "Profit factor is 0.59; below 1.0."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-238c6751-660d-4bd4-a7f2-46524cf7c429",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 920,
+      "wins": 284,
+      "losses": 636,
+      "winRate": 30.9,
+      "profitFactor": 0.83,
+      "grossProfitFactor": null,
+      "expectancyR": -0.05,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T08:08:36.520161+00:00",
+      "strategy": "two_gs_pre_market_orb",
+      "pair": "DAX",
+      "verdict": {
+        "label": "not_profitable",
+        "plainLabel": "Does not make money",
+        "reasons": [
+          "Profit factor is 0.83; below 1.0."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-9eb71c37-2938-417d-a8d5-e20998a576fb",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 1008,
+      "wins": 320,
+      "losses": 688,
+      "winRate": 31.7,
+      "profitFactor": 1.018,
+      "grossProfitFactor": null,
+      "expectancyR": 0.01,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T08:09:39.687903+00:00",
+      "strategy": "two_gs_pre_market_orb",
+      "pair": "NAS100",
+      "verdict": {
+        "label": "looks_real",
+        "plainLabel": "Looks real (still unverified)",
+        "reasons": [
+          "1008 trades, profit factor 1.02."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-00950523-6b88-4f74-a293-a33bbafc593a",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 106,
+      "wins": 16,
+      "losses": 90,
+      "winRate": 15.1,
+      "profitFactor": 0.446,
+      "grossProfitFactor": null,
+      "expectancyR": -0.45,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T08:10:27.771441+00:00",
+      "strategy": "two_gs_pivot_retest",
+      "pair": "XAUUSD",
+      "verdict": {
+        "label": "not_profitable",
+        "plainLabel": "Does not make money",
+        "reasons": [
+          "Profit factor is 0.446; below 1.0."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-91d106c7-6485-4b61-80f5-55f5f2445310",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 199,
+      "wins": 79,
+      "losses": 120,
+      "winRate": 39.7,
+      "profitFactor": 1.064,
+      "grossProfitFactor": null,
+      "expectancyR": 0.04,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T08:13:22.277257+00:00",
+      "strategy": "two_gs_pivot_retest",
+      "pair": "NAS100",
+      "verdict": {
+        "label": "looks_real",
+        "plainLabel": "Looks real (still unverified)",
+        "reasons": [
+          "199 trades, profit factor 1.06."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-fe1c3aa0-e15c-454b-94cb-ca78bcd4be0d",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 209,
+      "wins": 75,
+      "losses": 134,
+      "winRate": 35.9,
+      "profitFactor": 1.08,
+      "grossProfitFactor": null,
+      "expectancyR": 0.05,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T08:15:29.672723+00:00",
+      "strategy": "two_gs_pivot_retest",
+      "pair": "US30",
+      "verdict": {
+        "label": "looks_real",
+        "plainLabel": "Looks real (still unverified)",
+        "reasons": [
+          "209 trades, profit factor 1.08."
+        ]
+      }
+    },
+    {
+      "resultId": "bt-matrix-5d1dc69c-17a8-4621-a4a6-35f722c9c69e",
+      "strategyVersion": "2gs_v1_1",
+      "settingsUsed": {},
+      "dataPart": "all",
+      "trades": 94,
+      "wins": 44,
+      "losses": 50,
+      "winRate": 46.8,
+      "profitFactor": 0.535,
+      "grossProfitFactor": null,
+      "expectancyR": -0.19,
+      "maxDrawdownPercent": 0,
+      "maxDrawdownAmount": 0,
+      "createdAt": "2026-12-10T08:17:07.740368+00:00",
+      "strategy": "two_gs_first_pullback",
+      "pair": "XAUUSD",
+      "verdict": {
+        "label": "not_enough_trades",
+        "plainLabel": "Not enough trades",
+        "reasons": [
+          "Only 94 trades; 100 are needed before judging."
+        ]
+      }
+    }
+  ],
+  "skips": []
+}

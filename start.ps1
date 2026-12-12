@@ -1,29 +1,43 @@
-# Starts the trading bot backend AND the control center screen in ONE terminal.
-# Run from the CODE folder:   .\start.ps1
-# Press Ctrl+C once to stop both.
-
-$root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$python = Join-Path $root "venv\Scripts\python.exe"
-
-if (-not (Test-Path $python)) {
-    Write-Host "Could not find the Python environment at $python" -ForegroundColor Red
-    exit 1
-}
-
-Write-Host "Starting backend (http://localhost:8000) ..." -ForegroundColor Cyan
-$backend = Start-Process -FilePath $python `
-    -ArgumentList "api.py" `
-    -WorkingDirectory (Join-Path $root "trading-engine") `
-    -NoNewWindow -PassThru
+# Start the trading API and control center together.
+# One command starts everything: backend + frontend.
+# Press Ctrl+C to stop both.
+$ErrorActionPreference = 'Stop'
+$root = $PSScriptRoot
+$python = Join-Path $root 'venv\Scripts\python.exe'
+$npm = Get-Command npm.cmd -ErrorAction Stop
+$backend = $null
 
 try {
-    Write-Host "Starting screen (http://localhost:3000) ..." -ForegroundColor Cyan
-    Set-Location (Join-Path $root "trading-bot-control-center")
-    npm run dev
+    try {
+        if (-not (Test-Path -LiteralPath $python)) {
+            throw "Python environment missing at $python."
+        }
+        Write-Host 'Starting trading API on http://localhost:8000 ...' -ForegroundColor Cyan
+        $backend = Start-Process -FilePath $python -ArgumentList 'api.py' `
+            -WorkingDirectory (Join-Path $root 'trading-engine') -NoNewWindow -PassThru
+    }
+    catch {
+        Write-Warning "Trading API could not start: $($_.Exception.Message)"
+    }
+    # Serve the loading screen while /api/ready is still waiting for the backend.
+    Write-Host 'Starting control center on http://localhost:3000 ...' -ForegroundColor Cyan
+    Push-Location (Join-Path $root 'trading-bot-control-center')
+    try {
+        & $npm.Source run dev -- --strictPort
+        if ($LASTEXITCODE -ne 0) {
+            throw "Control center exited with code $LASTEXITCODE."
+        }
+    }
+    finally {
+        Pop-Location
+    }
+}
+catch {
+    [Console]::Error.WriteLine($_.Exception.Message)
+    exit 1
 }
 finally {
-    Write-Host "Stopping backend ..." -ForegroundColor Yellow
     if ($backend -and -not $backend.HasExited) {
-        Stop-Process -Id $backend.Id -Force
+        Stop-Process -InputObject $backend
     }
 }

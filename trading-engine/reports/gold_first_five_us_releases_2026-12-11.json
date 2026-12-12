@@ -1,0 +1,583 @@
+{
+  "coverageStart": "2023-12-08",
+  "coverageEnd": "2026-12-08",
+  "timeZone": "America/New_York",
+  "scope": "US CPI, US Employment Situation, and scheduled FOMC policy statements only. Dates come from archived publications. No matching event means no tracked announcement in these three series.",
+  "archives": {
+    "CPI": "https://www.bls.gov/bls/news-release/cpi.htm",
+    "jobs": "https://www.bls.gov/bls/news-release/empsit.htm",
+    "FOMC": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+  },
+  "events": [
+    {
+      "event": "US jobs",
+      "date": "2023-12-08",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_12082023.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2023-12-12",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_12122023.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2023-12-13",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20231213a.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2024-01-05",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_01052024.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2024-01-11",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_01112024.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2024-01-31",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240131a.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2024-02-02",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_02022024.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2024-02-13",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_02132024.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2024-03-08",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_03082024.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2024-03-12",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_03122024.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2024-03-20",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240320a.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2024-04-05",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_04052024.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2024-04-10",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_04102024.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2024-05-01",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240501a.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2024-05-03",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_05032024.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2024-05-15",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_05152024.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2024-06-07",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_06072024.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2024-06-12",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_06122024.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2024-06-12",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240612a.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2024-07-05",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_07052024.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2024-07-11",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_07112024.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2024-07-31",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240731a.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2024-08-02",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_08022024.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2024-08-14",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_08142024.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2024-09-06",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_09062024.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2024-09-11",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_09112024.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2024-09-18",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240918a.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2024-10-04",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_10042024.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2024-10-10",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_10102024.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2024-11-01",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_11012024.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2024-11-07",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20241107a.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2024-11-13",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_11132024.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2024-12-06",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_12062024.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2024-12-11",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_12112024.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2024-12-18",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20241218a.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2025-01-10",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_01102025.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2025-01-15",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_01152025.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2025-01-29",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250129a.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2025-02-07",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_02072025.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2025-02-12",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_02122025.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2025-03-07",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_03072025.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2025-03-12",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_03122025.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2025-03-19",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250319a.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2025-04-04",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_04042025.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2025-04-10",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_04102025.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2025-05-02",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_05022025.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2025-05-07",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250507a.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2025-05-13",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_05132025.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2025-06-06",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_06062025.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2025-06-11",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_06112025.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2025-06-18",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250618a.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2025-07-03",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_07032025.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2025-07-15",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_07152025.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2025-07-30",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250730a.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2025-08-01",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_08012025.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2025-08-12",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_08122025.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2025-09-05",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_09052025.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2025-09-11",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_09112025.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2025-09-17",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250917a.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2025-10-24",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_10242025.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2025-10-29",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20251029a.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2025-11-20",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_11202025.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2025-12-10",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20251210a.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2025-12-16",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_12162025.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2025-12-18",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_12182025.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2026-01-09",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_01092026.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2026-01-13",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_01132026.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2026-01-28",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260128a.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2026-02-11",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_02112026.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2026-02-13",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_02132026.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2026-03-06",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_03062026.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2026-03-11",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_03112026.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2026-03-18",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260318a.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2026-04-03",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_04032026.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2026-04-10",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_04102026.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2026-04-29",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260429a.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2026-05-08",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_05082026.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2026-05-12",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_05122026.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2026-06-05",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_06052026.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2026-06-10",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_06102026.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2026-06-17",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260617a.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2026-07-02",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_07022026.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2026-07-14",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_07142026.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2026-07-29",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260729a.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2026-08-07",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_08072026.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2026-08-12",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_08122026.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2026-09-04",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_09042026.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2026-09-11",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_09112026.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2026-09-16",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2026-10-02",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_10022026.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2026-10-14",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_10142026.htm"
+    },
+    {
+      "event": "FOMC statement",
+      "date": "2026-10-28",
+      "timeEastern": "14:00",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2026-11-06",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_11062026.htm"
+    },
+    {
+      "event": "CPI",
+      "date": "2026-11-10",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/cpi_11102026.htm"
+    },
+    {
+      "event": "US jobs",
+      "date": "2026-12-04",
+      "timeEastern": "08:30",
+      "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm"
+    }
+  ]
+}

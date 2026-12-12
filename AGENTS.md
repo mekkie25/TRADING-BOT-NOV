@@ -1,7 +1,7 @@
 # Trading Bot - read this first
 
 ## Who builds this project
-Freebuff is the coding agent for this project for now (see docs/DECISIONS.md, 2026-12-05): it writes the code and decides the next step. So give every instruction, idea and piece of trading advice as a ready-made prompt for Freebuff - plain words saying what to build, change or answer - that can be pasted straight in. Do not write advice for a different agent, and do not hand over code or commands to paste by hand.
+Codex is the coding agent for this project. It carries out the requested code changes, tests, and research directly and reports the results.
 
 ## Strategy build rules
 1) The spec is docs/MASTER_STRATEGY_FILE_v1_9.md and must be read before building any strategy.
@@ -67,16 +67,43 @@ The offline backtest prototype (eight instruments: EURUSD, GBPUSD, USDJPY, XAUUS
 (We move toward the cycle layout ONE piece at a time, never all at once.)
 - trading-engine/knowledge/ = the foundation (still called "knowledge" for now); `stop_loss.py`, `take_profit.py`, and `break_even.py` report supplied position levels against a quote; `spread.py` reports the bid/ask difference and only converts it when pip or tick size is supplied; `drawdown.py` reports equity decline from a supplied peak; `average_daily_range.py` reports the mean range of completed daily candles; `average_candle_range.py` reports mean range for an explicitly selected supported timeframe; `timeframes.py` describes explicit candle intervals; `multi_timeframe_alignment.py` compares market structure across supplied timeframes; `weekly_bias.py` reports completed weekly structure and its alignment with daily structure; `round_numbers.py` reports configured round-number levels; `break_retest.py` reports a price-level break and later touch without claiming the level held; `previous_day_levels.py` reports the observed prior UTC day's high and low; `previous_week_levels.py` reports the observed prior UTC week's high and low; `economic_calendar.py` reports upcoming events and local snapshot freshness; `time_structure.py` reports exchange-local session and killzone clocks; `support_resistance.py` reports confirmed swing levels as candidates; `supply_demand.py` reports completed swing-candle ranges as candidate zones; `fair_value_gap.py` and `inverse_fvg.py` report configured gap formations and status; `liquidity.py` reports equal-swing pools and sweep status; `equilibrium.py` reports range midpoint, quartiles, and price location; `trend_lines.py` reports candidate lines across supplied timeframes; `daily_bias.py` exists but its scoring rules are unverified.
 - trading-engine/market/ = read-only market snapshots built after each completed M1 candle from available M1/M5 reports; no entry checks or trade decisions.
+- `trading-engine/knowledge/consolidation.py` = closed-candle range, breakout, pause and retest observations for live snapshots and historical research, with coverage in `trading-engine/tests/knowledge/test_consolidation.py`.
 - trading-engine/indicators/ = reusable calculations for exponential moving averages, pivot points, Fibonacci levels, and anchored VWAP; they report values only and do not produce trade decisions.
 - trading-engine/tests/ = tests grouped by area in `tests/knowledge/`, `tests/indicators/`, `tests/market/`, `tests/data/`, `tests/broker/`, `tests/engine/`, `tests/analysis/`, `tests/analytics/`, `tests/news_feed/`, `tests/integration/`, `tests/risk_management/`, and `tests/strategies/`; do not place test files beside production modules.
 - New shared strategy foundations: `knowledge/operational_definitions.py`, `knowledge/strategy_sessions.py`, `knowledge/asia_levels.py`, `knowledge/daily_flip.py`, and `knowledge/volume_profile.py`; `strategies/confluence.py` counts confluence without starting trades; `broker/instrument_specs.py` converts configured instrument units; `data/source.py` is the replaceable candle-source interface.
 - trading-engine/strategies/ = independent strategy checks; `strategies/pivot_break_retest/` evaluates the daily S1/R1 break-and-retest trigger without placing orders
+- 2GS replay profiles use `strategies/two_gs_asia.py` for shared session data and `strategies/the_flip.py` for Playbook inputs. `strategies/two_gs_pivot_retest.py`, `strategies/the_ride.py`, and `strategies/the_rubber_band.py` hold the dedicated setup rules. The pivot module also exposes the opt-in `daily_confirmed_first_pivot` research variant. Focused backtest coverage is in `tests/strategies/test_two_gs_replay.py`.
 - trading-engine/engine/ = simulator and models (testing)
 - trading-engine/risk_management.py = account risk checks using explicitly supplied limits and account state; risk per trade comes from balance-based risk tiers whose numbers are all settings (no fixed 2% cap, see DECISIONS 2026-11-22 and 2026-12-05), with at most two trades per day; no orders
 - trading-engine/broker/ = costs and fills; `lot_sizing.py` calculates position size; `ctrader_symbol_specs.py` adapts cTrader Forex contract and volume fields without guessing currency conversion
 - trading-engine/analytics/ = results and metrics (review)
+- `trading-bot-control-center/src/components/ExitReviewPanel.tsx` = timed Backtester exit review and Trade Inspector measurements from stored M1 candles.
 - trading-engine/analysis/ = offline ACS stop/target multiplier study; it only analyzes stored candle data and never changes strategy signals or places orders
+- `trading-engine/analysis/two_gs_exit_study.py` = offline 2GS M5 exit and entry-variant comparisons using saved research runs and the historical simulator.
+- `trading-engine/analysis/two_gs_exit_followup.py` = targeted M5 research replays for the NAS100 Pre-Market ORB stop, US30 Asia Fade runner, and Gold First 5-Minute Candle Fade entry confirmation, including volatility-based final targets and daily ORB stops.
+- `trading-engine/analysis/two_gs_profitability_study.py` = offline 2GS entry-filter, rule-variant, and transaction-cost sensitivity study against the saved matrix.
+- `trading-engine/analysis/two_gs_profit_protection_study.py` = offline 2GS comparison of break-even thresholds and partial profit protection against the saved matrix.
+- `trading-engine/analysis/gold_first_five_conditions.py` = staged M5 entry, stop, target, and management research for the XAUUSD First 5-Minute Candle Fade.
+- `trading-engine/analysis/gold_first_five_trade_review.py` = XAUUSD trade-path, calendar, and timed-exit research for the shortlisted First 5-Minute Candle Fade.
+- `trading-engine/analysis/gold_asia_fade_study.py` = XAUUSD Asia Sweep-and-Fade entry, bracket, calendar, and holding-time research.
+- `trading-engine/analysis/gold_orb_study.py` = XAUUSD Pre-Market ORB range, confirmation, exit, and calendar research.
+- `trading-engine/analysis/gold_grids_study.py` = XAUUSD $5 Grids confirmation, bracket, calendar, and holding-time research.
+- `trading-engine/analysis/gold_grids_selection_study.py` = loss review of the late New York Gold Grids candidate, with signal-quality evidence and chronological daily-limit research.
+- `trading-engine/analysis/gold_pivot_retest_study.py` = Gold M5 daily and macro pivot entry, bracket, and trade-path research with timestamped signal evidence.
+- `trading-engine/analysis/gold_pivot_context_study.py` = Gold pivot audit of the original breakout candle, pre-break price action, and higher-timeframe obstacles.
+- `trading-engine/analysis/gold_pivot_consolidation_study.py` = matched Gold M5 pivot replays of linked range breaks, retests, boundary methods and delayed confirmation, with decision-time signal evidence.
+- `trading-engine/analysis/gold_pivot_combined_study.py` = Gold M5 pivot research combining consolidation evidence with calendar, entry time, volatility, weekly pivot context and management settings.
+- `trading-engine/research/ai_research.py` and `trading-bot-control-center/src/components/AIResearchPanel.tsx` = saved research studies that compare exit rules and weekday exclusions using the offline simulator.
 - trading-engine/reports/ = offline research JSON and Markdown reports, labelled "Prototype - unverified"
+- `docs/Testing Conditions.md` = 2GS testing conditions, strategy–pair coverage, findings, and links to the full study outputs.
+- `docs/Best Strategy Conditions.md` = pair-specific research decisions and strongest tested settings, added one strategy at a time.
+
+## Trade selection research
+
+- For each strategy and pair, keep timestamped research evidence for eligible setups, including signals the simulator skipped. Record the entry-time quality conditions, whether the signal passed them, and the replay outcome separately. Include the setting version, sample size by period, after-cost expectancy, and frequency so the evidence can support later comparisons across strategies.
+- Research shared daily limits of one, two, and four entries across the portfolio. Compare taking the first eligible setup with waiting for one that passes a validated quality threshold. Make decisions in timestamp order with the information available at the time and permit unused daily slots. These are research comparisons. Changes to the live account limits or trade-selection policy require a separate implementation decision.
+
+## Data and control center
 - trading-engine/data/ = price data, data-quality reports, and shared timeframe lengths for M1, M5, M15, M30, H1, H2, H4, D1, and W1; the live feed retains up to 10,080 completed M1 and M5 candles in memory after connection. `knowledge/economic_calendar.py` reports local calendar snapshots; the control center opens the free Forex Factory calendar but does not download its events
 - trading-bot-control-center/ = the screen (UI), including `pages/EconomicCalendarPage.tsx` for the yearly event calendar and `components/MarketSnapshotPanel.tsx` for separately displayed M1/M5 market and indicator reports
 - Old bot, for reference only: github.com/mekkie25/trading-portal
@@ -86,3 +113,4 @@ An earlier version of this bot exists. It has features the new bot lacks. It is 
 - Full list of what is worth borrowing: docs/OLD_BOT.md. Read it before building anything new. The feature you are asked to build may already exist there.
 - Never copy old code blindly. It may have bugs. Read it, rebuild it to follow this project's rules and docs/CONTRACTS.md, and give it plain names.
 - After borrowing something, mark it DONE in docs/OLD_BOT.md and add a line to docs/DECISIONS.md.
+- trading-engine/strategies/the_flip.py and trading-engine/tests/strategies/test_the_flip.py = 2GS v1.1 Flip and focused entry and exit tests.

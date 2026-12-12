@@ -2,13 +2,16 @@ import os
 import unittest
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from ctrader_open_api import EndPoints
 from ctrader_open_api.messages.OpenApiMessages_pb2 import (
     ProtoOAAccountAuthRes,
+    ProtoOAAccountDisconnectEvent,
+    ProtoOAErrorRes,
     ProtoOAGetPositionUnrealizedPnLRes,
     ProtoOASpotEvent,
+    ProtoOASubscribeSpotsRes,
     ProtoOASymbolByIdRes,
     ProtoOASymbolChangedEvent,
     ProtoOASymbolsListRes,
@@ -20,6 +23,7 @@ from data.live_feed import (
     ACCOUNT_FACTS_REFRESH_SECONDS,
     BrokerSymbolInfo,
     LiveCTraderFeed,
+    MarketDataProtocol,
 )
 
 
@@ -162,6 +166,10 @@ class LiveCTraderFeedTests(unittest.TestCase):
         feed, client = self.create_feed()
         feed.symbol_id = 7
         feed._subscribe(client)
+        self.assertEqual(client.send.call_count, 1)
+        self.assertEqual(client.send.call_args.args[0].DESCRIPTOR.name, "ProtoOASubscribeSpotsReq")
+        confirm_spots = client.send.return_value.addCallback.call_args.args[0]
+        confirm_spots(make_message(ProtoOASubscribeSpotsRes()))
 
         trendbar_requests = [
             call.args[0]
@@ -182,12 +190,62 @@ class LiveCTraderFeedTests(unittest.TestCase):
         feed._on_message(None, make_message(self.make_bar_event(first_candle_time)))
 
         feed._on_disconnected(client, "test disconnect")
+        feed.symbol_id = 7  # the symbol is resolved again after reauthorization
         feed._on_message(
             None,
             make_message(self.make_bar_event(first_candle_time + timedelta(minutes=5))),
         )
 
         self.assertEqual(closed_candles, [])
+
+    def test_subscription_timeout_retries_only_on_the_current_connection(self):
+        feed, client = self.create_feed()
+        feed.symbol_id = 7
+        feed._subscribe(client)
+        failed = client.send.return_value.addErrback.call_args.args[0]
+        with patch("data.live_feed.reactor") as clock:
+            failed(SimpleNamespace(type=TimeoutError))
+        _, retry, *args = clock.callLater.call_args.args
+        retry(*args)
+        self.assertEqual(client.send.call_count, 2)
+        feed._on_disconnected(client, "test disconnect")
+        retry(*args)
+        self.assertEqual(client.send.call_count, 2)
+
+    def test_a_request_error_does_not_disconnect_other_symbols(self):
+        feed, client = self.create_feed()
+        feed._account_authorized = True
+        feed.connection_state = "subscribed"
+        error = ProtoOAErrorRes(errorCode="SYMBOL_NOT_FOUND")
+        feed._on_message(client, make_message(error))
+        client.stopService.assert_not_called()
+        self.assertEqual(feed.connection_state, "subscribed")
+
+    def test_broker_account_disconnect_requests_a_new_session(self):
+        feed, client = self.create_feed()
+        feed._on_connected(client)
+        with patch("data.live_feed.reactor") as clock:
+            clock.running = True
+            feed._on_message(client, make_message(ProtoOAAccountDisconnectEvent()))
+        protocol = Mock()
+        client.whenConnected.return_value.addCallbacks.call_args.args[0](protocol)
+        protocol.transport.loseConnection.assert_called_once()
+        feed._on_disconnected(client, "connection lost")
+        feed._on_connected(client)
+        self.assertEqual(client.send.call_count, 2)
+
+    def test_heartbeat_keeps_active_socket_and_recycles_silent_socket(self):
+        protocol = MarketDataProtocol()
+        protocol.transport = Mock()
+        protocol.heartbeat = Mock()
+        protocol._last_message = 10
+        with patch("data.live_feed.monotonic", return_value=18):
+            protocol._check_connection()
+        protocol.heartbeat.assert_called_once()
+        protocol.transport.loseConnection.assert_not_called()
+        with patch("data.live_feed.monotonic", return_value=58):
+            protocol._check_connection()
+        protocol.transport.loseConnection.assert_called_once()
 
     def test_account_auth_requests_balance_leverage_and_unrealized_pnl(self):
         feed, client = self.create_feed()
@@ -206,6 +264,35 @@ class LiveCTraderFeedTests(unittest.TestCase):
         )
         feed._on_disconnected(client, "test disconnect")
         looping_call.return_value.stop.assert_called_once()
+
+    def test_account_poll_retries_when_broker_drops_a_reply(self):
+        feed, client = self.create_feed()
+
+        feed._request_account_facts()
+        feed._pending_account_responses.discard("trader")
+        feed._request_account_facts()
+
+        sent_types = [call.args[0].DESCRIPTOR.name for call in client.send.call_args_list]
+        self.assertEqual(
+            sent_types, ["ProtoOATraderReq", "ProtoOAGetPositionUnrealizedPnLReq"] * 2
+        )
+
+    def test_symbol_request_retries_after_timeout_until_disconnect(self):
+        feed, client = self.create_feed()
+        feed.symbol_id = 7
+        failure = SimpleNamespace(type=TimeoutError)
+
+        with patch("data.live_feed.reactor") as reactor:
+            feed._request_symbol_details(client)
+            client.send.return_value.addErrback.call_args.args[0](failure)
+            reactor.callLater.call_args.args[1]()
+            self.assertEqual(client.send.call_count, 2)
+
+            client.send.return_value.addErrback.call_args.args[0](failure)
+            retry = reactor.callLater.call_args.args[1]
+            feed._on_disconnected(client, "test disconnect")
+            retry()
+            self.assertEqual(client.send.call_count, 2)
 
     def test_account_facts_scale_money_leverage_and_calculate_equity(self):
         facts = []

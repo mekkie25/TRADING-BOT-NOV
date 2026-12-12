@@ -47,6 +47,27 @@ class MarketSnapshotTests(unittest.TestCase):
         self.assertIn("judas_swing", snapshot["unavailable_reports"])
         self.assertIn("liquidity_types", snapshot["unavailable_reports"])
 
+    def test_snapshot_reports_m5_range_and_excludes_the_open_breakout(self):
+        start = datetime(2026, 1, 5, 12, 0, tzinfo=timezone.utc)
+        rows = [
+            (100.5, 101, 100, 100.7), (101.3, 102, 101, 101.8),
+            (101.5, 101.7, 100, 100.4), (100.7, 102, 100.5, 101.8),
+            (101.1, 101.5, 100, 100.2), (100.7, 102, 100.6, 101.3),
+            (101.5, 103.8, 101.4, 103.3),
+        ]
+        candles = [
+            Candle(symbol="XAUUSD", timeframe="M5", time=start + timedelta(minutes=5 * index),
+                   open=row[0], high=row[1], low=row[2], close=row[3], volume=100)
+            for index, row in enumerate(rows)
+        ]
+        for minutes, status in ((34, "consolidating"), (35, "awaiting_retest")):
+            snapshot = build_market_snapshot("XAUUSD", start + timedelta(minutes=minutes), None, {"M5": candles})
+            self.assertEqual(snapshot["reports"]["M1"]["consolidation"].status, "warming_up")
+            report = snapshot["reports"]["M5"]["consolidation"]
+            rectangle = next(item for item in report.active_ranges if item.range.shape == "rectangle")
+            self.assertEqual(rectangle.status, status)
+            self.assertEqual(rectangle.range.upper, 102)
+
     def test_snapshot_rejects_a_quote_from_after_the_observation_time(self):
         as_of = datetime(2026, 1, 5, 12, 0, tzinfo=timezone.utc)
         quote = LiveQuote(

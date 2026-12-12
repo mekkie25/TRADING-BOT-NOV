@@ -1,0 +1,132 @@
+{
+  "label": "Prototype - unverified",
+  "matrixId": "9625bfc0-e7c8-43fc-8f48-a134dfbe84e8",
+  "checkStart": "2026-01-01T00:00:00+00:00",
+  "status": "completed",
+  "minimumTradesPerPeriod": 30,
+  "method": "Recheck the passing brackets at original and 50% higher costs and report 2026 quarterly results.",
+  "results": [
+    {
+      "strategy": "two_gs_pre_market_orb",
+      "pair": "NAS100",
+      "status": "completed",
+      "baselineQuarterlyReturnPercent": {
+        "2026-03": -2.46173982088157,
+        "2026-06": -10.45389076049058,
+        "2026-09": 7.308983656804213,
+        "2026-12": 7.099849791165358
+      },
+      "reference": {
+        "check": {
+          "trades": 298,
+          "expectancyR": 0.023588889428542287,
+          "netReturnPercent": 3.8001140707654812,
+          "maxDrawdownPercent": 30.369319325081058,
+          "profitFactor": 1.0201356551449392
+        },
+        "quarterlyReturnPercent": {
+          "2026-03": 7.137866742579879,
+          "2026-06": -14.187817351343114,
+          "2026-09": 5.191717495239012,
+          "2026-12": 7.330793851226547
+        }
+      },
+      "higherCosts": {
+        "check": {
+          "trades": 298,
+          "expectancyR": 0.012313910477829714,
+          "netReturnPercent": 0.8030992754960664,
+          "maxDrawdownPercent": 30.55751882756975,
+          "profitFactor": 1.004357010573255
+        },
+        "quarterlyReturnPercent": {
+          "2026-03": 5.717879446849561,
+          "2026-06": -14.074248143353586,
+          "2026-09": 4.154800703498851,
+          "2026-12": 6.542481714889603
+        }
+      }
+    },
+    {
+      "strategy": "two_gs_pivot_retest",
+      "pair": "NAS100",
+      "status": "completed",
+      "baselineQuarterlyReturnPercent": {
+        "2026-03": -5.689757140889606,
+        "2026-06": 2.0936656472753334,
+        "2026-09": 0.991661516857878,
+        "2026-12": -3.109719632743524
+      },
+      "reference": {
+        "check": {
+          "trades": 55,
+          "expectancyR": 0.1383455806170634,
+          "netReturnPercent": 6.867591942587503,
+          "maxDrawdownPercent": 9.469404403333279,
+          "profitFactor": 1.202386069379444
+        },
+        "quarterlyReturnPercent": {
+          "2026-03": -5.384214449833735,
+          "2026-06": 11.182311258403566,
+          "2026-09": -1.266075137745204,
+          "2026-12": 2.8916957219228934
+        }
+      },
+      "higherCosts": {
+        "check": {
+          "trades": 55,
+          "expectancyR": 0.1306656284184928,
+          "netReturnPercent": 6.752394472668644,
+          "maxDrawdownPercent": 9.630490767143161,
+          "profitFactor": 1.2000157107223084
+        },
+        "quarterlyReturnPercent": {
+          "2026-03": -5.432503436196745,
+          "2026-06": 11.122010726631682,
+          "2026-09": -1.2711807364264693,
+          "2026-12": 2.8943903599626397
+        }
+      }
+    }
+  ],
+  "pivotBracketWithOriginalManagement": {
+    "strategy": "two_gs_pivot_retest",
+    "pair": "NAS100",
+    "basis": "last_20_m5",
+    "stop": 3.0,
+    "target": 6.0,
+    "method": "Regenerate the original signals, verify the saved baseline, replace only stop and target distances and preserve remaining exit logic.",
+    "reference": {
+      "train": {
+        "trades": 118,
+        "expectancyR": 0.10557474548087528,
+        "netReturnPercent": 11.509538500000204,
+        "maxDrawdownPercent": 7.3987606231383385,
+        "profitFactor": 1.2226719983561498
+      },
+      "check": {
+        "trades": 58,
+        "expectancyR": 0.0072845085097610115,
+        "netReturnPercent": 0.2070361003242427,
+        "maxDrawdownPercent": 6.5872067038738065,
+        "profitFactor": 1.0090519021992281
+      }
+    },
+    "higherCosts": {
+      "train": {
+        "trades": 118,
+        "expectancyR": 0.07004799545851693,
+        "netReturnPercent": 7.509112000000151,
+        "maxDrawdownPercent": 8.128964709382531,
+        "profitFactor": 1.1468492926512597
+      },
+      "check": {
+        "trades": 58,
+        "expectancyR": -0.0008944901670257617,
+        "netReturnPercent": 0.2760431134432473,
+        "maxDrawdownPercent": 6.535795101345525,
+        "profitFactor": 1.011904553935185
+      }
+    }
+  }
+}

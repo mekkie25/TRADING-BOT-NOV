@@ -11,7 +11,8 @@ import pytest
 import pandas as pd
 
 from broker.instrument_specs import get_instrument_spec
-from engine.models import Direction
+from engine.models import Direction, Signal
+from engine.simulator import BacktestConfig, BacktestSimulator
 from knowledge.asia_levels import AsiaLevelsReport
 from knowledge.daily_flip import DailyFlipReport
 from knowledge.strategy_sessions import StrategySession
@@ -235,62 +236,147 @@ class TestGrabberDossierMode:
         expected_stop_distance = spec.price_distance(40.0, "pips")
         assert signal.stop_distance == pytest.approx(expected_stop_distance)
 
-    def test_ladder_order_targets_asia_high_when_pivot_between_price_and_asia_high(
-        self
-    ) -> None:
-        spec = get_instrument_spec("XAUUSD")
+    def test_long_above_eq_lists_only_targets_ahead_nearest_first(self) -> None:
         facts = _dossier_facts(
             previous_day=_previous_day_facts(
-                pd_high=None,
-                pd_low=None,
+                pd_high=105.0,
+                pd_low=85.0,
                 pd_close=None,
                 pd_equilibrium=95.0,
-                pd_pivots={"P": 97.0},
+                pd_pivots={"P": 97.0, "R1": 107.0, "S1": 87.0},
             ),
         )
         candles = _dossier_candles()
         signal = evaluate(
-            candles,
-            facts,
-            spec,
-            parameters={
-                "entry_model": "dossier",
-                "dossier_target": "ladder_order",
-                # Put the daily pivot between current price and the Asia high so
-                # the ladder order chooses the Asia high, not the pivot.
-            },
-            variant="standard",
+            candles, facts, get_instrument_spec("XAUUSD"),
+            parameters={"entry_model": "dossier"}, variant="standard",
         )
-        # The harness tests reach immediately into the returned Signal to inspect
-        # structural targets; ensure the dossier path still produces one.
-        assert signal is not None
-        assert signal.direction == Direction.BUY
-        assert signal.structural_target_price == pytest.approx(100.0)
 
-    def test_dossier_target_nearest_targets_the_pivot_when_it_is_closer_than_asia_high(
-        self
-    ) -> None:
-        spec = get_instrument_spec("XAUUSD")
-        facts = _dossier_facts(
-            previous_day=_previous_day_facts(
-                pd_high=None,
-                pd_low=None,
-                pd_close=None,
-                pd_equilibrium=95.0,
-                pd_pivots={"P": 97.0},
-            ),
-        )
-        candles = _dossier_candles()
-        signal = evaluate(
-            candles,
-            facts,
-            spec,
-            parameters={
-                "entry_model": "dossier",
-                "dossier_target": "nearest",
-            },
-            variant="standard",
-        )
         assert signal is not None
         assert signal.direction == Direction.BUY
-        assert signal.structural_target_price == pytest.approx(97.0)
+        entry = float(candles.iloc[-1]["close"])
+        assert entry > 95.0
+        targets = signal.targets_ahead_of(entry, entry - signal.stop_distance)
+        assert targets == [97.0, 100.0, 105.0, 107.0]
+        assert 95.0 not in targets
+        assert signal.structural_target_price == 97.0
+        assert signal.definition_parameters["eq_retrace_exit"] is False
+
+        # A gap above all candidate levels uses risk at the actual fill.
+        assert signal.targets_ahead_of(110.0, 108.0) == [112.0, 114.0, 116.0]
+
+
+def _simulate_grabber_exits(bars, break_even_rule="none", direction=Direction.BUY, **signal_options):
+    signal = Signal(
+        direction=direction,
+        strategy_name="grabber",
+        sl_mode="fixed",
+        stop_distance=10,
+        tp_mode="structural",
+        target_candidates=[80 if direction == Direction.BUY else 120],
+        fallback_target_r_multiples=[1, 2, 3],
+        partial_exit_percentages=(50, 25),
+        break_even_rule=break_even_rule,
+        **signal_options,
+    )
+
+    class OneSignal:
+        timeframe = "M5"
+
+        def on_bar(self, context):
+            return signal if len(context.df) == 1 else None
+
+    candles = pd.DataFrame(bars, columns=["open", "high", "low", "close"])
+    candles["time"] = pd.date_range("2025-01-02 14:30", periods=len(bars), freq="5min", tz="UTC")
+    return BacktestSimulator(
+        candles, OneSignal(), starting_balance=10_000, risk_percent=1,
+        symbol="US30",
+        config=BacktestConfig(
+            exit_mode="strategy", atr_period=1, pip_size=1, pip_value_per_lot=1,
+            spread_pips=0, commission_per_lot_per_side=0, apply_live_risk_rules=False,
+        ),
+    ).run()
+
+
+def test_grabber_partials_fill_at_1r_2r_and_runner_at_3r():
+    result = _simulate_grabber_exits([
+        (100, 101, 99, 100), (100, 111, 99, 109),
+        (109, 121, 106, 119), (119, 131, 118, 130),
+    ])
+    trade, = result.trades
+    assert [fill.reason for fill in trade.exit_fills] == ["partial_1", "partial_2", "runner"]
+    assert [fill.price for fill in trade.exit_fills] == [110, 120, 130]
+    assert [fill.size_lots for fill in trade.exit_fills] == [5, 2.5, 2.5]
+    assert result.final_balance == 10_175
+    assert trade.r_multiple == 1.75
+
+
+@pytest.mark.parametrize(("direction", "entry_bar", "return_bar", "pivot"), [
+    (Direction.BUY, (100, 109, 99, 107), (107, 108, 99, 101), 105),
+    (Direction.SELL, (100, 101, 91, 93), (93, 101, 92, 99), 95),
+])
+def test_grabber_pivot_close_moves_stop_and_records_break_even(direction, entry_bar, return_bar, pivot):
+    result = _simulate_grabber_exits(
+        [(100, 101, 99, 100), entry_bar, return_bar],
+        "close_beyond_pivot", direction, daily_pivot=pivot,
+    )
+    trade, = result.trades
+    exit_fill, = trade.exit_fills
+    assert trade.break_even_active
+    assert exit_fill.price == trade.entry_price == 100
+    assert exit_fill.reason == trade.exit_reason == "break_even_stop"
+    assert result.breakeven == 1
+    assert result.losses == 0
+
+
+def test_grabber_existing_stop_wins_when_one_bar_also_touches_break_even_trigger():
+    result = _simulate_grabber_exits(
+        [(100, 101, 99, 100), (100, 111, 89, 104)], "at_1R",
+    )
+    trade, = result.trades
+    exit_fill, = trade.exit_fills
+    assert exit_fill.price == 90
+    assert exit_fill.reason == "stop_loss_both_touched"
+    assert trade.break_even_active is False
+
+
+def test_grabber_1r_trigger_arms_stop_after_first_partial():
+    result = _simulate_grabber_exits(
+        [(100, 101, 99, 100), (100, 111, 99, 104), (104, 105, 99, 101)], "at_1R",
+    )
+    trade, = result.trades
+    assert [(fill.reason, fill.price) for fill in trade.exit_fills] == [
+        ("partial_1", 110), ("break_even_stop", 100),
+    ]
+    assert trade.pnl == 50
+def test_grabber_80_percent_trigger_moves_stop_on_one_r_plan():
+    signal = Signal(
+        direction=Direction.BUY, strategy_name="grabber", sl_mode="fixed", stop_distance=10,
+        tp_mode="fixed", target_distance=10, fallback_target_r_multiples=[1, 2, 3],
+        partial_exit_percentages=(50, 25), break_even_rule="80pct_of_target",
+    )
+
+    class OneSignal:
+        timeframe = "M5"
+
+        def on_bar(self, context):
+            return signal if len(context.df) == 1 else None
+
+    candles = pd.DataFrame(
+        [(100, 101, 99, 100), (100, 108, 99, 107), (107, 107, 99, 101)],
+        columns=["open", "high", "low", "close"],
+    )
+    candles["time"] = pd.date_range("2025-01-02 14:30", periods=3, freq="5min", tz="UTC")
+    result = BacktestSimulator(
+        candles, OneSignal(), starting_balance=10_000, risk_percent=1,
+        symbol="US30",
+        config=BacktestConfig(
+            exit_mode="strategy", atr_period=1, pip_size=1, pip_value_per_lot=1,
+            spread_pips=0, commission_per_lot_per_side=0, apply_live_risk_rules=False,
+        ),
+    ).run()
+
+    trade, = result.trades
+    assert trade.exit_reason == "break_even_stop"
+    assert trade.exit_price == 100
+    assert result.breakeven == 1

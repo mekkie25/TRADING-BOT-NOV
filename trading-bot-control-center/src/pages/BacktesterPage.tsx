@@ -166,6 +166,10 @@ export function BacktesterPage() {
   // Strategy settings the person can change, the variant, and which part of the data to use.
   const [settingsInfo, setSettingsInfo] = useState<StrategySettingsInfo | null>(null);
   const [settingsError, setSettingsError] = useState<string | null>(null);
+  const strategyPicker = useRef<HTMLDialogElement>(null);
+  const resultRequest = useRef(0);
+  const requestedResultId = useRef<string | null>(null);
+  const resultsPanel = useRef<HTMLElement>(null);
   const [settingValues, setSettingValues] = useState<Record<string, string>>({});
   const [variant, setVariant] = useState<string>('');
   const [dataPart, setDataPart] = useState<DataPart>('all');
@@ -206,42 +210,55 @@ export function BacktesterPage() {
     return stopPolling;
   }, [stopPolling]);
 
+  const openResult = useCallback(async (id: string) => {
+    const request = ++resultRequest.current;
+    requestedResultId.current = id;
+    setResultLoading(true);
+    setResultError(null);
+    try {
+      const result = await api.getBacktestResult(id, true);
+      if (request === resultRequest.current) setActiveResult(result);
+    } catch (err) {
+      if (request === resultRequest.current) {
+        setResultError(err instanceof Error ? err.message : 'Failed to load backtest result');
+      }
+    } finally {
+      if (request === resultRequest.current) setResultLoading(false);
+    }
+  }, []);
+
   const loadInitialData = useCallback(async () => {
+    const request = ++resultRequest.current;
+    requestedResultId.current = null;
+    setAvailablePairs(BACKTEST_INSTRUMENTS);
     setSavedLoading(true);
     setSavedError(null);
     setResultLoading(true);
     setResultError(null);
-    try {
-      const [strats, saved] = await Promise.all([
-        api.getStrategies(),
-        api.getSavedBacktests(),
-      ]);
-      setStrategies(strats);
-      setAvailablePairs(BACKTEST_INSTRUMENTS);
-      setSavedRuns(saved);
-
-      if (strats.length > 0) {
-        setConfig((prev) => ({
-          ...prev,
-          strategyId: prev.strategyId || strats[0].id,
+    const strategiesRead = api.getStrategies().then((list) => {
+      setStrategies(list);
+      if (list.length) {
+        setConfig((previous) => ({
+          ...previous,
+          strategyId: previous.strategyId || list[0].id,
         }));
       }
-
-      if (saved.length > 0) {
-        const firstResult = await api.getBacktestResult(saved[0].id);
-        setActiveResult(firstResult);
-      } else {
-        setActiveResult(null);
-      }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to load backtester data';
-      setSavedError(msg);
-      setResultError(msg);
-    } finally {
+    }).catch((err: unknown) => {
+      setFormError(err instanceof Error ? err.message : 'Failed to load strategies');
+    });
+    const historyRead = api.getSavedBacktests().then((saved) => {
+      setSavedRuns(saved);
+      if (request !== resultRequest.current) return;
+      if (saved[0]) void openResult(saved[0].id);
+      else setActiveResult(null);
+    }).catch((err: unknown) => {
+      setSavedError(err instanceof Error ? err.message : 'Failed to load saved backtests');
+    }).finally(() => {
       setSavedLoading(false);
-      setResultLoading(false);
-    }
-  }, []);
+      if (request === resultRequest.current) setResultLoading(false);
+    });
+    await Promise.all([strategiesRead, historyRead]);
+  }, [openResult]);
 
   useEffect(() => {
     void loadInitialData();
@@ -270,18 +287,11 @@ export function BacktesterPage() {
     };
   }, [config.strategyId]);
 
-  const handleOpenSaved = async (id: string) => {
+  const handleOpenSaved = (id: string) => {
     setCompareResults(null);
-    setResultLoading(true);
-    setResultError(null);
-    try {
-      const res = await api.getBacktestResult(id);
-      setActiveResult(res);
-    } catch (err) {
-      setResultError(err instanceof Error ? err.message : 'Failed to load backtest result');
-    } finally {
-      setResultLoading(false);
-    }
+    resultsPanel.current?.focus({ preventScroll: true });
+    resultsPanel.current?.scrollIntoView({ block: 'start' });
+    void openResult(id);
   };
 
   const handleToggleCompareSelection = (id: string) => {
@@ -295,18 +305,22 @@ export function BacktesterPage() {
 
   const handleCompareSelected = async () => {
     if (compareIds.length !== 2) return;
+    const request = resultRequest.current;
     setComparing(true);
     try {
       const [r1, r2] = await Promise.all([
         api.getBacktestResult(compareIds[0]),
         api.getBacktestResult(compareIds[1]),
       ]);
+      if (request !== resultRequest.current) return;
       if (r1.kind === 'pooled' || r2.kind === 'pooled') {
         throw new Error('Pooled results cannot be compared as single-instrument runs.');
       }
       setCompareResults([r1, r2]);
     } catch (err) {
-      setResultError(err instanceof Error ? err.message : 'Failed to compare backtests');
+      if (request === resultRequest.current) {
+        setResultError(err instanceof Error ? err.message : 'Failed to compare backtests');
+      }
     } finally {
       setComparing(false);
     }
@@ -364,6 +378,44 @@ export function BacktesterPage() {
   };
 
   // --- Strategy settings helpers ---
+  const active2gs = strategies.find(({ id, strategyGroup }) => id === config.strategyId && strategyGroup === '2GS');
+  const pairChoices = active2gs?.primaryPair
+    ? active2gs.assignedPairs.filter((pair) => availablePairs.includes(pair))
+    : availablePairs.filter((pair) => !active2gs || active2gs.assignedPairs.includes(pair));
+  const selectedStrategy = config.strategyId;
+  const twoGsOptions = strategies.filter(({ strategyGroup }) => strategyGroup === '2GS');
+  const strategyGroups = [
+    {
+      label: '2GS Strategies',
+      options: twoGsOptions,
+    },
+    {
+      label: 'Existing strategies',
+      options: strategies.filter(({ strategyGroup }) => strategyGroup !== '2GS'),
+    },
+  ];
+  const selectedStrategyName = strategyGroups.flatMap(({ options }) => options)
+    .find(({ id }) => id === selectedStrategy)?.name;
+
+  const chooseStrategy = (selected: string) => {
+    if (selected !== selectedStrategy) {
+      const profile = twoGsOptions.find(({ id }) => id === selected);
+      if (profile) setFinalCheckPercent(30);
+      setSettingValues({});
+      setConfig((current) => ({
+        ...current,
+        strategyId: selected,
+        ...(profile ? {
+          exitMode: 'strategy' as const,
+          timeframe: profile.supportedTimeframes?.includes('M5') ? 'M5' : profile.supportedTimeframes?.[0] ?? 'M5',
+          pairs: [profile.primaryPair ?? current.pairs.find((pair) => profile.assignedPairs.includes(pair))
+            ?? (profile.assignedPairs.includes('US30') ? 'US30' : profile.assignedPairs[0])],
+        } : active2gs ? { timeframe: 'M5' as const } : {}),
+      }));
+    }
+    strategyPicker.current?.close();
+  };
+  const timeframeChoices: Timeframe[] = active2gs?.supportedTimeframes ?? TIMEFRAMES;
   const settingList: StrategySetting[] = settingsInfo?.settings ?? [];
   const valueOf = (setting: StrategySetting): string =>
     settingValues[setting.key] ?? settingToText(setting.default);
@@ -465,13 +517,11 @@ export function BacktesterPage() {
           if (updated.status === 'completed' && updated.resultId) {
             stopPolling();
             stopClock();
-            const [res, saved] = await Promise.all([
-              api.getBacktestResult(updated.resultId),
-              api.getSavedBacktests(),
-            ]);
-            setActiveResult(res);
-            setSavedRuns(saved);
             setCompareResults(null);
+            await Promise.all([
+              openResult(updated.resultId),
+              api.getSavedBacktests(true).then(setSavedRuns),
+            ]);
           } else if (updated.status === 'cancelled' || updated.status === 'failed') {
             stopPolling();
             stopClock();
@@ -637,20 +687,66 @@ export function BacktesterPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {/* Strategy */}
             <div className="sm:col-span-2 lg:col-span-1">
-              <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+              <label htmlFor="backtest-strategy-picker" className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
                 Strategy
               </label>
-              <select
-                value={config.strategyId}
-                onChange={(e) => setConfig((c) => ({ ...c, strategyId: e.target.value }))}
-                className={inputClass}
+              <button
+                id="backtest-strategy-picker"
+                type="button"
+                aria-haspopup="dialog"
+                aria-controls="backtest-strategy-dialog"
+                disabled={strategies.length === 0}
+                className={`${inputClass} flex items-center justify-between gap-2 text-left disabled:opacity-60`}
+                onClick={() => {
+                  const dialog = strategyPicker.current;
+                  if (!dialog) return;
+                  dialog.showModal();
+                  dialog.querySelector<HTMLButtonElement>('button[aria-current="true"]')?.focus();
+                }}
               >
-                {strategies.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
+                <span className="truncate">{selectedStrategyName ?? 'Select a strategy'}</span>
+                <span aria-hidden="true">▾</span>
+              </button>
+              <dialog
+                ref={strategyPicker}
+                id="backtest-strategy-dialog"
+                aria-labelledby="backtest-strategy-title"
+                className="m-auto w-[92vw] max-w-md max-h-[85dvh] overflow-hidden rounded-xl border border-slate-300 bg-white text-slate-900 shadow-xl backdrop:bg-slate-950/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                onClick={(event) => {
+                  if (event.target === event.currentTarget) event.currentTarget.close();
+                }}
+              >
+                <div className="flex max-h-[85dvh] flex-col">
+                  <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-700">
+                    <h3 id="backtest-strategy-title" className="text-sm font-semibold">Select a strategy</h3>
+                    <button
+                      type="button"
+                      onClick={() => strategyPicker.current?.close()}
+                      className="rounded px-2 py-1 text-sm hover:bg-slate-100 dark:hover:bg-slate-800"
+                    >
+                      Close
+                    </button>
+                  </div>
+                  <div className="min-h-0 overflow-y-auto overscroll-contain p-2">
+                    {strategyGroups.filter(({ options }) => options.length > 0).map(({ label, options }) => (
+                      <div key={label} role="group" aria-label={label}>
+                        <div className="px-2 pt-2 pb-1 text-xs font-semibold text-slate-500 dark:text-slate-400">{label}</div>
+                        {options.map(({ id, name }) => (
+                          <button
+                            key={id}
+                            type="button"
+                            aria-current={id === selectedStrategy ? 'true' : undefined}
+                            onClick={() => chooseStrategy(id)}
+                            className={`block w-full rounded px-2 py-2 text-left text-sm hover:bg-slate-100 focus-visible:outline-blue-500 dark:hover:bg-slate-800 ${id === selectedStrategy ? 'font-semibold text-blue-700 dark:text-blue-300' : ''}`}
+                          >
+                            {name}
+                          </button>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </dialog>
             </div>
 
             {/* Run Label */}
@@ -673,20 +769,21 @@ export function BacktesterPage() {
                 Instrument (select one per run)
               </label>
               <div className="flex flex-wrap gap-2">
-                {availablePairs.map((pair) => {
+                {pairChoices.map((pair) => {
                   const selected = config.pairs.includes(pair);
                   return (
                     <button
                       key={pair}
                       type="button"
                       onClick={() => togglePair(pair)}
+                      aria-pressed={selected}
                       className={`rounded-md border px-3 py-1.5 font-mono text-xs font-medium transition-colors whitespace-nowrap ${
                         selected
                           ? 'border-blue-500 bg-blue-600/15 text-blue-700 dark:bg-blue-600/20 dark:text-blue-200'
                           : 'border-slate-300 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-slate-700/80 dark:bg-[#0B0F17] dark:text-slate-400 dark:hover:text-slate-200'
                       }`}
                     >
-                      {pair}
+                      {pair}{pair === active2gs?.primaryPair ? ' · Primary' : ''}
                     </button>
                   );
                 })}
@@ -705,7 +802,7 @@ export function BacktesterPage() {
                 }
                 className={inputClass}
               >
-                {TIMEFRAMES.map((tf) => (
+                {timeframeChoices.map((tf) => (
                   <option key={tf} value={tf}>
                     {tf}
                   </option>
@@ -826,7 +923,7 @@ export function BacktesterPage() {
               <input
                 type="number"
                 min={0.1}
-                max={10}
+                max={active2gs ? 1 : 10}
                 step={0.1}
                 value={config.riskPerTradePercent}
                 onChange={(e) =>
@@ -838,7 +935,7 @@ export function BacktesterPage() {
                 className={`${inputClass} font-mono`}
               />
               <p className="mt-1 text-[10px] text-slate-400 dark:text-slate-500">
-                {config.applyLiveRiskRules
+                {active2gs ? '2GS uses this risk setting up to 1% per trade.' : config.applyLiveRiskRules
                   ? 'Ignored while live risk rules are on: the balance tier sets the risk %.'
                   : 'Used for every trade when live risk rules are off.'}
               </p>
@@ -859,9 +956,11 @@ export function BacktesterPage() {
                 htmlFor="applyLiveRiskRules"
                 className="text-[11px] text-slate-600 dark:text-slate-300"
               >
-                Apply live risk rules
+                {active2gs ? 'Apply 2GS session and daily limits' : 'Apply live risk rules'}
                 <span className="block text-[10px] text-slate-400 dark:text-slate-500">
-                  Balance-based risk tiers, at most two trades a day, and the daily loss stop.
+                  {active2gs
+                    ? 'Up to two trades per session. Stop after the session loss limit or two losses in one day.'
+                    : 'Balance-based risk tiers, at most two trades a day, and the daily loss stop.'}
                 </span>
               </label>
             </div>
@@ -963,26 +1062,6 @@ export function BacktesterPage() {
                 <p className="mt-1 text-[10px] text-slate-400 dark:text-slate-500">
                   0 keeps today’s exact average of up to 20 closed candles. Enter 1 or more to average
                   candle ranges from that many recent UTC dates with market candles.
-                </p>
-              </div>
-              <div>
-                <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
-                  Hindsight candles after exit
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  max={5000}
-                  step={1}
-                  value={config.afterExitCandles ?? 24}
-                  onChange={(e) =>
-                    setConfig((c) => ({ ...c, afterExitCandles: Number(e.target.value) }))
-                  }
-                  className={`${inputClass} font-mono py-1.5 px-2.5`}
-                />
-                <p className="mt-1 text-[10px] text-slate-400 dark:text-slate-500">
-                  Counts candles in this run’s timeframe after each exit. This is hindsight only and
-                  never changes a trade.
                 </p>
               </div>
             </div>
@@ -1392,12 +1471,16 @@ export function BacktesterPage() {
                         className="mt-1 rounded border-slate-400 dark:border-slate-600 bg-white dark:bg-slate-900 text-blue-600"
                       />
                       <div className="min-w-0">
-                        <p
+                        <button
+                          type="button"
                           title={run.name}
-                          className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate"
+                          onClick={() => handleOpenSaved(run.id)}
+                          aria-controls="backtest-results"
+                          aria-current={isSelected || undefined}
+                          className="block max-w-full truncate text-left text-xs font-semibold text-slate-900 hover:underline dark:text-slate-100"
                         >
                           {run.name}
-                        </p>
+                        </button>
                         <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
                           {run.timeframe} · {run.historyLength} · {formatDateTime(run.createdAt)}
                         </p>
@@ -1434,6 +1517,8 @@ export function BacktesterPage() {
                     <button
                       type="button"
                       onClick={() => handleOpenSaved(run.id)}
+                      aria-controls="backtest-results"
+                      aria-label={`Open ${run.name}`}
                       className="inline-flex items-center gap-1 font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300 whitespace-nowrap"
                     >
                       <FolderOpen className="h-3 w-3" />
@@ -1448,30 +1533,43 @@ export function BacktesterPage() {
       </div>
 
       {/* Side-by-Side Comparison View OR Active Single Backtest Results */}
-      {compareResults ? (
-        <ComparisonPanel
-          runs={compareResults}
-          onClose={() => setCompareResults(null)}
-        />
-      ) : (
-        <PanelShell
-          title="Simulation Results"
-          subtitle="Detailed analytics across performance, market conditions, SL/TP grid, MAE/MFE, grades, and robustness"
-          isLoading={resultLoading}
-          error={resultError}
-          isEmpty={!activeResult}
-          emptyTitle="No backtest result loaded"
-          emptyDescription="Run a new backtest above or select a saved simulation from the Saved Backtests panel."
-          onRetry={loadInitialData}
-          skeletonHeightClass="h-96"
-        >
-          {activeResult && (
-            activeResult.kind === 'pooled'
-              ? <PooledBacktestResultsView result={activeResult} />
-              : <BacktestResultsView result={activeResult} />
-          )}
-        </PanelShell>
-      )}
+      <section
+        id="backtest-results"
+        ref={resultsPanel}
+        aria-label="Backtest results"
+        aria-busy={resultLoading && !compareResults}
+        tabIndex={-1}
+        className="scroll-mt-24"
+      >
+        {compareResults ? (
+          <ComparisonPanel
+            runs={compareResults}
+            onClose={() => setCompareResults(null)}
+          />
+        ) : (
+          <PanelShell
+            title="Simulation Results"
+            subtitle="Detailed analytics across performance, market conditions, SL/TP grid, MAE/MFE, grades, and robustness"
+            isLoading={resultLoading}
+            error={resultError}
+            isEmpty={!activeResult}
+            emptyTitle="No backtest result loaded"
+            emptyDescription="Run a new backtest above or select a saved simulation from the Saved Backtests panel."
+            onRetry={() => {
+              const id = requestedResultId.current;
+              if (id) void openResult(id);
+              else void loadInitialData();
+            }}
+            skeletonHeightClass="h-96"
+          >
+            {activeResult && (
+              activeResult.kind === 'pooled'
+                ? <PooledBacktestResultsView result={activeResult} />
+                : <BacktestResultsView result={activeResult} />
+            )}
+          </PanelShell>
+        )}
+      </section>
 
       <ConfirmDialog
         open={Boolean(deleteTargetId)}

@@ -27,6 +27,7 @@ import pandas as pd
 from broker.instrument_specs import InstrumentSpec
 from engine.models import Direction, Signal
 from knowledge.operational_definitions import wick_rejection
+from strategies.two_gs_asia import asia_signal, completed_sweeps
 from strategies.common import (
     instrument_default_distance_unit,
     make_signal,
@@ -158,4 +159,34 @@ def evaluate(
         default_stop=40,
         default_target=100,
         default_distance_unit=unit,  # type: ignore[arg-type]
+    )
+
+
+TWO_GS_VARIANTS = ("next_candle_rejection",)
+
+
+def evaluate_2gs(bars, low, high, first_side, first_close, sides_taken, instrument, variant, parameters):
+    settings = dict(parameters)
+    if len(bars) < 2 or high - low < instrument.price_distance(float(settings.get("range_switch", 100.0)), "points"):
+        return None
+    row = bars[-1]
+    if not low < row.close < high:
+        return None
+    sweeps = completed_sweeps(list(bars)[:-1], low, high, settings)
+    if len(sweeps) != 1:
+        return None
+    sweep = sweeps[0]
+    side = sweep.side
+    boundary = low if side == 1 else high
+    wick = row.low if side == 1 else row.high
+    rejection = min(row.open, row.close) - row.low if side == 1 else row.high - max(row.open, row.close)
+    touch = float(settings.get("touch_distance_acs", 0.25)) * row.acs
+    if side * (wick - boundary) > touch or rejection < float(settings.get("rejection_wick_fraction", 0.5)) * (row.high - row.low):
+        return None
+    settings.setdefault("sl_mode", "structural")
+    return asia_signal(
+        "two_gs_intra_range", variant, row, side, instrument, settings,
+        structural_stop=min(sweep.extreme, wick) if side == 1 else max(sweep.extreme, wick),
+        target_levels=(high if side == 1 else low,), invalidation=boundary, fixed_stop=30.0,
+        reasons=("Opening range above the range switch", "Fake-out reclaimed", "Next candle rejected the boundary"),
     )

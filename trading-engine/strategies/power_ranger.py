@@ -34,6 +34,7 @@ import pandas as pd
 
 from broker.instrument_specs import InstrumentSpec
 from engine.models import Direction, Signal
+from strategies.two_gs_asia import asia_signal
 from strategies.common import (
     instrument_default_distance_unit,
     make_signal,
@@ -180,3 +181,41 @@ def breakout_killed(
     if direction == Direction.BUY:
         return last_close <= range_high
     return last_close >= range_low
+
+
+TWO_GS_VARIANTS = ("retest", "two_candle_confirmation")
+
+
+def evaluate_2gs(bars, low, high, first_side, first_close, sides_taken, instrument, variant, parameters):
+    settings = dict(parameters)
+    count = 3 if instrument.symbol == "NAS100" and (
+        variant == "two_candle_confirmation" or settings.get("nas_two_candle", False)
+    ) else 2
+    if len(bars) <= count:
+        return None
+    if high - low >= instrument.price_distance(float(settings.get("range_switch", 100.0)), "points"):
+        return None
+    before, breakout, retest, *confirmation = list(bars)[-count - 1:]
+    if not low <= before.close <= high:
+        return None
+    side = 1 if breakout.close > high else -1 if breakout.close < low else 0
+    if not side:
+        return None
+    boundary = high if side == 1 else low
+    wick = retest.low if side == 1 else retest.high
+    depth = side * (wick - boundary)
+    touch = float(settings.get("touch_distance_acs", 0.25)) * retest.acs
+    wick_allowance = float(settings.get("hold_wick_tolerance_acs", 0.25)) * retest.acs
+    if not (-wick_allowance <= depth <= touch and side * (retest.close - boundary) > 0
+            and side * (retest.close - retest.open) > 0):
+        return None
+    if confirmation and not all(side * (row.close - boundary) > 0 for row in confirmation):
+        return None
+    settings.setdefault("tp_mode", "risk_multiple")
+    settings.setdefault("be_rule", "half_target")
+    return asia_signal(
+        "two_gs_power_ranger", variant, bars[-1], side, instrument, settings,
+        structural_stop=wick, target_levels=(), invalidation=boundary,
+        fixed_stop=float(settings.get("ranger_stop_points", 40.0)), target_r=3.0,
+        reasons=("New York opening range", "Breakout candle closed outside", "Next candle retested and rejected"),
+    )

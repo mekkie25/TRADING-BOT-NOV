@@ -1,5 +1,6 @@
 """Grabber and EQ variants, driven by an Asia-boundary sweep and EQ reaction."""
 
+from math import isfinite
 from typing import Dict, List, Optional
 
 import pandas as pd
@@ -13,6 +14,7 @@ from knowledge.operational_definitions import (
 )
 from strategies.base import BarContext
 from strategies.common import make_signal
+from strategies.two_gs_asia import asia_signal, completed_sweeps
 from strategies.context import MarketFacts, build_market_facts
 from strategies.stop_presets import preset_stop, preset_unit
 
@@ -204,35 +206,49 @@ def evaluate(
         else float(candles.tail(window_candles)["high"].max())
     )
 
+    partial_percentages = (
+        float(settings.get("partial_1_percent", 50.0)),
+        float(settings.get("partial_2_percent", 25.0)),
+    )
+    if any(not 0 <= value < 100 for value in partial_percentages) or sum(partial_percentages) >= 100:
+        raise ValueError("Grabber partial percentages must leave some size for the runner.")
+    be_rule = str(settings.get("be_rule", "none"))
+    if be_rule not in ("none", "80pct_of_target", "at_1R", "close_beyond_pivot"):
+        raise ValueError(f"Unsupported Grabber break-even rule: {be_rule}.")
+    fallback_multiples = [
+        float(settings.get("fallback_partial_r", 1.0)),
+        float(settings.get("fallback_close_r", 2.0)),
+        float(settings.get("fallback_runner_r", 3.0)),
+    ]
+    if not 0 < fallback_multiples[0] < fallback_multiples[1] < fallback_multiples[2] < float("inf"):
+        raise ValueError("Grabber R targets must be positive, finite, and increasing.")
+
     if entry_model == "dossier":
-        # Dossier entry model: the stop/target ladder is the dossier default.
-        # Default stop is a fixed 30 pips. The dossier_stop setting selects the
-        # dossier stop mode: "fixed" (default) or "structural". When
-        # dossier_stop is "fixed", fixed_stop / stop_preset really apply here.
-        # Target ladder in dossier order: Asia opposite extreme, then the daily
-        # pivot, then EQ. The dossier_target setting selects how that ladder is
-        # used: "ladder_order" (default) or "nearest".
-        daily_pivot = facts.previous_day.pivots.get("P")
-        ladder_mode = str(settings.get("dossier_target", "ladder_order")).lower()
-        if direction == Direction.BUY:
-            rungs = [asia_high, daily_pivot, equilibrium]
-            ahead = [r for r in rungs if r is not None and r > current_close]
-            fallback = current_close + 2.0 * (current_close - sweep_extreme)
-        else:
-            rungs = [asia_low, daily_pivot, equilibrium]
-            ahead = [r for r in rungs if r is not None and r < current_close]
-            fallback = current_close - 2.0 * (sweep_extreme - current_close)
-        if not ahead:
-            target = fallback
-        elif ladder_mode == "nearest":
-            target = min(ahead) if direction == Direction.BUY else max(ahead)
-        else:
-            target = ahead[0]  # dossier order: Asia extreme, daily pivot, EQ
+        buying = direction == Direction.BUY
+        pivots = facts.previous_day.pivots
+        target_candidates = [
+            price for price in (
+                asia_high if buying else asia_low,
+                pivots.get("P"),
+                equilibrium,
+                pivots.get("R1" if buying else "S1"),
+                facts.previous_day.high if buying else facts.previous_day.low,
+            ) if price is not None
+        ]
+        eq_retrace_exit = bool(settings.get("eq_retrace_exit", False))
+        target_plan = Signal(
+            direction=direction,
+            target_candidates=target_candidates,
+            fallback_target_r_multiples=fallback_multiples,
+        )
         dossier_settings = dict(settings)
         stop_choice = str(settings.get("dossier_stop", "fixed")).lower()
         dossier_settings.setdefault("sl_mode", "structural" if stop_choice == "structural" else "fixed")
         dossier_settings.setdefault("tp_mode", "structural")
-        return make_signal(
+        targets = target_plan.targets_ahead_of(current_close, current_close)
+        # The shared builder validates the target before returning the resolved stop.
+        provisional_target = targets[0] if targets else current_close + (acs if buying else -acs)
+        signal = make_signal(
             name="grabber",
             variant=variant,
             direction=direction,
@@ -241,7 +257,7 @@ def evaluate(
             instrument_spec=instrument_spec,
             parameters=dossier_settings,
             structural_stop_price=sweep_extreme,
-            structural_target_price=target,
+            structural_target_price=provisional_target,
             default_stop=float(settings.get("fixed_stop", 30.0)),
             default_target=float(settings.get("fixed_target", 60.0)),
             default_distance_unit=settings.get(
@@ -250,6 +266,20 @@ def evaluate(
             ),
             extra_reasons=(),
         )
+        if signal is not None:
+            if signal.sl_mode == "structural":
+                planned_stop = signal.structural_stop_price
+            else:
+                planned_stop = current_close - signal.stop_distance if buying else current_close + signal.stop_distance
+            targets = target_plan.targets_ahead_of(current_close, planned_stop)
+            signal.structural_target_price = targets[0] if targets else None
+            signal.target_candidates = target_candidates
+            signal.fallback_target_r_multiples = fallback_multiples
+            signal.definition_parameters["eq_retrace_exit"] = eq_retrace_exit
+            signal.partial_exit_percentages = partial_percentages
+            signal.break_even_rule = be_rule
+            signal.daily_pivot = pivots.get("P")
+        return signal
 
     # Target selection: default to Asia extreme, with previous daily high/low or pivots selectable
     target_choice = str(settings.get("target_choice", "asia_extreme")).lower()
@@ -276,7 +306,7 @@ def evaluate(
                 else (facts.previous_day.low or facts.previous_day.pivots.get("S1"))
             )
 
-    return make_signal(
+    signal = make_signal(
         name="grabber",
         variant=variant,
         direction=direction,
@@ -293,6 +323,12 @@ def evaluate(
             "points" if instrument_spec.point_size else "pips",
         ),
     )
+    if signal is not None:
+        signal.fallback_target_r_multiples = fallback_multiples
+        signal.partial_exit_percentages = partial_percentages
+        signal.break_even_rule = be_rule
+        signal.daily_pivot = facts.previous_day.pivots.get("P")
+    return signal
 
 
 class GrabberStrategy:
@@ -321,3 +357,93 @@ class GrabberStrategy:
             parameters=self.parameters,
             variant=self.variant,
         )
+
+
+TWO_GS_VARIANTS = ("standard", "reverse_kick", "continuation", "a_tier")
+
+
+def evaluate_2gs(bars, low, high, first_side, first_close, sides_taken, instrument, variant, parameters):
+    settings = dict(parameters)
+    if not bars or (settings.get("use_day_type_filter", True) and len(sides_taken) == 2):
+        return None
+    recent = list(bars)
+    row = recent[-1]
+    if not isfinite(row.acs) or row.acs <= 0:
+        return None
+    eq = (high + low) / 2 if settings.get("eq_reference", "previous_day") == "asia" else row.eq
+    if not isfinite(eq):
+        return None
+    lookback = int(settings.get("max_reclaim_age_candles", 12))
+    touch = float(settings.get("touch_distance_acs", 0.25)) * row.acs
+    for index in range(len(recent) - 2, max(0, len(recent) - lookback - 1), -1):
+        sweeps = completed_sweeps(recent[:index + 1], low, high, settings)
+        if len(sweeps) != 1:
+            continue
+        sweep = sweeps[0]
+        side = sweep.side
+        boundary = low if side == 1 else high
+        wick = "low" if side == 1 else "high"
+        if not any(0 <= side * (getattr(candle, wick) - boundary) <= touch
+                   for candle in recent[max(0, sweep.index - lookback):sweep.index]):
+            continue
+        after = recent[index + 1:]
+        if any(side * (candle.close - boundary) < 0 for candle in after):
+            return None
+        previous = recent[-2]
+        if variant == "reverse_kick":
+            width = row.high - row.low
+            rejection_wick = row.high - max(row.close, row.open) if side == 1 else min(row.close, row.open) - row.low
+            valid = (
+                width > 0 and side * (row.close - eq) < 0
+                and side * (getattr(row, "high" if side == 1 else "low") - eq) >= -touch
+                and rejection_wick >= width * float(settings.get("rejection_wick_fraction", 0.5))
+                and all(side * (candle.close - eq) <= 0 for candle in after)
+            )
+            trade_side = -side
+            invalidation = eq
+            stop = max(row.high, eq) if trade_side == -1 else min(row.low, eq)
+        else:
+            trade_side = side
+            invalidation = boundary
+            stop = sweep.extreme
+            eq_breaks = [position for position, candle in enumerate(after) if side * (candle.close - eq) > 0]
+            if not eq_breaks:
+                return None
+            first_break = eq_breaks[0]
+            if variant == "continuation":
+                valid = first_break == len(after) - 1 and side * (previous.close - eq) <= 0
+            elif variant == "a_tier":
+                valid = first_break == len(after) - 1 and abs(previous.close - eq) <= touch and side * (row.close - previous.close) > 0
+            else:
+                hold = int(settings.get("hold_candles", 2))
+                wick_limit = float(settings.get("hold_wick_tolerance_acs", 0.25)) * row.acs
+                retest = after[first_break + 1:]
+                tests = [position for position, candle in enumerate(retest)
+                         if -wick_limit <= side * (getattr(candle, wick) - eq) <= touch]
+                valid = bool(tests) and len(retest) - tests[0] == hold and all(
+                    side * (candle.close - eq) > 0 and side * (getattr(candle, wick) - eq) >= -wick_limit
+                    for candle in retest[tests[0]:]
+                )
+        if not valid:
+            return None
+
+        targets = (high, row.pivot, eq, row.r1, row.pdh) if trade_side == 1 else (low, row.pivot, eq, row.s1, row.pdl)
+        stop_pips = float(settings.get("gold_stop", 50.0) if instrument.symbol == "XAUUSD" else settings.get("index_stop", 30.0))
+        fractions = (float(settings.get("partial_1_percent", 50.0)), float(settings.get("partial_2_percent", 25.0)))
+        if any(not 0 <= amount < 100 for amount in fractions) or sum(fractions) >= 100:
+            raise ValueError("Grabber partials must leave some size for the runner.")
+        fallback = (float(settings.get("fallback_partial_r", 1.0)),
+                    float(settings.get("fallback_close_r", 2.0)), float(settings.get("fallback_runner_r", 3.0)))
+        if not 0 < fallback[0] < fallback[1] < fallback[2] < float("inf"):
+            raise ValueError("Grabber fallback targets must be positive, finite, and increasing.")
+        signal = asia_signal(
+            "two_gs_grabber", variant, row, trade_side, instrument, settings, structural_stop=stop,
+            target_levels=targets, invalidation=invalidation, fixed_stop=stop_pips,
+            partial_percentages=fractions, fallback=fallback,
+            reasons=("Asia retest", "Sweep reclaimed", "EQ confirmation"),
+        )
+        if signal is not None:
+            signal.definition_parameters["eq_retrace_exit"] = bool(settings.get("eq_retrace_exit", False))
+            signal.partial_targets_from_levels = True
+        return signal
+    return None

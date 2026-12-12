@@ -1,10 +1,15 @@
 """Owns the cTrader feed lifecycle and exposes thread-safe market snapshots."""
 
+import hashlib
+import json
 import logging
 import os
 from collections import deque
 from concurrent.futures import Future, ThreadPoolExecutor
+from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 from threading import Event, Lock, Thread
 from typing import Optional
 
@@ -25,6 +30,8 @@ from market.market_snapshot import build_market_snapshot
 logger = logging.getLogger(__name__)
 ACCOUNT_FACTS_MAX_AGE_SECONDS = ACCOUNT_FACTS_REFRESH_SECONDS * 2
 CANDLE_HISTORY_LIMIT = 10_080
+BACKTEST_BROKER_CACHE = Path(__file__).parent / "backtest_broker_cache"
+
 
 
 class LiveFeedManager:
@@ -39,6 +46,11 @@ class LiveFeedManager:
             if configured_environment in ("demo", "live")
             else "Unknown"
         )
+        account = os.getenv("CTRADER_ACCOUNT_ID", "").strip()
+        self._backtest_cache_dir = None
+        if account.isdecimal() and self._environment != "Unknown":
+            scope = hashlib.sha256(f"{self._environment}:{int(account)}".encode()).hexdigest()
+            self._backtest_cache_dir = BACKTEST_BROKER_CACHE / scope
         self._lock = Lock()
         self._reactor_ready = Event()
         self._symbol_info_ready = Event()
@@ -273,6 +285,53 @@ class LiveFeedManager:
         with self._lock:
             return self._symbol_diagnostic
 
+    def _read_backtest_cache(self, name: str) -> Optional[dict]:
+        if self._backtest_cache_dir is None:
+            return None
+        try:
+            data = json.loads((self._backtest_cache_dir / name).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        return data if isinstance(data, dict) else None
+
+    def _write_backtest_cache(self, name: str, data: Optional[dict]) -> None:
+        directory = self._backtest_cache_dir
+        if directory is None:
+            return
+        path = directory / name
+        temporary = None
+        try:
+            if data is None:
+                path.unlink(missing_ok=True)
+                return
+            directory.mkdir(parents=True, exist_ok=True)
+            with NamedTemporaryFile(mode="w", encoding="utf-8", dir=directory, delete=False) as handle:
+                temporary = Path(handle.name)
+                json.dump(data, handle)
+            temporary.replace(path)
+        except OSError:
+            logger.warning("Could not update the stored backtest broker specifications.")
+        finally:
+            if temporary is not None:
+                try:
+                    temporary.unlink(missing_ok=True)
+                except OSError:
+                    logger.warning("Could not remove a temporary backtest metadata file.")
+
+    def get_stored_backtest_symbol_info(self) -> Optional[BrokerSymbolInfo]:
+        data = self._read_backtest_cache(f"{self._symbol_name}.json")
+        if data is None or data.get("symbol") != self._symbol_name:
+            return None
+        try:
+            return BrokerSymbolInfo(**data)
+        except TypeError:
+            return None
+
+    def get_stored_backtest_deposit_asset_id(self) -> Optional[int]:
+        data = self._read_backtest_cache("deposit_asset.json") or {}
+        value = data.get("depositAssetId")
+        return value if type(value) is int and value > 0 else None
+
     def _run_feed(self, feed: LiveCTraderFeed) -> None:
         reactor.callWhenRunning(self._reactor_ready.set)
         try:
@@ -375,6 +434,10 @@ class LiveFeedManager:
     def _record_account_facts(self, facts: AccountFacts) -> None:
         with self._lock:
             self._account_facts = facts
+        if self._feed is not None and self._track_account and facts.deposit_asset_id > 0:
+            stored = self.get_stored_backtest_deposit_asset_id()
+            if stored != facts.deposit_asset_id:
+                self._write_backtest_cache("deposit_asset.json", {"depositAssetId": facts.deposit_asset_id})
 
     def _record_symbol_info(
         self,
@@ -386,6 +449,10 @@ class LiveFeedManager:
                 self._symbol_info_ready.clear()
             else:
                 self._symbol_info_ready.set()
+            if self._feed is not None:
+                self._write_backtest_cache(
+                    f"{self._symbol_name}.json", asdict(symbol_info) if symbol_info is not None else None
+                )
 
     def _record_symbol_diagnostic(
         self,

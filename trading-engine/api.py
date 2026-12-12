@@ -7,6 +7,7 @@ import time
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from datetime import datetime, time as datetime_time, timezone
+from math import ceil
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Literal, Optional, Tuple
 
@@ -21,8 +22,10 @@ from broker.lot_sizing import calculate_lot_size
 from broker.instrument_specs import get_instrument_spec
 from analytics.backtest_analysis import (
     analyse_backtest,
+    analyse_exit_review,
     analyse_pooled_inputs,
     empty_analysis,
+    summarize_exit_review,
 )
 from data import bar_store, synthesizer
 from data.data_quality import inspect_candle_data
@@ -45,6 +48,9 @@ from engine.simulator import BacktestSimulator
 from strategies.parameters import clean_parameters, describe_changes, settings_for
 from strategies.registry import (
     STRATEGY_MODULES,
+    TWO_GS_NAMES,
+    TWO_GS_STRATEGIES,
+    TWO_GS_TIMEFRAMES,
     EvaluateStrategy,
     build_strategy,
     default_variant_for,
@@ -86,6 +92,7 @@ BACKTEST_INSTRUMENTS = (
 SYMBOL_CHECK_INSTRUMENTS = ("EURUSD", "BTCUSD", "US30", "NAS100", "DAX")
 DAX_SYMBOL_ALIASES_CHECKED = ("GER40", "DE40", "DE30", "GER30", "DAX40")
 DAX_SPEC_WAIT_SECONDS = 20
+BACKTEST_BROKER_WAIT_SECONDS = 60
 USD_QUOTED_BACKTEST_SYMBOLS = frozenset(
     {"EURUSD", "GBPUSD", "XAUUSD", "BTCUSD", "US30", "NAS100"}
 )
@@ -206,6 +213,8 @@ async def lifespan(app: FastAPI):
         flush=True,
     )
     live_feed_hub.start()
+    # Mark the API as ready for UI startup checks.
+    app.state.strategies_warmed = True
     # Part 2 research: a run alert watcher and the optional nightly refresh.
     try:
         from research.alerts import watch_runs
@@ -317,7 +326,43 @@ def get_bot_status():
         "uptimeSeconds": 0, 
         "activeStrategiesCount": 1, 
         "lastHeartbeat": datetime.now(timezone.utc).isoformat(),
-        "version": "1.0.0"
+        "version": APP_VERSION
+    }
+
+
+@app.get("/api/ready")
+def get_ready():
+    """Returns 200 only when the backend is fully ready for the UI to load.
+
+    The UI should not start until this endpoint answers 200, because
+    /api/strategies, /api/market/pairs, and the live panels all depend on
+    warm_all() having run and the live feed having connected (or disconnected
+    cleanly).
+    """
+    # Strategies must have been warmed by the lifespan handler.
+    if not getattr(app.state, "strategies_warmed", False):
+        raise HTTPException(status_code=503, detail="Strategies not yet warmed.")
+
+    # The live feed must be connected or cleanly disconnected.
+    feed_status = live_feed_manager.get_snapshot()
+    connection_state = feed_status.get("connectionState", "Disconnected")
+    if connection_state not in ("Connected", "Disconnected"):
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                f"Live feed is {connection_state}; the UI should wait."
+            ),
+        )
+
+    return {
+        "ready": True,
+        "buildVersion": APP_VERSION,
+        "feedState": connection_state,
+        "strategyCount": len(STRATEGY_MODULES),
+        "pairs": [
+            {"symbol": symbol, "displayName": PAIR_DISPLAY_NAMES.get(symbol, symbol)}
+            for symbol in live_feed_hub.symbols
+        ],
     }
 
 @app.get("/api/account/summary")
@@ -457,6 +502,15 @@ def get_strategies():
         )
     ]
     for strategy_id in STRATEGY_MODULES:
+        if strategy_id in TWO_GS_STRATEGIES:
+            entry = _strategy_entry(strategy_id, TWO_GS_NAMES[strategy_id], False, "2GS v1.1 strategy. Backtests are unverified.")
+            entry["strategyGroup"] = "2GS"
+            entry["assignedPairs"] = list(TWO_GS_STRATEGIES[strategy_id])
+            entry["supportedTimeframes"] = list(TWO_GS_TIMEFRAMES[strategy_id])
+            if strategy_id == "two_gs_grabber":
+                entry["primaryPair"] = entry["assignedPairs"][0]
+            entries.append(entry)
+            continue
         variants = variants_for(strategy_id)
         default_variant = default_variant_for(strategy_id)
         description = "Built from the master strategy file. Backtests are unverified."
@@ -646,6 +700,9 @@ class ProgressStrategy:
         self.timeframe = inner.timeframe
         self.symbols = inner.symbols
         self.needs_candles = getattr(inner, "needs_candles", True)
+        self.close_exit = getattr(inner, "close_exit", None)
+        self.trailing_stop = getattr(inner, "trailing_stop", None)
+        self.allow_entry = getattr(inner, "allow_entry", None)
 
     def on_bar(self, ctx):
         if self._job.get("_cancel"):
@@ -802,12 +859,39 @@ def _load_backtest_candles(
     return frame, data_quality
 
 
+def _backtest_broker_inputs(symbol: str, use_stored_data: bool):
+    manager = _feed_for(symbol)
+    reference = manager if symbol == "EURUSD" else _feed_for("EURUSD")
+    symbol_info = manager.get_symbol_info()
+    eurusd_info = symbol_info if symbol == "EURUSD" else reference.get_symbol_info()
+    account_facts = live_feed_manager.get_account_facts()
+    deposit_asset_id = account_facts.get("depositAssetId") if account_facts is not None else None
+    used_cache = False
+    if use_stored_data:
+        if symbol_info is None:
+            symbol_info = manager.get_stored_backtest_symbol_info()
+            used_cache |= symbol_info is not None
+        if eurusd_info is None:
+            eurusd_info = symbol_info if symbol == "EURUSD" else reference.get_stored_backtest_symbol_info()
+            used_cache |= eurusd_info is not None
+        if deposit_asset_id is None:
+            deposit_asset_id = live_feed_manager.get_stored_backtest_deposit_asset_id()
+            used_cache |= deposit_asset_id is not None
+    return symbol_info, eurusd_info, deposit_asset_id, used_cache
+
+
+def _backtest_broker_ready(symbol: str, use_stored_data: bool) -> bool:
+    inputs = _backtest_broker_inputs(symbol, use_stored_data)
+    return all(value is not None for value in inputs[:3])
+
+
 def _simulator_config(
     req: "BacktestRequest",
     symbol: str,
 ) -> Tuple[SimulatorConfig, Optional[str]]:
     apply_live_risk_rules = getattr(req, "applyLiveRiskRules", True)
     mode = getattr(req, "backtestMode", "follows_rules")
+    two_gs_limits = req.strategyId in TWO_GS_STRATEGIES and mode == "follows_rules" and apply_live_risk_rules
     if mode == "all_possible":
         apply_live_risk_rules = False
         daily_trade_cap = None
@@ -818,6 +902,11 @@ def _simulator_config(
         # keeps the old behaviour and existing results do not change.
         daily_trade_cap = 2 if apply_live_risk_rules else getattr(req, "maxDailyTrades", None)
         daily_loss_limit = getattr(req, "dailyLossLimitPercent", 2.0) if apply_live_risk_rules else None
+    if req.strategyId in TWO_GS_STRATEGIES:
+        apply_live_risk_rules = False
+        if two_gs_limits:
+            daily_trade_cap = None
+            daily_loss_limit = min(2.0, req.dailyLossLimitPercent)
     if req.strategyId == "validation_trivial":
         costs = resolve_costs(
             "EURUSD",
@@ -839,18 +928,23 @@ def _simulator_config(
             None,
         )
 
-    symbol_info = _feed_for(symbol).get_symbol_info()
-    account_facts = live_feed_manager.get_account_facts()
-    if symbol_info is None or account_facts is None:
-        raise RuntimeError(
-            f"Fresh cTrader account and {symbol} specifications are unavailable; "
-            "connect the selected cTrader environment and retry."
-        )
-    deposit_asset_id = account_facts.get("depositAssetId")
+    symbol_info, eurusd_info, deposit_asset_id, used_cache = _backtest_broker_inputs(
+        symbol, getattr(req, "useStoredData", req.strategyId in TWO_GS_STRATEGIES)
+    )
+    missing = []
+    if deposit_asset_id is None:
+        missing.append("account deposit currency")
+    if symbol_info is None:
+        missing.append(f"{symbol} specifications")
+    if symbol != "EURUSD" and eurusd_info is None:
+        missing.append("EURUSD currency reference specifications")
+    if missing:
+        raise RuntimeError("cTrader is missing " + ", ".join(missing) + ".")
     _validate_backtest_currency_asset_ids(
         symbol,
         symbol_info,
         deposit_asset_id,
+        eurusd_info=eurusd_info,
     )
     conversion_spec = USD_CONVERSION_SPECS.get(symbol.upper())
     try:
@@ -910,6 +1004,9 @@ def _simulator_config(
         apply_live_risk_rules=apply_live_risk_rules,
         max_daily_trades=daily_trade_cap,
         daily_loss_limit_percent=daily_loss_limit,
+        max_session_trades=min(2, req.maxDailyTrades or 2) if two_gs_limits else None,
+        max_session_loss_r=float(req.parameters.get("max_session_loss_R", 2.0)) if two_gs_limits else None,
+        max_daily_losing_trades=2 if two_gs_limits else None,
         quote_to_usd_rate_at=conversion_rate_at,
         quote_currency=(
             conversion_spec["quoteCurrency"] if conversion_spec is not None else "USD"
@@ -931,6 +1028,9 @@ def _simulator_config(
         if getattr(symbol_info, "maximum_exposure_cents", None) is not None
         else None
     )
+    if used_cache:
+        cache_note = "Stored-candle replay used previously received cTrader sizing or currency metadata for this account and environment."
+        max_exposure_note = f"{max_exposure_note} {cache_note}" if max_exposure_note else cache_note
     return config, max_exposure_note
 
 
@@ -938,13 +1038,11 @@ def _validate_backtest_currency_asset_ids(
     symbol: str,
     symbol_info,
     deposit_asset_id,
+    eurusd_info=None,
 ) -> None:
     normalized_symbol = symbol.upper()
-    eurusd_info = (
-        symbol_info
-        if normalized_symbol == "EURUSD"
-        else _feed_for("EURUSD").get_symbol_info()
-    )
+    if eurusd_info is None:
+        eurusd_info = symbol_info if normalized_symbol == "EURUSD" else _feed_for("EURUSD").get_symbol_info()
     if eurusd_info is None:
         raise RuntimeError(
             f"Cannot safely run {normalized_symbol}: live EURUSD base and quote "
@@ -1014,7 +1112,9 @@ def _validate_backtest_currency_asset_ids(
 def _run_backtest_job(job, result_id, started_at, req, strategy, run_name, changed):
     try:
         symbol = req.pairs[0].upper()
-        df, data_quality = _load_backtest_candles(req, symbol, job)
+        df, data_quality = _load_backtest_candles(
+            req, symbol, job, refresh_history=req.strategyId not in TWO_GS_STRATEGIES
+        )
         if job.get("_cancel"):
             raise BacktestCancelled()
         config, max_exposure_note = _simulator_config(req, symbol)
@@ -1053,6 +1153,9 @@ def start_backtest(req: BacktestRequest):
                 f"{', '.join(BACKTEST_INSTRUMENTS)}."
             ),
         )
+    designed_pairs = TWO_GS_STRATEGIES.get(req.strategyId)
+    if designed_pairs and symbol not in designed_pairs:
+        raise HTTPException(status_code=400, detail=f"Select one of: {', '.join(designed_pairs)}.")
     if req.strategyId == "validation_trivial" and symbol != "EURUSD":
         raise HTTPException(
             status_code=400,
@@ -1121,6 +1224,10 @@ def _simulate_and_store(
 ):
     symbol = req.pairs[0].upper()
     replay = None
+    prepare = getattr(strategy, "prepare", None)
+    if prepare is not None:
+        job["currentStep"] = "Preparing closed-candle strategy signals"
+        prepare(df)
     progress_strategy = ProgressStrategy(
         strategy, len(df), job, progress_offset=progress_offset,
         progress_scale=progress_scale, progress_prefix=progress_prefix,
@@ -1137,7 +1244,7 @@ def _simulate_and_store(
         df=df,
         strategy=progress_strategy,
         starting_balance=req.startingBalance,
-        risk_percent=req.riskPerTradePercent,
+        risk_percent=(min(req.riskPerTradePercent, 1.0) if req.strategyId in TWO_GS_STRATEGIES else req.riskPerTradePercent),
         symbol=symbol,
         config=config,
     )
@@ -1172,6 +1279,7 @@ def _simulate_and_store(
             acs_lookback_days=req.acsLookbackDays,
         )
     backtest = sim.run()
+    signals_by_time = replay.signals if replay is not None else getattr(getattr(strategy, "replay", None), "signals", {})
 
     # Fill the analysis tabs (market conditions, MAE/MFE, stop/target grid, grades, robustness).
     # A failure here must never lose the backtest itself, so it is reported instead of raised.
@@ -1184,7 +1292,7 @@ def _simulate_and_store(
     try:
         analysis = analyse_backtest(
             backtest.trades,
-            replay.signals if replay is not None else {},
+            signals_by_time,
             sim.df,
             sim._atr_values,
             sim.timeframe,
@@ -1206,8 +1314,8 @@ def _simulate_and_store(
     for trade in backtest.trades:
         details = analysis["tradeDetails"].get(trade.id, {})
         signal = (
-            replay.signals.get(trade.signal_time)
-            if replay is not None and trade.signal_time is not None
+            signals_by_time.get(trade.signal_time)
+            if trade.signal_time is not None
             else None
         )
         signal_reasons = [
@@ -1225,6 +1333,7 @@ def _simulate_and_store(
                 "exitPrice": trade.exit_price,
                 "stopLoss": trade.sl_price,
                 "takeProfit": trade.tp_price,
+                **({"targetPrices": trade.target_prices} if trade.target_prices else {}),
                 "sizeLots": trade.size_lots,
                 "pnl": round(trade.pnl, 2),
                 "rMultiple": round(trade.r_multiple, 2),
@@ -1254,6 +1363,20 @@ def _simulate_and_store(
                 "marketConditions": details.get("marketConditions", {}),
                 "notes": trade.exit_reason,
                 "exitReason": trade.exit_reason,
+                **({"entryFills": [
+                    {"time": timestamp.isoformat(), "price": price, "sizeLots": lots}
+                    for timestamp, price, lots in trade.entry_fills
+                ]} if trade.entry_fills else {}),
+                **({"exitFills": [
+                    {
+                        "reason": fill.reason,
+                        "time": fill.time.isoformat(),
+                        "price": fill.price,
+                        "sizeLots": fill.size_lots,
+                        "pnl": round(fill.pnl, 2),
+                    }
+                    for fill in trade.exit_fills
+                ]} if trade.exit_fills else {}),
                 "tags": [],
                 "maeR": details.get("maeR", 0.0),
                 "mfeR": details.get("mfeR", 0.0),
@@ -1315,6 +1438,9 @@ def _simulate_and_store(
         )
     if max_exposure_note:
         extra_assumptions.append(max_exposure_note)
+    extra_assumptions.extend(getattr(getattr(strategy, "replay", None), "assumptions", ()))
+    if req.strategyId in TWO_GS_STRATEGIES:
+        extra_assumptions.append("2GS risk per trade is capped at 1%. Correlated instruments are replayed separately; combined exposure is unavailable.")
     if changed:
         extra_assumptions.append(f"Strategy settings changed from defaults: {describe_changes(changed)}.")
     if req.dataPart == "tuning":
@@ -1420,6 +1546,13 @@ def _simulate_and_store(
             "leverage": req.leverage,
             "riskPerTradePercent": req.riskPerTradePercent,
             "applyLiveRiskRules": config.apply_live_risk_rules,
+            "replayRiskLimits": {
+                "max_daily_trades": config.max_daily_trades,
+                "daily_loss_limit_percent": config.daily_loss_limit_percent,
+                "max_session_trades": config.max_session_trades,
+                "max_session_loss_r": config.max_session_loss_r,
+                "max_daily_losing_trades": config.max_daily_losing_trades,
+            },
             "exitMode": req.exitMode,
             "executionSpec": (
                 None
@@ -1697,7 +1830,7 @@ def _pooled_result(
             {
                 "id": result_id,
                 "name": "Pooled",
-                "pairs": list(BACKTEST_INSTRUMENTS),
+                "pairs": list(TWO_GS_STRATEGIES.get(request.strategyId, BACKTEST_INSTRUMENTS)),
                 "instrumentName": "Pooled instruments",
                 "useStoredData": request.useStoredData,
             }
@@ -1708,7 +1841,7 @@ def _pooled_result(
             "Pooled trades are ordered by entry time and treated sequentially for the normalized curve; overlapping instrument positions are not simulated concurrently.",
             "No candles are included in this result or its exports.",
             (
-                "Stored-candle mode skipped the cTrader history refresh and used the candles already stored on this computer. Current broker specifications and any required currency conversion data are still required."
+                "Stored-candle mode skipped the cTrader history refresh and used the candles already stored on this computer. Previously received broker specifications may be used. Any required historical currency conversion candles are still required."
                 if request.useStoredData
                 else "cTrader history was refreshed incrementally before each instrument run."
             ),
@@ -1783,12 +1916,13 @@ def _run_all_backtests_job(job, result_id, started_at, req, changed):
         successful_results = []
         pooled_inputs = []
         failures = []
-        scale = 100.0 / len(BACKTEST_INSTRUMENTS)
+        instruments = TWO_GS_STRATEGIES.get(req.strategyId, BACKTEST_INSTRUMENTS)
+        scale = 100.0 / len(instruments)
 
-        for index, symbol in enumerate(BACKTEST_INSTRUMENTS):
+        for index, symbol in enumerate(instruments):
             if job.get("_cancel"):
                 break
-            prefix = f"Instrument {index + 1} of {len(BACKTEST_INSTRUMENTS)}: {symbol}"
+            prefix = f"Instrument {index + 1} of {len(instruments)}: {symbol}"
             job["progressPercent"] = int(index * scale)
             job["currentStep"] = (
                 f"{prefix}: using stored candles"
@@ -1903,7 +2037,7 @@ def _run_all_backtests_job(job, result_id, started_at, req, changed):
                 "status": "completed",
                 "progressPercent": 100,
                 "currentStep": (
-                    f"Completed {len(successful_results)} of {len(BACKTEST_INSTRUMENTS)} "
+                    f"Completed {len(successful_results)} of {len(instruments)} "
                     "instrument runs; pooled result is unverified"
                 ),
                 "resultId": result_id,
@@ -2081,9 +2215,119 @@ def get_backtest_symbol_check():
     }
 
 
+def _compact_backtest_chart(result: dict) -> dict:
+    overview = result.get("overview") or {}
+    points = overview.get("equityCurve") or []
+    point_limit = 1000
+    if len(points) <= point_limit:
+        return result
+
+    equity_key = "equityIndex" if result.get("kind") == "pooled" else "equity"
+    chart_keys = (equity_key, "drawdownPercent")
+    bucket_count = (point_limit - 2) // (2 * len(chart_keys))
+    bucket_size = ceil((len(points) - 2) / bucket_count)
+    sampled = [points[0]]
+    for start in range(1, len(points) - 1, bucket_size):
+        bucket = range(start, min(start + bucket_size, len(points) - 1))
+        extrema = set()
+        for key in chart_keys:
+            values = [points[index].get(key) or 0 for index in bucket]
+            extrema.add(start + values.index(min(values)))
+            extrema.add(start + values.index(max(values)))
+        sampled.extend(points[index] for index in sorted(extrema))
+    sampled.append(points[-1])
+    return {**result, "overview": {**overview, "equityCurve": sampled}}
+
+
 @app.get("/api/backtests/{backtest_id}")
-def get_backtest_result(backtest_id: str):
-    return _get_backtest(backtest_id) or {}
+def get_backtest_result(backtest_id: str, compactChart: bool = False):
+    result = _get_backtest(backtest_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail=f"Backtest {backtest_id} not found.")
+    return _compact_backtest_chart(result) if compactChart else result
+
+
+@app.get("/api/backtests/{backtest_id}/exit-review")
+def get_backtest_exit_review(
+    backtest_id: str, windowMinutes: int = 60, tradeId: Optional[str] = None,
+):
+    if windowMinutes not in (60, 120):
+        raise HTTPException(status_code=422, detail="Choose a 60- or 120-minute window.")
+    result = _get_backtest(backtest_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail=f"Backtest {backtest_id} not found.")
+    trades = result.get("trades", [])
+    if tradeId is not None:
+        trades = [trade for trade in trades if trade.get("id") == tradeId]
+        if not trades:
+            raise HTTPException(status_code=404, detail=f"Trade {tradeId} was not found.")
+
+    config = result.get("config") or {}
+    pooled = result.get("kind") == "pooled"
+    per_instrument = {
+        row["instrument"]: row["config"]
+        for row in (result.get("batchData") or {}).get("instrumentSettings", [])
+    }
+    grouped = {}
+    for trade in trades:
+        reason = trade.get("exitReason") or trade.get("notes") or ""
+        if not (reason.startswith(("stop_loss", "take_profit")) or reason == "runner"):
+            continue
+        symbol = trade.get("pair")
+        if symbol:
+            grouped.setdefault(symbol, []).append(trade)
+
+    points, groups = [], []
+    for symbol, instrument_trades in sorted(grouped.items()):
+        settings = per_instrument.get(symbol, {}) if pooled else config
+        duration = TIMEFRAME_LENGTHS.get(str(settings.get("timeframe") or config.get("timeframe", "")).upper())
+        if duration is None:
+            raise HTTPException(status_code=422, detail="The saved replay timeframe is unavailable.")
+        pip_size = (settings.get("executionSpec") or {}).get("pipSize")
+        spread_pips = (settings.get("costs") or {}).get("spreadPips")
+        half_spread = None
+        if spread_pips == 0:
+            half_spread = 0.0
+        elif spread_pips is not None and pip_size is not None and pip_size > 0:
+            half_spread = spread_pips * pip_size / 2
+
+        columns = ["time", "open", "high", "low"]
+        minute_candles = pd.DataFrame(columns=columns)
+        if half_spread is not None:
+            starts = pd.to_datetime(
+                [trade.get("openedAt") for trade in instrument_trades], utc=True, errors="coerce",
+            ).dropna()
+            ends = pd.to_datetime(
+                [trade.get("closedAt") for trade in instrument_trades], utc=True, errors="coerce",
+            ).dropna()
+            path = bar_store.store_path(symbol)
+            if len(starts) and len(ends) and path.is_file():
+                try:
+                    minute_candles = pd.read_parquet(path, columns=columns, filters=[
+                        ("time", ">=", starts.min().to_pydatetime()),
+                        ("time", "<", (ends.max() + pd.Timedelta(minutes=windowMinutes)).to_pydatetime()),
+                    ]).sort_values("time").drop_duplicates("time")
+                except FileNotFoundError:
+                    # The rolling store can be replaced while a saved report is open.
+                    pass
+        instrument_points = analyse_exit_review(
+            instrument_trades, minute_candles, half_spread, int(duration.total_seconds()), windowMinutes,
+        )
+        points.extend(instrument_points)
+        groups.append({
+            "pair": symbol,
+            "strategyName": result.get("strategyName") or config.get("strategyId"),
+            **summarize_exit_review(instrument_points),
+        })
+
+    trade_order = {trade["id"]: index for index, trade in enumerate(trades)}
+    points.sort(key=lambda point: trade_order[point["tradeId"]])
+    return {
+        "windowMinutes": windowMinutes,
+        "groups": groups,
+        "trades": points,
+        "otherExits": len(trades) - len(points),
+    }
 
 
 def build_full_backtest_export(

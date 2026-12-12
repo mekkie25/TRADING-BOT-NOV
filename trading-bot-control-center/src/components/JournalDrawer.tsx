@@ -173,7 +173,7 @@ export function JournalDrawer({
               <DetailItem label="Entry Price" value={formatPairPrice(trade.entryPrice, trade.pair)} mono />
               <DetailItem label="Exit Price" value={formatPairPrice(trade.exitPrice, trade.pair)} mono />
               <DetailItem label="Stop Loss" value={formatPairPrice(trade.stopLoss, trade.pair)} mono />
-              <DetailItem label="Take Profit" value={formatPairPrice(trade.takeProfit, trade.pair)} mono />
+              <DetailItem label="Take Profit" value={trade.takeProfit == null ? 'Open target' : formatPairPrice(trade.takeProfit, trade.pair)} mono />
               <DetailItem label="Position Size" value={`${trade.sizeLots.toFixed(2)} lots`} mono />
               <DetailItem
                 label="Commission / Swap"

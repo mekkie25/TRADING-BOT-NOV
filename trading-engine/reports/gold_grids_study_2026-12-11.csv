@@ -1,0 +1,649 @@
+﻿stage,profile,entry,stop,stop_scale,target_r,management,rule,costs,period,trades,netReturnPercent,expectancyR,profitFactor,maxDrawdownPercent,winRate
+training,Grid hold,All entries,Saved stop,1.0,,Saved management,,saved,full,598,-52.9642999999905,-0.12686519246430347,0.7116614649087256,53.47429999999047,54.18060200668896
+training,Grid hold,All entries,Saved stop,1.0,,Saved management,,saved,early,236,-14.998399999994271,-0.06750736578613364,0.8189204819161369,19.475199999995095,
+training,Grid hold,All entries,Saved stop,1.0,,Saved management,,saved,year2025,362,-44.664923954365186,-0.16556256013294457,0.6235789736685277,45.46380562548772,
+training,Grid hold,London only,Saved stop,1.0,,Saved management,,saved,full,229,-28.1920999999952,-0.14768465778212408,0.6722584350256686,30.098399999995106,52.838427947598255
+training,Grid hold,London only,Saved stop,1.0,,Saved management,,saved,early,82,-10.359399999997398,-0.13224518744240285,0.7167209922996715,13.294599999997844,
+training,Grid hold,London only,Saved stop,1.0,,Saved management,,saved,year2025,147,-19.8935526982163,-0.1562971514410162,0.6393769830757607,22.29961206273369,
+training,Grid hold,New York only,Saved stop,1.0,,Saved management,,saved,full,369,-34.33519999999445,-0.11394471127790529,0.7321093215426591,35.89522738990496,55.013550135501355
+training,Grid hold,New York only,Saved stop,1.0,,Saved management,,saved,early,154,-5.265499999996481,-0.03303657763149677,0.8981825424296481,10.543637803954606,
+training,Grid hold,New York only,Saved stop,1.0,,Saved management,,saved,year2025,215,-30.685441945644808,-0.17189751398277464,0.6197733004070611,32.29589601284905,
+training,Grid hold,Buy only,Saved stop,1.0,,Saved management,,saved,full,330,-11.278199999994687,-0.035001895831581975,0.9104558666723179,24.756557801088945,59.696969696969695
+training,Grid hold,Buy only,Saved stop,1.0,,Saved management,,saved,early,117,12.570500000003126,0.10823502527856446,1.3337652372241984,7.137359055460168,
+training,Grid hold,Buy only,Saved stop,1.0,,Saved management,,saved,year2025,213,-21.185568155064736,-0.11368133137095816,0.7298779230840854,24.756557801088945,
+training,Grid hold,Sell only,Saved stop,1.0,,Saved management,,saved,full,302,-50.35289999999435,-0.2340104907181755,0.5227823927744164,50.990399999994295,47.682119205298015
+training,Grid hold,Sell only,Saved stop,1.0,,Saved management,,saved,early,128,-23.28509999999645,-0.21054710046399694,0.5534299539144426,27.309399999996884,
+training,Grid hold,Sell only,Saved stop,1.0,,Saved management,,saved,year2025,174,-35.283628082675776,-0.2512709157327436,0.49284073492546876,36.35125149187669,
+training,Grid hold,London buys,Saved stop,1.0,,Saved management,,saved,full,126,-7.821499999997883,-0.0641874644394284,0.8353413485526057,13.84006374489825,59.523809523809526
+training,Grid hold,London buys,Saved stop,1.0,,Saved management,,saved,early,38,3.8626000000011373,0.10681567828472333,1.2973060344828653,3.4147999999999046,
+training,Grid hold,London buys,Saved stop,1.0,,Saved management,,saved,year2025,88,-11.249573956360504,-0.13802973061576662,0.6614217037146692,12.91530133381068,
+training,Grid hold,London sells,Saved stop,1.0,,Saved management,,saved,full,117,-26.07619999999692,-0.26214036892539266,0.49941064675283076,27.319799999996917,44.44444444444444
+training,Grid hold,London sells,Saved stop,1.0,,Saved management,,saved,early,47,-13.800999999998453,-0.3188463641154156,0.4461322363800866,17.063799999998736,
+training,Grid hold,London sells,Saved stop,1.0,,Saved management,,saved,year2025,70,-14.240536433135231,-0.22406634358352015,0.5482657736397921,15.985388803475017,
+training,Grid hold,New York buys,Saved stop,1.0,,Saved management,,saved,full,204,-3.641899999997189,-0.016975515220853315,0.9521615884575548,14.605525758869575,59.80392156862745
+training,Grid hold,New York buys,Saved stop,1.0,,Saved management,,saved,early,79,8.436900000001856,0.1089177491490197,1.357653372672801,5.193328278999134,
+training,Grid hold,New York buys,Saved stop,1.0,,Saved management,,saved,year2025,125,-11.139012642374357,-0.09654005830261304,0.7701010285575214,14.605525758869575,
+training,Grid hold,New York sells,Saved stop,1.0,,Saved management,,saved,full,185,-33.08389999999677,-0.21622024341955706,0.5407080702573022,33.9763999999967,49.72972972972973
+training,Grid hold,New York sells,Saved stop,1.0,,Saved management,,saved,early,81,-11.333099999997753,-0.14770678698724782,0.6428562424762442,12.952999999997955,
+training,Grid hold,New York sells,Saved stop,1.0,,Saved management,,saved,year2025,104,-24.530912888573365,-0.26958168544856714,0.4602752370979638,26.293121252477903,
+training,Grid hold,First 30 minutes,Saved stop,1.0,,Saved management,,saved,full,203,-23.728999999996436,-0.1362003226445915,0.7013330446811363,24.373714087401364,53.69458128078818
+training,Grid hold,First 30 minutes,Saved stop,1.0,,Saved management,,saved,early,74,-2.8104999999981173,-0.03423229141989086,0.8935057652012162,8.195037306957618,
+training,Grid hold,First 30 minutes,Saved stop,1.0,,Saved management,,saved,year2025,129,-21.52341559530392,-0.19469361187426476,0.6057472304207263,24.217268141363256,
+training,Grid hold,30 minutes or later,Saved stop,1.0,,Saved management,,saved,full,416,-40.810499999993176,-0.1268022666198453,0.7056736284350357,42.026015830970806,54.08653846153846
+training,Grid hold,30 minutes or later,Saved stop,1.0,,Saved management,,saved,early,170,-13.16499999999542,-0.08259004928116331,0.7966085459944944,15.428405858072963,
+training,Grid hold,30 minutes or later,Saved stop,1.0,,Saved management,,saved,year2025,246,-31.83681695168573,-0.15735542494332477,0.6260579278478848,32.96667867558714,
+training,Grid hold,High or extreme volatility,Saved stop,1.0,,Saved management,,saved,full,397,-34.07139999999348,-0.1045862994698731,0.7525278240412612,36.6616836019525,55.91939546599496
+training,Grid hold,High or extreme volatility,Saved stop,1.0,,Saved management,,saved,early,169,-3.7795999999960306,-0.019191349656261854,0.9340421930325838,12.156280313911292,
+training,Grid hold,High or extreme volatility,Saved stop,1.0,,Saved management,,saved,year2025,228,-31.48168163923264,-0.1678834333229446,0.6231163156428123,32.63825142034483,
+training,Grid hold,Low or normal volatility,Saved stop,1.0,,Saved management,,saved,full,202,-27.45939999999608,-0.15977419087549768,0.6467172029066406,28.422099999995982,51.48514851485149
+training,Grid hold,Low or normal volatility,Saved stop,1.0,,Saved management,,saved,early,66,-11.072199999997846,-0.17709697323665644,0.6430970570222595,11.38179999999813,
+training,Grid hold,Low or normal volatility,Saved stop,1.0,,Saved management,,saved,year2025,136,-18.427533347274792,-0.1513675464943471,0.6491219054715749,19.800851986883718,
+training,Grid hold,Candle body at least 50%,Saved stop,1.0,,Saved management,,saved,full,268,-36.87129999999675,-0.1720281850026542,0.6135545647585327,37.97200790092804,50.74626865671642
+training,Grid hold,Candle body at least 50%,Saved stop,1.0,,Saved management,,saved,early,108,-11.727799999997702,-0.1144188837689562,0.7104618666245809,12.50645289238886,
+training,Grid hold,Candle body at least 50%,Saved stop,1.0,,Saved management,,saved,year2025,160,-28.484052736873444,-0.21091446333540037,0.542064466308001,29.76183087226978,
+training,Grid hold,Setup stop at least 2 ACS,Saved stop,1.0,,Saved management,,saved,full,201,-13.843199999996415,-0.06981635053270054,0.8067747212560513,17.410899999996126,56.71641791044776
+training,Grid hold,Setup stop at least 2 ACS,Saved stop,1.0,,Saved management,,saved,early,110,-7.721499999997416,-0.07030742004423599,0.8081495745077902,7.721499999997413,
+training,Grid hold,Setup stop at least 2 ACS,Saved stop,1.0,,Saved management,,saved,year2025,91,-6.633939650079734,-0.0692227500242511,0.8050122152042105,11.4533009977279,
+training,$5 stop and target,All entries,Saved stop,1.0,,Saved management,,saved,full,591,-49.59499999999727,-0.11582095516386173,0.779349674374501,50.572648896620024,47.88494077834179
+training,$5 stop and target,All entries,Saved stop,1.0,,Saved management,,saved,early,224,-14.348599999997747,-0.06742554032681504,0.8515230973958957,20.653325951117424,
+training,$5 stop and target,All entries,Saved stop,1.0,,Saved management,,saved,year2025,367,-41.15099111047641,-0.145359301004457,0.7249143049806158,41.75872055770392,
+training,$5 stop and target,London only,Saved stop,1.0,,Saved management,,saved,full,224,-19.571599999999034,-0.09396415392724877,0.7938929046824813,24.308299999997917,49.107142857142854
+training,$5 stop and target,London only,Saved stop,1.0,,Saved management,,saved,early,80,-12.685199999998908,-0.16974169741695738,0.6771803028375359,14.639899999999088,
+training,$5 stop and target,London only,Saved stop,1.0,,Saved management,,saved,year2025,144,-7.886864540719374,-0.05186551865518841,0.876284955644101,13.679875740129557,
+training,$5 stop and target,New York only,Saved stop,1.0,,Saved management,,saved,full,367,-37.6855999999964,-0.12916134610936938,0.7712808312293782,40.62524915347514,47.13896457765668
+training,$5 stop and target,New York only,Saved stop,1.0,,Saved management,,saved,early,144,-2.3179999999966117,-0.010583230832291513,0.9639092593457932,10.668619869837194,
+training,$5 stop and target,New York only,Saved stop,1.0,,Saved management,,saved,year2025,223,-36.20687537110068,-0.20573196763358112,0.6482270914353363,37.39722447855054,
+training,$5 stop and target,Buy only,Saved stop,1.0,,Saved management,,saved,full,329,3.6942000000028674,0.016285512399201736,1.0230188016165975,16.13839798397484,55.01519756838906
+training,$5 stop and target,Buy only,Saved stop,1.0,,Saved management,,saved,early,116,9.379600000002686,0.0850935233490434,1.198457970818284,9.338836200250022,
+training,$5 stop and target,Buy only,Saved stop,1.0,,Saved management,,saved,year2025,213,-5.197861392800551,-0.021187394972543044,0.9497861756980398,16.13839798397484,
+training,$5 stop and target,Sell only,Saved stop,1.0,,Saved management,,saved,full,302,-51.08679999999804,-0.24244275555337844,0.5858695581683524,52.498799893674075,41.05960264900662
+training,$5 stop and target,Sell only,Saved stop,1.0,,Saved management,,saved,early,126,-20.249599999998125,-0.17999179991798236,0.664322680962683,23.81566366871365,
+training,$5 stop and target,Sell only,Saved stop,1.0,,Saved management,,saved,year2025,176,-38.66714148142103,-0.2871519624287187,0.5107893125362901,40.077073219556866,
+training,$5 stop and target,London buys,Saved stop,1.0,,Saved management,,saved,full,124,2.712600000001064,0.026663492441379263,1.0499480743310485,8.261518745141696,55.64516129032258
+training,$5 stop and target,London buys,Saved stop,1.0,,Saved management,,saved,early,39,-0.4101999999990724,-0.006528526823713028,0.9760497921435268,5.974899999999889,
+training,$5 stop and target,London buys,Saved stop,1.0,,Saved management,,saved,year2025,85,3.135662487523927,0.04189277186889219,1.0839886824524136,8.261518745141696,
+training,$5 stop and target,London sells,Saved stop,1.0,,Saved management,,saved,full,117,-22.088199999999226,-0.21153057684422252,0.6051052661689514,25.426199999998932,42.73504273504273
+training,$5 stop and target,London sells,Saved stop,1.0,,Saved management,,saved,early,47,-12.871399999999378,-0.29339718929102515,0.5052506150061686,15.257399999999471,
+training,$5 stop and target,London sells,Saved stop,1.0,,Saved management,,saved,year2025,70,-10.578386431091257,-0.15656299420136935,0.6919353976148485,14.60395982914729,
+training,$5 stop and target,New York buys,Saved stop,1.0,,Saved management,,saved,full,205,1.4354000000020406,0.010008100081006558,1.0143541435414483,15.74727021733668,54.63414634146342
+training,$5 stop and target,New York buys,Saved stop,1.0,,Saved management,,saved,early,77,10.23940000000174,0.13149949681316678,1.3391720272678977,5.921456340328126,
+training,$5 stop and target,New York buys,Saved stop,1.0,,Saved management,,saved,year2025,128,-7.986255367862638,-0.06307656826568356,0.8738855400976374,15.74727021733668,
+training,$5 stop and target,New York sells,Saved stop,1.0,,Saved management,,saved,full,185,-37.78359999999876,-0.261992619926196,0.5751892802291919,39.01627745189379,40.0
+training,$5 stop and target,New York sells,Saved stop,1.0,,Saved management,,saved,early,79,-8.63719999999828,-0.11252277079731146,0.776182677557141,10.851305200245323,
+training,$5 stop and target,New York sells,Saved stop,1.0,,Saved management,,saved,year2025,106,-31.901824374909626,-0.3733899603147043,0.4211448250112187,32.5324149994532,
+training,$5 stop and target,First 30 minutes,Saved stop,1.0,,Saved management,,saved,full,205,-28.265799999998663,-0.162991629916293,0.693590349534529,28.265799999998663,45.36585365853659
+training,$5 stop and target,First 30 minutes,Saved stop,1.0,,Saved management,,saved,early,72,-8.939999999998838,-0.12874128741285737,0.7418706581432283,12.610599999998959,
+training,$5 stop and target,First 30 minutes,Saved stop,1.0,,Saved management,,saved,year2025,133,-21.223149571710497,-0.1815331687151454,0.6645676616690932,21.488017581801348,
+training,$5 stop and target,30 minutes or later,Saved stop,1.0,,Saved management,,saved,full,401,-27.26759999999624,-0.07876986500537914,0.8457245474018803,29.670743216362904,49.87531172069826
+training,$5 stop and target,30 minutes or later,Saved stop,1.0,,Saved management,,saved,early,158,-4.683999999996269,-0.028189079359131217,0.9342308491578407,10.374922979726154,
+training,$5 stop and target,30 minutes or later,Saved stop,1.0,,Saved management,,saved,year2025,243,-23.69339879978082,-0.11165778324450332,0.7859930217175816,28.04475893892,
+training,$5 stop and target,High or extreme volatility,Saved stop,1.0,,Saved management,,saved,full,399,-36.854399999996104,-0.11576912761608356,0.7933220426429328,38.77650351946425,47.86967418546366
+training,$5 stop and target,High or extreme volatility,Saved stop,1.0,,Saved management,,saved,early,160,-3.1793999999963907,-0.0172739852398356,0.9546322377377255,12.132733104889217,
+training,$5 stop and target,High or extreme volatility,Saved stop,1.0,,Saved management,,saved,year2025,239,-34.78082143675877,-0.181707298244534,0.688878335954118,37.12304017023585,
+training,$5 stop and target,Low or normal volatility,Saved stop,1.0,,Saved management,,saved,full,193,-20.737999999999136,-0.1205093398084194,0.7500849600266172,26.71129999999816,47.66839378238342
+training,$5 stop and target,Low or normal volatility,Saved stop,1.0,,Saved management,,saved,early,64,-12.918399999999142,-0.22163284132839653,0.6099069337665777,13.108799999999302,
+training,$5 stop and target,Low or normal volatility,Saved stop,1.0,,Saved management,,saved,year2025,129,-8.979623709256511,-0.07033954060470979,0.8431814535536636,16.03036205316094,
+training,$5 stop and target,Candle body at least 50%,Saved stop,1.0,,Saved management,,saved,full,267,-16.815799999998106,-0.06712550271569737,0.8563636053027295,18.827299999997514,50.56179775280899
+training,$5 stop and target,Candle body at least 50%,Saved stop,1.0,,Saved management,,saved,early,106,-6.422599999997658,-0.06008494047202945,0.8668560056387398,10.465799999998,
+training,$5 stop and target,Candle body at least 50%,Saved stop,1.0,,Saved management,,saved,year2025,161,-11.106527858222382,-0.07176090394444767,0.8490106633349744,16.803631533418752,
+training,$5 stop and target,Setup stop at least 2 ACS,Saved stop,1.0,,Saved management,,saved,full,148,-20.17759999999805,-0.15228882018548295,0.7064034362741356,21.164999999998262,45.94594594594595
+training,$5 stop and target,Setup stop at least 2 ACS,Saved stop,1.0,,Saved management,,saved,early,104,-14.389599999998559,-0.14845302299175162,0.7104789804714011,16.125899999998765,
+training,$5 stop and target,Setup stop at least 2 ACS,Saved stop,1.0,,Saved management,,saved,year2025,44,-6.7608608299919215,-0.1613552499161206,0.6957559319183168,8.379762311523475,
+training,One-candle hold,All entries,Saved stop,1.0,,Saved management,,saved,full,821,-57.64359999998412,-0.10667961121884392,0.7740869985076455,59.44953809047505,55.785627283800245
+training,One-candle hold,All entries,Saved stop,1.0,,Saved management,,saved,early,297,-4.562299999991115,-0.012435864181274986,0.9599092789593676,14.37552522684368,
+training,One-candle hold,All entries,Saved stop,1.0,,Saved management,,saved,year2025,524,-55.6187963456664,-0.16009639150540494,0.6244929576468752,56.06317000513212,
+training,One-candle hold,London only,Saved stop,1.0,,Saved management,,saved,full,306,-28.594899999992418,-0.1098257812157972,0.7755273301043758,30.46621591762047,51.633986928104584
+training,One-candle hold,London only,Saved stop,1.0,,Saved management,,saved,early,100,-2.206599999996528,-0.017243961442845,0.9519047598290167,8.724890872575862,
+training,One-candle hold,London only,Saved stop,1.0,,Saved management,,saved,year2025,206,-26.983722827915745,-0.15476841217354095,0.6762457795139926,29.692443039302756,
+training,One-candle hold,New York only,Saved stop,1.0,,Saved management,,saved,full,515,-40.950599999990914,-0.10481023642453768,0.7490183051537677,44.222515807793876,58.252427184466015
+training,One-candle hold,New York only,Saved stop,1.0,,Saved management,,saved,early,197,-2.5106999999944257,-0.009995205672863808,0.9643856175032844,11.09904322082174,
+training,One-candle hold,New York only,Saved stop,1.0,,Saved management,,saved,year2025,318,-39.42986563653066,-0.1635478498147256,0.585173026680027,40.14069573394446,
+training,One-candle hold,Buy only,Saved stop,1.0,,Saved management,,saved,full,435,-5.543199999990045,-0.011450099897160908,0.9685830343171624,26.65105558362686,60.91954022988506
+training,One-candle hold,Buy only,Saved stop,1.0,,Saved management,,saved,early,144,21.528000000005076,0.14152278019886896,1.421428487532277,5.371207733862689,
+training,One-candle hold,Buy only,Saved stop,1.0,,Saved management,,saved,year2025,291,-22.275689553019884,-0.08714801994468084,0.7840459554087349,26.65105558362686,
+training,One-candle hold,Sell only,Saved stop,1.0,,Saved management,,saved,full,419,-58.80739999999229,-0.21831343625999372,0.5556648623490336,59.62311627317819,49.64200477326969
+training,One-candle hold,Sell only,Saved stop,1.0,,Saved management,,saved,early,167,-26.375899999995323,-0.18198617283429938,0.6261622237593027,28.63788564018595,
+training,One-candle hold,Sell only,Saved stop,1.0,,Saved management,,saved,year2025,252,-44.05011402515604,-0.24238745606987844,0.4751742865095662,44.57984139429065,
+training,One-candle hold,London buys,Saved stop,1.0,,Saved management,,saved,full,158,1.5670000000033157,0.011774545363828003,1.0227964078564469,14.050113668787859,58.86075949367089
+training,One-candle hold,London buys,Saved stop,1.0,,Saved management,,saved,early,45,11.43700000000145,0.2502118219502632,1.7259743557193261,2.9543493106301812,
+training,One-candle hold,London buys,Saved stop,1.0,,Saved management,,saved,year2025,113,-8.857022353435584,-0.08317835239183204,0.8137205128253813,14.050113668787859,
+training,One-candle hold,London sells,Saved stop,1.0,,Saved management,,saved,full,161,-31.047699999995416,-0.23075910021834267,0.5641626741197722,31.468709401244304,44.72049689440994
+training,One-candle hold,London sells,Saved stop,1.0,,Saved management,,saved,early,59,-12.361199999997774,-0.22119219272663024,0.6093333712584976,16.880898356191445,
+training,One-candle hold,London sells,Saved stop,1.0,,Saved management,,saved,year2025,102,-21.322176935326787,-0.23629289964982342,0.5280662497853628,21.909724630444334,
+training,One-candle hold,New York buys,Saved stop,1.0,,Saved management,,saved,full,277,-6.985299999994443,-0.024697370479241223,0.9279744946831834,16.71348959791908,62.093862815884485
+training,One-candle hold,New York buys,Saved stop,1.0,,Saved management,,saved,early,99,8.962800000003135,0.0921186703118716,1.2836391945392354,5.719183110236211,
+training,One-candle hold,New York buys,Saved stop,1.0,,Saved management,,saved,year2025,178,-14.636279537601016,-0.08966808979564667,0.7560870788751141,16.097490154798873,
+training,One-candle hold,New York sells,Saved stop,1.0,,Saved management,,saved,full,258,-41.50919999999556,-0.2105469560379232,0.5393169640281027,43.03388083238345,52.71317829457365
+training,One-candle hold,New York sells,Saved stop,1.0,,Saved management,,saved,early,108,-15.969499999997083,-0.16056806937460005,0.648440939751022,17.62177253560844,
+training,One-candle hold,New York sells,Saved stop,1.0,,Saved management,,saved,year2025,150,-30.393369074321342,-0.24653175443551584,0.4283709499807584,31.863272379582657,
+training,One-candle hold,First 30 minutes,Saved stop,1.0,,Saved management,,saved,full,278,-26.16339999999392,-0.11178226692187596,0.7541498269594272,33.923389698535736,55.75539568345324
+training,One-candle hold,First 30 minutes,Saved stop,1.0,,Saved management,,saved,early,105,6.285200000002722,0.0637384010424565,1.1623180920161424,6.282914221097117,
+training,One-candle hold,First 30 minutes,Saved stop,1.0,,Saved management,,saved,year2025,173,-30.52974449875977,-0.21831215210254024,0.5206902358394687,31.89857663640024,
+training,One-candle hold,30 minutes or later,Saved stop,1.0,,Saved management,,saved,full,564,-47.184699999989256,-0.1156949443461684,0.7418192542723538,49.011355676520004,54.96453900709219
+training,One-candle hold,30 minutes or later,Saved stop,1.0,,Saved management,,saved,early,203,-14.6715999999935,-0.07743923398327644,0.8200719878835412,21.876317005606875,
+training,One-candle hold,30 minutes or later,Saved stop,1.0,,Saved management,,saved,year2025,361,-38.10349192061878,-0.13720715820674195,0.6787779511129355,38.81622313494419,
+training,One-candle hold,High or extreme volatility,Saved stop,1.0,,Saved management,,saved,full,547,-39.52629999998874,-0.0923841707280252,0.7853680389447651,44.507271287721586,58.13528336380256
+training,One-candle hold,High or extreme volatility,Saved stop,1.0,,Saved management,,saved,early,210,2.7433000000063323,0.016749332355707348,1.0356317151230103,10.108137575023665,
+training,One-candle hold,High or extreme volatility,Saved stop,1.0,,Saved management,,saved,year2025,337,-41.1409795091188,-0.1603902112253066,0.6055766594723901,41.81997560275498,
+training,One-candle hold,Low or normal volatility,Saved stop,1.0,,Saved management,,saved,full,277,-30.285399999993945,-0.1312426075008746,0.7292196604405257,30.439615372712662,51.26353790613718
+training,One-candle hold,Low or normal volatility,Saved stop,1.0,,Saved management,,saved,early,88,-4.740499999997116,-0.05130902627089155,0.883642156369494,6.95218700141673,
+training,One-candle hold,Low or normal volatility,Saved stop,1.0,,Saved management,,saved,year2025,189,-26.81611807745794,-0.16846035960795666,0.6407399281617959,26.860036069226094,
+training,One-candle hold,Candle body at least 50%,Saved stop,1.0,,Saved management,,saved,full,0,0.0,0.0,,0.0,0.0
+training,One-candle hold,Candle body at least 50%,Saved stop,1.0,,Saved management,,saved,early,0,0.0,,,0.0,
+training,One-candle hold,Candle body at least 50%,Saved stop,1.0,,Saved management,,saved,year2025,0,0.0,,,0.0,
+training,One-candle hold,Setup stop at least 2 ACS,Saved stop,1.0,,Saved management,,saved,full,121,-16.371299999996513,-0.1509313572998124,0.6913212926144091,18.398206937866867,50.413223140495866
+training,One-candle hold,Setup stop at least 2 ACS,Saved stop,1.0,,Saved management,,saved,early,80,-7.1745999999975325,-0.09286731122007648,0.7950957320417347,10.353040819092419,
+training,One-candle hold,Setup stop at least 2 ACS,Saved stop,1.0,,Saved management,,saved,year2025,41,-9.907525310958787,-0.26422705696758986,0.48970442174420026,9.960486649438769,
+training,Three-candle hold,All entries,Saved stop,1.0,,Saved management,,saved,full,449,-31.9540999999937,-0.0844185774330666,0.7808753028436288,34.87199999999338,55.90200445434298
+training,Three-candle hold,All entries,Saved stop,1.0,,Saved management,,saved,early,177,-10.426199999996266,-0.05990738378821017,0.8212423640270166,14.358399999997019,
+training,Three-candle hold,All entries,Saved stop,1.0,,Saved management,,saved,year2025,272,-24.03370181905484,-0.10036887623872684,0.7539674195030636,28.34517715116492,
+training,Three-candle hold,London only,Saved stop,1.0,,Saved management,,saved,full,183,-16.07339999999654,-0.09625382744482985,0.7625057070794808,18.339199999996445,56.830601092896174
+training,Three-candle hold,London only,Saved stop,1.0,,Saved management,,saved,early,62,-6.357299999998212,-0.1021253842361214,0.7351643636455157,6.8900999999982195,
+training,Three-candle hold,London only,Saved stop,1.0,,Saved management,,saved,year2025,121,-10.375715352075654,-0.09324526115507716,0.7775332918140002,17.197183555597277,
+training,Three-candle hold,New York only,Saved stop,1.0,,Saved management,,saved,full,268,-18.55599999999672,-0.07080060978155478,0.800065509899782,22.63523771156694,55.59701492537313
+training,Three-candle hold,New York only,Saved stop,1.0,,Saved management,,saved,early,115,-4.450199999997972,-0.03714637485107541,0.8793499831911443,11.115102131534135,
+training,Three-candle hold,New York only,Saved stop,1.0,,Saved management,,saved,year2025,153,-14.762772920506851,-0.09609627655936609,0.7477738121634032,18.834931243035943,
+training,Three-candle hold,Buy only,Saved stop,1.0,,Saved management,,saved,full,253,-0.1753999999973499,0.0039933198342775745,0.998122250687057,18.84072460702438,60.86956521739131
+training,Three-candle hold,Buy only,Saved stop,1.0,,Saved management,,saved,early,88,13.94820000000152,0.1561317869864613,1.6090784044017463,4.241999999999716,
+training,Three-candle hold,Buy only,Saved stop,1.0,,Saved management,,saved,year2025,165,-12.394754809640418,-0.0771471959802204,0.7996913877905417,18.84072460702438,
+training,Three-candle hold,Sell only,Saved stop,1.0,,Saved management,,saved,full,227,-31.53959999999596,-0.16586950228202663,0.6040643547950094,34.21519999999587,51.541850220264315
+training,Three-candle hold,Sell only,Saved stop,1.0,,Saved management,,saved,early,98,-20.20419999999762,-0.23486946132675543,0.48154211722928014,23.166499999997914,
+training,Three-candle hold,Sell only,Saved stop,1.0,,Saved management,,saved,year2025,129,-14.20550956315747,-0.11345092874417063,0.7214109111643352,18.024354136861,
+training,Three-candle hold,London buys,Saved stop,1.0,,Saved management,,saved,full,99,0.8833000000014302,0.011546473170467385,1.02544213376351,12.709019752062023,62.62626262626263
+training,Three-candle hold,London buys,Saved stop,1.0,,Saved management,,saved,early,27,7.266900000000742,0.2689581072635789,2.192389734838736,2.155299999999861,
+training,Three-candle hold,London buys,Saved stop,1.0,,Saved management,,saved,year2025,72,-5.951136837178361,-0.0849828896144494,0.7769812322698926,12.709019752062023,
+training,Three-candle hold,London sells,Saved stop,1.0,,Saved management,,saved,full,94,-16.98079999999793,-0.20131212565378198,0.5634318093588134,18.503599999997906,51.06382978723404
+training,Three-candle hold,London sells,Saved stop,1.0,,Saved management,,saved,early,38,-12.131099999998973,-0.3483413951925025,0.3366706400848914,12.634299999998985,
+training,Three-candle hold,London sells,Saved stop,1.0,,Saved management,,saved,year2025,56,-5.51924514816835,-0.10154226418107874,0.7646679186137753,7.78874429877191,
+training,Three-candle hold,New York buys,Saved stop,1.0,,Saved management,,saved,full,155,0.05380000000112517,0.0018741888872462538,1.0009908685386557,9.130080000881522,60.0
+training,Three-candle hold,New York buys,Saved stop,1.0,,Saved management,,saved,early,61,6.311000000000733,0.10619226817527808,1.39483974298823,3.308072750478515,
+training,Three-candle hold,New York buys,Saved stop,1.0,,Saved management,,saved,year2025,94,-5.88575029865166,-0.0658215859698808,0.8366782295932693,9.130080000881522,
+training,Three-candle hold,New York sells,Saved stop,1.0,,Saved management,,saved,full,133,-17.150599999997652,-0.140819828620786,0.6590385422072006,22.05580337480397,51.8796992481203
+training,Three-candle hold,New York sells,Saved stop,1.0,,Saved management,,saved,early,60,-9.070199999998497,-0.16300390321178235,0.6034122410431377,14.554385575961568,
+training,Three-candle hold,New York sells,Saved stop,1.0,,Saved management,,saved,year2025,73,-8.886415674508275,-0.12258634265558355,0.705418500114857,13.755921912883318,
+training,Three-candle hold,First 30 minutes,Saved stop,1.0,,Saved management,,saved,full,148,-11.142299999997718,-0.0778010194999752,0.7973180195109723,12.535899999997655,54.729729729729726
+training,Three-candle hold,First 30 minutes,Saved stop,1.0,,Saved management,,saved,early,59,-4.1049999999989595,-0.07461112504024425,0.7898912348049132,6.333599999999333,
+training,Three-candle hold,First 30 minutes,Saved stop,1.0,,Saved management,,saved,year2025,89,-7.338547369517368,-0.07991566863620135,0.8014126557703026,11.571588168981743,
+training,Three-candle hold,30 minutes or later,Saved stop,1.0,,Saved management,,saved,full,322,-24.425299999995577,-0.08424508295042689,0.7815424656554418,27.68355881587283,56.2111801242236
+training,Three-candle hold,30 minutes or later,Saved stop,1.0,,Saved management,,saved,early,126,-6.698799999997041,-0.05147071484526094,0.8521223145458835,9.523682344106293,
+training,Three-candle hold,30 minutes or later,Saved stop,1.0,,Saved management,,saved,year2025,196,-18.999219731362484,-0.10531431958946214,0.7334697572036164,22.092805169669482,
+training,Three-candle hold,High or extreme volatility,Saved stop,1.0,,Saved management,,saved,full,300,-16.922499999996056,-0.057691636519733545,0.8372202636604004,20.516148691024885,56.666666666666664
+training,Three-candle hold,High or extreme volatility,Saved stop,1.0,,Saved management,,saved,early,128,-3.013199999997518,-0.020639357747894764,0.9250527928605268,10.403108843145215,
+training,Three-candle hold,High or extreme volatility,Saved stop,1.0,,Saved management,,saved,year2025,172,-14.341436154196419,-0.08526542537319498,0.7818326975682135,18.651512466774733,
+training,Three-candle hold,Low or normal volatility,Saved stop,1.0,,Saved management,,saved,full,153,-19.64949999999722,-0.14399167891358305,0.6623437548330264,20.66749999999715,54.248366013071895
+training,Three-candle hold,Low or normal volatility,Saved stop,1.0,,Saved management,,saved,early,49,-7.590299999998629,-0.16248508446495255,0.6329571171589887,7.590299999998624,
+training,Three-candle hold,Low or normal volatility,Saved stop,1.0,,Saved management,,saved,year2025,104,-13.049712313748907,-0.13527843975957243,0.6785430583619307,14.649706883213087,
+training,Three-candle hold,Candle body at least 50%,Saved stop,1.0,,Saved management,,saved,full,213,-24.01239999999757,-0.12824501882426875,0.7064154228369305,27.161070119472786,51.64319248826291
+training,Three-candle hold,Candle body at least 50%,Saved stop,1.0,,Saved management,,saved,early,72,0.19670000000115984,0.004735297934565532,1.0088535805914924,6.721489784748404,
+training,Three-candle hold,Candle body at least 50%,Saved stop,1.0,,Saved management,,saved,year2025,141,-24.161574183579347,-0.19614986142452462,0.5936256785746754,25.426470427507255,
+training,Three-candle hold,Setup stop at least 2 ACS,Saved stop,1.0,,Saved management,,saved,full,206,-12.607899999997374,-0.06008433384525105,0.8245918402838488,15.600099999997347,57.28155339805825
+training,Three-candle hold,Setup stop at least 2 ACS,Saved stop,1.0,,Saved management,,saved,early,104,-6.238799999998335,-0.05813679784911225,0.8223945478303628,7.85389999999874,
+training,Three-candle hold,Setup stop at least 2 ACS,Saved stop,1.0,,Saved management,,saved,year2025,102,-6.792895142125865,-0.06207005682170632,0.8266920996348546,11.210432576130867,
+training,$5 stop and target,London buys,Saved stop,1.0,0.75,Saved management,,saved,full,125,-1.8455749999989002,-0.0100553505535022,0.9636593391014029,8.792759107498643,58.4
+training,$5 stop and target,London buys,Saved stop,1.0,0.75,Saved management,,saved,early,39,-1.9058249999990728,-0.043783707067823134,0.8827905904059401,5.974899999999889,
+training,$5 stop and target,London buys,Saved stop,1.0,0.75,Saved management,,saved,year2025,86,0.061420568550762944,0.00524006693555032,1.001745092019202,8.792759107498643,
+training,$5 stop and target,London buys,Saved stop,1.0,1.0,Saved management,,saved,full,124,1.03220000000106,0.015504106653973004,1.017781774456406,8.507360443781534,52.41935483870967
+training,$5 stop and target,London buys,Saved stop,1.0,1.0,Saved management,,saved,early,39,1.1404000000009074,0.04314504683510053,1.0653434484655775,5.974899999999889,
+training,$5 stop and target,London buys,Saved stop,1.0,1.0,Saved management,,saved,year2025,85,-0.10698000007894892,0.0028217929238086325,0.9973346996487252,8.507360443781534,
+training,$5 stop and target,London buys,Saved stop,1.0,1.5,Saved management,,saved,full,122,-6.2512999999989605,-0.047244570806360735,0.9124904109435683,13.642357940038782,39.34426229508197
+training,$5 stop and target,London buys,Saved stop,1.0,1.5,Saved management,,saved,early,39,1.9541500000009204,0.055563440249803954,1.0926849049981815,6.846158314990193,
+training,$5 stop and target,London buys,Saved stop,1.0,1.5,Saved management,,saved,year2025,83,-8.048176557795639,-0.09555194949540201,0.8370376034223164,13.448398072015596,
+training,$5 stop and target,London buys,Saved stop,1.0,2.0,Saved management,,saved,full,120,-9.86359999999895,-0.07979704797047621,0.8768706090308593,21.803428997851945,31.666666666666664
+training,$5 stop and target,London buys,Saved stop,1.0,2.0,Saved management,,saved,early,39,7.296300000000899,0.19216576781154093,1.3205192409067286,6.792783389144991,
+training,$5 stop and target,London buys,Saved stop,1.0,2.0,Saved management,,saved,year2025,81,-15.99300255460786,-0.21074210742107707,0.7007530046945067,21.654912889763402,
+training,$5 stop and target,London buys,Fixed $2.50,1.0,,Saved management,,saved,full,129,-19.45319999999886,-0.16374641605606421,0.7445531137070424,22.16092357806387,32.55813953488372
+training,$5 stop and target,London buys,Fixed $2.50,1.0,,Saved management,,saved,early,40,-11.113399999998741,-0.29366438356161273,0.5898751180916693,11.292234854532282,
+training,$5 stop and target,London buys,Fixed $2.50,1.0,,Saved management,,saved,year2025,89,-9.382516599802438,-0.10535631830076152,0.8299942922374354,16.1205259297643,
+training,$5 stop and target,London buys,Fixed $2.50,1.0,0.75,Saved management,,saved,full,131,-29.632999999998834,-0.2702995921781818,0.5066461997456174,30.06827499999875,44.274809160305345
+training,$5 stop and target,London buys,Fixed $2.50,1.0,0.75,Saved management,,saved,early,40,-14.097549999998737,-0.38195633561640724,0.38886986301372944,14.097549999998737,
+training,$5 stop and target,London buys,Fixed $2.50,1.0,0.75,Saved management,,saved,year2025,91,-18.08499059107146,-0.22121970495258814,0.5800821160977782,19.108509388669855,
+training,$5 stop and target,London buys,Fixed $2.50,1.0,1.0,Saved management,,saved,full,131,-25.392399999998737,-0.22351772456341656,0.6121308029768044,26.037399999998645,41.221374045801525
+training,$5 stop and target,London buys,Fixed $2.50,1.0,1.0,Saved management,,saved,early,40,-12.689999999998747,-0.3405821917807909,0.47513400833832786,12.689999999998744,
+training,$5 stop and target,London buys,Fixed $2.50,1.0,1.0,Saved management,,saved,year2025,91,-14.548619860267786,-0.17206081589643885,0.6923524054949474,18.04516443577729,
+training,$5 stop and target,London buys,Fixed $2.50,1.0,1.5,Saved management,,saved,full,129,-24.41669999999878,-0.21518264840182189,0.6672549318884354,25.40544999999869,33.33333333333333
+training,$5 stop and target,London buys,Fixed $2.50,1.0,1.5,Saved management,,saved,early,40,-13.110949999998734,-0.35252568493147574,0.5114198727026378,13.11094999999874,
+training,$5 stop and target,London buys,Fixed $2.50,1.0,1.5,Saved management,,saved,year2025,89,-13.011708610003081,-0.15345544097276398,0.7570996115570315,17.86735710105689,
+training,$5 stop and target,London buys,Fixed $2.50,1.0,2.0,Saved management,,saved,full,129,-22.03569999999879,-0.18963045555909064,0.7273673192651914,24.351896030717146,28.68217054263566
+training,$5 stop and target,London buys,Fixed $2.50,1.0,2.0,Saved management,,saved,early,40,-8.662299999998757,-0.2230308219177771,0.6847458984176301,9.772013999815307,
+training,$5 stop and target,London buys,Fixed $2.50,1.0,2.0,Saved management,,saved,year2025,89,-14.641708735823055,-0.17461905494844504,0.7493195672222541,19.629625742532966,
+training,$5 stop and target,London buys,2× recent M5 ACS,1.0,,Saved management,,saved,full,124,-5.481319999999068,-0.03845155356048893,0.8935879256817063,9.079829999998273,55.64516129032258
+training,$5 stop and target,London buys,2× recent M5 ACS,1.0,,Saved management,,saved,early,39,-3.8617499999990312,-0.09633299649754092,0.8148157028420029,7.088469999999797,
+training,$5 stop and target,London buys,2× recent M5 ACS,1.0,,Saved management,,saved,year2025,85,-1.6846260463447393,-0.011894185624665083,0.9471708859087244,8.65453464786616,
+training,$5 stop and target,London buys,2× recent M5 ACS,1.0,0.75,Saved management,,saved,full,124,-7.037209999998739,-0.055454481792248475,0.861949794539505,8.068989999998085,55.64516129032258
+training,$5 stop and target,London buys,2× recent M5 ACS,1.0,0.75,Saved management,,saved,early,39,-6.953842499999041,-0.1830887984570716,0.6320011462519384,6.953842499999046,
+training,$5 stop and target,London buys,2× recent M5 ACS,1.0,0.75,Saved management,,saved,year2025,85,-0.08959800408705476,0.003107145853964478,0.9974012106226685,6.884309481041269,
+training,$5 stop and target,London buys,2× recent M5 ACS,1.0,1.0,Saved management,,saved,full,123,-9.766319999999107,-0.08466305357562456,0.8320471009383605,13.352349999998333,47.15447154471545
+training,$5 stop and target,London buys,2× recent M5 ACS,1.0,1.0,Saved management,,saved,early,39,-7.865979999998796,-0.213638844237013,0.6330190395767953,7.865979999998799,
+training,$5 stop and target,London buys,2× recent M5 ACS,1.0,1.0,Saved management,,saved,year2025,84,-2.0625823121581788,-0.024781436482837076,0.9482405761590771,8.992432250300993,
+training,$5 stop and target,London buys,2× recent M5 ACS,1.0,1.5,Saved management,,saved,full,120,-12.750324999999318,-0.11053638596630579,0.8115403119778329,16.47837999999878,36.666666666666664
+training,$5 stop and target,London buys,2× recent M5 ACS,1.0,1.5,Saved management,,saved,early,39,-5.380734999999037,-0.14091911592890008,0.7700797047850985,8.861989999999222,
+training,$5 stop and target,London buys,2× recent M5 ACS,1.0,1.5,Saved management,,saved,year2025,81,-7.788678130188609,-0.09590766413246408,0.8334662814861113,15.236566025064885,
+training,$5 stop and target,London buys,2× recent M5 ACS,1.0,2.0,Saved management,,saved,full,116,-6.245459999999148,-0.04669134091321272,0.9132512589100285,13.820655544443886,32.758620689655174
+training,$5 stop and target,London buys,2× recent M5 ACS,1.0,2.0,Saved management,,saved,early,38,-3.7949999999988715,-0.09575372826665078,0.8465837289007557,7.212719999999299,
+training,$5 stop and target,London buys,2× recent M5 ACS,1.0,2.0,Saved management,,saved,year2025,78,-2.54712333038849,-0.022789152202563386,0.9481474114545168,13.804931115786248,
+training,$5 stop and target,London buys,1× today,1.0,,Saved management,,saved,full,128,-24.757355703249985,-0.21639492886702508,0.633908575080217,30.804408301241665,35.15625
+training,$5 stop and target,London buys,1× today,1.0,,Saved management,,saved,early,40,-18.57831754737781,-0.5102093006768893,0.3668206099682128,19.017731875284298,
+training,$5 stop and target,London buys,1× today,1.0,,Saved management,,saved,year2025,88,-7.588934507055479,-0.08284294168072316,0.8386035189514188,17.920102562650083,
+training,$5 stop and target,London buys,1× today,1.0,0.75,Saved management,,saved,full,130,-29.806941624521464,-0.27296595364232024,0.48643214840885557,31.624417156616236,43.84615384615385
+training,$5 stop and target,London buys,1× today,1.0,0.75,Saved management,,saved,early,40,-18.598618003329115,-0.5162204306476474,0.2592871596922915,18.598618003329122,
+training,$5 stop and target,London buys,1× today,1.0,0.75,Saved management,,saved,year2025,90,-13.76920556662139,-0.1648528527510637,0.6596305479799482,16.464459932116153,
+training,$5 stop and target,London buys,1× today,1.0,1.0,Saved management,,saved,full,129,-26.661946317740025,-0.23685008106898905,0.573477028574552,29.474254149121087,40.310077519379846
+training,$5 stop and target,London buys,1× today,1.0,1.0,Saved management,,saved,early,40,-17.963816990789805,-0.49361411756340223,0.3142116512257717,17.9638169907898,
+training,$5 stop and target,London buys,1× today,1.0,1.0,Saved management,,saved,year2025,89,-10.602796239281009,-0.12145051410520775,0.7604849470634736,14.687102969994518,
+training,$5 stop and target,London buys,1× today,1.0,1.5,Saved management,,saved,full,128,-26.997078853099378,-0.2424685118020742,0.6231699473208848,28.828623473782184,32.03125
+training,$5 stop and target,London buys,1× today,1.0,1.5,Saved management,,saved,early,40,-15.535612920689523,-0.42046867605291477,0.4301648031842583,15.760233714839975,
+training,$5 stop and target,London buys,1× today,1.0,1.5,Saved management,,saved,year2025,88,-13.569583973477183,-0.16155934623351048,0.7417381235883205,19.04235493661173,
+training,$5 stop and target,London buys,1× today,1.0,2.0,Saved management,,saved,full,126,-37.39670477952234,-0.3707738092004508,0.49995578069945085,38.92894451304539,22.22222222222222
+training,$5 stop and target,London buys,1× today,1.0,2.0,Saved management,,saved,early,40,-18.682722737645253,-0.5136603701476329,0.36407733327080316,19.121573614452114,
+training,$5 stop and target,London buys,1× today,1.0,2.0,Saved management,,saved,year2025,86,-23.01353743251876,-0.304314943643622,0.5878692219047279,26.266270003975574,
+training,$5 stop and target,London buys,3× today,1.0,,Saved management,,saved,full,124,0.36737716758525885,0.0047381426630117626,1.0084437007238733,6.480412964839033,63.70967741935484
+training,$5 stop and target,London buys,3× today,1.0,,Saved management,,saved,early,39,0.7838746498640026,0.022320650308021595,1.0452920189809436,6.480412964839033,
+training,$5 stop and target,London buys,3× today,1.0,,Saved management,,saved,year2025,85,-0.41325805713037234,-0.003329125550580998,0.9841043007453739,6.4772897358483394,
+training,$5 stop and target,London buys,3× today,1.0,0.75,Saved management,,saved,full,121,-11.153544239704038,-0.09679509374321403,0.7854867438387569,11.748247811133043,52.892561983471076
+training,$5 stop and target,London buys,3× today,1.0,0.75,Saved management,,saved,early,39,-5.153445477683416,-0.13335876029471827,0.713327470376717,6.480412964839033,
+training,$5 stop and target,London buys,3× today,1.0,0.75,Saved management,,saved,year2025,82,-6.326111467347872,-0.07940505721262055,0.8236193363249757,11.340546586386404,
+training,$5 stop and target,London buys,3× today,1.0,1.0,Saved management,,saved,full,121,-6.0035506417039475,-0.04874824359054754,0.8971003813469512,10.35002147261483,48.760330578512395
+training,$5 stop and target,London buys,3× today,1.0,1.0,Saved management,,saved,early,39,-0.6189611564739406,-0.009552868908257751,0.9661178780681283,6.480412964839033,
+training,$5 stop and target,London buys,3× today,1.0,1.0,Saved management,,saved,year2025,82,-5.418125577966604,-0.0673899461833439,0.8656394881496103,10.35002147261483,
+training,$5 stop and target,London buys,3× today,1.0,1.5,Saved management,,saved,full,117,-5.364115058438745,-0.04145646173844569,0.920473842658043,12.733578645987867,39.31623931623932
+training,$5 stop and target,London buys,3× today,1.0,1.5,Saved management,,saved,early,38,2.579141098042892,0.07800810898588872,1.1268320880229377,6.480412964839033,
+training,$5 stop and target,London buys,3× today,1.0,1.5,Saved management,,saved,year2025,79,-7.743539350646,-0.09892043246660649,0.8314101739363204,12.733578645987867,
+training,$5 stop and target,London buys,3× today,1.0,2.0,Saved management,,saved,full,115,-4.410626243227867,-0.03419744912109559,0.9383756937689284,14.585232453666663,33.04347826086956
+training,$5 stop and target,London buys,3× today,1.0,2.0,Saved management,,saved,early,38,-0.7396135326174225,-0.013259075226463584,0.9692074097186592,7.739764254793731,
+training,$5 stop and target,London buys,3× today,1.0,2.0,Saved management,,saved,year2025,77,-3.698366328461511,-0.044530672601563334,0.9228026804799516,14.369400024935382,
+training,$5 stop and target,London buys,1× today + previous trading date,1.0,,Saved management,,saved,full,128,-24.963669180654346,-0.2195502450751921,0.6312335671888453,29.789304327937792,35.15625
+training,$5 stop and target,London buys,1× today + previous trading date,1.0,,Saved management,,saved,early,40,-18.002118245824896,-0.4942383335336604,0.38685965638959047,18.510236367951727,
+training,$5 stop and target,London buys,1× today + previous trading date,1.0,,Saved management,,saved,year2025,88,-8.489915575745933,-0.0946920230486154,0.8184000916910597,16.716462238552214,
+training,$5 stop and target,London buys,1× today + previous trading date,1.0,0.75,Saved management,,saved,full,130,-29.833302490495285,-0.27209432685940205,0.48605733397802386,31.6695777606264,43.84615384615385
+training,$5 stop and target,London buys,1× today + previous trading date,1.0,0.75,Saved management,,saved,early,40,-18.522394903055293,-0.5151498934069728,0.26259912366464083,18.522394903055293,
+training,$5 stop and target,London buys,1× today + previous trading date,1.0,0.75,Saved management,,saved,year2025,90,-13.882228833287257,-0.16406963061603722,0.6565106955356744,16.622758598179775,
+training,$5 stop and target,London buys,1× today + previous trading date,1.0,1.0,Saved management,,saved,full,129,-24.90881649033684,-0.21954231248546704,0.5931939464226006,29.246636712244463,41.08527131782946
+training,$5 stop and target,London buys,1× today + previous trading date,1.0,1.0,Saved management,,saved,early,40,-19.27238936068424,-0.5371051729066283,0.27836152706224276,19.27238936068424,
+training,$5 stop and target,London buys,1× today + previous trading date,1.0,1.0,Saved management,,saved,year2025,89,-6.9820314078608,-0.07681743139730474,0.8367377782440462,13.064744230028502,
+training,$5 stop and target,London buys,1× today + previous trading date,1.0,1.5,Saved management,,saved,full,128,-28.66140336566241,-0.26084235776064735,0.6025271526059964,30.459758183743908,31.25
+training,$5 stop and target,London buys,1× today + previous trading date,1.0,1.5,Saved management,,saved,early,40,-15.59133063068634,-0.42138146613329813,0.42944450775373205,15.799059918225499,
+training,$5 stop and target,London buys,1× today + previous trading date,1.0,1.5,Saved management,,saved,year2025,88,-15.484277660853197,-0.18787003577307892,0.7081433278001197,20.902038513942657,
+training,$5 stop and target,London buys,1× today + previous trading date,1.0,2.0,Saved management,,saved,full,126,-35.60933390671285,-0.3475908604884325,0.5325436331651009,38.11366838268647,23.015873015873016
+training,$5 stop and target,London buys,1× today + previous trading date,1.0,2.0,Saved management,,saved,early,40,-16.36465824524921,-0.44384430971823985,0.43632254817872795,16.939187206761396,
+training,$5 stop and target,London buys,1× today + previous trading date,1.0,2.0,Saved management,,saved,year2025,86,-23.010219433186528,-0.3028218143350339,0.5917968916722216,27.296675853245677,
+training,$5 stop and target,London buys,3× today + previous trading date,1.0,,Saved management,,saved,full,124,0.007483492759230437,0.0014041522138311692,1.000176483666267,6.508223838410297,64.51612903225806
+training,$5 stop and target,London buys,3× today + previous trading date,1.0,,Saved management,,saved,early,39,-0.4258952239174163,-0.011095214732800432,0.9752882101631587,6.237587983019039,
+training,$5 stop and target,London buys,3× today + previous trading date,1.0,,Saved management,,saved,year2025,85,0.43523235047024933,0.007139155871697457,1.0172188721830897,6.508223838410297,
+training,$5 stop and target,London buys,3× today + previous trading date,1.0,0.75,Saved management,,saved,full,121,-8.980242785514637,-0.0814872877378966,0.8260397768999909,10.978722404059,53.71900826446281
+training,$5 stop and target,London buys,3× today + previous trading date,1.0,0.75,Saved management,,saved,early,39,-1.8011647987167811,-0.043732807546458835,0.8900029551132905,4.730175322645391,
+training,$5 stop and target,London buys,3× today + previous trading date,1.0,0.75,Saved management,,saved,year2025,82,-7.3107567641535915,-0.09944368685333647,0.796325076284945,10.978722404059,
+training,$5 stop and target,London buys,3× today + previous trading date,1.0,1.0,Saved management,,saved,full,121,-7.234956028014771,-0.06292799185095412,0.8769515951775257,10.64310601480447,47.93388429752066
+training,$5 stop and target,London buys,3× today + previous trading date,1.0,1.0,Saved management,,saved,early,39,-0.1265673005307999,-0.006311566603688789,0.9929722151891152,6.237587983019039,
+training,$5 stop and target,London buys,3× today + previous trading date,1.0,1.0,Saved management,,saved,year2025,82,-7.1173970247662695,-0.08985531605392177,0.8257238848234119,10.64310601480447,
+training,$5 stop and target,London buys,3× today + previous trading date,1.0,1.5,Saved management,,saved,full,117,-6.744099202202014,-0.06096016889158962,0.8998279510604054,12.055185083734358,38.46153846153847
+training,$5 stop and target,London buys,3× today + previous trading date,1.0,1.5,Saved management,,saved,early,38,0.3981891825325601,0.01805690712897229,1.018932803338543,6.752915276667565,
+training,$5 stop and target,London buys,3× today + previous trading date,1.0,1.5,Saved management,,saved,year2025,79,-7.113961360148913,-0.09896838267363209,0.8457170931376209,12.055185083734358,
+training,$5 stop and target,London buys,3× today + previous trading date,1.0,2.0,Saved management,,saved,full,115,1.833311341915178,0.018906536796609964,1.0252568823378476,12.421222725253642,34.78260869565217
+training,$5 stop and target,London buys,3× today + previous trading date,1.0,2.0,Saved management,,saved,early,38,2.3039595833544757,0.06835563147464524,1.09803263003847,6.634069108345562,
+training,$5 stop and target,London buys,3× today + previous trading date,1.0,2.0,Saved management,,saved,year2025,77,-0.46004890070342475,-0.005496912525017826,0.9904114962356729,11.152693582259317,
+training,$5 stop and target,London buys,1× trailing 7 days,1.0,,Saved management,,saved,full,126,-14.519713008158398,-0.12014319104403526,0.7883717232268964,19.104641799787498,38.88888888888889
+training,$5 stop and target,London buys,1× trailing 7 days,1.0,,Saved management,,saved,early,38,-10.999680799649102,-0.30189695331287636,0.5978220157874888,10.999680799649104,
+training,$5 stop and target,London buys,1× trailing 7 days,1.0,,Saved management,,saved,year2025,88,-3.955078184141403,-0.04165861188249016,0.9146849803040362,13.90293736880982,
+training,$5 stop and target,London buys,1× trailing 7 days,1.0,0.75,Saved management,,saved,full,128,-24.96020364058056,-0.22220484816053854,0.5583883857867835,25.810374900531396,46.875
+training,$5 stop and target,London buys,1× trailing 7 days,1.0,0.75,Saved management,,saved,early,38,-15.608437681498266,-0.44696839585409043,0.3198443776589729,15.608437681498271,
+training,$5 stop and target,London buys,1× trailing 7 days,1.0,0.75,Saved management,,saved,year2025,90,-11.081399256228764,-0.12730468357881658,0.7214446597467552,12.610850885255248,
+training,$5 stop and target,London buys,1× trailing 7 days,1.0,1.0,Saved management,,saved,full,127,-18.945981105909617,-0.16251020966327717,0.6857061189425393,22.155353716937608,44.09448818897638
+training,$5 stop and target,London buys,1× trailing 7 days,1.0,1.0,Saved management,,saved,early,38,-16.114564319377457,-0.463591320246773,0.345130739181683,16.114564319377457,
+training,$5 stop and target,London buys,1× trailing 7 days,1.0,1.0,Saved management,,saved,year2025,89,-3.3753377610294844,-0.03395872424560475,0.9206303583390238,10.655059979617032,
+training,$5 stop and target,London buys,1× trailing 7 days,1.0,1.5,Saved management,,saved,full,126,-23.584854519575526,-0.21112803068149227,0.6721795564818313,25.464573095815414,33.33333333333333
+training,$5 stop and target,London buys,1× trailing 7 days,1.0,1.5,Saved management,,saved,early,38,-11.891569042402972,-0.32948503472493695,0.5293754393334104,11.89156904240297,
+training,$5 stop and target,London buys,1× trailing 7 days,1.0,1.5,Saved management,,saved,year2025,88,-13.271471696959459,-0.16001932439000477,0.7494839673740857,19.076648345605527,
+training,$5 stop and target,London buys,1× trailing 7 days,1.0,2.0,Saved management,,saved,full,124,-30.50866822473456,-0.290859241569266,0.5997288304858751,32.78583085792482,25.0
+training,$5 stop and target,London buys,1× trailing 7 days,1.0,2.0,Saved management,,saved,early,38,-12.251617176461204,-0.340855097618166,0.5496404818892965,12.251617176461204,
+training,$5 stop and target,London buys,1× trailing 7 days,1.0,2.0,Saved management,,saved,year2025,86,-20.806139624234575,-0.2687680493616124,0.6275281170341938,25.286139257808983,
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,,Saved management,,saved,full,122,3.741689096295442,0.03296608610346132,1.095629066646498,5.1430016529819556,67.21311475409836
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,,Saved management,,saved,early,37,2.1977555402638904,0.06505020585194621,1.1508924704170531,4.357320271739027,
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,,Saved management,,saved,year2025,85,1.5107313735704064,0.019000057507062018,1.0628584553157827,5.1430016529819556,
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,0.75,Saved management,,saved,full,119,-5.9018630468353095,-0.050427023379239,0.8811271880281044,8.92191532226143,55.46218487394958
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,0.75,Saved management,,saved,early,37,0.23710374659486888,0.009981469721982623,1.0164190296399873,4.357320271739027,
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,0.75,Saved management,,saved,year2025,82,-6.1244455036827965,-0.07768451416881461,0.8256359897874558,8.546184541150797,
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,1.0,Saved management,,saved,full,118,-6.235589015647891,-0.05514099090881919,0.8913527217564666,10.685343544398405,48.30508474576271
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,1.0,Saved management,,saved,early,37,1.6975556181942464,0.048819859948859685,1.104121305769385,4.9843201024363735,
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,1.0,Saved management,,saved,year2025,81,-7.8007230219236945,-0.10262928080677128,0.8069293144612031,10.685343544398405,
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,1.5,Saved management,,saved,full,115,1.263020052532493,0.020345725268747915,1.0191606519771568,10.847377869529765,41.73913043478261
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,1.5,Saved management,,saved,early,37,6.195559639575232,0.17929477858097284,1.3323456969226044,6.499502605592711,
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,1.5,Saved management,,saved,year2025,78,-4.644770086229267,-0.055053184635769005,0.895663871484394,10.675633178286535,
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,,saved,full,114,4.678682387987365,0.05487393576663877,1.0645851843620542,11.487176298788576,35.96491228070175
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,,saved,early,37,3.0242435975990967,0.09904783159241046,1.1329633990369168,8.409653900605012,
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,,saved,year2025,77,1.605873270810232,0.03364751829191734,1.033290445890674,11.487176298788576,
+training,Grid hold,All entries,Saved stop,1.0,0.75,Saved management,,saved,full,576,-44.835149999993604,-0.10351448595771055,0.7867407763970367,45.38452499999362,52.77777777777778
+training,Grid hold,All entries,Saved stop,1.0,0.75,Saved management,,saved,early,227,-10.655449999995659,-0.045498595950586744,0.8812398018778365,16.983049999996037,
+training,Grid hold,All entries,Saved stop,1.0,0.75,Saved management,,saved,year2025,349,-38.256054790131344,-0.14124974965861914,0.7163872832849667,39.809832022231625,
+training,Grid hold,All entries,Saved stop,1.0,1.0,Saved management,,saved,full,566,-46.37049999999403,-0.10855698433679384,0.8001517055017132,47.03499999999403,45.936395759717314
+training,Grid hold,All entries,Saved stop,1.0,1.0,Saved management,,saved,early,221,-12.200999999995988,-0.05542300966861105,0.8793449561425539,17.03869999999639,
+training,Grid hold,All entries,Saved stop,1.0,1.0,Saved management,,saved,year2025,345,-38.91786922401905,-0.1425935304285863,0.7389758260730136,40.48608926243539,
+training,Grid hold,All entries,Saved stop,1.0,1.5,Saved management,,saved,full,537,-44.94764999999378,-0.1053985332923353,0.8296707148671497,45.98874349948212,36.87150837988827
+training,Grid hold,All entries,Saved stop,1.0,1.5,Saved management,,saved,early,211,-7.3886999999960405,-0.026714655249211575,0.9348705644251708,16.441800940350397,
+training,Grid hold,All entries,Saved stop,1.0,1.5,Saved management,,saved,year2025,326,-40.5554721723981,-0.1563258285901853,0.750340001754855,41.73225127250749,
+training,Grid hold,All entries,Saved stop,1.0,2.0,Saved management,,saved,full,529,-32.28709999999408,-0.06395398380614851,0.8940165682509086,37.019741233759376,32.136105860113425
+training,Grid hold,All entries,Saved stop,1.0,2.0,Saved management,,saved,early,208,0.7324000000040298,0.017264530772920426,1.00574148576234,11.11169999999931,
+training,Grid hold,All entries,Saved stop,1.0,2.0,Saved management,,saved,year2025,321,-32.779423502266205,-0.1165815571159502,0.8135335365182241,34.5845482491333,
+training,Grid hold,All entries,Fixed $2.50,1.0,,Saved management,,saved,full,642,-83.21769999999289,-0.28298766696538324,0.5722534825399084,84.50339384341066,33.177570093457945
+training,Grid hold,All entries,Fixed $2.50,1.0,,Saved management,,saved,early,247,-44.14109999999436,-0.23375020797512422,0.6029708981503076,46.91645639557571,
+training,Grid hold,All entries,Fixed $2.50,1.0,,Saved management,,saved,year2025,395,-69.9559067579107,-0.31377666030865914,0.5312904069300329,71.59953293102487,
+training,Grid hold,All entries,Fixed $2.50,1.0,0.75,Saved management,,saved,full,650,-84.8602999999926,-0.3003846153846068,0.5121827417003827,84.97730880986593,42.46153846153846
+training,Grid hold,All entries,Fixed $2.50,1.0,0.75,Saved management,,saved,early,247,-43.47082499999417,-0.23318520880702415,0.5538067353684253,44.68611768464444,
+training,Grid hold,All entries,Fixed $2.50,1.0,0.75,Saved management,,saved,year2025,403,-73.2179003142964,-0.34157134844828646,0.4591958130589222,73.49575506992518,
+training,Grid hold,All entries,Fixed $2.50,1.0,1.0,Saved management,,saved,full,646,-83.40199999999271,-0.28548178463886487,0.5614910000026557,83.8558525352779,37.925696594427244
+training,Grid hold,All entries,Fixed $2.50,1.0,1.0,Saved management,,saved,early,246,-46.65779999999423,-0.25686323644055314,0.5747530288655153,47.98524098097535,
+training,Grid hold,All entries,Fixed $2.50,1.0,1.0,Saved management,,saved,year2025,400,-68.883923047783,-0.30308219178082657,0.5434096466986229,69.25440676256402,
+training,Grid hold,All entries,Fixed $2.50,1.0,1.5,Saved management,,saved,full,636,-83.46099999999295,-0.28942663909708827,0.5937316850441148,83.75146414557832,30.18867924528302
+training,Grid hold,All entries,Fixed $2.50,1.0,1.5,Saved management,,saved,early,240,-48.331999999994444,-0.27458618721458156,0.5945492493641554,49.818535436792445,
+training,Grid hold,All entries,Fixed $2.50,1.0,1.5,Saved management,,saved,year2025,396,-67.98985832622652,-0.29842085235921356,0.5926014408379787,68.50110256982558,
+training,Grid hold,All entries,Fixed $2.50,1.0,2.0,Saved management,,saved,full,627,-78.04029999999268,-0.2431506849314985,0.688103039105292,79.01150902724339,26.794258373205743
+training,Grid hold,All entries,Fixed $2.50,1.0,2.0,Saved management,,saved,early,239,-34.54499999999413,-0.172966699145955,0.7443659876893458,38.941581745007085,
+training,Grid hold,All entries,Fixed $2.50,1.0,2.0,Saved management,,saved,year2025,388,-66.45069131463546,-0.2863825730829028,0.6220337304001226,67.1575802019763,
+training,Grid hold,All entries,2× recent M5 ACS,1.0,,Saved management,,saved,full,591,-41.66995999999637,-0.09376857141567141,0.743327430741477,46.873792967699096,59.390862944162436
+training,Grid hold,All entries,2× recent M5 ACS,1.0,,Saved management,,saved,early,236,-21.253959999996773,-0.0987467802835382,0.741846981800054,26.997743424092935,
+training,Grid hold,All entries,2× recent M5 ACS,1.0,,Saved management,,saved,year2025,355,-25.9263830917704,-0.09045911425280788,0.7448507109212094,30.126133566529933,
+training,Grid hold,All entries,2× recent M5 ACS,1.0,0.75,Saved management,,saved,full,557,-37.310792499995436,-0.08512190615624113,0.8045925765820262,40.47862981706774,53.85996409335727
+training,Grid hold,All entries,2× recent M5 ACS,1.0,0.75,Saved management,,saved,early,221,-21.88633499999645,-0.11039673617083992,0.755224138829642,23.824378273660624,
+training,Grid hold,All entries,2× recent M5 ACS,1.0,0.75,Saved management,,saved,year2025,336,-19.746170532388017,-0.0684976876049723,0.8480718432207914,23.426276123608375,
+training,Grid hold,All entries,2× recent M5 ACS,1.0,1.0,Saved management,,saved,full,543,-38.089549999996386,-0.08397566617507506,0.8173520568947791,42.3311779486241,47.14548802946593
+training,Grid hold,All entries,2× recent M5 ACS,1.0,1.0,Saved management,,saved,early,216,-24.87252999999684,-0.12866510812876428,0.750436415921106,27.061955449171286,
+training,Grid hold,All entries,2× recent M5 ACS,1.0,1.0,Saved management,,saved,year2025,327,-17.59279262298995,-0.05445603479282164,0.8786056264925762,26.34021697818099,
+training,Grid hold,All entries,2× recent M5 ACS,1.0,1.5,Saved management,,saved,full,522,-35.52587999999618,-0.07993322318253618,0.8606612834031195,41.27668953806486,37.93103448275862
+training,Grid hold,All entries,2× recent M5 ACS,1.0,1.5,Saved management,,saved,early,212,-12.048664999996895,-0.05236270004701768,0.8988826681551699,18.92771212542215,
+training,Grid hold,All entries,2× recent M5 ACS,1.0,1.5,Saved management,,saved,year2025,310,-26.69341517101299,-0.0987879035203746,0.8271259168181204,29.889313989945578,
+training,Grid hold,All entries,2× recent M5 ACS,1.0,2.0,Saved management,,saved,full,498,-38.67576999999773,-0.0959184389501451,0.8504785268436524,46.12238306321352,31.12449799196787
+training,Grid hold,All entries,2× recent M5 ACS,1.0,2.0,Saved management,,saved,early,200,-21.62583999999773,-0.11529961974104587,0.821568947453638,29.489113159318027,
+training,Grid hold,All entries,2× recent M5 ACS,1.0,2.0,Saved management,,saved,year2025,298,-21.754529809314082,-0.08291093506363453,0.8759677375120283,32.93678995233601,
+training,Grid hold,All entries,1× today,1.0,,Saved management,,saved,full,645,-82.82043630227413,-0.27088010690883174,0.5098548243198328,83.81039408943677,33.95348837209302
+training,Grid hold,All entries,1× today,1.0,,Saved management,,saved,early,259,-61.041048220649195,-0.3634480870343348,0.46618291779282883,62.22939942932463,
+training,Grid hold,All entries,1× today,1.0,,Saved management,,saved,year2025,386,-55.9034242116559,-0.20876843112513985,0.6012779811847864,58.465244921341366,
+training,Grid hold,All entries,1× today,1.0,0.75,Saved management,,saved,full,653,-84.58134749590505,-0.29778134762639574,0.40856656556874654,84.77635071005504,42.725880551301685
+training,Grid hold,All entries,1× today,1.0,0.75,Saved management,,saved,early,262,-64.16167797717938,-0.39410265453342075,0.346707726128855,65.12205866342275,
+training,Grid hold,All entries,1× today,1.0,0.75,Saved management,,saved,year2025,391,-56.97719191686239,-0.23323868161708575,0.5441828667900749,57.595855546280326,
+training,Grid hold,All entries,1× today,1.0,1.0,Saved management,,saved,full,648,-81.20711684732628,-0.26414243873198945,0.5026620989946925,81.58374874549096,39.19753086419753
+training,Grid hold,All entries,1× today,1.0,1.0,Saved management,,saved,early,261,-60.22716206177653,-0.3544033291344373,0.4351118493750068,62.23783170203014,
+training,Grid hold,All entries,1× today,1.0,1.0,Saved management,,saved,year2025,387,-52.74945383112094,-0.20326881497219937,0.6297594126067405,53.779062278867464,
+training,Grid hold,All entries,1× today,1.0,1.5,Saved management,,saved,full,636,-81.09390630467706,-0.26448098526672176,0.5340190306074257,81.47481683503725,31.289308176100626
+training,Grid hold,All entries,1× today,1.0,1.5,Saved management,,saved,early,258,-62.852434621316576,-0.38474084504006206,0.44605680979109497,64.20132349903491,
+training,Grid hold,All entries,1× today,1.0,1.5,Saved management,,saved,year2025,378,-49.105429918236545,-0.18239885875475967,0.698810080781302,50.15385263943565,
+training,Grid hold,All entries,1× today,1.0,2.0,Saved management,,saved,full,625,-84.05494127087302,-0.29661645372493023,0.5228787051246435,84.48470064369589,24.959999999999997
+training,Grid hold,All entries,1× today,1.0,2.0,Saved management,,saved,early,254,-66.05846643658826,-0.4267024410539933,0.45253004258448337,67.18499364137578,
+training,Grid hold,All entries,1× today,1.0,2.0,Saved management,,saved,year2025,371,-53.02198499859352,-0.20755488827592317,0.6757956073567373,54.31844753165108,
+training,Grid hold,All entries,3× today,1.0,,Saved management,,saved,full,590,-38.89223810555795,-0.08666293300761531,0.7576820248129864,44.081699879807374,60.50847457627119
+training,Grid hold,All entries,3× today,1.0,,Saved management,,saved,early,238,-19.203813633730682,-0.08745448879816642,0.7750256494084995,23.796466575345697,
+training,Grid hold,All entries,3× today,1.0,,Saved management,,saved,year2025,352,-24.36801210217364,-0.08612773335377687,0.7379796587245446,29.256721464847846,
+training,Grid hold,All entries,3× today,1.0,0.75,Saved management,,saved,full,550,-35.233981707936394,-0.0785138008511814,0.814563109050071,37.18806552294161,54.18181818181819
+training,Grid hold,All entries,3× today,1.0,0.75,Saved management,,saved,early,227,-21.586826709950056,-0.1054970280718889,0.7585050627605673,25.063338282580332,
+training,Grid hold,All entries,3× today,1.0,0.75,Saved management,,saved,year2025,323,-17.404161093577454,-0.05955035633384204,0.864365213646401,23.918315722789842,
+training,Grid hold,All entries,3× today,1.0,1.0,Saved management,,saved,full,537,-22.735374374003147,-0.04591145983888742,0.8945496477375117,30.125091720211817,48.78957169459962
+training,Grid hold,All entries,3× today,1.0,1.0,Saved management,,saved,early,222,-23.720476206000495,-0.12076323935881751,0.7636767043306153,25.870314388246353,
+training,Grid hold,All entries,3× today,1.0,1.0,Saved management,,saved,year2025,315,1.2914367880136668,0.006841222870396523,1.0085490309474658,13.883245174601017,
+training,Grid hold,All entries,3× today,1.0,1.5,Saved management,,saved,full,520,-14.83692117715968,-0.028106024346713478,0.9430184804409242,26.30013912385971,39.80769230769231
+training,Grid hold,All entries,3× today,1.0,1.5,Saved management,,saved,early,219,-15.879307129262665,-0.07364384653645015,0.8662442889225057,20.899895223594275,
+training,Grid hold,All entries,3× today,1.0,1.5,Saved management,,saved,year2025,301,1.2391552144069395,0.005026145286350704,1.0073582317485876,14.966093563339971,
+training,Grid hold,All entries,3× today,1.0,2.0,Saved management,,saved,full,499,-4.17356678091455,0.00672721227220888,0.9855646483539727,22.735002437977247,34.46893787575151
+training,Grid hold,All entries,3× today,1.0,2.0,Saved management,,saved,early,214,-9.939503948565598,-0.03917461264545892,0.9226781580830596,22.04958248587504,
+training,Grid hold,All entries,3× today,1.0,2.0,Saved management,,saved,year2025,285,6.402293369956635,0.04119384571915942,1.0359082704366136,17.778102912818657,
+training,Grid hold,All entries,1× today + previous trading date,1.0,,Saved management,,saved,full,645,-83.79191746166956,-0.2926071896880818,0.5070664038949931,84.25302131600661,33.02325581395349
+training,Grid hold,All entries,1× today + previous trading date,1.0,,Saved management,,saved,early,258,-61.17598134593265,-0.36579361342133027,0.4642374662491957,62.67497282041102,
+training,Grid hold,All entries,1× today + previous trading date,1.0,,Saved management,,saved,year2025,387,-58.2524347035043,-0.2438162405325826,0.5947061900304805,59.47411861667627,
+training,Grid hold,All entries,1× today + previous trading date,1.0,0.75,Saved management,,saved,full,652,-82.28435611398751,-0.2737971404403519,0.44668011920970624,82.48607787910646,44.171779141104295
+training,Grid hold,All entries,1× today + previous trading date,1.0,0.75,Saved management,,saved,early,260,-60.31330163214685,-0.3571453694945754,0.37818744783680897,61.39105779671231,
+training,Grid hold,All entries,1× today + previous trading date,1.0,0.75,Saved management,,saved,year2025,392,-55.36125549722614,-0.21851515178193887,0.5751457126866707,56.10059943270742,
+training,Grid hold,All entries,1× today + previous trading date,1.0,1.0,Saved management,,saved,full,646,-80.00662352945471,-0.25306569782489297,0.5074708090259278,80.1830545871432,39.78328173374613
+training,Grid hold,All entries,1× today + previous trading date,1.0,1.0,Saved management,,saved,early,258,-60.62173012926917,-0.36135430481918074,0.4170847800387963,62.62555205614483,
+training,Grid hold,All entries,1× today + previous trading date,1.0,1.0,Saved management,,saved,year2025,388,-49.22738724637061,-0.18105935606065018,0.6683103291632021,49.75805260358333,
+training,Grid hold,All entries,1× today + previous trading date,1.0,1.5,Saved management,,saved,full,636,-81.19753214445298,-0.2691562731775997,0.5317989149322402,81.30119830107184,31.132075471698112
+training,Grid hold,All entries,1× today + previous trading date,1.0,1.5,Saved management,,saved,early,256,-64.07927658171666,-0.40011703605729254,0.43189233024325646,65.39187751704878,
+training,Grid hold,All entries,1× today + previous trading date,1.0,1.5,Saved management,,saved,year2025,380,-47.65565371109223,-0.18093007502706995,0.71766141859105,47.978896375051995,
+training,Grid hold,All entries,1× today + previous trading date,1.0,2.0,Saved management,,saved,full,626,-84.65063347309932,-0.30787190912659973,0.535813172346779,84.73526118508919,24.600638977635782
+training,Grid hold,All entries,1× today + previous trading date,1.0,2.0,Saved management,,saved,early,254,-63.44838410518289,-0.3955061502817235,0.48333400351601663,64.59992975893579,
+training,Grid hold,All entries,1× today + previous trading date,1.0,2.0,Saved management,,saved,year2025,372,-58.0063257091811,-0.2480356261873486,0.6440174452994682,58.27526994489616,
+training,Grid hold,All entries,3× today + previous trading date,1.0,,Saved management,,saved,full,592,-36.60002217939152,-0.07751720190874398,0.7759035356462142,41.95357755063083,61.14864864864865
+training,Grid hold,All entries,3× today + previous trading date,1.0,,Saved management,,saved,early,238,-17.50440011950315,-0.07867549407691779,0.7950114812142361,22.581169443726562,
+training,Grid hold,All entries,3× today + previous trading date,1.0,,Saved management,,saved,year2025,354,-23.147443121269852,-0.07673846310641258,0.7549660703515682,28.65198962127396,
+training,Grid hold,All entries,3× today + previous trading date,1.0,0.75,Saved management,,saved,full,554,-27.743459171965956,-0.0573901366146405,0.8611768401931016,31.08731257551608,55.415162454873645
+training,Grid hold,All entries,3× today + previous trading date,1.0,0.75,Saved management,,saved,early,227,-14.760299715938817,-0.06829768091810948,0.8351033029171294,20.7221551085299,
+training,Grid hold,All entries,3× today + previous trading date,1.0,0.75,Saved management,,saved,year2025,327,-15.231352776653095,-0.04981823277094811,0.8823297227859914,19.95193988092859,
+training,Grid hold,All entries,3× today + previous trading date,1.0,1.0,Saved management,,saved,full,543,-22.521643765650843,-0.04216889724110818,0.8935681491881696,31.146422075977664,48.98710865561694
+training,Grid hold,All entries,3× today + previous trading date,1.0,1.0,Saved management,,saved,early,222,-24.98003503709224,-0.1293955259932652,0.750077122903345,27.948919073632883,
+training,Grid hold,All entries,3× today + previous trading date,1.0,1.0,Saved management,,saved,year2025,321,3.276982697415143,0.018156060961318155,1.022017692167886,11.5562021522709,
+training,Grid hold,All entries,3× today + previous trading date,1.0,1.5,Saved management,,saved,full,517,-23.15820413184828,-0.04367318480644583,0.9091574382117933,30.550264448675414,39.071566731141196
+training,Grid hold,All entries,3× today + previous trading date,1.0,1.5,Saved management,,saved,early,219,-14.269080418673985,-0.06264886532602759,0.8779674019283603,21.347684949607295,
+training,Grid hold,All entries,3× today + previous trading date,1.0,1.5,Saved management,,saved,year2025,298,-10.368632176798132,-0.029727969927961305,0.935585300828495,20.048410209242952,
+training,Grid hold,All entries,3× today + previous trading date,1.0,2.0,Saved management,,saved,full,501,-12.139580197973665,-0.015335981127306204,0.960135062528264,30.46599423146285,33.73253493013972
+training,Grid hold,All entries,3× today + previous trading date,1.0,2.0,Saved management,,saved,early,214,-4.475184402166232,-0.012177299915184072,0.967638998257867,18.137926703579467,
+training,Grid hold,All entries,3× today + previous trading date,1.0,2.0,Saved management,,saved,year2025,287,-8.023460446210207,-0.017691234714045337,0.9538923531332634,24.918185769898304,
+training,Grid hold,All entries,1× trailing 7 days,1.0,,Saved management,,saved,full,637,-83.18462637013187,-0.2862592427887478,0.5286526040491353,83.61996106015516,33.28100470957614
+training,Grid hold,All entries,1× trailing 7 days,1.0,,Saved management,,saved,early,250,-57.207293696916835,-0.3381383420455477,0.4998662675785027,59.47087732156049,
+training,Grid hold,All entries,1× trailing 7 days,1.0,,Saved management,,saved,year2025,387,-60.70504746586545,-0.25274561277789515,0.5816762534866606,61.40828574915732,
+training,Grid hold,All entries,1× trailing 7 days,1.0,0.75,Saved management,,saved,full,644,-81.72985858671464,-0.27239079011369816,0.459021391030972,81.81794393882733,44.254658385093165
+training,Grid hold,All entries,1× trailing 7 days,1.0,0.75,Saved management,,saved,early,252,-57.02206734120684,-0.33640790569375495,0.40175785352819954,58.62316281196628,
+training,Grid hold,All entries,1× trailing 7 days,1.0,0.75,Saved management,,saved,year2025,392,-57.489482897341404,-0.23123693009794732,0.5569044607012037,58.21549392369098,
+training,Grid hold,All entries,1× trailing 7 days,1.0,1.0,Saved management,,saved,full,637,-79.3339684296603,-0.25132757982933296,0.5249427913672233,79.3339684296603,39.87441130298273
+training,Grid hold,All entries,1× trailing 7 days,1.0,1.0,Saved management,,saved,early,251,-57.57831663031004,-0.34289103828858203,0.4427705573085673,59.8430013404551,
+training,Grid hold,All entries,1× trailing 7 days,1.0,1.0,Saved management,,saved,year2025,386,-51.28427273797096,-0.1917876107275933,0.6583014104003153,51.828385099676375,
+training,Grid hold,All entries,1× trailing 7 days,1.0,1.5,Saved management,,saved,full,627,-82.58835552102315,-0.28802499600727804,0.5283520834185699,82.58835552102315,30.303030303030305
+training,Grid hold,All entries,1× trailing 7 days,1.0,1.5,Saved management,,saved,early,248,-61.68410500179613,-0.3894849289513948,0.45440020264792275,62.4813876941825,
+training,Grid hold,All entries,1× trailing 7 days,1.0,1.5,Saved management,,saved,year2025,379,-54.55764642900013,-0.22163432748447873,0.6630983691932829,54.83535857743499,
+training,Grid hold,All entries,1× trailing 7 days,1.0,2.0,Saved management,,saved,full,618,-84.91916511975262,-0.31236931173200916,0.5566854218902592,84.96081224332535,24.433656957928804
+training,Grid hold,All entries,1× trailing 7 days,1.0,2.0,Saved management,,saved,early,246,-58.12460243482151,-0.35206524673809825,0.5309057328143135,59.77635961832617,
+training,Grid hold,All entries,1× trailing 7 days,1.0,2.0,Saved management,,saved,year2025,372,-63.98640787404044,-0.28611877406669217,0.6039057897527776,64.20897253239521,
+training,Grid hold,All entries,3× trailing 7 days,1.0,,Saved management,,saved,full,585,-34.28840979987948,-0.07358953924911073,0.7881229146624718,39.18179707854414,61.53846153846154
+training,Grid hold,All entries,3× trailing 7 days,1.0,,Saved management,,saved,early,231,-14.241138313978785,-0.06438174768916145,0.8227650252153822,21.000730222607995,
+training,Grid hold,All entries,3× trailing 7 days,1.0,,Saved management,,saved,year2025,354,-23.376326471423326,-0.07959801340263695,0.7539604429865917,28.066807173884957,
+training,Grid hold,All entries,3× trailing 7 days,1.0,0.75,Saved management,,saved,full,548,-29.545397782207196,-0.06192800942075888,0.8513738683440935,31.99078943682798,55.1094890510949
+training,Grid hold,All entries,3× trailing 7 days,1.0,0.75,Saved management,,saved,early,221,-13.949712899235745,-0.06524940914296978,0.8393109401984926,22.100629866961985,
+training,Grid hold,All entries,3× trailing 7 days,1.0,0.75,Saved management,,saved,year2025,327,-18.123919638651543,-0.05968327138220044,0.8607257313388033,20.119833625396385,
+training,Grid hold,All entries,3× trailing 7 days,1.0,1.0,Saved management,,saved,full,534,-32.23243057073658,-0.06892222566423299,0.8498504023086193,34.92265296160752,47.565543071161045
+training,Grid hold,All entries,3× trailing 7 days,1.0,1.0,Saved management,,saved,early,216,-20.46690117557025,-0.10419373243671658,0.7918855887711208,24.174735697667515,
+training,Grid hold,All entries,3× trailing 7 days,1.0,1.0,Saved management,,saved,year2025,318,-14.793249061172475,-0.04496422106405546,0.8988557979895156,17.36667427487007,
+training,Grid hold,All entries,3× trailing 7 days,1.0,1.5,Saved management,,saved,full,511,-25.000321706822703,-0.05019600582339928,0.9031728564794841,30.21649485847917,38.94324853228962
+training,Grid hold,All entries,3× trailing 7 days,1.0,1.5,Saved management,,saved,early,213,-10.320926392736151,-0.04646713405409255,0.9101592900012913,19.38628944576461,
+training,Grid hold,All entries,3× trailing 7 days,1.0,1.5,Saved management,,saved,year2025,298,-16.368807932130057,-0.052861273228977566,0.8975725849713555,20.90131411249033,
+training,Grid hold,All entries,3× trailing 7 days,1.0,2.0,Saved management,,saved,full,491,-10.44221100456647,-0.012050935127148095,0.9656565594311807,21.676308824636177,33.80855397148676
+training,Grid hold,All entries,3× trailing 7 days,1.0,2.0,Saved management,,saved,early,204,-5.536471164020296,-0.019363718108259504,0.9568809830198327,17.018740230965097,
+training,Grid hold,All entries,3× trailing 7 days,1.0,2.0,Saved management,,saved,year2025,287,-5.193263369468426,-0.006852998792142093,0.972071383529862,19.436532560470976,
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,1.0,Volatility target,,saved,full,117,-5.508014764642544,-0.04661302608092375,0.9091725706130654,10.595854348938493,44.44444444444444
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,1.0,Volatility target,,saved,early,37,-2.139726400898523,-0.056326454202985765,0.8879489521294527,6.534703728306704,
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,1.0,Volatility target,,saved,year2025,80,-3.4419363852820295,-0.04212056557447005,0.9189275385647778,9.140693541019328,
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70%,,saved,full,114,2.379673322546183,0.02981359615416495,1.03690274894303,9.921713025944683,31.57894736842105
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70%,,saved,early,37,3.5143189834602184,0.10090483281394858,1.1894624615733345,7.960077068501375,
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70%,,saved,year2025,77,-1.096124354636696,-0.004347127955081733,0.9752994748816687,9.81599072042851,
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 75%,,saved,full,114,4.03919645862858,0.04641730776724139,1.06144062927486,9.979437070580797,32.45614035087719
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 75%,,saved,early,37,5.242496388367468,0.15206221454072466,1.280763163655409,7.82014674263054,
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 75%,,saved,year2025,77,-1.1433593567549583,-0.004347127955081733,0.9744354852723298,9.979437070580797,
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 80%,,saved,full,114,4.792652900358418,0.054858385512562065,1.0714630111816417,10.6732880259915,33.33333333333333
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 80%,,saved,early,37,5.242496388367468,0.15206221454072466,1.280763163655409,7.82014674263054,
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 80%,,saved,year2025,77,-0.42743521243455707,0.008150052083444983,0.9907042719197461,10.6732880259915,
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70% + close 10% at 80%,,saved,full,114,2.3759143807491334,0.03159346432710246,1.0368267747517397,9.837574932850538,37.719298245614034
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70% + close 10% at 80%,,saved,early,37,3.8090157196920993,0.1089359712356879,1.2068094856114253,7.774603403380744,
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70% + close 10% at 80%,,saved,year2025,77,-1.380517220982691,-0.005571116914685366,0.9689118255409144,9.824724346252486,
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70% + lock 10% at 80%,,saved,full,114,2.1822559166755573,0.027876850330158468,1.0338719585247125,10.938519732647082,38.59649122807017
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70% + lock 10% at 80%,,saved,early,37,4.475032070416773,0.12721398478959342,1.2429706645191627,7.590924569255226,
+training,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70% + lock 10% at 80%,,saved,year2025,77,-2.1945685091495193,-0.019856577916583,0.9501663894980507,10.938519732647082,
+evaluations,Grid hold,All entries,Saved stop,1.0,,Saved management,Reference,saved,full,1094,-71.3000999999951,-0.1204802782482802,0.7182210724498977,71.93729999999515,52.925045703839125
+evaluations,Grid hold,All entries,Saved stop,1.0,,Saved management,Reference,saved,train,598,-52.9642999999905,-0.1268651924643035,0.7116614649087256,53.47429999999047,
+evaluations,Grid hold,All entries,Saved stop,1.0,,Saved management,Reference,saved,check,496,-38.98273013902392,-0.11278233731847796,0.7355961336856993,41.228347578050546,
+evaluations,Grid hold,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,full,1097,-81.41309999999584,-0.16253018980958658,0.6246620946432477,81.45214999999584,50.4102096627165
+evaluations,Grid hold,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,train,596,-62.20735000000076,-0.16811103167060307,0.6242204779870179,62.59210000000075,
+evaluations,Grid hold,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,check,501,-50.81874385626692,-0.15589110448191032,0.6260853905459832,51.577060791527465,
+evaluations,$5 stop and target,All entries,Saved stop,1.0,,Saved management,Reference,saved,full,1146,-79.06880000000666,-0.14177984711786484,0.7507056143952758,79.30554457012448,46.50959860383944
+evaluations,$5 stop and target,All entries,Saved stop,1.0,,Saved management,Reference,saved,train,591,-49.59499999999727,-0.11582095516386176,0.779349674374501,50.572648896620024,
+evaluations,$5 stop and target,All entries,Saved stop,1.0,,Saved management,Reference,saved,check,555,-58.4739609165912,-0.16942255909050602,0.6810298366935331,59.757288646568,
+evaluations,$5 stop and target,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,full,1150,-86.33284999999826,-0.18750019306508062,0.6747440478769461,86.43363452908173,45.73913043478261
+evaluations,$5 stop and target,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,train,591,-62.5844500000037,-0.16986142041817798,0.69342958248057,63.12062686303821,
+evaluations,$5 stop and target,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,check,559,-63.47200562332216,-0.20614869867209215,0.612503202163023,64.29031470006119,
+evaluations,One-candle hold,All entries,Saved stop,1.0,,Saved management,Reference,saved,full,1573,-82.8700999999905,-0.11822273319704166,0.74823664086657,84.00921788221824,55.30832803560076
+evaluations,One-candle hold,All entries,Saved stop,1.0,,Saved management,Reference,saved,train,821,-57.64359999998412,-0.10667961121884392,0.7740869985076455,59.44953809047505,
+evaluations,One-candle hold,All entries,Saved stop,1.0,,Saved management,Reference,saved,check,752,-59.55770556514934,-0.13082499801632402,0.6591027333672212,61.31918566705833,
+evaluations,One-candle hold,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,full,1555,-89.85474999999585,-0.172599553776423,0.6489101845634643,90.24360163050646,52.34726688102894
+evaluations,One-candle hold,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,train,817,-70.82610000000092,-0.15892997143851048,0.6642660422167275,71.78302237223579,
+evaluations,One-candle hold,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,check,738,-65.22490993660611,-0.18773241118844805,0.5768773646685085,65.69862102768404,
+evaluations,Three-candle hold,All entries,Saved stop,1.0,,Saved management,Reference,saved,full,865,-49.504800000000174,-0.08133170584691782,0.7942183883582934,49.62240000000019,54.45086705202312
+evaluations,Three-candle hold,All entries,Saved stop,1.0,,Saved management,Reference,saved,train,449,-31.9540999999937,-0.08441857743306658,0.7808753028436288,34.87199999999338,
+evaluations,Three-candle hold,All entries,Saved stop,1.0,,Saved management,Reference,saved,check,416,-25.792443042130152,-0.07799996223590629,0.8147556296737394,26.94356346192741,
+evaluations,Three-candle hold,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,full,859,-63.21059999999383,-0.11603562337582518,0.6980914892077636,63.28079999999383,52.03725261932479
+evaluations,Three-candle hold,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,train,446,-42.69950000000031,-0.12378018913484154,0.6819598356003514,44.82590000000041,
+evaluations,Three-candle hold,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,check,413,-35.795673685209785,-0.10767224243509561,0.726925911157892,36.63859745995596,
+evaluations,$5 stop and target,London buys,Saved stop,1.0,,Saved management,Reference,saved,full,247,-12.501400000005125,-0.0513467887715544,0.8926195826203622,20.275977519162698,51.417004048582996
+evaluations,$5 stop and target,London buys,Saved stop,1.0,,Saved management,Reference,saved,train,124,2.712600000001064,0.02666349244137927,1.0499480743310485,8.261518745141696,
+evaluations,$5 stop and target,London buys,Saved stop,1.0,,Saved management,Reference,saved,check,123,-14.812204150226972,-0.12999129991304853,0.7550601160461039,18.29602178329753,
+evaluations,$5 stop and target,London buys,Saved stop,1.0,,Saved management,Reference,50% higher,full,247,-24.596799999995223,-0.115496077261036,0.7777781793148186,25.490172827789465,49.797570850202426
+evaluations,$5 stop and target,London buys,Saved stop,1.0,,Saved management,Reference,50% higher,train,124,-6.591399999999958,-0.05460379304417886,0.8797983813612108,10.083597664008852,
+evaluations,$5 stop and target,London buys,Saved stop,1.0,,Saved management,Reference,50% higher,check,123,-19.275955318884186,-0.17688342069916838,0.6776091502894247,22.223288082406263,
+evaluations,$5 stop and target,Buy only,Saved stop,1.0,,Saved management,Reference,saved,full,624,-38.81320000000947,-0.07728971520486455,0.8673408563311246,50.923257085376825,50.0
+evaluations,$5 stop and target,Buy only,Saved stop,1.0,,Saved management,Reference,saved,train,329,3.6942000000028674,0.016285512399201743,1.0230188016165975,16.13839798397484,
+evaluations,$5 stop and target,Buy only,Saved stop,1.0,,Saved management,Reference,saved,check,295,-40.99303529031631,-0.18164988429550116,0.6781990155360421,45.65542514378992,
+evaluations,$5 stop and target,Buy only,Saved stop,1.0,,Saved management,Reference,50% higher,full,624,-57.03829999999307,-0.1373679236689698,0.7679010718008522,60.9504279763739,48.55769230769231
+evaluations,$5 stop and target,Buy only,Saved stop,1.0,,Saved management,Reference,50% higher,train,329,-20.239750000001745,-0.06485285622506885,0.8642378308908245,26.98288094475197,
+evaluations,$5 stop and target,Buy only,Saved stop,1.0,,Saved management,Reference,50% higher,check,295,-46.1364526816204,-0.21824065990301525,0.6193288233746158,49.99915015973179,
+evaluations,Three-candle hold,Setup stop at least 2 ACS,Saved stop,1.0,,Saved management,Reference,saved,full,312,-3.1194999999992756,0.0033792433498513776,0.9710263516701604,15.600099999997347,57.692307692307686
+evaluations,Three-candle hold,Setup stop at least 2 ACS,Saved stop,1.0,,Saved management,Reference,saved,train,206,-12.607899999997374,-0.06008433384525105,0.8245918402838488,15.600099999997347,
+evaluations,Three-candle hold,Setup stop at least 2 ACS,Saved stop,1.0,,Saved management,Reference,saved,check,106,10.857274284515196,0.12671411978561647,1.2651183454272101,5.150543145422345,
+evaluations,Three-candle hold,Setup stop at least 2 ACS,Saved stop,1.0,,Saved management,Reference,50% higher,full,311,-13.150349999999634,-0.03171678625098934,0.8705918763383292,22.1879500000007,54.983922829581985
+evaluations,Three-candle hold,Setup stop at least 2 ACS,Saved stop,1.0,,Saved management,Reference,50% higher,train,206,-19.955200000000637,-0.10077871040529876,0.7153234480967887,22.1879500000007,
+evaluations,Three-candle hold,Setup stop at least 2 ACS,Saved stop,1.0,,Saved management,Reference,50% higher,check,105,8.501301771009562,0.10377613161365581,1.21588032257454,5.366218191312582,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Reference,saved,full,211,-12.519395929210098,-0.049847630020354645,0.9068098705051371,27.35577426854633,32.22748815165877
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Reference,saved,train,114,4.678682387987365,0.05487393576663877,1.0645851843620542,11.487176298788576,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Reference,saved,check,97,-16.429398923319894,-0.1729224599143469,0.7221656358938543,23.272178164013223,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Reference,50% higher,full,211,-12.959252748705008,-0.05750208033010618,0.9028040213311924,27.314019658509515,32.22748815165877
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Reference,50% higher,train,114,4.574608661548507,0.04396776011995022,1.0638084635695866,11.327723277944214,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Reference,50% higher,check,97,-16.76684391619493,-0.17675529487965697,0.715536453690464,23.2316264600301,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,,Saved management,Reference,saved,full,231,-9.513413300445118,-0.04622331584556598,0.8641236261093442,16.84551093723456,67.96536796536796
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,,Saved management,Reference,saved,train,122,3.741689096295442,0.032966086103461315,1.095629066646498,5.1430016529819556,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,,Saved management,Reference,saved,check,109,-12.777025814990228,-0.13485732536649564,0.570867053388824,14.661885352486232,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,,Saved management,Reference,50% higher,full,231,-14.305813433755066,-0.07007269787207336,0.7919336401384198,18.15045976196334,67.53246753246754
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,,Saved management,Reference,50% higher,train,122,-0.5301237139990866,-0.0030316289892705333,0.9864930864853686,5.331736789569646,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,,Saved management,Reference,50% higher,check,109,-13.849107120780369,-0.1451094905665866,0.533149160419272,15.705067673768333,
+evaluations,$5 stop and target,London buys,Saved stop,1.0,1.0,Saved management,Reference,saved,full,246,-15.161600000005038,-0.06285062850630786,0.8756183560056618,21.010753689313006,48.3739837398374
+evaluations,$5 stop and target,London buys,Saved stop,1.0,1.0,Saved management,Reference,saved,train,124,1.03220000000106,0.015504106653972989,1.017781774456406,8.507360443781534,
+evaluations,$5 stop and target,London buys,Saved stop,1.0,1.0,Saved management,Reference,saved,check,122,-16.028355316429742,-0.1424898675216753,0.7463679135941683,19.7410170492117,
+evaluations,$5 stop and target,London buys,Saved stop,1.0,1.0,Saved management,Reference,50% higher,full,246,-28.886399999995614,-0.13843521206080203,0.7533269572346267,30.017113497220528,45.1219512195122
+evaluations,$5 stop and target,London buys,Saved stop,1.0,1.0,Saved management,Reference,50% higher,train,124,-9.373900000000134,-0.07609007047499304,0.8436628057271925,12.27236539235614,
+evaluations,$5 stop and target,London buys,Saved stop,1.0,1.0,Saved management,Reference,50% higher,check,122,-21.530773143714132,-0.20180240514801773,0.6585410669443928,24.923961778714496,
+evaluations,$5 stop and target,London buys,3× today,1.0,,Saved management,Reference,saved,full,231,-7.810409779989092,-0.03918194316805883,0.8887973271119803,14.382739620352176,67.53246753246754
+evaluations,$5 stop and target,London buys,3× today,1.0,,Saved management,Reference,saved,train,124,0.36737716758525885,0.004738142663011734,1.0084437007238733,6.480412964839033,
+evaluations,$5 stop and target,London buys,3× today,1.0,,Saved management,Reference,saved,check,107,-8.147853593822374,-0.0900799865610752,0.6940228182453909,12.177144660596378,
+evaluations,$5 stop and target,London buys,3× today,1.0,,Saved management,Reference,50% higher,full,231,-14.14327800225028,-0.07042833781799221,0.7975505225293258,16.43746549729078,66.66666666666666
+evaluations,$5 stop and target,London buys,3× today,1.0,,Saved management,Reference,50% higher,train,124,-4.215083392536368,-0.03406373574367242,0.903781219329053,6.6286013251818545,
+evaluations,$5 stop and target,London buys,3× today,1.0,,Saved management,Reference,50% higher,check,107,-10.365091876000342,-0.11257049349290482,0.618930406134002,13.110031997348246,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 80%,Reference,saved,full,211,-11.405971938578151,-0.04046678460304864,0.910867045411078,25.791259915984245,30.80568720379147
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 80%,Reference,saved,train,114,4.792652900358418,0.054858385512562044,1.0714630111816417,10.6732880259915,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 80%,Reference,saved,check,97,-15.457786772836979,-0.1524984278317045,0.7340171775008172,22.32819560471278,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 80%,Reference,50% higher,full,211,-12.315893250599185,-0.05307451758694852,0.9034078913730739,26.31256656748308,30.80568720379147
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 80%,Reference,50% higher,train,114,3.3288663287364573,0.03486414403383782,1.0489697000993348,11.549594236308174,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 80%,Reference,50% higher,check,97,-15.140744435889285,-0.15642510959488298,0.7371779409887853,22.125837729102297,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 75%,Reference,saved,full,211,-9.22554370443468,-0.030941108010325048,0.9256317831514445,23.451978159679047,30.33175355450237
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 75%,Reference,saved,train,114,4.03919645862858,0.04641730776724139,1.06144062927486,9.979437070580797,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 75%,Reference,saved,check,97,-12.749752607266629,-0.12185718428499075,0.7725165068012049,20.740050869334993,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 75%,Reference,50% higher,full,211,-12.43265819041599,-0.05261451442883596,0.8979037902947675,23.725362912885444,29.85781990521327
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 75%,Reference,50% higher,train,114,1.3996336171805623,0.018409333026375686,1.021744409805611,11.450274514037808,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 75%,Reference,50% higher,check,97,-13.641362709275985,-0.13608584030403317,0.7590462982833183,20.918941038848864,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70%,Reference,saved,full,211,-9.52492218351223,-0.035229196350405174,0.9213059477398172,22.587825206122066,29.85781990521327
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70%,Reference,saved,train,114,2.379673322546183,0.029813596154164956,1.03690274894303,9.921713025944683,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70%,Reference,saved,check,97,-11.627889716499773,-0.11167124114959062,0.78949440784755,19.784061573445246,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70%,Reference,50% higher,full,211,-11.011535347075728,-0.043286506219522236,0.908506213804844,23.077416382676045,29.85781990521327
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70%,Reference,50% higher,train,114,1.3996336171805623,0.018409333026375686,1.021744409805611,11.450274514037808,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70%,Reference,50% higher,check,97,-12.239855827401536,-0.11579501832294868,0.7783138184361352,20.24715419441405,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70% + close 10% at 80%,Reference,saved,full,211,-9.52868112530929,-0.03426756141336785,0.9212950252427927,22.588596252344608,33.175355450236964
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70% + close 10% at 80%,Reference,saved,train,114,2.3759143807491334,0.03159346432710246,1.0368267747517397,9.837574932850538,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70% + close 10% at 80%,Reference,saved,check,97,-11.628316658334004,-0.11167124114959062,0.78949440784755,19.784761372557888,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70% + close 10% at 80%,Reference,50% higher,full,211,-11.176376911095055,-0.043755573318319564,0.9068976518578402,23.038763748583655,32.22748815165877
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70% + close 10% at 80%,Reference,50% higher,train,114,1.1223055314221186,0.017541147431233285,1.0174892498394181,11.415684361054552,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70% + close 10% at 80%,Reference,50% higher,check,97,-12.16218556122175,-0.11579501832294868,0.7798807666102846,20.1935776360505,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70% + lock 10% at 80%,Reference,saved,full,211,-11.434757813220331,-0.04381368796823679,0.9050208415491544,23.873581613550925,34.12322274881517
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70% + lock 10% at 80%,Reference,saved,train,114,2.1822559166755573,0.027876850330158468,1.0338719585247125,10.938519732647082,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70% + lock 10% at 80%,Reference,saved,check,97,-13.32620190045507,-0.1280685474117116,0.7566898415211375,21.11125490966398,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70% + lock 10% at 80%,Reference,50% higher,full,211,-12.415756187729077,-0.05278444499127553,0.8958777579467802,24.20577532817888,33.649289099526065
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70% + lock 10% at 80%,Reference,50% higher,train,114,0.6644789504402837,0.014741299529333758,1.0103288208683128,12.432466349186214,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,BE 70% + lock 10% at 80%,Reference,50% higher,check,97,-12.993893451342542,-0.13214459834539366,0.7617860292035575,20.632802769501605,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,1.0,Volatility target,Reference,saved,full,214,-26.553136652192233,-0.15476172480687558,0.7531471213180002,31.298152944746683,40.654205607476634
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,1.0,Volatility target,Reference,saved,train,117,-5.508014764642544,-0.046613026080923735,0.9091725706130654,10.595854348938493,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,1.0,Volatility target,Reference,saved,check,97,-22.27185917951794,-0.28520912430106493,0.5515063350358483,26.54826903753415,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,1.0,Volatility target,Reference,50% higher,full,214,-29.569211646804494,-0.1704426612383493,0.7209868600017646,33.339576525214866,40.18691588785047
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,1.0,Volatility target,Reference,50% higher,train,117,-8.559492642178125,-0.07255904088809266,0.8579761949081377,12.702669076403284,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,1.0,Volatility target,Reference,50% higher,check,97,-22.976380612600778,-0.28850847135154545,0.5403676216242174,26.99703429920139,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,1.0,Saved management,Reference,saved,full,216,-23.461114381458447,-0.13537841887143293,0.7723056112872396,28.892729814027458,43.98148148148148
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,1.0,Saved management,Reference,saved,train,118,-6.235589015647891,-0.05514099090881918,0.8913527217564666,10.685343544398405,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,1.0,Saved management,Reference,saved,check,98,-18.371069774741333,-0.23199083213253924,0.6226178068332586,22.762710701612086,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,1.0,Saved management,Reference,50% higher,full,216,-28.235254724057036,-0.1601339178124116,0.7211065573305253,31.570060679212197,43.05555555555556
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,1.0,Saved management,Reference,50% higher,train,118,-11.103103374827683,-0.09746073310689835,0.8065103804980344,13.160726740696646,
+evaluations,$5 stop and target,London buys,3× trailing 7 days,1.0,1.0,Saved management,Reference,50% higher,check,98,-19.271934116514654,-0.23559754837619284,0.6093619166281301,23.675604665306118,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,15-minute cap,saved,full,251,-16.523957391304634,-0.07595879026161736,0.5620409480070402,16.52395739130463,37.45019920318725
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,15-minute cap,saved,train,126,-8.992085000000094,-0.0775662654424332,0.5745080591679905,9.804731304348007,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,15-minute cap,saved,check,125,-8.27606301199686,-0.07433845527935505,0.546165368906758,8.623664507400184,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,15-minute cap,50% higher,full,251,-21.33683130434777,-0.10140070824960704,0.46227853867804547,21.33683130434777,34.26294820717131
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,15-minute cap,50% higher,train,126,-12.763108913043475,-0.11252576223221601,0.44993852056855915,13.13585891304345,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,15-minute cap,50% higher,check,125,-9.828092547174949,-0.09018665383513719,0.47965583904109754,10.113659798328642,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,30-minute cap,saved,full,234,-17.979250143907088,-0.08755552566943069,0.6433522959173286,18.787766304588338,41.88034188034188
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,30-minute cap,saved,train,122,-6.886645361298238,-0.056361337670229904,0.7637780901973596,9.415963402207447,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,30-minute cap,saved,check,112,-11.913011646557415,-0.12153490902570298,0.4782039049292134,12.806916902658289,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,30-minute cap,50% higher,full,234,-21.910903882425036,-0.11073581514106015,0.5710464934926366,22.073238540213875,38.46153846153847
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,30-minute cap,50% higher,train,122,-9.919335621555526,-0.08690302838875336,0.668626298316494,11.699430680153874,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,30-minute cap,50% higher,check,112,-13.31203354638999,-0.13669652928196577,0.43291333519150216,14.156548484836016,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,45-minute cap,saved,full,225,-16.804254302847475,-0.08489768613326085,0.694781749469699,18.778495308441492,43.55555555555555
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,45-minute cap,saved,train,120,-5.85766024869796,-0.05037174396284802,0.8097896880021466,9.331840329485713,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,45-minute cap,saved,check,105,-11.62770553936452,-0.12435590575658977,0.5487953023747215,12.522996885197083,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,45-minute cap,50% higher,full,225,-20.8119156404868,-0.10862521590085986,0.6229984095589208,21.794072982333134,41.77777777777778
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,45-minute cap,50% higher,train,120,-9.271013108076897,-0.08231239745091798,0.7036155534370041,11.675712419834616,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,45-minute cap,50% higher,check,105,-12.72019332273323,-0.13869700841507918,0.517589856643593,13.534394129158848,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,60-minute cap,saved,full,218,-14.713259652493903,-0.07805928925139916,0.7487270292873698,17.453983427142035,42.201834862385326
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,60-minute cap,saved,train,117,-4.407964825397226,-0.03670611208427759,0.8612271993526185,9.172583652350609,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,60-minute cap,saved,check,101,-10.7804952664452,-0.12596346478162906,0.6153447242453052,12.205450574873906,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,60-minute cap,50% higher,full,218,-19.045764408515065,-0.10120184169716516,0.6769544680127578,20.48231656605902,41.284403669724774
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,60-minute cap,50% higher,train,117,-7.633485668375684,-0.06709416317564446,0.7620818740238723,10.269734568233082,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,60-minute cap,50% higher,check,101,-12.355428612544339,-0.1407127168161545,0.575315943900884,13.663964373977999,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Close after 30 minutes if net P&L is zero or negative,saved,full,221,-22.108640377428713,-0.11148066830747567,0.7474057974850071,24.88469152713769,19.004524886877828
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Close after 30 minutes if net P&L is zero or negative,saved,train,115,-12.702242549120257,-0.1161776314130044,0.7511020563220089,15.170981068662917,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Close after 30 minutes if net P&L is zero or negative,saved,check,106,-10.775073842648474,-0.10638490644770392,0.7422366455080652,17.534895646235764,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Close after 30 minutes if net P&L is zero or negative,50% higher,full,222,-22.112426709290755,-0.10736357434318282,0.7418241364112053,25.19625473704627,18.46846846846847
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Close after 30 minutes if net P&L is zero or negative,50% higher,train,115,-12.068054138674555,-0.10901560707385216,0.7590946120556746,14.924675688839997,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Close after 30 minutes if net P&L is zero or negative,50% higher,check,107,-11.42289354821835,-0.10558802514666903,0.7174906064598192,19.40010953364625,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,"Uncapped, skip Wednesday",saved,full,170,-3.60999377237331,-0.011163184615487097,0.9671529285611815,18.71309977407681,33.52941176470588
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,"Uncapped, skip Wednesday",saved,train,90,8.617510125586003,0.1085609801173868,1.155280608257092,10.471359054796258,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,"Uncapped, skip Wednesday",saved,check,80,-11.257396605594794,-0.14585286993997013,0.7752573589251599,17.45637528585067,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,"Uncapped, skip Wednesday",50% higher,full,170,-4.366416867201373,-0.019000289830468073,0.9602226260700278,19.311387013465193,33.52941176470588
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,"Uncapped, skip Wednesday",50% higher,train,90,8.555526813364311,0.09732313963634384,1.1551260958733496,10.519959553878353,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,"Uncapped, skip Wednesday",50% higher,check,80,-11.903533666030574,-0.14986414798063147,0.7634179534080205,17.89084162707308,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,"60-minute cap, skip Wednesday",saved,full,176,-16.58219958304137,-0.10818136242026015,0.6604233321399418,17.592086202098397,39.77272727272727
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,"60-minute cap, skip Wednesday",saved,train,92,-6.583655842901104,-0.07341672790157178,0.7395070898212802,9.687831064977118,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,"60-minute cap, skip Wednesday",saved,check,84,-10.703205986444564,-0.14625691451215692,0.5755800285915262,12.211455852743788,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,"60-minute cap, skip Wednesday",50% higher,full,176,-19.714826413433816,-0.13088484722951055,0.6016887182812761,20.180361081842555,39.20454545454545
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,"60-minute cap, skip Wednesday",50% higher,train,92,-8.983098760250774,-0.10346312612489761,0.6532436348997498,10.863209722644704,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,"60-minute cap, skip Wednesday",50% higher,check,84,-11.790917408750712,-0.16091816082027707,0.5450719770834499,13.191798909753025,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Omit Wednesday,saved,full,170,-3.60999377237331,-0.011163184615487097,0.9671529285611815,18.71309977407681,33.52941176470588
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Omit Wednesday,saved,train,90,8.617510125586003,0.1085609801173868,1.155280608257092,10.471359054796258,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Omit Wednesday,saved,check,80,-11.257396605594794,-0.14585286993997013,0.7752573589251599,17.45637528585067,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Omit Wednesday,50% higher,full,170,-4.366416867201373,-0.019000289830468073,0.9602226260700278,19.311387013465193,33.52941176470588
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Omit Wednesday,50% higher,train,90,8.555526813364311,0.09732313963634384,1.1551260958733496,10.519959553878353,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Omit Wednesday,50% higher,check,80,-11.903533666030574,-0.14986414798063147,0.7634179534080205,17.89084162707308,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Omit Days 11–20,saved,full,134,7.015605942099912,0.07843852516216636,1.082546425452737,13.620442141045078,36.56716417910448
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Omit Days 11–20,saved,train,73,8.845289627344233,0.12465952991963046,1.193176312661346,10.233848902442674,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Omit Days 11–20,saved,check,61,-1.6809948244050132,0.023124863731102712,0.9533257468215962,7.828264229531157,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Omit Days 11–20,50% higher,full,134,5.578281177294286,0.06987523520743316,1.0664187002134577,13.818067733486458,36.56716417910448
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Omit Days 11–20,50% higher,train,73,7.308106113593493,0.11282121250434826,1.1602854785562418,10.487630186001287,
+replays,$5 stop and target,London buys,3× trailing 7 days,1.0,2.0,Saved management,Omit Days 11–20,50% higher,check,61,-1.6120170217784557,0.018480868934075696,0.9549434333270914,7.81575437009812,
+sensitivity,$5 stop and target,London buys,3× trailing 7 days,1.0,1.9,Saved management,Reference,saved,full,211,-15.23577718344301,-0.06747134089943468,0.8827147712405458,27.192986580699515,32.70142180094787
+sensitivity,$5 stop and target,London buys,3× trailing 7 days,1.0,1.9,Saved management,Reference,saved,train,114,1.3281600657119697,0.01971147124108582,1.0187221915910896,11.533839638247354,
+sensitivity,$5 stop and target,London buys,3× trailing 7 days,1.0,1.9,Saved management,Reference,saved,check,97,-16.346825244249132,-0.1699336149614897,0.7190801572642535,22.600004562427504,
+sensitivity,$5 stop and target,London buys,3× trailing 7 days,1.0,1.9,Saved management,Reference,50% higher,full,211,-15.794326585139896,-0.07496045148808742,0.8765855861197756,26.177763357463235,32.70142180094787
+sensitivity,$5 stop and target,London buys,3× trailing 7 days,1.0,1.9,Saved management,Reference,50% higher,train,114,0.16559996764411444,0.009168834782618476,1.002366188357276,11.391798206120619,
+sensitivity,$5 stop and target,London buys,3× trailing 7 days,1.0,1.9,Saved management,Reference,50% higher,check,97,-15.93354061468154,-0.17383404566190677,0.7247909487152459,21.689428015172354,
+sensitivity,$5 stop and target,London buys,3× trailing 7 days,1.0,2.1,Saved management,Reference,saved,full,211,-7.686910968382977,-0.03280473436174248,0.9448044842019716,26.463486288173094,31.753554502369667
+sensitivity,$5 stop and target,London buys,3× trailing 7 days,1.0,2.1,Saved management,Reference,saved,train,114,9.497304217011337,0.09003640029219173,1.1280351598368255,11.138803936922189,
+sensitivity,$5 stop and target,London buys,3× trailing 7 days,1.0,2.1,Saved management,Reference,saved,check,97,-15.693733565656675,-0.17717472766636616,0.7359915190791421,23.030363131506775,
+sensitivity,$5 stop and target,London buys,3× trailing 7 days,1.0,2.1,Saved management,Reference,50% higher,full,211,-11.556135754875719,-0.05478169260844582,0.914924149204765,27.460242069078078,31.27962085308057
+sensitivity,$5 stop and target,London buys,3× trailing 7 days,1.0,2.1,Saved management,Reference,50% higher,train,114,6.253842572517487,0.052672265939877616,1.0857656200333656,11.75272774960594,
+sensitivity,$5 stop and target,London buys,3× trailing 7 days,1.0,2.1,Saved management,Reference,50% higher,check,97,-16.761726349085247,-0.18106778822193936,0.7169222458109337,23.923870696498806,
+sensitivity,$5 stop and target,London buys,2.4× trailing 7 days,1.0,2.0,Saved management,Reference,saved,full,216,-17.889267089079507,-0.08989394590693306,0.8757221883651689,32.37141815633077,31.01851851851852
+sensitivity,$5 stop and target,London buys,2.4× trailing 7 days,1.0,2.0,Saved management,Reference,saved,train,115,9.50429379096407,0.090830801872247,1.1255690240299168,11.009755819452522,
+sensitivity,$5 stop and target,London buys,2.4× trailing 7 days,1.0,2.0,Saved management,Reference,saved,check,101,-25.015969631598146,-0.2956696488238212,0.5986643601395101,27.96135542857115,
+sensitivity,$5 stop and target,London buys,2.4× trailing 7 days,1.0,2.0,Saved management,Reference,50% higher,full,216,-21.491964075544068,-0.12572336129698908,0.8453159823074939,32.91079259337237,30.09259259259259
+sensitivity,$5 stop and target,London buys,2.4× trailing 7 days,1.0,2.0,Saved management,Reference,50% higher,train,115,3.143381198558326,0.02710393807202239,1.041985857333903,12.229249720944312,
+sensitivity,$5 stop and target,London buys,2.4× trailing 7 days,1.0,2.0,Saved management,Reference,50% higher,check,101,-23.884562429340573,-0.29973464275675465,0.6155140342594312,26.660196607229896,
+sensitivity,$5 stop and target,London buys,3.6× trailing 7 days,1.0,2.0,Saved management,Reference,saved,full,205,-1.9542328946991816,0.009410856998154802,0.9850182828613223,20.12544693136261,34.146341463414636
+sensitivity,$5 stop and target,London buys,3.6× trailing 7 days,1.0,2.0,Saved management,Reference,saved,train,110,5.852390329722712,0.0698864778045109,1.083124341058038,15.056969534820658,
+sensitivity,$5 stop and target,London buys,3.6× trailing 7 days,1.0,2.0,Saved management,Reference,saved,check,95,-7.375008915816461,-0.060613546040783825,0.8699674772158321,17.48177499763516,
+sensitivity,$5 stop and target,London buys,3.6× trailing 7 days,1.0,2.0,Saved management,Reference,50% higher,full,205,-5.1382903600528,-0.01783046393108554,0.9595071370436298,20.145794684283107,33.170731707317074
+sensitivity,$5 stop and target,London buys,3.6× trailing 7 days,1.0,2.0,Saved management,Reference,50% higher,train,110,2.3857969879556684,0.02245502095765247,1.0346990279652286,17.413765345912097,
+sensitivity,$5 stop and target,London buys,3.6× trailing 7 days,1.0,2.0,Saved management,Reference,50% higher,check,95,-7.3487608333933085,-0.06447681485488746,0.8705797122303577,17.792312675379147,

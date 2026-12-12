@@ -144,6 +144,8 @@ export function DashboardPage() {
   const [newsFilter, setNewsFilter] = useState<NewsFilterSettings | null>(null);
   const [newsLoading, setNewsLoading] = useState(true);
   const [newsError, setNewsError] = useState<string | null>(null);
+  const [liveDataLoading, setLiveDataLoading] = useState(true);
+  const [liveDataError, setLiveDataError] = useState<string | null>(null);
 
   const fetchAccount = useCallback(async () => {
     setAccountLoading(true);
@@ -216,12 +218,28 @@ export function DashboardPage() {
     }
   }, []);
 
+  const fetchLiveData = useCallback(async () => {
+    setLiveDataLoading(true);
+    setLiveDataError(null);
+    try {
+      await api.getLiveMarketData();
+    } catch (err) {
+      setLiveDataError(err instanceof Error ? err.message : 'Failed to load live market data');
+    } finally {
+      setLiveDataLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     void fetchAccount();
     void fetchPositions();
     void fetchActivity();
     void fetchNews();
   }, [fetchAccount, fetchPositions, fetchActivity, fetchNews, dataVersion]);
+
+  useEffect(() => {
+    void fetchLiveData();
+  }, [fetchLiveData, dataVersion]);
 
   useEffect(() => {
     void fetchEquity(equityRange);
@@ -415,7 +433,29 @@ export function DashboardPage() {
         </div>
       </div>
 
-      <LiveMarketDataPanel />
+      {liveDataLoading ? (
+        <PanelShell
+          title="Live Market Feed"
+          subtitle="Connecting to live market data..."
+          isLoading={liveDataLoading}
+          error={liveDataError}
+          isEmpty={false}
+          skeletonRows={4}
+        >
+          <div className="h-48 rounded-lg border border-slate-200 bg-white dark:border-slate-800/90 dark:bg-[#111824] p-4 animate-pulse" />
+        </PanelShell>
+      ) : (
+        <PanelShell
+          title="Live Market Feed"
+          subtitle="Live prices update every 5 seconds"
+          isLoading={liveDataLoading}
+          error={liveDataError}
+          isEmpty={false}
+          skeletonRows={4}
+        >
+          <LiveMarketDataPanel />
+        </PanelShell>
+      )}
       <MarketSnapshotPanel />
 
       {/* KPI Cards Grid */}

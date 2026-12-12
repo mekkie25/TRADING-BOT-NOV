@@ -1,0 +1,3590 @@
+{
+  "label": "Prototype - unverified",
+  "matrixId": "9625bfc0-e7c8-43fc-8f48-a134dfbe84e8",
+  "checkStart": "2026-01-01T00:00:00+00:00",
+  "status": "completed",
+  "minimumTradesPerPeriod": 30,
+  "method": "Reuse saved signals and skipped signals. Replace strategy exits with a single stop and target. Compare fixed price distances calibrated on the training median M5 ACS, rolling 20 completed M5 candles, and rolling seven calendar days of completed M5 candles. Pick one bracket per pair on pre-2026 net return. Replay the selected bracket over all candles and score the 2026 period without retuning.",
+  "results": [
+    {
+      "strategy": "two_gs_grabber",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-cd7ff9d3-3d69-4612-9b0f-fa8297fb7126",
+      "signalCount": 8,
+      "baseline": {
+        "train": {
+          "trades": 5,
+          "expectancyR": 0.286,
+          "netReturnPercent": 1.3409000000000004,
+          "maxDrawdownPercent": 2.415955496180269,
+          "profitFactor": 1.7859906213364594
+        },
+        "check": {
+          "trades": 3,
+          "expectancyR": 1.01,
+          "netReturnPercent": 3.0097423646326504,
+          "maxDrawdownPercent": 2.1580230734214854,
+          "profitFactor": 11.827476038338657
+        }
+      },
+      "firstTime": "2023-12-08T12:55:00+00:00",
+      "lastTime": "2026-12-08T12:50:00+00:00",
+      "status": "too few training signals"
+    },
+    {
+      "strategy": "two_gs_grabber",
+      "pair": "NAS100",
+      "resultId": "bt-matrix-a872992c-278a-413a-a035-6843f6323c85",
+      "signalCount": 5,
+      "baseline": {
+        "train": {
+          "trades": 2,
+          "expectancyR": -0.030000000000000027,
+          "netReturnPercent": -0.06099999999999994,
+          "maxDrawdownPercent": 3.7615604765554957,
+          "profitFactor": 0.9381223328591749
+        },
+        "check": {
+          "trades": 3,
+          "expectancyR": 0.10666666666666669,
+          "netReturnPercent": 0.3095888491980059,
+          "maxDrawdownPercent": 0.9722164599150873,
+          "profitFactor": 1.2677860481218624
+        }
+      },
+      "firstTime": "2023-11-23T14:10:00+00:00",
+      "lastTime": "2026-11-23T08:10:00+00:00",
+      "status": "too few training signals"
+    },
+    {
+      "strategy": "two_gs_grabber",
+      "pair": "US30",
+      "resultId": "bt-matrix-ddc8592b-54ea-4dfc-be5d-fdd9b364e1ba",
+      "signalCount": 2,
+      "baseline": {
+        "train": {
+          "trades": 1,
+          "expectancyR": -1.0,
+          "netReturnPercent": -0.992000000000004,
+          "maxDrawdownPercent": 0.9920000000000073,
+          "profitFactor": 0.0
+        },
+        "check": {
+          "trades": 1,
+          "expectancyR": 3.56,
+          "netReturnPercent": 3.455377343244992,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        }
+      },
+      "firstTime": "2023-12-01T19:05:00+00:00",
+      "lastTime": "2026-12-01T19:00:00+00:00",
+      "status": "too few training signals"
+    },
+    {
+      "strategy": "two_gs_asia_fade",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-0b65d7b7-c5b3-4133-a51d-bca018b961a0",
+      "signalCount": 906,
+      "baseline": {
+        "train": {
+          "trades": 438,
+          "expectancyR": -0.05904109589041097,
+          "netReturnPercent": -22.448800000000002,
+          "maxDrawdownPercent": 26.406502736216027,
+          "profitFactor": 0.7243000008596857
+        },
+        "check": {
+          "trades": 209,
+          "expectancyR": -0.1515311004784689,
+          "netReturnPercent": -28.19156892478776,
+          "maxDrawdownPercent": 37.318585286020124,
+          "profitFactor": 0.6378748051750154
+        }
+      },
+      "firstTime": "2023-12-08T12:55:00+00:00",
+      "lastTime": "2026-12-08T12:50:00+00:00",
+      "fixedPriceUnit": 2.38924999999997,
+      "trainingCandidates": [
+        {
+          "basis": "fixed",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 389,
+            "expectancyR": -0.20618481822595988,
+            "netReturnPercent": -55.19690874999146,
+            "maxDrawdownPercent": 57.067894962148515,
+            "profitFactor": 0.679340992860507
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 349,
+            "expectancyR": -0.19223450602968156,
+            "netReturnPercent": -48.10111249999874,
+            "maxDrawdownPercent": 48.93408124999862,
+            "profitFactor": 0.6322183425616777
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 314,
+            "expectancyR": -0.16995683412775892,
+            "netReturnPercent": -41.17591500000085,
+            "maxDrawdownPercent": 44.78131851471931,
+            "profitFactor": 0.7189669064011601
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 373,
+            "expectancyR": -0.18738020849777812,
+            "netReturnPercent": -50.852572499995894,
+            "maxDrawdownPercent": 52.2261349999953,
+            "profitFactor": 0.6817974792220471
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 324,
+            "expectancyR": -0.20074293314760877,
+            "netReturnPercent": -46.52526249999717,
+            "maxDrawdownPercent": 46.52526249999717,
+            "profitFactor": 0.623989667350948
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 289,
+            "expectancyR": -0.2876862325394261,
+            "netReturnPercent": -55.50012999999865,
+            "maxDrawdownPercent": 56.71658850646063,
+            "profitFactor": 0.5761494589732415
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 389,
+            "expectancyR": -0.23155634639924624,
+            "netReturnPercent": -59.40309618467246,
+            "maxDrawdownPercent": 60.11591905698792,
+            "profitFactor": 0.6279843505233824
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 339,
+            "expectancyR": -0.18322361799295103,
+            "netReturnPercent": -45.273446521015515,
+            "maxDrawdownPercent": 45.596022679603706,
+            "profitFactor": 0.6498163940945059
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 309,
+            "expectancyR": -0.20278931240191417,
+            "netReturnPercent": -45.87813834605178,
+            "maxDrawdownPercent": 51.98779038616003,
+            "profitFactor": 0.671716497101949
+          }
+        }
+      ],
+      "status": "no positive training candidate",
+      "selected": {
+        "basis": "fixed",
+        "stop": 3.0,
+        "target": 6.0,
+        "train": {
+          "trades": 314,
+          "expectancyR": -0.16995683412775892,
+          "netReturnPercent": -41.17591500000085,
+          "maxDrawdownPercent": 44.78131851471931,
+          "profitFactor": 0.7189669064011601
+        },
+        "check": {
+          "trades": 180,
+          "expectancyR": -0.07109650423380666,
+          "netReturnPercent": -12.779880044034453,
+          "maxDrawdownPercent": 25.973338400995498,
+          "profitFactor": 0.8865107565651291
+        }
+      }
+    },
+    {
+      "strategy": "two_gs_asia_fade",
+      "pair": "NAS100",
+      "resultId": "bt-matrix-be5a250c-5a77-4140-b836-60b990b953e5",
+      "signalCount": 379,
+      "baseline": {
+        "train": {
+          "trades": 179,
+          "expectancyR": 0.09318435754189948,
+          "netReturnPercent": 15.196699999999996,
+          "maxDrawdownPercent": 14.657750807984701,
+          "profitFactor": 1.167074508665818
+        },
+        "check": {
+          "trades": 133,
+          "expectancyR": -0.11654135338345863,
+          "netReturnPercent": -16.052282747682877,
+          "maxDrawdownPercent": 19.917553297205625,
+          "profitFactor": 0.8218549835436306
+        }
+      },
+      "firstTime": "2023-11-23T14:10:00+00:00",
+      "lastTime": "2026-11-23T08:10:00+00:00",
+      "fixedPriceUnit": 24.137000000000263,
+      "trainingCandidates": [
+        {
+          "basis": "fixed",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 161,
+            "expectancyR": 0.19088551802777223,
+            "netReturnPercent": 32.87710900000005,
+            "maxDrawdownPercent": 9.709900417936367,
+            "profitFactor": 1.3102440710711636
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 146,
+            "expectancyR": 0.10530328977812092,
+            "netReturnPercent": 15.048355000000303,
+            "maxDrawdownPercent": 9.799857635866093,
+            "profitFactor": 1.2332568113106148
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 131,
+            "expectancyR": 0.06483068455045858,
+            "netReturnPercent": 7.094268000000348,
+            "maxDrawdownPercent": 14.29482402440279,
+            "profitFactor": 1.0851070823548707
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 158,
+            "expectancyR": 0.1283765643302343,
+            "netReturnPercent": 20.994406999999526,
+            "maxDrawdownPercent": 10.000387791306773,
+            "profitFactor": 1.197659939605386
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 145,
+            "expectancyR": 0.1482197768728432,
+            "netReturnPercent": 21.958258750000038,
+            "maxDrawdownPercent": 5.949295852374563,
+            "profitFactor": 1.3476949517866539
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 128,
+            "expectancyR": 0.18959440722172435,
+            "netReturnPercent": 25.28394249999968,
+            "maxDrawdownPercent": 11.283103019458155,
+            "profitFactor": 1.2896075490931191
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 177,
+            "expectancyR": 0.09973377462738989,
+            "netReturnPercent": 17.19790302740567,
+            "maxDrawdownPercent": 13.835297939315423,
+            "profitFactor": 1.1530160804852139
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 162,
+            "expectancyR": 0.02616292996002859,
+            "netReturnPercent": 3.2404872052349543,
+            "maxDrawdownPercent": 14.226302797328941,
+            "profitFactor": 1.0451068190376187
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 135,
+            "expectancyR": 0.23898037359429175,
+            "netReturnPercent": 35.773016847054826,
+            "maxDrawdownPercent": 8.663587515121353,
+            "profitFactor": 1.3977690193138124
+          }
+        }
+      ],
+      "status": "negative check result",
+      "selected": {
+        "basis": "trailing_7_days_m5",
+        "stop": 3.0,
+        "target": 6.0,
+        "train": {
+          "trades": 135,
+          "expectancyR": 0.23898037359429175,
+          "netReturnPercent": 35.773016847054826,
+          "maxDrawdownPercent": 8.663587515121353,
+          "profitFactor": 1.3977690193138124
+        },
+        "check": {
+          "trades": 89,
+          "expectancyR": -0.14167930628989087,
+          "netReturnPercent": -12.379074938689605,
+          "maxDrawdownPercent": 13.57141673341746,
+          "profitFactor": 0.7843997262129191
+        }
+      }
+    },
+    {
+      "strategy": "two_gs_asia_fade",
+      "pair": "US30",
+      "resultId": "bt-matrix-98cc1b0a-251a-4a34-a28e-e8f7a5f59ff1",
+      "signalCount": 291,
+      "baseline": {
+        "train": {
+          "trades": 167,
+          "expectancyR": -0.08011976047904192,
+          "netReturnPercent": -14.554100000000004,
+          "maxDrawdownPercent": 24.785539156585838,
+          "profitFactor": 0.8557573571240271
+        },
+        "check": {
+          "trades": 80,
+          "expectancyR": 0.889625,
+          "netReturnPercent": 87.47242407183961,
+          "maxDrawdownPercent": 11.106054869524701,
+          "profitFactor": 2.333530188409934
+        }
+      },
+      "firstTime": "2023-12-01T19:05:00+00:00",
+      "lastTime": "2026-12-01T19:00:00+00:00",
+      "fixedPriceUnit": 35.333499999999916,
+      "trainingCandidates": [
+        {
+          "basis": "fixed",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 136,
+            "expectancyR": -0.022192345649722833,
+            "netReturnPercent": -4.392998749994115,
+            "maxDrawdownPercent": 13.20796101194176,
+            "profitFactor": 0.9485026811803623
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 114,
+            "expectancyR": -0.0053377836915209755,
+            "netReturnPercent": -1.0203249999998887,
+            "maxDrawdownPercent": 8.952837588809624,
+            "profitFactor": 0.9815573653354502
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 104,
+            "expectancyR": -0.03143170099285901,
+            "netReturnPercent": -4.442017500002315,
+            "maxDrawdownPercent": 14.028924795667063,
+            "profitFactor": 0.9318646746656939
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 141,
+            "expectancyR": -0.045668538887173184,
+            "netReturnPercent": -6.652345999999742,
+            "maxDrawdownPercent": 16.600340622919777,
+            "profitFactor": 0.9240205584969476
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 123,
+            "expectancyR": -0.03521372202497794,
+            "netReturnPercent": -4.175422499999515,
+            "maxDrawdownPercent": 8.145252639712126,
+            "profitFactor": 0.929122308936058
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 107,
+            "expectancyR": -0.2298516755754087,
+            "netReturnPercent": -20.796313000000033,
+            "maxDrawdownPercent": 23.07925501851092,
+            "profitFactor": 0.6775469969418897
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 152,
+            "expectancyR": -0.088485889831272,
+            "netReturnPercent": -13.28766023561202,
+            "maxDrawdownPercent": 21.08232683695024,
+            "profitFactor": 0.8629769865165329
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 132,
+            "expectancyR": -0.05080901290715549,
+            "netReturnPercent": -6.965920883655274,
+            "maxDrawdownPercent": 11.670136271797059,
+            "profitFactor": 0.8900615576562887
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 116,
+            "expectancyR": -0.02255377652536379,
+            "netReturnPercent": -2.854411609733065,
+            "maxDrawdownPercent": 8.737231457159032,
+            "profitFactor": 0.961523722072093
+          }
+        }
+      ],
+      "status": "no positive training candidate",
+      "selected": {
+        "basis": "fixed",
+        "stop": 2.5,
+        "target": 2.5,
+        "train": {
+          "trades": 114,
+          "expectancyR": -0.0053377836915209755,
+          "netReturnPercent": -1.0203249999998887,
+          "maxDrawdownPercent": 8.952837588809624,
+          "profitFactor": 0.9815573653354502
+        },
+        "check": {
+          "trades": 60,
+          "expectancyR": -0.05473544863723001,
+          "netReturnPercent": -3.343793814234952,
+          "maxDrawdownPercent": 10.50141428449662,
+          "profitFactor": 0.8893102311890811
+        }
+      }
+    },
+    {
+      "strategy": "two_gs_asia_breakout",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-64deb7be-acca-4b6e-9d2a-e218635cd655",
+      "signalCount": 47,
+      "baseline": {
+        "train": {
+          "trades": 31,
+          "expectancyR": 0.0329032258064516,
+          "netReturnPercent": 0.8264999999999967,
+          "maxDrawdownPercent": 5.643014700151215,
+          "profitFactor": 1.0629584771132794
+        },
+        "check": {
+          "trades": 16,
+          "expectancyR": -0.28875,
+          "netReturnPercent": -4.621503275428573,
+          "maxDrawdownPercent": 8.842681467675211,
+          "profitFactor": 0.6046947639892768
+        }
+      },
+      "firstTime": "2023-12-08T12:55:00+00:00",
+      "lastTime": "2026-12-08T12:50:00+00:00",
+      "fixedPriceUnit": 2.0595000000000483,
+      "trainingCandidates": [
+        {
+          "basis": "fixed",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 31,
+            "expectancyR": 0.2778785100207605,
+            "netReturnPercent": 8.453430000000361,
+            "maxDrawdownPercent": 4.82869990962089,
+            "profitFactor": 1.5147220806549873
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 31,
+            "expectancyR": 0.13335505593571145,
+            "netReturnPercent": 3.9935625000007358,
+            "maxDrawdownPercent": 2.9114367954592746,
+            "profitFactor": 1.330478362736457
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 31,
+            "expectancyR": -0.1844700775102683,
+            "netReturnPercent": -5.4525299999995,
+            "maxDrawdownPercent": 9.535889581730627,
+            "profitFactor": 0.7385035724460082
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 31,
+            "expectancyR": 0.18947906681416887,
+            "netReturnPercent": 5.588527500000717,
+            "maxDrawdownPercent": 5.741041651524944,
+            "profitFactor": 1.327940546728264
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 31,
+            "expectancyR": 0.18872285489059396,
+            "netReturnPercent": 5.894250000000145,
+            "maxDrawdownPercent": 3.3747124999999505,
+            "profitFactor": 1.5448885355470798
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 31,
+            "expectancyR": -0.09699440531393011,
+            "netReturnPercent": -3.210704999999381,
+            "maxDrawdownPercent": 5.632661261738887,
+            "profitFactor": 0.8385268737142801
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 29,
+            "expectancyR": 0.2802225277087482,
+            "netReturnPercent": 7.872864023995607,
+            "maxDrawdownPercent": 5.523241820662648,
+            "profitFactor": 1.5138999359553162
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 29,
+            "expectancyR": 0.21257452941814153,
+            "netReturnPercent": 5.9439430260115556,
+            "maxDrawdownPercent": 3.991417678776743,
+            "profitFactor": 1.5769095603604775
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 29,
+            "expectancyR": -0.12475973470028036,
+            "netReturnPercent": -3.5804836193098932,
+            "maxDrawdownPercent": 5.67609137008526,
+            "profitFactor": 0.8115821356258964
+          }
+        }
+      ],
+      "status": "too few check trades",
+      "selected": {
+        "basis": "fixed",
+        "stop": 1.5,
+        "target": 3.0,
+        "train": {
+          "trades": 31,
+          "expectancyR": 0.2778785100207605,
+          "netReturnPercent": 8.453430000000361,
+          "maxDrawdownPercent": 4.82869990962089,
+          "profitFactor": 1.5147220806549873
+        },
+        "check": {
+          "trades": 16,
+          "expectancyR": -0.3397627698226993,
+          "netReturnPercent": -5.3392294738870305,
+          "maxDrawdownPercent": 7.955191086520587,
+          "profitFactor": 0.537789982417338
+        }
+      }
+    },
+    {
+      "strategy": "two_gs_asia_breakout",
+      "pair": "NAS100",
+      "resultId": "bt-matrix-3200ac1d-8dc9-4a0b-869a-f7542eec18c3",
+      "signalCount": 13,
+      "baseline": {
+        "train": {
+          "trades": 7,
+          "expectancyR": -0.5614285714285714,
+          "netReturnPercent": -3.7994000000000083,
+          "maxDrawdownPercent": 3.955760022683083,
+          "profitFactor": 0.1597779694376258
+        },
+        "check": {
+          "trades": 6,
+          "expectancyR": -0.6166666666666667,
+          "netReturnPercent": -3.5969630127046903,
+          "maxDrawdownPercent": 4.558023984941742,
+          "profitFactor": 0.21871260526969363
+        }
+      },
+      "firstTime": "2023-11-23T14:10:00+00:00",
+      "lastTime": "2026-11-23T08:10:00+00:00",
+      "status": "too few training signals"
+    },
+    {
+      "strategy": "two_gs_asia_breakout",
+      "pair": "US30",
+      "resultId": "bt-matrix-fef421aa-c488-4280-8472-bd1a40360748",
+      "signalCount": 4,
+      "baseline": {
+        "train": {
+          "trades": 3,
+          "expectancyR": -0.10666666666666669,
+          "netReturnPercent": -0.3395000000000037,
+          "maxDrawdownPercent": 3.4839034839034846,
+          "profitFactor": 0.8260758196721312
+        },
+        "check": {
+          "trades": 1,
+          "expectancyR": -1.0,
+          "netReturnPercent": -0.9953793127668309,
+          "maxDrawdownPercent": 0.9953793127668327,
+          "profitFactor": 0.0
+        }
+      },
+      "firstTime": "2023-12-01T19:05:00+00:00",
+      "lastTime": "2026-12-01T19:00:00+00:00",
+      "status": "too few training signals"
+    },
+    {
+      "strategy": "two_gs_power_ranger",
+      "pair": "NAS100",
+      "resultId": "bt-matrix-b13028e3-79fa-4afe-9632-026f68ea65d2",
+      "signalCount": 160,
+      "baseline": {
+        "train": {
+          "trades": 138,
+          "expectancyR": 0.2369565217391305,
+          "netReturnPercent": 35.728799999999985,
+          "maxDrawdownPercent": 7.884612121767402,
+          "profitFactor": 1.488756620994572
+        },
+        "check": {
+          "trades": 21,
+          "expectancyR": 0.28904761904761905,
+          "netReturnPercent": 5.912672918348938,
+          "maxDrawdownPercent": 5.781014440042307,
+          "profitFactor": 1.501283677000631
+        }
+      },
+      "firstTime": "2023-11-23T14:10:00+00:00",
+      "lastTime": "2026-11-23T08:10:00+00:00",
+      "fixedPriceUnit": 23.163000000000103,
+      "trainingCandidates": [
+        {
+          "basis": "fixed",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 136,
+            "expectancyR": 0.134056662849277,
+            "netReturnPercent": 18.360968500000354,
+            "maxDrawdownPercent": 14.058818280666738,
+            "profitFactor": 1.2042696081540707
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 134,
+            "expectancyR": 0.17349159161657318,
+            "netReturnPercent": 24.329777500000827,
+            "maxDrawdownPercent": 8.722310295106006,
+            "profitFactor": 1.3986552186194536
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 130,
+            "expectancyR": 0.10299166295037605,
+            "netReturnPercent": 12.338752999997716,
+            "maxDrawdownPercent": 15.349329281352336,
+            "profitFactor": 1.140472198453923
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 138,
+            "expectancyR": 0.03479245012616796,
+            "netReturnPercent": 3.111506499999983,
+            "maxDrawdownPercent": 14.299466751188461,
+            "profitFactor": 1.0335779996930772
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 133,
+            "expectancyR": 0.0933425387928941,
+            "netReturnPercent": 12.519312500000268,
+            "maxDrawdownPercent": 9.374782406346306,
+            "profitFactor": 1.2019674883453515
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 126,
+            "expectancyR": 0.2523805672875925,
+            "netReturnPercent": 33.573713000000424,
+            "maxDrawdownPercent": 9.538342909830273,
+            "profitFactor": 1.3957377708834635
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 135,
+            "expectancyR": -0.08088107492235269,
+            "netReturnPercent": -11.191100826243073,
+            "maxDrawdownPercent": 21.571655014201845,
+            "profitFactor": 0.8748984394873164
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 133,
+            "expectancyR": 0.04230042650558174,
+            "netReturnPercent": 5.086470282409117,
+            "maxDrawdownPercent": 9.206236001956672,
+            "profitFactor": 1.0808377617098226
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 133,
+            "expectancyR": 0.1877460517278145,
+            "netReturnPercent": 25.86178904463674,
+            "maxDrawdownPercent": 14.780789199364412,
+            "profitFactor": 1.2769152988121275
+          }
+        }
+      ],
+      "status": "too few check trades",
+      "selected": {
+        "basis": "last_20_m5",
+        "stop": 3.0,
+        "target": 6.0,
+        "train": {
+          "trades": 126,
+          "expectancyR": 0.2523805672875925,
+          "netReturnPercent": 33.573713000000424,
+          "maxDrawdownPercent": 9.538342909830273,
+          "profitFactor": 1.3957377708834635
+        },
+        "check": {
+          "trades": 20,
+          "expectancyR": -0.4850469765932375,
+          "netReturnPercent": -9.126520275737072,
+          "maxDrawdownPercent": 14.562125366676112,
+          "profitFactor": 0.4625575450231328
+        }
+      }
+    },
+    {
+      "strategy": "two_gs_power_ranger",
+      "pair": "US30",
+      "resultId": "bt-matrix-bc363abd-1b0e-4a6f-8d4f-06ec3d740844",
+      "signalCount": 51,
+      "baseline": {
+        "train": {
+          "trades": 47,
+          "expectancyR": 0.09638297872340428,
+          "netReturnPercent": 4.172500000000001,
+          "maxDrawdownPercent": 8.447469560291925,
+          "profitFactor": 1.1908082771235853
+        },
+        "check": {
+          "trades": 4,
+          "expectancyR": -0.5325,
+          "netReturnPercent": -2.0619645299863154,
+          "maxDrawdownPercent": 2.8953091613406645,
+          "profitFactor": 0.0
+        }
+      },
+      "firstTime": "2023-12-01T19:05:00+00:00",
+      "lastTime": "2026-12-01T19:00:00+00:00",
+      "fixedPriceUnit": 28.732500000000073,
+      "trainingCandidates": [
+        {
+          "basis": "fixed",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 45,
+            "expectancyR": -0.04434712713761887,
+            "netReturnPercent": -2.3407899999975834,
+            "maxDrawdownPercent": 13.953298452549506,
+            "profitFactor": 0.9222999163679001
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 45,
+            "expectancyR": -0.22167104037924237,
+            "netReturnPercent": -9.328762500000376,
+            "maxDrawdownPercent": 12.624257389798307,
+            "profitFactor": 0.6305482660345961
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 44,
+            "expectancyR": -0.2670072847869965,
+            "netReturnPercent": -10.720515000000773,
+            "maxDrawdownPercent": 12.302148444477847,
+            "profitFactor": 0.638240373674326
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 46,
+            "expectancyR": -0.12815282742462059,
+            "netReturnPercent": -5.833942499999701,
+            "maxDrawdownPercent": 12.712461422726875,
+            "profitFactor": 0.810458957656954
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 45,
+            "expectancyR": -0.13586805408889202,
+            "netReturnPercent": -5.898137499999978,
+            "maxDrawdownPercent": 8.970607339293798,
+            "profitFactor": 0.7515766308260724
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 44,
+            "expectancyR": -0.2669539378110813,
+            "netReturnPercent": -10.884985000000324,
+            "maxDrawdownPercent": 14.775740051548564,
+            "profitFactor": 0.6399183107993808
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 46,
+            "expectancyR": 0.020327610962864964,
+            "netReturnPercent": 0.634741662505478,
+            "maxDrawdownPercent": 10.386379561895259,
+            "profitFactor": 1.0216114931875646
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 45,
+            "expectancyR": -0.10629981642585502,
+            "netReturnPercent": -4.8766033150774994,
+            "maxDrawdownPercent": 8.246757111093778,
+            "profitFactor": 0.7895426111173457
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 45,
+            "expectancyR": -0.16448699089701782,
+            "netReturnPercent": -6.880834225164467,
+            "maxDrawdownPercent": 13.79753831383668,
+            "profitFactor": 0.774088300346573
+          }
+        }
+      ],
+      "status": "too few check trades",
+      "selected": {
+        "basis": "trailing_7_days_m5",
+        "stop": 1.5,
+        "target": 3.0,
+        "train": {
+          "trades": 46,
+          "expectancyR": 0.020327610962864964,
+          "netReturnPercent": 0.634741662505478,
+          "maxDrawdownPercent": 10.386379561895259,
+          "profitFactor": 1.0216114931875646
+        },
+        "check": {
+          "trades": 4,
+          "expectancyR": 1.1594886437085452,
+          "netReturnPercent": 4.586699859406007,
+          "maxDrawdownPercent": 1.6722476290768273,
+          "profitFactor": 5.752425166832644
+        }
+      }
+    },
+    {
+      "strategy": "two_gs_intra_range",
+      "pair": "NAS100",
+      "resultId": "bt-matrix-d86f82dd-aee8-46b3-9051-954cd6997752",
+      "signalCount": 69,
+      "baseline": {
+        "train": {
+          "trades": 25,
+          "expectancyR": -0.12200000000000007,
+          "netReturnPercent": -2.987800000000007,
+          "maxDrawdownPercent": 4.521665504532327,
+          "profitFactor": 0.7533311318418229
+        },
+        "check": {
+          "trades": 35,
+          "expectancyR": -0.061428571428571416,
+          "netReturnPercent": -2.2267302462989025,
+          "maxDrawdownPercent": 6.348376802092923,
+          "profitFactor": 0.8605370366783525
+        }
+      },
+      "firstTime": "2023-11-23T14:10:00+00:00",
+      "lastTime": "2026-11-23T08:10:00+00:00",
+      "status": "too few training signals"
+    },
+    {
+      "strategy": "two_gs_intra_range",
+      "pair": "US30",
+      "resultId": "bt-matrix-33202133-a480-4193-8b66-6623fd43128f",
+      "signalCount": 101,
+      "baseline": {
+        "train": {
+          "trades": 56,
+          "expectancyR": 0.3126785714285714,
+          "netReturnPercent": 18.322600000000012,
+          "maxDrawdownPercent": 5.3487949360438956,
+          "profitFactor": 1.7414004491472272
+        },
+        "check": {
+          "trades": 36,
+          "expectancyR": -0.061944444444444455,
+          "netReturnPercent": -2.3179848989119622,
+          "maxDrawdownPercent": 7.357263566271001,
+          "profitFactor": 0.8613125398222033
+        }
+      },
+      "firstTime": "2023-12-01T19:05:00+00:00",
+      "lastTime": "2026-12-01T19:00:00+00:00",
+      "fixedPriceUnit": 46.72000000000007,
+      "trainingCandidates": [
+        {
+          "basis": "fixed",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 53,
+            "expectancyR": 0.3207965991665454,
+            "netReturnPercent": 17.013200000000438,
+            "maxDrawdownPercent": 7.647323330978069,
+            "profitFactor": 1.5476384836647104
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 53,
+            "expectancyR": 0.15018899688711013,
+            "netReturnPercent": 7.066000000000172,
+            "maxDrawdownPercent": 3.571483238940861,
+            "profitFactor": 1.3197748090221213
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 50,
+            "expectancyR": 0.24227349465389003,
+            "netReturnPercent": 11.497919999999384,
+            "maxDrawdownPercent": 6.933707697174185,
+            "profitFactor": 1.3984243106358674
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 54,
+            "expectancyR": 0.13412325231251376,
+            "netReturnPercent": 6.883899000000082,
+            "maxDrawdownPercent": 7.991469488649091,
+            "profitFactor": 1.2048674683111826
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 53,
+            "expectancyR": 0.1492061252693436,
+            "netReturnPercent": 7.460656250000142,
+            "maxDrawdownPercent": 4.134252041140813,
+            "profitFactor": 1.3330640818524535
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 48,
+            "expectancyR": 0.231336815781257,
+            "netReturnPercent": 10.655701499999903,
+            "maxDrawdownPercent": 5.3799829191765,
+            "profitFactor": 1.3711058716245896
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 58,
+            "expectancyR": 0.23118512393256022,
+            "netReturnPercent": 13.278655261291505,
+            "maxDrawdownPercent": 9.834583871498017,
+            "profitFactor": 1.3922359620149813
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 55,
+            "expectancyR": -0.011745772585320589,
+            "netReturnPercent": -1.1203267177390397,
+            "maxDrawdownPercent": 9.060613481567161,
+            "profitFactor": 0.9564785471230473
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 53,
+            "expectancyR": 0.1550993690344961,
+            "netReturnPercent": 7.726158833695118,
+            "maxDrawdownPercent": 10.160146810969207,
+            "profitFactor": 1.2380301061255847
+          }
+        }
+      ],
+      "status": "negative check result",
+      "selected": {
+        "basis": "fixed",
+        "stop": 1.5,
+        "target": 3.0,
+        "train": {
+          "trades": 53,
+          "expectancyR": 0.3207965991665454,
+          "netReturnPercent": 17.013200000000438,
+          "maxDrawdownPercent": 7.647323330978069,
+          "profitFactor": 1.5476384836647104
+        },
+        "check": {
+          "trades": 37,
+          "expectancyR": -0.1328553859075496,
+          "netReturnPercent": -4.85517873197222,
+          "maxDrawdownPercent": 7.722438326667424,
+          "profitFactor": 0.8014660452841379
+        }
+      }
+    },
+    {
+      "strategy": "two_gs_first_five_fade",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-cc720407-9b82-482d-8d44-41e270a37aad",
+      "signalCount": 1420,
+      "baseline": {
+        "train": {
+          "trades": 935,
+          "expectancyR": -0.33179679144385027,
+          "netReturnPercent": -94.528,
+          "maxDrawdownPercent": 94.6693,
+          "profitFactor": 0.4217462398322384
+        },
+        "check": {
+          "trades": 253,
+          "expectancyR": -0.1911067193675889,
+          "netReturnPercent": -30.502558479532162,
+          "maxDrawdownPercent": 32.75930111577513,
+          "profitFactor": 0.6679992044550517
+        }
+      },
+      "firstTime": "2023-12-08T12:55:00+00:00",
+      "lastTime": "2026-12-08T12:50:00+00:00",
+      "fixedPriceUnit": 2.608749999999975,
+      "trainingCandidates": [
+        {
+          "basis": "fixed",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 956,
+            "expectancyR": -0.1335601908765599,
+            "netReturnPercent": -72.40119374999024,
+            "maxDrawdownPercent": 73.27030573281434,
+            "profitFactor": 0.8275295415183018
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 952,
+            "expectancyR": -0.09386398387570694,
+            "netReturnPercent": -58.9454687499946,
+            "maxDrawdownPercent": 58.97590862579429,
+            "profitFactor": 0.8172628111968698
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 808,
+            "expectancyR": -0.04138488541897392,
+            "netReturnPercent": -31.809400000006292,
+            "maxDrawdownPercent": 48.025574790712085,
+            "profitFactor": 0.9223566625330016
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 968,
+            "expectancyR": -0.16259828391410477,
+            "netReturnPercent": -79.29732749999204,
+            "maxDrawdownPercent": 79.391492499992,
+            "profitFactor": 0.7285641340062639
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 956,
+            "expectancyR": -0.13333260325252835,
+            "netReturnPercent": -68.91852499999365,
+            "maxDrawdownPercent": 70.06552409436412,
+            "profitFactor": 0.7396090396550945
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 817,
+            "expectancyR": -0.03938077932957033,
+            "netReturnPercent": -30.46048499999314,
+            "maxDrawdownPercent": 52.17154743657125,
+            "profitFactor": 0.9317733832338512
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 964,
+            "expectancyR": -0.19205390083730756,
+            "netReturnPercent": -83.81852757997872,
+            "maxDrawdownPercent": 84.20853314254023,
+            "profitFactor": 0.6396158094090212
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 966,
+            "expectancyR": -0.10738920160839543,
+            "netReturnPercent": -63.04415922084006,
+            "maxDrawdownPercent": 63.32081872329442,
+            "profitFactor": 0.7871372352984316
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 911,
+            "expectancyR": -0.049107390406257084,
+            "netReturnPercent": -40.472351115656004,
+            "maxDrawdownPercent": 50.559117791532614,
+            "profitFactor": 0.9002310219171407
+          }
+        }
+      ],
+      "status": "no positive training candidate",
+      "selected": {
+        "basis": "last_20_m5",
+        "stop": 3.0,
+        "target": 6.0,
+        "train": {
+          "trades": 817,
+          "expectancyR": -0.03938077932957033,
+          "netReturnPercent": -30.46048499999314,
+          "maxDrawdownPercent": 52.17154743657125,
+          "profitFactor": 0.9317733832338512
+        },
+        "check": {
+          "trades": 366,
+          "expectancyR": -0.02414890879152636,
+          "netReturnPercent": -17.47752339083971,
+          "maxDrawdownPercent": 23.3605630557665,
+          "profitFactor": 0.9162816293184823
+        }
+      }
+    },
+    {
+      "strategy": "two_gs_grids",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-226347cf-981d-4f57-97c6-d398dfc9f5d3",
+      "signalCount": 1309,
+      "baseline": {
+        "train": {
+          "trades": 598,
+          "expectancyR": -0.1269732441471572,
+          "netReturnPercent": -52.96430000000001,
+          "maxDrawdownPercent": 53.47430000000001,
+          "profitFactor": 0.7116614649086848
+        },
+        "check": {
+          "trades": 496,
+          "expectancyR": -0.11278225806451612,
+          "netReturnPercent": -38.98273013902206,
+          "maxDrawdownPercent": 41.228347578049245,
+          "profitFactor": 0.7355961336857603
+        }
+      },
+      "firstTime": "2023-12-08T12:55:00+00:00",
+      "lastTime": "2026-12-08T12:50:00+00:00",
+      "fixedPriceUnit": 3.5525000000000317,
+      "trainingCandidates": [
+        {
+          "basis": "fixed",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 556,
+            "expectancyR": -0.11985636539690982,
+            "netReturnPercent": -49.40277499999549,
+            "maxDrawdownPercent": 51.295873939874724,
+            "profitFactor": 0.8352770823941957
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 530,
+            "expectancyR": -0.00880638380416223,
+            "netReturnPercent": -6.832487500000517,
+            "maxDrawdownPercent": 18.649013036359023,
+            "profitFactor": 0.97185207263827
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 438,
+            "expectancyR": -0.028135108703838015,
+            "netReturnPercent": -14.208425000004631,
+            "maxDrawdownPercent": 37.70672813586094,
+            "profitFactor": 0.9525515589383772
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 543,
+            "expectancyR": -0.09900669900391851,
+            "netReturnPercent": -42.41726999999518,
+            "maxDrawdownPercent": 47.138510969070886,
+            "profitFactor": 0.8551107564591843
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 521,
+            "expectancyR": -0.041373003165679385,
+            "netReturnPercent": -20.635112499997533,
+            "maxDrawdownPercent": 26.751748182184386,
+            "profitFactor": 0.9058605427462652
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 433,
+            "expectancyR": 0.008473614104440856,
+            "netReturnPercent": -1.654349999998106,
+            "maxDrawdownPercent": 24.62886706203643,
+            "profitFactor": 0.994073046889198
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 580,
+            "expectancyR": -0.24065932433529547,
+            "netReturnPercent": -74.18894835409844,
+            "maxDrawdownPercent": 75.83857815084579,
+            "profitFactor": 0.6391057259120846
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 554,
+            "expectancyR": -0.08091902338211358,
+            "netReturnPercent": -36.3775900384047,
+            "maxDrawdownPercent": 39.58513382857844,
+            "profitFactor": 0.8312370143317169
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 494,
+            "expectancyR": -0.015017540403448798,
+            "netReturnPercent": -11.147409168423783,
+            "maxDrawdownPercent": 20.211102386103942,
+            "profitFactor": 0.9623972091671766
+          }
+        }
+      ],
+      "status": "no positive training candidate",
+      "selected": {
+        "basis": "last_20_m5",
+        "stop": 3.0,
+        "target": 6.0,
+        "train": {
+          "trades": 433,
+          "expectancyR": 0.008473614104440856,
+          "netReturnPercent": -1.654349999998106,
+          "maxDrawdownPercent": 24.62886706203643,
+          "profitFactor": 0.994073046889198
+        },
+        "check": {
+          "trades": 301,
+          "expectancyR": -0.0647324475044609,
+          "netReturnPercent": -22.507218163693267,
+          "maxDrawdownPercent": 27.13106782049048,
+          "profitFactor": 0.8650036334346571
+        }
+      }
+    },
+    {
+      "strategy": "two_gs_513",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-e741483e-16c7-4727-b9c1-aa100d1bd55d",
+      "signalCount": 1282,
+      "baseline": {
+        "train": {
+          "trades": 14,
+          "expectancyR": 0.025714285714285707,
+          "netReturnPercent": -0.683099999999992,
+          "maxDrawdownPercent": 1.9277007422755854,
+          "profitFactor": 0.7772416041734594
+        },
+        "check": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        }
+      },
+      "firstTime": "2023-12-08T12:55:00+00:00",
+      "lastTime": "2026-12-08T12:50:00+00:00",
+      "fixedPriceUnit": 2.4990000000000236,
+      "trainingCandidates": [
+        {
+          "basis": "fixed",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 464,
+            "expectancyR": -0.15695843828714529,
+            "netReturnPercent": -51.89173499999913,
+            "maxDrawdownPercent": 56.36048728461744,
+            "profitFactor": 0.7409253060807344
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 424,
+            "expectancyR": -0.05857227752190826,
+            "netReturnPercent": -22.81334999999858,
+            "maxDrawdownPercent": 32.05482848397716,
+            "profitFactor": 0.8620332740665592
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 357,
+            "expectancyR": -0.06912225544505805,
+            "netReturnPercent": -23.25452999999972,
+            "maxDrawdownPercent": 32.12658393155253,
+            "profitFactor": 0.8734201213656445
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 443,
+            "expectancyR": -0.16674509271095245,
+            "netReturnPercent": -52.48068999999449,
+            "maxDrawdownPercent": 57.045959557229644,
+            "profitFactor": 0.7218692799092888
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 407,
+            "expectancyR": -0.11322182152495258,
+            "netReturnPercent": -36.45068749999687,
+            "maxDrawdownPercent": 40.39786874937267,
+            "profitFactor": 0.7655153009638155
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 351,
+            "expectancyR": -0.038871115686082106,
+            "netReturnPercent": -16.03658999999822,
+            "maxDrawdownPercent": 26.535231956229154,
+            "profitFactor": 0.9142143689925011
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 464,
+            "expectancyR": -0.21225890942846076,
+            "netReturnPercent": -62.61087678789201,
+            "maxDrawdownPercent": 67.38974813628482,
+            "profitFactor": 0.6405239542358026
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 434,
+            "expectancyR": -0.12933208216997424,
+            "netReturnPercent": -43.04412273492931,
+            "maxDrawdownPercent": 50.984646063854875,
+            "profitFactor": 0.708650951390915
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 384,
+            "expectancyR": -0.08715396719298725,
+            "netReturnPercent": -29.366911858441725,
+            "maxDrawdownPercent": 40.18353216684717,
+            "profitFactor": 0.8392601245060006
+          }
+        }
+      ],
+      "status": "no positive training candidate",
+      "selected": {
+        "basis": "last_20_m5",
+        "stop": 3.0,
+        "target": 6.0,
+        "train": {
+          "trades": 351,
+          "expectancyR": -0.038871115686082106,
+          "netReturnPercent": -16.03658999999822,
+          "maxDrawdownPercent": 26.535231956229154,
+          "profitFactor": 0.9142143689925011
+        },
+        "check": {
+          "trades": 188,
+          "expectancyR": -0.003255463997265478,
+          "netReturnPercent": -1.4291820687150736,
+          "maxDrawdownPercent": 17.25931031978813,
+          "profitFactor": 0.9874622322720059
+        }
+      }
+    },
+    {
+      "strategy": "two_gs_513",
+      "pair": "NAS100",
+      "resultId": "bt-matrix-3d495947-8853-46ee-8db7-92bfa63d0463",
+      "signalCount": 420,
+      "baseline": {
+        "train": {
+          "trades": 26,
+          "expectancyR": 0.5276923076923077,
+          "netReturnPercent": 7.350100000000004,
+          "maxDrawdownPercent": 1.2426805279441329,
+          "profitFactor": 5.2387543252595155
+        },
+        "check": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        }
+      },
+      "firstTime": "2023-11-23T14:10:00+00:00",
+      "lastTime": "2026-11-23T08:10:00+00:00",
+      "fixedPriceUnit": 22.115499999999976,
+      "trainingCandidates": [
+        {
+          "basis": "fixed",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 173,
+            "expectancyR": 0.054213308134116595,
+            "netReturnPercent": 7.662162249999982,
+            "maxDrawdownPercent": 17.502978242837923,
+            "profitFactor": 1.0697172018942045
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 159,
+            "expectancyR": -0.08638822581305457,
+            "netReturnPercent": -12.816190000000038,
+            "maxDrawdownPercent": 18.28436247804152,
+            "profitFactor": 0.8280306173018573
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 138,
+            "expectancyR": -0.17229274057691138,
+            "netReturnPercent": -21.25748650000019,
+            "maxDrawdownPercent": 28.96820594365661,
+            "profitFactor": 0.7524448106608612
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 175,
+            "expectancyR": -0.09538287294330464,
+            "netReturnPercent": -15.996558750000855,
+            "maxDrawdownPercent": 22.75748858630573,
+            "profitFactor": 0.8510919459919056
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 161,
+            "expectancyR": -0.1493915784447275,
+            "netReturnPercent": -21.168911249999887,
+            "maxDrawdownPercent": 23.53187750677232,
+            "profitFactor": 0.7214138716542521
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 135,
+            "expectancyR": -0.11482114378409193,
+            "netReturnPercent": -14.26270699999984,
+            "maxDrawdownPercent": 25.517501567520796,
+            "profitFactor": 0.827336192455184
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 198,
+            "expectancyR": -0.1698469264017752,
+            "netReturnPercent": -29.15779419706285,
+            "maxDrawdownPercent": 33.83889711136919,
+            "profitFactor": 0.7417913820643933
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 177,
+            "expectancyR": -0.02883358486759472,
+            "netReturnPercent": -5.443820245836273,
+            "maxDrawdownPercent": 15.188614368490406,
+            "profitFactor": 0.9339534337290345
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 143,
+            "expectancyR": -0.09430551728233129,
+            "netReturnPercent": -13.013892586170117,
+            "maxDrawdownPercent": 27.558499921945696,
+            "profitFactor": 0.8518640023276394
+          }
+        }
+      ],
+      "status": "negative check result",
+      "selected": {
+        "basis": "fixed",
+        "stop": 1.5,
+        "target": 3.0,
+        "train": {
+          "trades": 173,
+          "expectancyR": 0.054213308134116595,
+          "netReturnPercent": 7.662162249999982,
+          "maxDrawdownPercent": 17.502978242837923,
+          "profitFactor": 1.0697172018942045
+        },
+        "check": {
+          "trades": 136,
+          "expectancyR": -0.18957295430610271,
+          "netReturnPercent": -23.221761691861275,
+          "maxDrawdownPercent": 26.7889314546675,
+          "profitFactor": 0.7270628906287426
+        }
+      }
+    },
+    {
+      "strategy": "two_gs_513",
+      "pair": "US30",
+      "resultId": "bt-matrix-291b78c5-6cc0-44b8-93aa-6cea41b76a0e",
+      "signalCount": 318,
+      "baseline": {
+        "train": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        },
+        "check": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        }
+      },
+      "firstTime": "2023-12-01T19:05:00+00:00",
+      "lastTime": "2026-12-01T19:00:00+00:00",
+      "fixedPriceUnit": 34.6050000000001,
+      "trainingCandidates": [
+        {
+          "basis": "fixed",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 161,
+            "expectancyR": -0.012136616581831313,
+            "netReturnPercent": -2.899052499999777,
+            "maxDrawdownPercent": 15.070398693426418,
+            "profitFactor": 0.9715308218077522
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 156,
+            "expectancyR": -0.10934407352286207,
+            "netReturnPercent": -15.3762249999996,
+            "maxDrawdownPercent": 18.858446918841757,
+            "profitFactor": 0.7919543486110673
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 131,
+            "expectancyR": -0.078815360093054,
+            "netReturnPercent": -9.522865000002877,
+            "maxDrawdownPercent": 15.290298906126687,
+            "profitFactor": 0.8785486956425504
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 162,
+            "expectancyR": -0.04399772370499486,
+            "netReturnPercent": -8.08166500000025,
+            "maxDrawdownPercent": 14.768273447622523,
+            "profitFactor": 0.9179302849700051
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 155,
+            "expectancyR": -0.14644175983582555,
+            "netReturnPercent": -19.9046374999999,
+            "maxDrawdownPercent": 20.776050919179905,
+            "profitFactor": 0.7282706871870079
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 132,
+            "expectancyR": -0.17903109965115155,
+            "netReturnPercent": -19.759671499999985,
+            "maxDrawdownPercent": 23.428705136524716,
+            "profitFactor": 0.7426003888036263
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 182,
+            "expectancyR": -0.08131095699208216,
+            "netReturnPercent": -14.896300649680505,
+            "maxDrawdownPercent": 20.32407139153949,
+            "profitFactor": 0.8692355635386773
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 167,
+            "expectancyR": -0.06388395926585815,
+            "netReturnPercent": -10.635180147656554,
+            "maxDrawdownPercent": 15.766772612638484,
+            "profitFactor": 0.866490772853887
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 141,
+            "expectancyR": -0.05003485166625597,
+            "netReturnPercent": -8.394382845391723,
+            "maxDrawdownPercent": 16.375044942187046,
+            "profitFactor": 0.9033096574845138
+          }
+        }
+      ],
+      "status": "no positive training candidate",
+      "selected": {
+        "basis": "fixed",
+        "stop": 1.5,
+        "target": 3.0,
+        "train": {
+          "trades": 161,
+          "expectancyR": -0.012136616581831313,
+          "netReturnPercent": -2.899052499999777,
+          "maxDrawdownPercent": 15.070398693426418,
+          "profitFactor": 0.9715308218077522
+        },
+        "check": {
+          "trades": 63,
+          "expectancyR": -0.128805294784054,
+          "netReturnPercent": -8.355405079852819,
+          "maxDrawdownPercent": 17.27153277434934,
+          "profitFactor": 0.7906789543232549
+        }
+      }
+    },
+    {
+      "strategy": "the_flip",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-727cb873-cd7d-46e0-8f40-0cd7201d310b",
+      "signalCount": 0,
+      "baseline": {
+        "train": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        },
+        "check": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        }
+      },
+      "firstTime": "2023-12-08T12:55:00+00:00",
+      "lastTime": "2026-12-08T12:50:00+00:00",
+      "status": "no recorded signals"
+    },
+    {
+      "strategy": "the_flip",
+      "pair": "NAS100",
+      "resultId": "bt-matrix-dee64ea6-b87e-4c64-8370-27907ff3f497",
+      "signalCount": 26,
+      "baseline": {
+        "train": {
+          "trades": 18,
+          "expectancyR": -0.035,
+          "netReturnPercent": -0.5493000000000081,
+          "maxDrawdownPercent": 1.1576027376156717,
+          "profitFactor": 0.5963828848698721
+        },
+        "check": {
+          "trades": 8,
+          "expectancyR": 0.09125,
+          "netReturnPercent": 0.7188486355550916,
+          "maxDrawdownPercent": 0.6178921809400914,
+          "profitFactor": 2.743658536585366
+        }
+      },
+      "firstTime": "2023-11-23T14:10:00+00:00",
+      "lastTime": "2026-11-23T08:10:00+00:00",
+      "status": "too few training signals"
+    },
+    {
+      "strategy": "the_flip",
+      "pair": "US30",
+      "resultId": "bt-matrix-e60aab62-d61a-42d7-93a6-362ec3142e71",
+      "signalCount": 25,
+      "baseline": {
+        "train": {
+          "trades": 19,
+          "expectancyR": -0.015263157894736845,
+          "netReturnPercent": -0.3535000000000066,
+          "maxDrawdownPercent": 0.6926444991117096,
+          "profitFactor": 0.6889182058047493
+        },
+        "check": {
+          "trades": 4,
+          "expectancyR": 0.1025,
+          "netReturnPercent": 0.4258052214578534,
+          "maxDrawdownPercent": 1.023808225561007,
+          "profitFactor": 3.9992932862190815
+        }
+      },
+      "firstTime": "2023-12-01T19:05:00+00:00",
+      "lastTime": "2026-12-01T19:00:00+00:00",
+      "status": "too few training signals"
+    },
+    {
+      "strategy": "the_ride",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-5574c70f-e6a8-419e-a0b2-035967451ae7",
+      "signalCount": 18,
+      "baseline": {
+        "train": {
+          "trades": 11,
+          "expectancyR": 0.6172727272727272,
+          "netReturnPercent": 6.540400000000002,
+          "maxDrawdownPercent": 3.7547714020311096,
+          "profitFactor": 2.2551190773186973
+        },
+        "check": {
+          "trades": 7,
+          "expectancyR": -0.4057142857142857,
+          "netReturnPercent": -2.7060157461395007,
+          "maxDrawdownPercent": 2.894229246938325,
+          "profitFactor": 0.07640802204139169
+        }
+      },
+      "firstTime": "2023-12-08T12:55:00+00:00",
+      "lastTime": "2026-12-08T12:50:00+00:00",
+      "status": "too few training signals"
+    },
+    {
+      "strategy": "the_ride",
+      "pair": "NAS100",
+      "resultId": "bt-matrix-1c1af1ba-905c-4bc4-a74d-653cef0116cd",
+      "signalCount": 89,
+      "baseline": {
+        "train": {
+          "trades": 63,
+          "expectancyR": -0.3541269841269842,
+          "netReturnPercent": -20.122600000000002,
+          "maxDrawdownPercent": 24.5484,
+          "profitFactor": 0.4068533529845247
+        },
+        "check": {
+          "trades": 26,
+          "expectancyR": 0.2526923076923077,
+          "netReturnPercent": 6.307916882622622,
+          "maxDrawdownPercent": 5.566241591292301,
+          "profitFactor": 1.4871269324103527
+        }
+      },
+      "firstTime": "2023-11-23T14:10:00+00:00",
+      "lastTime": "2026-11-23T08:10:00+00:00",
+      "fixedPriceUnit": 24.631499999999868,
+      "trainingCandidates": [
+        {
+          "basis": "fixed",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 63,
+            "expectancyR": 0.04570830522284151,
+            "netReturnPercent": 2.2781149999979267,
+            "maxDrawdownPercent": 9.135558863357552,
+            "profitFactor": 1.0557482991998222
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 63,
+            "expectancyR": 0.14214468528267585,
+            "netReturnPercent": 8.567229999999903,
+            "maxDrawdownPercent": 4.761110252099415,
+            "profitFactor": 1.319060949917303
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 61,
+            "expectancyR": 0.10381401181043774,
+            "netReturnPercent": 5.658990500000827,
+            "maxDrawdownPercent": 8.275426969021277,
+            "profitFactor": 1.1530102119414252
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 63,
+            "expectancyR": 0.0038523969668348905,
+            "netReturnPercent": -0.4129217500001503,
+            "maxDrawdownPercent": 9.093929157857339,
+            "profitFactor": 0.9897290171019802
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 63,
+            "expectancyR": 0.23643639696209642,
+            "netReturnPercent": 15.000285000000035,
+            "maxDrawdownPercent": 5.383689354247812,
+            "profitFactor": 1.6076402627346098
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 61,
+            "expectancyR": 0.05438559989775434,
+            "netReturnPercent": 2.5228725000000285,
+            "maxDrawdownPercent": 10.492132945640407,
+            "profitFactor": 1.0671396503316437
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 62,
+            "expectancyR": -0.32929622808948544,
+            "netReturnPercent": -18.511829114020106,
+            "maxDrawdownPercent": 20.460955474332643,
+            "profitFactor": 0.5460229621971558
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 62,
+            "expectancyR": -0.016919235642822345,
+            "netReturnPercent": -1.2074100078287464,
+            "maxDrawdownPercent": 8.487169503482733,
+            "profitFactor": 0.957753623199659
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 62,
+            "expectancyR": 0.1601775892455959,
+            "netReturnPercent": 9.780150376418062,
+            "maxDrawdownPercent": 8.35946425848922,
+            "profitFactor": 1.2618105206493744
+          }
+        }
+      ],
+      "status": "too few check trades",
+      "selected": {
+        "basis": "last_20_m5",
+        "stop": 2.5,
+        "target": 2.5,
+        "train": {
+          "trades": 63,
+          "expectancyR": 0.23643639696209642,
+          "netReturnPercent": 15.000285000000035,
+          "maxDrawdownPercent": 5.383689354247812,
+          "profitFactor": 1.6076402627346098
+        },
+        "check": {
+          "trades": 26,
+          "expectancyR": 0.3630358762043201,
+          "netReturnPercent": 9.538324187631343,
+          "maxDrawdownPercent": 2.384014919214004,
+          "profitFactor": 2.1956591939102528
+        }
+      }
+    },
+    {
+      "strategy": "the_ride",
+      "pair": "US30",
+      "resultId": "bt-matrix-9a77cd4b-6fc8-48f8-8871-450e6b53bb6e",
+      "signalCount": 93,
+      "baseline": {
+        "train": {
+          "trades": 76,
+          "expectancyR": -0.26894736842105266,
+          "netReturnPercent": -18.577900000000003,
+          "maxDrawdownPercent": 23.45882568471192,
+          "profitFactor": 0.5359529203707821
+        },
+        "check": {
+          "trades": 17,
+          "expectancyR": -0.1541176470588235,
+          "netReturnPercent": -2.872807259945398,
+          "maxDrawdownPercent": 5.282417066270519,
+          "profitFactor": 0.638401484115328
+        }
+      },
+      "firstTime": "2023-12-01T19:05:00+00:00",
+      "lastTime": "2026-12-01T19:00:00+00:00",
+      "fixedPriceUnit": 39.96749999999993,
+      "trainingCandidates": [
+        {
+          "basis": "fixed",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 76,
+            "expectancyR": 0.10778078901173249,
+            "netReturnPercent": 7.767663749999598,
+            "maxDrawdownPercent": 9.068013332720035,
+            "profitFactor": 1.1626244967782091
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 76,
+            "expectancyR": -0.01962347458146868,
+            "netReturnPercent": -1.4939187499995343,
+            "maxDrawdownPercent": 9.620627628991166,
+            "profitFactor": 0.9580001767658963
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 74,
+            "expectancyR": -0.011540292779378064,
+            "netReturnPercent": -2.025742499998595,
+            "maxDrawdownPercent": 14.709508866532053,
+            "profitFactor": 0.9561537538732501
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 76,
+            "expectancyR": 0.026870382518783383,
+            "netReturnPercent": 1.462109999999761,
+            "maxDrawdownPercent": 10.096799919159187,
+            "profitFactor": 1.03004724532752
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 76,
+            "expectancyR": 0.030535893803746772,
+            "netReturnPercent": 2.3020062500000105,
+            "maxDrawdownPercent": 7.318128249871972,
+            "profitFactor": 1.0665791889262501
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 76,
+            "expectancyR": 0.12381391138723834,
+            "netReturnPercent": 8.244492500000145,
+            "maxDrawdownPercent": 11.809249280396033,
+            "profitFactor": 1.1768739535676802
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 76,
+            "expectancyR": -0.004410807117962347,
+            "netReturnPercent": -0.9084746526615728,
+            "maxDrawdownPercent": 13.248599538862605,
+            "profitFactor": 0.9814617699447201
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 76,
+            "expectancyR": 0.11194897935268623,
+            "netReturnPercent": 8.694417422417189,
+            "maxDrawdownPercent": 6.161141387441112,
+            "profitFactor": 1.2688642696121384
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 76,
+            "expectancyR": 0.030840202977393656,
+            "netReturnPercent": 1.7996167330990076,
+            "maxDrawdownPercent": 11.343289722657035,
+            "profitFactor": 1.0367493596823842
+          }
+        }
+      ],
+      "status": "too few check trades",
+      "selected": {
+        "basis": "trailing_7_days_m5",
+        "stop": 2.5,
+        "target": 2.5,
+        "train": {
+          "trades": 76,
+          "expectancyR": 0.11194897935268623,
+          "netReturnPercent": 8.694417422417189,
+          "maxDrawdownPercent": 6.161141387441112,
+          "profitFactor": 1.2688642696121384
+        },
+        "check": {
+          "trades": 17,
+          "expectancyR": 0.03222200592100456,
+          "netReturnPercent": 0.43974863244349294,
+          "maxDrawdownPercent": 2.765297381934633,
+          "profitFactor": 1.056227224316102
+        }
+      }
+    },
+    {
+      "strategy": "the_rubber_band",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-1baefec8-a36d-41e6-bf61-b3e0d75fac33",
+      "signalCount": 0,
+      "baseline": {
+        "train": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        },
+        "check": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        }
+      },
+      "firstTime": "2023-12-08T12:55:00+00:00",
+      "lastTime": "2026-12-08T12:50:00+00:00",
+      "status": "no recorded signals"
+    },
+    {
+      "strategy": "the_rubber_band",
+      "pair": "NAS100",
+      "resultId": "bt-matrix-20852af0-b9b4-4a9b-a331-48fe32ff9a8c",
+      "signalCount": 0,
+      "baseline": {
+        "train": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        },
+        "check": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        }
+      },
+      "firstTime": "2023-11-23T14:10:00+00:00",
+      "lastTime": "2026-11-23T08:10:00+00:00",
+      "status": "no recorded signals"
+    },
+    {
+      "strategy": "the_rubber_band",
+      "pair": "US30",
+      "resultId": "bt-matrix-26cb86da-b2d9-4d75-9281-9a37a67d5afb",
+      "signalCount": 0,
+      "baseline": {
+        "train": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        },
+        "check": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        }
+      },
+      "firstTime": "2023-12-01T19:05:00+00:00",
+      "lastTime": "2026-12-01T19:00:00+00:00",
+      "status": "no recorded signals"
+    },
+    {
+      "strategy": "two_gs_pre_market_orb",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-309a3bd1-4986-491d-a9d5-346ab209492e",
+      "signalCount": 3347,
+      "baseline": {
+        "train": {
+          "trades": 963,
+          "expectancyR": -0.11116303219106959,
+          "netReturnPercent": -65.1668,
+          "maxDrawdownPercent": 67.49167537375375,
+          "profitFactor": 0.5536377708978328
+        },
+        "check": {
+          "trades": 408,
+          "expectancyR": -0.13205882352941178,
+          "netReturnPercent": -33.81687585407026,
+          "maxDrawdownPercent": 34.33066759886187,
+          "profitFactor": 0.5017827460633668
+        }
+      },
+      "firstTime": "2023-12-08T12:55:00+00:00",
+      "lastTime": "2026-12-08T12:50:00+00:00",
+      "fixedPriceUnit": 2.2874999999999543,
+      "trainingCandidates": [
+        {
+          "basis": "fixed",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 926,
+            "expectancyR": -0.12632535648366233,
+            "netReturnPercent": -70.20147500000553,
+            "maxDrawdownPercent": 76.89036042305821,
+            "profitFactor": 0.8361812576627848
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 836,
+            "expectancyR": -0.04889277951361069,
+            "netReturnPercent": -35.18286249999484,
+            "maxDrawdownPercent": 41.59577753603851,
+            "profitFactor": 0.9017019675294543
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 828,
+            "expectancyR": 0.0007342563985424143,
+            "netReturnPercent": -6.873274999986501,
+            "maxDrawdownPercent": 33.07390225388478,
+            "profitFactor": 0.9854380515100389
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 926,
+            "expectancyR": -0.09933008678315303,
+            "netReturnPercent": -61.380209999987386,
+            "maxDrawdownPercent": 64.83172635979403,
+            "profitFactor": 0.8119469353935497
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 853,
+            "expectancyR": -0.06645655172368849,
+            "netReturnPercent": -44.40753749998962,
+            "maxDrawdownPercent": 48.812752906202284,
+            "profitFactor": 0.8517086611527732
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 837,
+            "expectancyR": -0.06588943697284971,
+            "netReturnPercent": -45.334629999991726,
+            "maxDrawdownPercent": 51.21188020228645,
+            "profitFactor": 0.8928868768684446
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 928,
+            "expectancyR": -0.1271614804891109,
+            "netReturnPercent": -70.27088400431157,
+            "maxDrawdownPercent": 71.0736383539497,
+            "profitFactor": 0.7751924949249605
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 845,
+            "expectancyR": -0.09463306657298243,
+            "netReturnPercent": -55.373133663193805,
+            "maxDrawdownPercent": 57.92645639873864,
+            "profitFactor": 0.7934749402817162
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 882,
+            "expectancyR": 0.0018950111742036925,
+            "netReturnPercent": -6.4254867320763465,
+            "maxDrawdownPercent": 28.5284977257574,
+            "profitFactor": 0.9881098491603055
+          }
+        }
+      ],
+      "status": "no positive training candidate",
+      "selected": {
+        "basis": "trailing_7_days_m5",
+        "stop": 3.0,
+        "target": 6.0,
+        "train": {
+          "trades": 882,
+          "expectancyR": 0.0018950111742036925,
+          "netReturnPercent": -6.4254867320763465,
+          "maxDrawdownPercent": 28.5284977257574,
+          "profitFactor": 0.9881098491603055
+        },
+        "check": {
+          "trades": 397,
+          "expectancyR": -0.006575409310141035,
+          "netReturnPercent": -6.0605739889251105,
+          "maxDrawdownPercent": 21.568886174190354,
+          "profitFactor": 0.981337460399933
+        }
+      }
+    },
+    {
+      "strategy": "two_gs_pre_market_orb",
+      "pair": "DAX",
+      "resultId": "bt-matrix-238c6751-660d-4bd4-a7f2-46524cf7c429",
+      "signalCount": 1236,
+      "baseline": {
+        "train": {
+          "trades": 645,
+          "expectancyR": -0.06500775193798451,
+          "netReturnPercent": -34.726800000000004,
+          "maxDrawdownPercent": 36.25314412376497,
+          "profitFactor": 0.7781438569927199
+        },
+        "check": {
+          "trades": 275,
+          "expectancyR": -0.028799999999999996,
+          "netReturnPercent": -9.36203526102597,
+          "maxDrawdownPercent": 16.511685680411407,
+          "profitFactor": 0.8803788411204707
+        }
+      },
+      "firstTime": "2023-11-23T14:10:00+00:00",
+      "lastTime": "2026-11-23T08:10:00+00:00",
+      "fixedPriceUnit": 16.185000000000038,
+      "trainingCandidates": [
+        {
+          "basis": "fixed",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 643,
+            "expectancyR": -0.059256872663237134,
+            "netReturnPercent": -34.80498464619984,
+            "maxDrawdownPercent": 41.66319117052323,
+            "profitFactor": 0.9038230980785874
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 612,
+            "expectancyR": -0.01897682909072266,
+            "netReturnPercent": -13.547406015874508,
+            "maxDrawdownPercent": 21.858046897146046,
+            "profitFactor": 0.9505185415804794
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 580,
+            "expectancyR": 0.034774628939889744,
+            "netReturnPercent": 14.22426697470025,
+            "maxDrawdownPercent": 17.665985581329526,
+            "profitFactor": 1.0354057169577073
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 648,
+            "expectancyR": -0.119820018735926,
+            "netReturnPercent": -55.393808317061485,
+            "maxDrawdownPercent": 57.95406356081465,
+            "profitFactor": 0.7950823968294879
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 635,
+            "expectancyR": -0.0776679326509284,
+            "netReturnPercent": -40.01905229756362,
+            "maxDrawdownPercent": 44.37312384004585,
+            "profitFactor": 0.8315843725779715
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 603,
+            "expectancyR": 0.05651479287278783,
+            "netReturnPercent": 31.426135742949835,
+            "maxDrawdownPercent": 15.170359021136784,
+            "profitFactor": 1.070741948575426
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 643,
+            "expectancyR": -0.09947293598441309,
+            "netReturnPercent": -49.65287577286548,
+            "maxDrawdownPercent": 51.72389826355853,
+            "profitFactor": 0.826933469056509
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 634,
+            "expectancyR": -0.08257228486768294,
+            "netReturnPercent": -41.467682963968535,
+            "maxDrawdownPercent": 42.71144913467246,
+            "profitFactor": 0.8219106538264667
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 625,
+            "expectancyR": 0.026207289503823405,
+            "netReturnPercent": 11.18056938789933,
+            "maxDrawdownPercent": 18.25503093765872,
+            "profitFactor": 1.0261633454000034
+          }
+        }
+      ],
+      "status": "negative check result",
+      "selected": {
+        "basis": "last_20_m5",
+        "stop": 3.0,
+        "target": 6.0,
+        "train": {
+          "trades": 603,
+          "expectancyR": 0.05651479287278783,
+          "netReturnPercent": 31.426135742949835,
+          "maxDrawdownPercent": 15.170359021136784,
+          "profitFactor": 1.070741948575426
+        },
+        "check": {
+          "trades": 268,
+          "expectancyR": -0.08146790651010774,
+          "netReturnPercent": -20.97150415529039,
+          "maxDrawdownPercent": 32.85539313176188,
+          "profitFactor": 0.8675910478168067
+        }
+      }
+    },
+    {
+      "strategy": "two_gs_pre_market_orb",
+      "pair": "NAS100",
+      "resultId": "bt-matrix-9eb71c37-2938-417d-a8d5-e20998a576fb",
+      "signalCount": 1326,
+      "baseline": {
+        "train": {
+          "trades": 706,
+          "expectancyR": 0.0068696883852691236,
+          "netReturnPercent": 1.00579999999999,
+          "maxDrawdownPercent": 25.27889205595451,
+          "profitFactor": 1.004583643983295
+        },
+        "check": {
+          "trades": 302,
+          "expectancyR": 0.005397350993377492,
+          "netReturnPercent": 0.37987917525528214,
+          "maxDrawdownPercent": 28.37810479320743,
+          "profitFactor": 1.003907952790871
+        }
+      },
+      "firstTime": "2023-11-23T14:10:00+00:00",
+      "lastTime": "2026-11-23T08:10:00+00:00",
+      "fixedPriceUnit": 21.06275000000005,
+      "trainingCandidates": [
+        {
+          "basis": "fixed",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 698,
+            "expectancyR": 0.00582797708926493,
+            "netReturnPercent": -2.562472125000115,
+            "maxDrawdownPercent": 36.699879188372556,
+            "profitFactor": 0.9936984543694908
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 664,
+            "expectancyR": 0.007053682559441719,
+            "netReturnPercent": 1.9647631250006903,
+            "maxDrawdownPercent": 21.561549744884765,
+            "profitFactor": 1.0056876297428727
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 633,
+            "expectancyR": 0.03660380995437891,
+            "netReturnPercent": 17.463890500007118,
+            "maxDrawdownPercent": 34.39656113724325,
+            "profitFactor": 1.0343848130983933
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 703,
+            "expectancyR": -0.040025712005841964,
+            "netReturnPercent": -28.15197125000153,
+            "maxDrawdownPercent": 36.20197797287971,
+            "profitFactor": 0.929693600987515
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 682,
+            "expectancyR": -0.045238348804818765,
+            "netReturnPercent": -28.89691375000101,
+            "maxDrawdownPercent": 36.16803443163163,
+            "profitFactor": 0.9000928975983772
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 661,
+            "expectancyR": 0.08903850949295918,
+            "netReturnPercent": 63.47668149999961,
+            "maxDrawdownPercent": 22.81343487132906,
+            "profitFactor": 1.1183684198042756
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 694,
+            "expectancyR": -0.1560243522371222,
+            "netReturnPercent": -66.68716701097644,
+            "maxDrawdownPercent": 72.20871003491689,
+            "profitFactor": 0.7396923408199056
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 672,
+            "expectancyR": -0.06703503582730373,
+            "netReturnPercent": -37.539692897799384,
+            "maxDrawdownPercent": 40.99062303233432,
+            "profitFactor": 0.8461514388517526
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 686,
+            "expectancyR": 0.09935568441610254,
+            "netReturnPercent": 83.71355931277587,
+            "maxDrawdownPercent": 29.123807478712827,
+            "profitFactor": 1.1619539029814425
+          }
+        }
+      ],
+      "status": "positive improvement in check",
+      "selected": {
+        "basis": "trailing_7_days_m5",
+        "stop": 3.0,
+        "target": 6.0,
+        "train": {
+          "trades": 686,
+          "expectancyR": 0.09935568441610254,
+          "netReturnPercent": 83.71355931277587,
+          "maxDrawdownPercent": 29.123807478712827,
+          "profitFactor": 1.1619539029814425
+        },
+        "check": {
+          "trades": 298,
+          "expectancyR": 0.023588889428542287,
+          "netReturnPercent": 3.8001140707654812,
+          "maxDrawdownPercent": 30.369319325081058,
+          "profitFactor": 1.0201356551449392
+        }
+      }
+    },
+    {
+      "strategy": "two_gs_pivot_retest",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-00950523-6b88-4f74-a293-a33bbafc593a",
+      "signalCount": 174,
+      "baseline": {
+        "train": {
+          "trades": 74,
+          "expectancyR": -0.46810810810810805,
+          "netReturnPercent": -29.298999999999996,
+          "maxDrawdownPercent": 30.494494691309477,
+          "profitFactor": 0.4198447586234209
+        },
+        "check": {
+          "trades": 32,
+          "expectancyR": -0.41718749999999993,
+          "netReturnPercent": -11.987100606780665,
+          "maxDrawdownPercent": 16.676567516725367,
+          "profitFactor": 0.4793293480865286
+        }
+      },
+      "firstTime": "2023-12-08T12:55:00+00:00",
+      "lastTime": "2026-12-08T12:50:00+00:00",
+      "fixedPriceUnit": 2.605500000000029,
+      "trainingCandidates": [
+        {
+          "basis": "fixed",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 69,
+            "expectancyR": -0.05777764384138391,
+            "netReturnPercent": -4.041037499999178,
+            "maxDrawdownPercent": 8.694368245603064,
+            "profitFactor": 0.9087348631789564
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 66,
+            "expectancyR": 0.0532966222528236,
+            "netReturnPercent": 3.275925000000335,
+            "maxDrawdownPercent": 3.55976485956888,
+            "profitFactor": 1.1157992131411996
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 59,
+            "expectancyR": 0.2546200408064043,
+            "netReturnPercent": 14.46816000000155,
+            "maxDrawdownPercent": 7.589685976342621,
+            "profitFactor": 1.4305369570884783
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 65,
+            "expectancyR": -0.0016870489093235971,
+            "netReturnPercent": -0.9837599999988789,
+            "maxDrawdownPercent": 12.85251037034815,
+            "profitFactor": 0.9742935770395349
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 62,
+            "expectancyR": 0.11619015456063325,
+            "netReturnPercent": 6.545075000000744,
+            "maxDrawdownPercent": 6.045414190238846,
+            "profitFactor": 1.2684246330606936
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 58,
+            "expectancyR": 0.16290695121969792,
+            "netReturnPercent": 8.678865000000325,
+            "maxDrawdownPercent": 7.4275238869807065,
+            "profitFactor": 1.24875267039244
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 68,
+            "expectancyR": -0.29988019935952787,
+            "netReturnPercent": -18.503540747163385,
+            "maxDrawdownPercent": 21.422039053808426,
+            "profitFactor": 0.5793742637687923
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 62,
+            "expectancyR": 0.016398315790831126,
+            "netReturnPercent": 0.49761230536036205,
+            "maxDrawdownPercent": 6.269209829214202,
+            "profitFactor": 1.0186270705164038
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 60,
+            "expectancyR": 0.30786527998877966,
+            "netReturnPercent": 18.756790705960324,
+            "maxDrawdownPercent": 5.1796099939172615,
+            "profitFactor": 1.5527226339270936
+          }
+        }
+      ],
+      "status": "too few check trades",
+      "selected": {
+        "basis": "trailing_7_days_m5",
+        "stop": 3.0,
+        "target": 6.0,
+        "train": {
+          "trades": 60,
+          "expectancyR": 0.30786527998877966,
+          "netReturnPercent": 18.756790705960324,
+          "maxDrawdownPercent": 5.1796099939172615,
+          "profitFactor": 1.5527226339270936
+        },
+        "check": {
+          "trades": 27,
+          "expectancyR": 0.19096380872885865,
+          "netReturnPercent": 3.577072187329744,
+          "maxDrawdownPercent": 5.682987544182443,
+          "profitFactor": 1.2398100476535794
+        }
+      }
+    },
+    {
+      "strategy": "two_gs_pivot_retest",
+      "pair": "NAS100",
+      "resultId": "bt-matrix-91d106c7-6485-4b61-80f5-55f5f2445310",
+      "signalCount": 295,
+      "baseline": {
+        "train": {
+          "trades": 135,
+          "expectancyR": 0.09311111111111112,
+          "netReturnPercent": 11.089100000000007,
+          "maxDrawdownPercent": 19.964332816661454,
+          "profitFactor": 1.1261415395255927
+        },
+        "check": {
+          "trades": 64,
+          "expectancyR": -0.0790625,
+          "netReturnPercent": -5.78427586504886,
+          "maxDrawdownPercent": 12.52531942584421,
+          "profitFactor": 0.8492081556797143
+        }
+      },
+      "firstTime": "2023-11-23T14:10:00+00:00",
+      "lastTime": "2026-11-23T08:10:00+00:00",
+      "fixedPriceUnit": 28.565249999999924,
+      "trainingCandidates": [
+        {
+          "basis": "fixed",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 130,
+            "expectancyR": -0.06880139813491506,
+            "netReturnPercent": -9.357874749999862,
+            "maxDrawdownPercent": 18.01238379553814,
+            "profitFactor": 0.8877926112789742
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 121,
+            "expectancyR": 0.032548333739398576,
+            "netReturnPercent": 3.1598656249993917,
+            "maxDrawdownPercent": 8.13170528566902,
+            "profitFactor": 1.0547393157136478
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 115,
+            "expectancyR": 0.023957934664833872,
+            "netReturnPercent": 1.2090677499999147,
+            "maxDrawdownPercent": 11.954647101913562,
+            "profitFactor": 1.0161335934263576
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 126,
+            "expectancyR": -0.0015237269078454728,
+            "netReturnPercent": -1.6252837499996842,
+            "maxDrawdownPercent": 14.325309082104834,
+            "profitFactor": 0.9801822269946106
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 123,
+            "expectancyR": 0.028065890839501065,
+            "netReturnPercent": 2.6567325000001807,
+            "maxDrawdownPercent": 12.200267170028313,
+            "profitFactor": 1.0455082451638322
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 113,
+            "expectancyR": 0.12813877541162544,
+            "netReturnPercent": 14.580308000000342,
+            "maxDrawdownPercent": 9.949080664756432,
+            "profitFactor": 1.1932648387875286
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 142,
+            "expectancyR": 0.09037275154942614,
+            "netReturnPercent": 12.347384116059201,
+            "maxDrawdownPercent": 11.659734917324458,
+            "profitFactor": 1.1403985403165424
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 142,
+            "expectancyR": 0.031202387334586835,
+            "netReturnPercent": 3.9375145685845325,
+            "maxDrawdownPercent": 10.312703080937908,
+            "profitFactor": 1.0608092419823478
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 125,
+            "expectancyR": 0.03537505419069367,
+            "netReturnPercent": 3.3257787293228924,
+            "maxDrawdownPercent": 16.17532437316009,
+            "profitFactor": 1.0399546336753023
+          }
+        }
+      ],
+      "status": "positive improvement in check",
+      "selected": {
+        "basis": "last_20_m5",
+        "stop": 3.0,
+        "target": 6.0,
+        "train": {
+          "trades": 113,
+          "expectancyR": 0.12813877541162544,
+          "netReturnPercent": 14.580308000000342,
+          "maxDrawdownPercent": 9.949080664756432,
+          "profitFactor": 1.1932648387875286
+        },
+        "check": {
+          "trades": 55,
+          "expectancyR": 0.1383455806170634,
+          "netReturnPercent": 6.867591942587503,
+          "maxDrawdownPercent": 9.469404403333279,
+          "profitFactor": 1.202386069379444
+        }
+      }
+    },
+    {
+      "strategy": "two_gs_pivot_retest",
+      "pair": "US30",
+      "resultId": "bt-matrix-fe1c3aa0-e15c-454b-94cb-ca78bcd4be0d",
+      "signalCount": 321,
+      "baseline": {
+        "train": {
+          "trades": 143,
+          "expectancyR": 0.1172027972027972,
+          "netReturnPercent": 16.009600000000002,
+          "maxDrawdownPercent": 17.56896865091425,
+          "profitFactor": 1.1651187184329435
+        },
+        "check": {
+          "trades": 66,
+          "expectancyR": -0.09833333333333337,
+          "netReturnPercent": -6.403435577745276,
+          "maxDrawdownPercent": 18.48508610832271,
+          "profitFactor": 0.8285759777000397
+        }
+      },
+      "firstTime": "2023-12-01T19:05:00+00:00",
+      "lastTime": "2026-12-01T19:00:00+00:00",
+      "fixedPriceUnit": 44.8875,
+      "trainingCandidates": [
+        {
+          "basis": "fixed",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 134,
+            "expectancyR": 0.17503171961337688,
+            "netReturnPercent": 24.181856249994915,
+            "maxDrawdownPercent": 11.263634021762527,
+            "profitFactor": 1.2693337862723293
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 125,
+            "expectancyR": 0.1025794801641587,
+            "netReturnPercent": 11.65799999999968,
+            "maxDrawdownPercent": 6.971219561517934,
+            "profitFactor": 1.2083006225746113
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 118,
+            "expectancyR": 0.04355775625652115,
+            "netReturnPercent": 3.6482850000000955,
+            "maxDrawdownPercent": 19.227716636842846,
+            "profitFactor": 1.0455138206241847
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 136,
+            "expectancyR": 0.1338175333959647,
+            "netReturnPercent": 18.400772500000006,
+            "maxDrawdownPercent": 9.31277423708278,
+            "profitFactor": 1.2051201240032872
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 127,
+            "expectancyR": 0.005060334853365483,
+            "netReturnPercent": 0.0263712500000457,
+            "maxDrawdownPercent": 8.388413298825464,
+            "profitFactor": 1.0004626482329568
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 117,
+            "expectancyR": 0.18588219562098962,
+            "netReturnPercent": 21.259889999999725,
+            "maxDrawdownPercent": 15.29341792601958,
+            "profitFactor": 1.2718154611505446
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 168,
+            "expectancyR": 0.10669282045302643,
+            "netReturnPercent": 17.066195643748184,
+            "maxDrawdownPercent": 12.678951724380644,
+            "profitFactor": 1.1546631649536665
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 159,
+            "expectancyR": 0.07730561675035098,
+            "netReturnPercent": 12.115100602079254,
+            "maxDrawdownPercent": 9.418559508644146,
+            "profitFactor": 1.1606525159757834
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 138,
+            "expectancyR": 0.07367600344634383,
+            "netReturnPercent": 8.359395085189703,
+            "maxDrawdownPercent": 14.694438363547988,
+            "profitFactor": 1.0913921137810156
+          }
+        }
+      ],
+      "status": "negative check result",
+      "selected": {
+        "basis": "fixed",
+        "stop": 1.5,
+        "target": 3.0,
+        "train": {
+          "trades": 134,
+          "expectancyR": 0.17503171961337688,
+          "netReturnPercent": 24.181856249994915,
+          "maxDrawdownPercent": 11.263634021762527,
+          "profitFactor": 1.2693337862723293
+        },
+        "check": {
+          "trades": 70,
+          "expectancyR": -0.16758316055172826,
+          "netReturnPercent": -10.908985949389372,
+          "maxDrawdownPercent": 20.532947675307373,
+          "profitFactor": 0.7491719847381645
+        }
+      }
+    },
+    {
+      "strategy": "two_gs_first_pullback",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-5d1dc69c-17a8-4621-a4a6-35f722c9c69e",
+      "signalCount": 94,
+      "baseline": {
+        "train": {
+          "trades": 66,
+          "expectancyR": -0.29181818181818187,
+          "netReturnPercent": -17.3652,
+          "maxDrawdownPercent": 19.695805379148336,
+          "profitFactor": 0.3397426635538893
+        },
+        "check": {
+          "trades": 28,
+          "expectancyR": 0.06071428571428572,
+          "netReturnPercent": 1.7826629942832906,
+          "maxDrawdownPercent": 2.9924390371868768,
+          "profitFactor": 1.2369805492543076
+        }
+      },
+      "firstTime": "2023-12-08T12:55:00+00:00",
+      "lastTime": "2026-12-08T12:50:00+00:00",
+      "fixedPriceUnit": 1.8532500000000254,
+      "trainingCandidates": [
+        {
+          "basis": "fixed",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 66,
+            "expectancyR": -0.09176672384220778,
+            "netReturnPercent": -6.417101250000956,
+            "maxDrawdownPercent": 17.765875141852813,
+            "profitFactor": 0.8513400683883747
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 66,
+            "expectancyR": -0.08311688311686848,
+            "netReturnPercent": -5.494124999999606,
+            "maxDrawdownPercent": 13.906622627824278,
+            "profitFactor": 0.8285058789790769
+          }
+        },
+        {
+          "basis": "fixed",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 66,
+            "expectancyR": 0.014389473564219619,
+            "netReturnPercent": 0.42385500000210463,
+            "maxDrawdownPercent": 16.414220737504174,
+            "profitFactor": 1.010154975046567
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 66,
+            "expectancyR": -0.08363667336293497,
+            "netReturnPercent": -5.702384999998644,
+            "maxDrawdownPercent": 15.89259663020519,
+            "profitFactor": 0.8630779027409979
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 66,
+            "expectancyR": -0.08230688699661784,
+            "netReturnPercent": -5.2056999999987585,
+            "maxDrawdownPercent": 12.226261454727297,
+            "profitFactor": 0.8351926411774967
+          }
+        },
+        {
+          "basis": "last_20_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 66,
+            "expectancyR": -0.07118585119148785,
+            "netReturnPercent": -4.551314999999434,
+            "maxDrawdownPercent": 16.35567998837462,
+            "profitFactor": 0.8912992778028483
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 1.5,
+          "target": 3.0,
+          "train": {
+            "trades": 65,
+            "expectancyR": -0.002987065386389077,
+            "netReturnPercent": -0.7012153609171401,
+            "maxDrawdownPercent": 16.377543313230046,
+            "profitFactor": 0.9827831319981818
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 2.5,
+          "target": 2.5,
+          "train": {
+            "trades": 65,
+            "expectancyR": -0.09992020979305133,
+            "netReturnPercent": -6.315985629492893,
+            "maxDrawdownPercent": 15.187567095170223,
+            "profitFactor": 0.8031298883765311
+          }
+        },
+        {
+          "basis": "trailing_7_days_m5",
+          "stop": 3.0,
+          "target": 6.0,
+          "train": {
+            "trades": 65,
+            "expectancyR": 0.02617726027914057,
+            "netReturnPercent": 0.773845458451472,
+            "maxDrawdownPercent": 14.839606472495834,
+            "profitFactor": 1.019182138375985
+          }
+        }
+      ],
+      "status": "too few check trades",
+      "selected": {
+        "basis": "trailing_7_days_m5",
+        "stop": 3.0,
+        "target": 6.0,
+        "train": {
+          "trades": 65,
+          "expectancyR": 0.02617726027914057,
+          "netReturnPercent": 0.773845458451472,
+          "maxDrawdownPercent": 14.839606472495834,
+          "profitFactor": 1.019182138375985
+        },
+        "check": {
+          "trades": 28,
+          "expectancyR": 0.04356838563984706,
+          "netReturnPercent": 1.2709606656020833,
+          "maxDrawdownPercent": 8.282971943470805,
+          "profitFactor": 1.0742106808057237
+        }
+      }
+    }
+  ]
+}

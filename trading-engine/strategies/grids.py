@@ -28,7 +28,7 @@ import pandas as pd
 
 from broker.instrument_specs import InstrumentSpec
 from engine.models import Direction, Signal
-from knowledge.operational_definitions import level_holds
+from knowledge.operational_definitions import level_holds, wick_rejection
 from strategies.common import instrument_default_distance_unit, make_signal
 from strategies.context import MarketFacts
 
@@ -98,3 +98,44 @@ def evaluate(
         default_target=50,
         default_distance_unit=instrument_default_distance_unit(instrument_spec),
     )
+
+
+TWO_GS_VARIANTS = ("grid_hold", "five_dollars_each_way")
+
+
+def evaluate_2gs(bars, low, high, first_side, first_close, sides_taken, instrument, variant, parameters):
+    from strategies.two_gs_asia import asia_signal
+
+    settings = {"sl_mode": "structural", "structural_buffer_acs": 0.0, **parameters}
+    if variant == "five_dollars_each_way":
+        settings = {"sl_mode": "fixed", "tp_mode": "fixed", "gold_spread_buffer_pips": 0.0, **parameters}
+    grid = float(settings.get("grid_size", 5.0))
+    hold = int(settings.get("hold_candles", 2))
+    if not math.isfinite(grid) or grid <= 0 or not 1 <= hold <= 32:
+        raise ValueError("Use a positive grid size and a hold of 1 to 32 candles.")
+    if len(bars) < hold or instrument.symbol != "XAUUSD":
+        return None
+    row = bars[-1]
+    if not math.isfinite(row.acs) or row.acs <= 0:
+        return None
+    sample = pd.DataFrame(
+        [(bar.open, bar.high, bar.low, bar.close) for bar in list(bars)[-hold:]],
+        columns=["open", "high", "low", "close"],
+    )
+    tolerance = float(settings.get("hold_wick_tolerance_acs", 0.25))
+    wick_fraction = float(settings.get("rejection_wick_fraction", 0.5))
+    for side, trend, wick in ((1, "bullish", "low"), (-1, "bearish", "high")):
+        line = _nearest_line(sample[wick].iat[0], grid)
+        if line <= 0 or not (
+            wick_rejection(sample.iloc[0], line, trend, wick_fraction)
+            and level_holds(sample, line, trend, row.acs, hold, tolerance)
+        ):
+            continue
+        stop_dollars = grid if variant == "five_dollars_each_way" else float(settings.get("grid_stop_dollars", 2.50))
+        return asia_signal(
+            "two_gs_grids", variant, row, side, instrument, settings,
+            structural_stop=line - side * stop_dollars, target_levels=(line + side * grid,),
+            invalidation=None, fixed_stop=stop_dollars / instrument.pip_size, target_r=1.0,
+            reasons=("Grid rejection", "Grid hold"),
+        )
+    return None

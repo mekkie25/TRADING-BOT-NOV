@@ -1,4 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { AIResearchPanel } from '../components/AIResearchPanel';
+import { api } from '../services/api';
+import type { Strategy } from '../types';
 import {
   researchApi,
   type HeatmapRow,
@@ -56,7 +60,19 @@ function colourClass(colour: string): string {
 }
 
 export function ResearchLabPage() {
-  const [tab, setTab] = useState<'matrix' | 'readiness' | 'analysis' | 'settings'>('matrix');
+  const [search, setSearch] = useSearchParams();
+  const requestedTab = search.get('tab');
+  const tab = requestedTab === 'ai' || requestedTab === 'readiness' || requestedTab === 'analysis' || requestedTab === 'settings'
+    ? requestedTab : 'matrix';
+  const setTab = (value: typeof tab) => setSearch((current) => {
+    const next = new URLSearchParams(current);
+    if (value === 'matrix') next.delete('tab');
+    else next.set('tab', value);
+    return next;
+  });
+  const [strategyGroup, setStrategyGroup] = useState<'existing' | '2gs_v1_1'>('existing');
+  const [twoGsOptions, setTwoGsOptions] = useState<Strategy[]>([]);
+  const [selected2gs, setSelected2gs] = useState('');
   const [mode, setMode] = useState<'designed' | 'all'>('designed');
   const [backtestMode, setBacktestMode] = useState<'follows_rules' | 'all_possible'>('follows_rules');
   const [timeframe, setTimeframe] = useState('H1');
@@ -111,31 +127,60 @@ export function ResearchLabPage() {
     researchApi.getHeatmap().then((data) => setHeatmap(data.settings)).catch(() => undefined);
   }, []);
 
+  const activeJobId = job && ['running', 'cancelling'].includes(job.status) ? job.jobId : null;
+
   useEffect(() => {
-    if (!job || !['running', 'cancelling'].includes(job.status)) return;
-    const timer = window.setInterval(async () => {
+    if (!activeJobId) return;
+    let stopped = false;
+    let timer: number;
+    let resultCount = -1;
+    const poll = async () => {
       try {
-        const updated = await researchApi.getMatrix(job.jobId);
-        setJob(updated);
-        setRows(updated.results ?? []);
+        const updated = await researchApi.getMatrix(activeJobId);
+        if (stopped) return;
+        setJob((current) => current?.jobId === activeJobId ? updated : current);
+        const results = updated.results ?? [];
+        if (results.length !== resultCount) {
+          resultCount = results.length;
+          setRows(results);
+        }
         if (!['running', 'cancelling'].includes(updated.status)) {
-          window.clearInterval(timer);
           setBusy(false);
+          return;
         }
       } catch {
-        window.clearInterval(timer);
-        setBusy(false);
+        if (stopped) return;
+        // Keep checking after a brief local API interruption.
       }
-    }, 1500);
-    return () => window.clearInterval(timer);
-  }, [job]);
+      timer = window.setTimeout(poll, document.hidden ? 6000 : 1500);
+    };
+    timer = window.setTimeout(poll, 1500);
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+    };
+  }, [activeJobId]);
+
+  useEffect(() => {
+    void api.getStrategies().then((items) => {
+      setTwoGsOptions(items.filter(({ strategyGroup }) => strategyGroup === '2GS'));
+    }).catch(() => undefined);
+  }, []);
+
+  const selectedProfile = twoGsOptions.find(({ id }) => id === selected2gs);
+  const commonTwoGs = ['M1', 'M3', 'M5', 'M15', 'M30'].filter(
+    (frame) => twoGsOptions.every(({ supportedTimeframes }) => (supportedTimeframes ?? ['M5']).some((item) => item === frame)),
+  );
+  const twoGsTimeframes = selectedProfile?.supportedTimeframes ?? (commonTwoGs.length ? commonTwoGs : ['M5']);
 
   const startMatrix = async () => {
     setBusy(true);
     setError(null);
     try {
       const started = await researchApi.startMatrix({
-        mode,
+        mode: strategyGroup === '2gs_v1_1' ? 'designed' : mode,
+        strategyVersion: strategyGroup === '2gs_v1_1' ? '2gs_v1_1' : 'dossier',
+        strategyId: strategyGroup === '2gs_v1_1' && selected2gs ? selected2gs : undefined,
         timeframe,
         historyLength,
         startingBalance,
@@ -214,6 +259,7 @@ export function ResearchLabPage() {
     <button
       type="button"
       onClick={() => setTab(value)}
+      aria-current={tab === value ? 'page' : undefined}
       className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
         tab === value
           ? 'bg-blue-600 text-white'
@@ -234,6 +280,7 @@ export function ResearchLabPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {tabButton('ai', 'AI Research')}
           {tabButton('matrix', 'Test all strategies')}
           {tabButton('readiness', 'Data readiness')}
           {tabButton('analysis', 'Results by period')}
@@ -254,14 +301,48 @@ export function ResearchLabPage() {
         </div>
       )}
 
+      {tab === 'ai' && <AIResearchPanel profiles={twoGsOptions} />}
+
       {tab === 'matrix' && (
         <div className="space-y-4">
           <section className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/60">
             <div className="flex flex-wrap items-end gap-3">
               <label className="text-sm">
+                <span className="block text-slate-600 dark:text-slate-400">Strategy group</span>
+                <select
+                  value={strategyGroup}
+                  onChange={(event) => {
+                    const group = event.target.value as 'existing' | '2gs_v1_1';
+                    setStrategyGroup(group);
+                    setTimeframe(group === '2gs_v1_1' ? 'M5' : 'H1');
+                  }}
+                  className="mt-1 rounded-lg border border-slate-300 bg-white px-2 py-1.5 dark:border-slate-700 dark:bg-slate-800"
+                >
+                  <option value="existing">Existing strategies</option>
+                  <option value="2gs_v1_1">2GS Strategies</option>
+                </select>
+              </label>
+              {strategyGroup === '2gs_v1_1' && (
+                <label className="text-sm">
+                  <span className="block text-slate-600 dark:text-slate-400">2GS strategy</span>
+                  <select
+                    value={selected2gs}
+                    onChange={(event) => {
+                      setSelected2gs(event.target.value);
+                      setTimeframe('M5');
+                    }}
+                    className="mt-1 rounded-lg border border-slate-300 bg-white px-2 py-1.5 dark:border-slate-700 dark:bg-slate-800"
+                  >
+                    <option value="">All available 2GS strategies</option>
+                    {twoGsOptions.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+                  </select>
+                </label>
+              )}
+              <label className="text-sm">
                 <span className="block text-slate-600 dark:text-slate-400">Which pairs</span>
                 <select
-                  value={mode}
+                  value={strategyGroup === '2gs_v1_1' ? 'designed' : mode}
+                  disabled={strategyGroup === '2gs_v1_1'}
                   onChange={(event) => setMode(event.target.value as 'designed' | 'all')}
                   className="mt-1 rounded-lg border border-slate-300 bg-white px-2 py-1.5 dark:border-slate-700 dark:bg-slate-800"
                 >
@@ -276,8 +357,9 @@ export function ResearchLabPage() {
                   onChange={(event) => setBacktestMode(event.target.value as 'follows_rules' | 'all_possible')}
                   className="mt-1 rounded-lg border border-slate-300 bg-white px-2 py-1.5 dark:border-slate-700 dark:bg-slate-800"
                 >
-                  <option value="follows_rules">Follows the rules (2 trades/day, 2% daily loss stop)</option>
-                  <option value="all_possible">All possible trades (no daily cap, no loss stop)</option>
+                  <option value="follows_rules">{strategyGroup === '2gs_v1_1'
+                    ? 'Follows 2GS session and daily limits' : 'Follows the rules (2 trades/day, 2% daily loss stop)'}</option>
+                  <option value="all_possible">All possible trades</option>
                 </select>
               </label>
               <label className="text-sm">
@@ -287,7 +369,7 @@ export function ResearchLabPage() {
                   onChange={(event) => setTimeframe(event.target.value)}
                   className="mt-1 rounded-lg border border-slate-300 bg-white px-2 py-1.5 dark:border-slate-700 dark:bg-slate-800"
                 >
-                  {['M5', 'M15', 'H1', 'H4', 'D1'].map((value) => (
+                  {(strategyGroup === '2gs_v1_1' ? twoGsTimeframes : ['M5', 'M15', 'H1', 'H4', 'D1']).map((value) => (
                     <option key={value}>{value}</option>
                   ))}
                 </select>

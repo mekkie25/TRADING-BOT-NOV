@@ -1,0 +1,299 @@
+{
+  "jobId": "d6383478-b3d8-4878-84b0-af2fc63b5d5e",
+  "status": "completed",
+  "startedAt": "2026-12-09T07:58:59.849827+00:00",
+  "finishedAt": "2026-12-09T08:05:53.353028+00:00",
+  "results": [],
+  "skips": [
+    {
+      "strategy": "all_time_high",
+      "pair": null,
+      "reason": "Needs an all-time-high price that the normal run does not supply."
+    },
+    {
+      "strategy": "cracker",
+      "pair": null,
+      "reason": "Retired and needs a call direction plus two levels the screen does not supply."
+    },
+    {
+      "strategy": "asia_breakout",
+      "pair": "XAUUSD",
+      "reason": "RuntimeError: cTrader is missing XAUUSD specifications."
+    },
+    {
+      "strategy": "asia_breakout",
+      "pair": "US30",
+      "reason": "RuntimeError: cTrader is missing US30 specifications."
+    },
+    {
+      "strategy": "asia_breakout",
+      "pair": "NAS100",
+      "reason": "RuntimeError: cTrader is missing NAS100 specifications."
+    },
+    {
+      "strategy": "asia_fade",
+      "pair": "XAUUSD",
+      "reason": "RuntimeError: cTrader is missing XAUUSD specifications."
+    },
+    {
+      "strategy": "asia_fade",
+      "pair": "US30",
+      "reason": "RuntimeError: cTrader is missing US30 specifications."
+    },
+    {
+      "strategy": "ema_200_pullback",
+      "pair": "XAUUSD",
+      "reason": "RuntimeError: cTrader is missing XAUUSD specifications."
+    },
+    {
+      "strategy": "ema_200_pullback",
+      "pair": "DAX",
+      "reason": "RuntimeError: cTrader is missing DAX specifications."
+    },
+    {
+      "strategy": "ema_200_pullback",
+      "pair": "US30",
+      "reason": "RuntimeError: cTrader is missing US30 specifications."
+    },
+    {
+      "strategy": "ema_200_pullback",
+      "pair": "NAS100",
+      "reason": "RuntimeError: cTrader is missing NAS100 specifications."
+    },
+    {
+      "strategy": "five_thirteen",
+      "pair": "BTCUSD",
+      "reason": "RuntimeError: cTrader is missing BTCUSD specifications."
+    },
+    {
+      "strategy": "five_thirteen",
+      "pair": "DAX",
+      "reason": "RuntimeError: cTrader is missing DAX specifications."
+    },
+    {
+      "strategy": "five_thirteen",
+      "pair": "NAS100",
+      "reason": "RuntimeError: cTrader is missing NAS100 specifications."
+    },
+    {
+      "strategy": "first_pullback",
+      "pair": "XAUUSD",
+      "reason": "RuntimeError: cTrader is missing XAUUSD specifications."
+    },
+    {
+      "strategy": "grabber",
+      "pair": "XAUUSD",
+      "reason": "RuntimeError: cTrader is missing XAUUSD specifications."
+    },
+    {
+      "strategy": "grabber",
+      "pair": "DAX",
+      "reason": "RuntimeError: cTrader is missing DAX specifications."
+    },
+    {
+      "strategy": "grabber",
+      "pair": "US30",
+      "reason": "RuntimeError: cTrader is missing US30 specifications."
+    },
+    {
+      "strategy": "grabber",
+      "pair": "NAS100",
+      "reason": "RuntimeError: cTrader is missing NAS100 specifications."
+    },
+    {
+      "strategy": "grids",
+      "pair": "XAUUSD",
+      "reason": "RuntimeError: cTrader is missing XAUUSD specifications."
+    },
+    {
+      "strategy": "ifvg",
+      "pair": "XAUUSD",
+      "reason": "RuntimeError: cTrader is missing XAUUSD specifications."
+    },
+    {
+      "strategy": "ifvg",
+      "pair": "NAS100",
+      "reason": "RuntimeError: cTrader is missing NAS100 specifications."
+    },
+    {
+      "strategy": "intra_range",
+      "pair": "XAUUSD",
+      "reason": "RuntimeError: cTrader is missing XAUUSD specifications."
+    },
+    {
+      "strategy": "intra_range",
+      "pair": "DAX",
+      "reason": "RuntimeError: cTrader is missing DAX specifications."
+    },
+    {
+      "strategy": "intra_range",
+      "pair": "US30",
+      "reason": "RuntimeError: cTrader is missing US30 specifications."
+    },
+    {
+      "strategy": "intra_range",
+      "pair": "NAS100",
+      "reason": "RuntimeError: cTrader is missing NAS100 specifications."
+    },
+    {
+      "strategy": "oes",
+      "pair": "XAUUSD",
+      "reason": "RuntimeError: cTrader is missing XAUUSD specifications."
+    },
+    {
+      "strategy": "orb",
+      "pair": "XAUUSD",
+      "reason": "RuntimeError: cTrader is missing XAUUSD specifications."
+    },
+    {
+      "strategy": "orb",
+      "pair": "DAX",
+      "reason": "RuntimeError: cTrader is missing DAX specifications."
+    },
+    {
+      "strategy": "orb",
+      "pair": "US30",
+      "reason": "RuntimeError: cTrader is missing US30 specifications."
+    },
+    {
+      "strategy": "orb",
+      "pair": "NAS100",
+      "reason": "RuntimeError: cTrader is missing NAS100 specifications."
+    },
+    {
+      "strategy": "orb_value_reversal",
+      "pair": "XAUUSD",
+      "reason": "RuntimeError: cTrader is missing XAUUSD specifications."
+    },
+    {
+      "strategy": "orb_value_reversal",
+      "pair": "DAX",
+      "reason": "RuntimeError: cTrader is missing DAX specifications."
+    },
+    {
+      "strategy": "orb_value_reversal",
+      "pair": "US30",
+      "reason": "RuntimeError: cTrader is missing US30 specifications."
+    },
+    {
+      "strategy": "orb_value_reversal",
+      "pair": "NAS100",
+      "reason": "RuntimeError: cTrader is missing NAS100 specifications."
+    },
+    {
+      "strategy": "pdh_pdl_reversal",
+      "pair": "XAUUSD",
+      "reason": "RuntimeError: cTrader is missing XAUUSD specifications."
+    },
+    {
+      "strategy": "pdh_pdl_reversal",
+      "pair": "DAX",
+      "reason": "RuntimeError: cTrader is missing DAX specifications."
+    },
+    {
+      "strategy": "pdh_pdl_reversal",
+      "pair": "US30",
+      "reason": "RuntimeError: cTrader is missing US30 specifications."
+    },
+    {
+      "strategy": "pdh_pdl_reversal",
+      "pair": "NAS100",
+      "reason": "RuntimeError: cTrader is missing NAS100 specifications."
+    },
+    {
+      "strategy": "power_ranger",
+      "pair": "XAUUSD",
+      "reason": "RuntimeError: cTrader is missing XAUUSD specifications."
+    },
+    {
+      "strategy": "power_ranger",
+      "pair": "DAX",
+      "reason": "RuntimeError: cTrader is missing DAX specifications."
+    },
+    {
+      "strategy": "power_ranger",
+      "pair": "US30",
+      "reason": "RuntimeError: cTrader is missing US30 specifications."
+    },
+    {
+      "strategy": "power_ranger",
+      "pair": "NAS100",
+      "reason": "RuntimeError: cTrader is missing NAS100 specifications."
+    },
+    {
+      "strategy": "reversal",
+      "pair": "XAUUSD",
+      "reason": "RuntimeError: cTrader is missing XAUUSD specifications."
+    },
+    {
+      "strategy": "reversal",
+      "pair": "DAX",
+      "reason": "RuntimeError: cTrader is missing DAX specifications."
+    },
+    {
+      "strategy": "reversal",
+      "pair": "US30",
+      "reason": "RuntimeError: cTrader is missing US30 specifications."
+    },
+    {
+      "strategy": "reversal",
+      "pair": "NAS100",
+      "reason": "RuntimeError: cTrader is missing NAS100 specifications."
+    },
+    {
+      "strategy": "session_low_reversal",
+      "pair": "XAUUSD",
+      "reason": "RuntimeError: cTrader is missing XAUUSD specifications."
+    },
+    {
+      "strategy": "session_low_reversal",
+      "pair": "DAX",
+      "reason": "RuntimeError: cTrader is missing DAX specifications."
+    },
+    {
+      "strategy": "session_low_reversal",
+      "pair": "NAS100",
+      "reason": "RuntimeError: cTrader is missing NAS100 specifications."
+    },
+    {
+      "strategy": "value_area",
+      "pair": "XAUUSD",
+      "reason": "RuntimeError: cTrader is missing XAUUSD specifications."
+    },
+    {
+      "strategy": "value_area",
+      "pair": "DAX",
+      "reason": "RuntimeError: cTrader is missing DAX specifications."
+    },
+    {
+      "strategy": "value_area",
+      "pair": "US30",
+      "reason": "RuntimeError: cTrader is missing US30 specifications."
+    },
+    {
+      "strategy": "value_area",
+      "pair": "NAS100",
+      "reason": "RuntimeError: cTrader is missing NAS100 specifications."
+    },
+    {
+      "strategy": "vwap",
+      "pair": "XAUUSD",
+      "reason": "RuntimeError: cTrader is missing XAUUSD specifications."
+    },
+    {
+      "strategy": "vwap",
+      "pair": "DAX",
+      "reason": "RuntimeError: cTrader is missing DAX specifications."
+    },
+    {
+      "strategy": "vwap",
+      "pair": "US30",
+      "reason": "RuntimeError: cTrader is missing US30 specifications."
+    },
+    {
+      "strategy": "vwap",
+      "pair": "NAS100",
+      "reason": "RuntimeError: cTrader is missing NAS100 specifications."
+    }
+  ]
+}

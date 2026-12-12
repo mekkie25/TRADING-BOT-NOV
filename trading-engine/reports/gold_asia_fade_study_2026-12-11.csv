@@ -1,0 +1,634 @@
+﻿stage,profile,entry,stop,stop_scale,target_r,management,rule,costs,period,trades,netReturnPercent,expectancyR,profitFactor,maxDrawdownPercent,winRate
+training,Sweep reclaim,All entries,Saved stop,,,Saved management,,saved,full,438,-22.448799999999515,-0.05900170272284206,0.7243010596861791,26.406502736215643,16.43835616438356
+training,Sweep reclaim,All entries,Saved stop,,,Saved management,,saved,early,215,-18.10249999999971,-0.09681724585482428,0.43768482393579067,18.37943856494881,
+training,Sweep reclaim,All entries,Saved stop,,,Saved management,,saved,year2025,223,-5.306999603162232,-0.02254277100366638,0.9117184365939002,12.600247559701284,
+training,Sweep reclaim,London only,Saved stop,,,Saved management,,saved,full,276,-9.733849999999588,-0.036652317636208444,0.7871791732349744,15.93199274860366,14.492753623188406
+training,Sweep reclaim,London only,Saved stop,,,Saved management,,saved,early,146,-11.037849999999949,-0.08406892884681147,0.42446150075867195,11.338677866000573,
+training,Sweep reclaim,London only,Saved stop,,,Saved management,,saved,year2025,130,1.4657919126284114,0.016600184184930332,1.0490982341202606,12.316099715745292,
+training,Sweep reclaim,New York only,Saved stop,,,Saved management,,saved,full,163,-13.197849999999567,-0.08694709306473218,0.6963603317573736,17.09736663822154,20.245398773006134
+training,Sweep reclaim,New York only,Saved stop,,,Saved management,,saved,early,70,-6.843599999999772,-0.10608054584043258,0.5268626895183386,6.915647288998082,
+training,Sweep reclaim,New York only,Saved stop,,,Saved management,,saved,year2025,93,-6.821055772872054,-0.07254556947011898,0.7808969973656271,11.047783238555606,
+training,Sweep reclaim,Buy only,Saved stop,,,Saved management,,saved,full,206,-3.6503999999997205,-0.010742792597874782,0.9173721332403769,9.865799999999982,16.990291262135923
+training,Sweep reclaim,Buy only,Saved stop,,,Saved management,,saved,early,89,-8.504999999999985,-0.10528682367380043,0.4167906686506946,8.770399999999936,
+training,Sweep reclaim,Buy only,Saved stop,,,Saved management,,saved,year2025,117,5.30586370839965,0.0611753165111627,1.1640305855242514,6.081297711472636,
+training,Sweep reclaim,Sell only,Saved stop,,,Saved management,,saved,full,234,-19.883249999999652,-0.10026399456719709,0.5534593384283379,23.020211165575322,15.81196581196581
+training,Sweep reclaim,Sell only,Saved stop,,,Saved management,,saved,early,128,-10.45134999999977,-0.09086874215317024,0.45570704677190904,11.197556929124373,
+training,Sweep reclaim,Sell only,Saved stop,,,Saved management,,saved,year2025,106,-10.532710431703729,-0.11160920502941821,0.6275744701013983,13.588256935473217,
+training,Sweep reclaim,London buys,Saved stop,,,Saved management,,saved,full,138,4.847999999999808,0.043274887718308036,1.196939476046738,5.579928276089011,17.391304347826086
+training,Sweep reclaim,London buys,Saved stop,,,Saved management,,saved,early,63,-4.575650000000097,-0.07427169793773969,0.4938160296476518,4.782550000000028,
+training,Sweep reclaim,London buys,Saved stop,,,Saved management,,saved,year2025,75,9.875519194000182,0.1420140196693881,1.6049643068073745,5.579928276089011,
+training,Sweep reclaim,London sells,Saved stop,,,Saved management,,saved,full,140,-14.69784999999969,-0.11943846590739329,0.38571344982802136,15.303094089635149,11.428571428571429
+training,Sweep reclaim,London sells,Saved stop,,,Saved management,,saved,early,85,-7.183049999999969,-0.09266213704565393,0.36281501982596415,7.841613827588015,
+training,Sweep reclaim,London sells,Saved stop,,,Saved management,,saved,year2025,55,-8.09636601935284,-0.16082006505735408,0.4061136751596419,12.430635364915277,
+training,Sweep reclaim,New York buys,Saved stop,,,Saved management,,saved,full,69,-7.138049999999696,-0.10882074656331468,0.665510002296153,10.26899149654569,17.391304347826086
+training,Sweep reclaim,New York buys,Saved stop,,,Saved management,,saved,early,27,-3.4704499999999694,-0.13447916424480663,0.4788409845174297,3.9195561470577718,
+training,Sweep reclaim,New York buys,Saved stop,,,Saved management,,saved,year2025,42,-3.7994583005926508,-0.09232604948235561,0.7501805054151712,8.95157078737141,
+training,Sweep reclaim,New York sells,Saved stop,,,Saved management,,saved,full,94,-6.56420000000002,-0.07287284128701511,0.7322188363051891,11.340137276028539,21.27659574468085
+training,Sweep reclaim,New York sells,Saved stop,,,Saved management,,saved,early,43,-3.62339999999991,-0.08816187097621755,0.5906271536871228,3.8503132607046684,
+training,Sweep reclaim,New York sells,Saved stop,,,Saved management,,saved,year2025,51,-3.0513630902108013,-0.059982090764746386,0.8122358289384563,7.789753944422224,
+training,Sweep reclaim,First 30 minutes,Saved stop,,,Saved management,,saved,full,196,-15.033799999999575,-0.08457601496342435,0.6259206545107138,17.56689804247822,17.346938775510203
+training,Sweep reclaim,First 30 minutes,Saved stop,,,Saved management,,saved,early,86,-6.8492,-0.08694834961094436,0.46028493979701707,6.952761576365499,
+training,Sweep reclaim,First 30 minutes,Saved stop,,,Saved management,,saved,year2025,110,-8.78639796974323,-0.08272128060263598,0.702360864632129,11.559165712864447,
+training,Sweep reclaim,30 minutes or later,Saved stop,,,Saved management,,saved,full,275,-9.551549999999498,-0.036580290393850315,0.8249259492789217,17.29240071900633,16.363636363636363
+training,Sweep reclaim,30 minutes or later,Saved stop,,,Saved management,,saved,early,146,-11.836749999999652,-0.09128819148844726,0.4830481456247978,12.347936832393112,
+training,Sweep reclaim,30 minutes or later,Saved stop,,,Saved management,,saved,year2025,129,2.5920097092611005,0.025337179062050113,1.072179406190772,14.367557768478983,
+training,Sweep reclaim,High or extreme volatility,Saved stop,,,Saved management,,saved,full,196,-11.160299999999557,-0.05737801801735861,0.7697140899824215,17.922922793715767,19.387755102040817
+training,Sweep reclaim,High or extreme volatility,Saved stop,,,Saved management,,saved,early,88,-8.265299999999808,-0.10326279508836066,0.5165360318203135,8.916184942401397,
+training,Sweep reclaim,High or extreme volatility,Saved stop,,,Saved management,,saved,year2025,108,-3.155839611400857,-0.01999042188543101,0.9077049619342756,9.888406459060576,
+training,Sweep reclaim,Low or normal volatility,Saved stop,,,Saved management,,saved,full,246,-13.077349999999555,-0.060203154212961664,0.6868878050649226,14.403985373824813,13.821138211382115
+training,Sweep reclaim,Low or normal volatility,Saved stop,,,Saved management,,saved,early,129,-10.623149999999892,-0.09241335234415564,0.3669650146293822,11.047807765726317,
+training,Sweep reclaim,Low or normal volatility,Saved stop,,,Saved management,,saved,year2025,117,-2.7459012037229447,-0.024689346017029858,0.9017707049198708,14.20969707186579,
+training,Sweep reclaim,Candle body at least 50%,Saved stop,,,Saved management,,saved,full,296,-12.954399999999755,-0.0462250234495996,0.7884602195347404,20.69293885845299,16.216216216216218
+training,Sweep reclaim,Candle body at least 50%,Saved stop,,,Saved management,,saved,early,145,-14.150399999999719,-0.11079777907656381,0.4215543600896115,14.440702695753,
+training,Sweep reclaim,Candle body at least 50%,Saved stop,,,Saved management,,saved,year2025,151,1.393134039063626,0.015781927318015036,1.0325213863464568,14.74099052073314,
+training,Sweep reclaim,Setup stop at least 2 ACS,Saved stop,,,Saved management,,saved,full,383,-28.073499999999505,-0.08996768507064933,0.5510621166533297,29.245669443577437,15.404699738903393
+training,Sweep reclaim,Setup stop at least 2 ACS,Saved stop,,,Saved management,,saved,early,212,-17.40664999999971,-0.09468240149937332,0.4505077704505092,17.68594160015038,
+training,Sweep reclaim,Setup stop at least 2 ACS,Saved stop,,,Saved management,,saved,year2025,171,-12.91490174451062,-0.08412253955667574,0.6542960805951655,14.302010259220388,
+training,Sweep reclaim,Skip Monday,Saved stop,,,Saved management,,saved,full,360,-19.138949999999554,-0.06176830387243141,0.7177807859218891,22.494851789114485,16.666666666666664
+training,Sweep reclaim,Skip Monday,Saved stop,,,Saved management,,saved,early,167,-14.496399999999598,-0.09802695299921191,0.403440329218115,15.103073437217232,
+training,Sweep reclaim,Skip Monday,Saved stop,,,Saved management,,saved,year2025,193,-5.429654423907215,-0.030394239602108394,0.8933137083227061,12.178206163556373,
+training,Sweep reclaim,Skip Tuesday,Saved stop,,,Saved management,,saved,full,345,-17.944799999999628,-0.059962213912922516,0.7178878692003875,22.099865157520266,15.942028985507244
+training,Sweep reclaim,Skip Tuesday,Saved stop,,,Saved management,,saved,early,175,-14.440849999999749,-0.09250500702478222,0.4629438169653683,14.73017053138673,
+training,Sweep reclaim,Skip Tuesday,Saved stop,,,Saved management,,saved,year2025,170,-4.095353915974931,-0.02646227982718458,0.9045761352511005,11.929097567428215,
+training,Sweep reclaim,Skip Wednesday,Saved stop,,,Saved management,,saved,full,353,-13.3777499999996,-0.041636011844955315,0.8021202432644138,21.37617065297411,16.43059490084986
+training,Sweep reclaim,Skip Wednesday,Saved stop,,,Saved management,,saved,early,174,-15.341899999999697,-0.10060973776556052,0.4293933871387701,15.628173606951282,
+training,Sweep reclaim,Skip Wednesday,Saved stop,,,Saved management,,saved,year2025,179,2.3200969546919747,0.015690403295744736,1.0482373469520596,7.541482372189296,
+training,Sweep reclaim,Skip Thursday,Saved stop,,,Saved management,,saved,full,342,-22.05554999999988,-0.07741115098550805,0.6583210044848582,22.941526168884103,16.666666666666664
+training,Sweep reclaim,Skip Thursday,Saved stop,,,Saved management,,saved,early,167,-12.398800000000044,-0.08340725955496697,0.5187940743845569,12.767531643741952,
+training,Sweep reclaim,Skip Thursday,Saved stop,,,Saved management,,saved,year2025,175,-11.023536207266382,-0.07168915023636725,0.7510145831829282,13.7682071269487,
+training,Sweep reclaim,Skip Friday,Saved stop,,,Saved management,,saved,full,355,-17.63144999999964,-0.055878901784846634,0.7463314239017299,22.53802846940275,16.338028169014084
+training,Sweep reclaim,Skip Friday,Saved stop,,,Saved management,,saved,early,179,-16.635549999999675,-0.10735390117077583,0.4157060468122201,16.917449095219567,
+training,Sweep reclaim,Skip Friday,Saved stop,,,Saved management,,saved,year2025,176,-1.194633923692845,-0.0035264876366573102,0.9757302669816844,11.916091999614588,
+training,Second candle,All entries,Saved stop,,,Saved management,,saved,full,257,-17.191199999999128,-0.07220996854754305,0.7379895492713755,19.59265996286323,23.346303501945524
+training,Second candle,All entries,Saved stop,,,Saved management,,saved,early,127,-13.556399999999302,-0.11998276580775555,0.46922778758776507,14.029153683891582,
+training,Second candle,All entries,Saved stop,,,Saved management,,saved,year2025,130,-4.204822566389876,-0.02553962045487393,0.9092927062082419,18.30194313234378,
+training,Second candle,London only,Saved stop,,,Saved management,,saved,full,167,-7.708899999999508,-0.04847069827701658,0.8037918624361856,13.847522480683727,20.958083832335326
+training,Second candle,London only,Saved stop,,,Saved management,,saved,early,84,-9.51259999999966,-0.12438595442361755,0.390206221914537,10.007468928362588,
+training,Second candle,London only,Saved stop,,,Saved management,,saved,year2025,83,1.9933161965092872,0.028359199509904884,1.0761385749925079,13.847522480683727,
+training,Second candle,New York only,Saved stop,,,Saved management,,saved,full,90,-9.705449999999638,-0.11683871567738265,0.6832486961743652,12.416786875175255,26.666666666666668
+training,Second candle,New York only,Saved stop,,,Saved management,,saved,early,43,-4.58704999999976,-0.11194202348452363,0.5943248549596873,4.8507561293873405,
+training,Second candle,New York only,Saved stop,,,Saved management,,saved,year2025,47,-5.364470965419121,-0.12131866810914727,0.7352560853238473,9.13229914782364,
+training,Second candle,Buy only,Saved stop,,,Saved management,,saved,full,118,2.7197000000003912,0.02505577012424172,1.0766704442302082,6.824015508615315,26.27118644067797
+training,Second candle,Buy only,Saved stop,,,Saved management,,saved,early,49,-3.5809499999997385,-0.07646015091535184,0.6401453105687028,3.8203499999997983,
+training,Second candle,Buy only,Saved stop,,,Saved management,,saved,year2025,69,6.53465264385007,0.09714678651467779,1.246876163234928,6.824015508615315,
+training,Second candle,Sell only,Saved stop,,,Saved management,,saved,full,140,-18.549599999999643,-0.15446380529613063,0.4770827636560505,19.166752030583435,19.28571428571429
+training,Second candle,Sell only,Saved stop,,,Saved management,,saved,early,79,-10.357699999999637,-0.146448663853726,0.38425091996458,10.847947138684015,
+training,Second candle,Sell only,Saved stop,,,Saved management,,saved,year2025,61,-9.138431298616801,-0.16484407044285138,0.5608031310315236,13.148373143211831,
+training,Second candle,London buys,Saved stop,,,Saved management,,saved,full,82,7.279850000000154,0.09803816493909284,1.360881699748183,6.015817554601504,25.609756097560975
+training,Second candle,London buys,Saved stop,,,Saved management,,saved,early,35,-3.0746999999998526,-0.09191103936866298,0.5247024269593634,3.4283999999999106,
+training,Second candle,London buys,Saved stop,,,Saved management,,saved,year2025,47,10.68302084182353,0.23948970006188977,1.7556190434490753,6.015817554601504,
+training,Second candle,London sells,Saved stop,,,Saved management,,saved,full,86,-14.232499999999781,-0.1880635727042262,0.3465485181699274,14.701556142770682,13.953488372093023
+training,Second candle,London sells,Saved stop,,,Saved management,,saved,early,50,-6.73049999999985,-0.14686859175559677,0.31396332575658337,7.240584028427523,
+training,Second candle,London sells,Saved stop,,,Saved management,,saved,year2025,36,-8.043358225357622,-0.245278824021767,0.37325602766963434,12.642150347068343,
+training,Second candle,New York buys,Saved stop,,,Saved management,,saved,full,36,-4.774549999999778,-0.13285990793052463,0.6949305781850127,8.378006896494016,27.77777777777778
+training,Second candle,New York buys,Saved stop,,,Saved management,,saved,early,14,-0.506249999999886,-0.03783292978207401,0.8546135952442799,1.7447088177072259,
+training,Second candle,New York buys,Saved stop,,,Saved management,,saved,year2025,22,-4.290018217224589,-0.19333162129772044,0.6492365596699768,8.378006896494016,
+training,Second candle,New York sells,Saved stop,,,Saved management,,saved,full,54,-5.398399999999926,-0.102225787201723,0.666644024675659,7.388570029921085,25.925925925925924
+training,Second candle,New York sells,Saved stop,,,Saved management,,saved,early,29,-4.094499999999879,-0.14771882734087863,0.47766239730572047,4.18695958400135,
+training,Second candle,New York sells,Saved stop,,,Saved management,,saved,year2025,25,-1.3595674909155808,-0.049453860640302466,0.8439433652890971,4.059778418293706,
+training,Second candle,First 30 minutes,Saved stop,,,Saved management,,saved,full,104,-13.94299999999954,-0.1514981409049192,0.5556865619323886,14.508040774836923,22.115384615384613
+training,Second candle,First 30 minutes,Saved stop,,,Saved management,,saved,early,49,-6.590799999999741,-0.14494055626016636,0.40804742231005525,7.003981311034837,
+training,Second candle,First 30 minutes,Saved stop,,,Saved management,,saved,year2025,55,-7.870959177468362,-0.15734035267933535,0.6368745987059873,8.212299101702676,
+training,Second candle,30 minutes or later,Saved stop,,,Saved management,,saved,full,167,-5.471099999999551,-0.032150075241856424,0.8682056445784925,15.267679983072016,22.75449101796407
+training,Second candle,30 minutes or later,Saved stop,,,Saved management,,saved,early,86,-8.94689999999959,-0.11493415962276575,0.46798794084593703,9.444862700012218,
+training,Second candle,30 minutes or later,Saved stop,,,Saved management,,saved,year2025,81,3.817332962853559,0.05574413780454109,1.1407474296728504,15.267679983072016,
+training,Second candle,High or extreme volatility,Saved stop,,,Saved management,,saved,full,112,-8.660699999999434,-0.08161637222371312,0.7599697353506185,11.578529665369599,25.892857142857146
+training,Second candle,High or extreme volatility,Saved stop,,,Saved management,,saved,early,54,-6.011499999999669,-0.1115344524268937,0.5594324619455058,6.525516186490157,
+training,Second candle,High or extreme volatility,Saved stop,,,Saved management,,saved,year2025,58,-2.818642706288277,-0.05376160789661398,0.8819261213720389,6.534452580066928,
+training,Second candle,Low or normal volatility,Saved stop,,,Saved management,,saved,full,147,-8.835599999999634,-0.06558330593170492,0.7423655274368692,13.445275343701562,21.08843537414966
+training,Second candle,Low or normal volatility,Saved stop,,,Saved management,,saved,early,73,-8.337999999999735,-0.1257542272556583,0.3694368189002687,8.936514756760964,
+training,Second candle,Low or normal volatility,Saved stop,,,Saved management,,saved,year2025,74,-0.542864000348986,-0.006225505166183379,0.9763857251328775,13.445275343701562,
+training,Second candle,Candle body at least 50%,Saved stop,,,Saved management,,saved,full,152,-9.352099999999464,-0.06763915733306712,0.7855204948204021,15.500981851205422,26.973684210526315
+training,Second candle,Candle body at least 50%,Saved stop,,,Saved management,,saved,early,73,-8.053699999999642,-0.12161511406925601,0.5255524332985905,8.556547545049416,
+training,Second candle,Candle body at least 50%,Saved stop,,,Saved management,,saved,year2025,79,-1.4121286011506862,-0.01776264034899382,0.9512407618818766,15.500981851205422,
+training,Second candle,Setup stop at least 2 ACS,Saved stop,,,Saved management,,saved,full,228,-13.804849999999135,-0.06390941388834935,0.7290762882753913,19.043778263329266,23.684210526315788
+training,Second candle,Setup stop at least 2 ACS,Saved stop,,,Saved management,,saved,early,127,-13.556399999999302,-0.11998276580775555,0.46922778758776507,14.029153683891582,
+training,Second candle,Setup stop at least 2 ACS,Saved stop,,,Saved management,,saved,year2025,101,-0.2874128333385295,0.006598662287537631,0.9902238346413508,6.826287812538588,
+training,Second candle,Skip Monday,Saved stop,,,Saved management,,saved,full,207,-14.463599999999044,-0.07199983580684235,0.736561323495404,17.325676107086327,23.18840579710145
+training,Second candle,Skip Monday,Saved stop,,,Saved management,,saved,early,100,-12.640949999999284,-0.14265615191462236,0.38535315225954964,13.118710212540522,
+training,Second candle,Skip Monday,Saved stop,,,Saved management,,saved,year2025,107,-2.086389446771386,-0.005965895519197528,0.946918621075288,15.517452026205317,
+training,Second candle,Skip Tuesday,Saved stop,,,Saved management,,saved,full,208,-16.27874999999923,-0.08564868707877074,0.7037933017209763,17.053552763634652,22.115384615384613
+training,Second candle,Skip Tuesday,Saved stop,,,Saved management,,saved,early,102,-10.514599999999541,-0.11534532205851464,0.48358864293819126,11.070224833639422,
+training,Second candle,Skip Tuesday,Saved stop,,,Saved management,,saved,year2025,106,-6.441441844144036,-0.05707267983411154,0.8333892156721103,17.053552763634652,
+training,Second candle,Skip Wednesday,Saved stop,,,Saved management,,saved,full,205,-9.615599999999358,-0.05220119526995521,0.8233371486943625,14.384400183391028,22.926829268292686
+training,Second candle,Skip Wednesday,Saved stop,,,Saved management,,saved,early,103,-11.321599999999489,-0.12339076501766202,0.45932367703454535,11.806575640552092,
+training,Second candle,Skip Wednesday,Saved stop,,,Saved management,,saved,year2025,102,1.923805571593662,0.01968631143606245,1.0509414919347613,9.702133708496675,
+training,Second candle,Skip Thursday,Saved stop,,,Saved management,,saved,full,204,-19.269449999999523,-0.10777386388746699,0.6431474295047966,20.948326183668474,23.52941176470588
+training,Second candle,Skip Thursday,Saved stop,,,Saved management,,saved,early,97,-8.072749999999672,-0.08918717628455942,0.5825900589966049,8.662561509055003,
+training,Second candle,Skip Thursday,Saved stop,,,Saved management,,saved,year2025,107,-12.179957520756702,-0.1246234778826262,0.6769398339500724,18.82307868112472,
+training,Second candle,Skip Friday,Saved stop,,,Saved management,,saved,full,206,-8.546299999999118,-0.04597594756184242,0.8391959704444167,15.249741670552943,24.75728155339806
+training,Second candle,Skip Friday,Saved stop,,,Saved management,,saved,early,107,-12.021699999999381,-0.12674463628843166,0.4572081325994932,12.502846845197638,
+training,Second candle,Skip Friday,Saved stop,,,Saved management,,saved,year2025,99,3.9502922879849134,0.04131950389012776,1.112111847326082,14.593593364868726,
+training,Directional reclaim,All entries,Saved stop,,,Saved management,,saved,full,393,-22.30524999999949,-0.0616814643064988,0.6986275920540201,28.435817271995635,17.048346055979643
+training,Directional reclaim,All entries,Saved stop,,,Saved management,,saved,early,201,-17.46954999999969,-0.09954195408632378,0.4454199139696237,17.74862890213472,
+training,Directional reclaim,All entries,Saved stop,,,Saved management,,saved,year2025,192,-5.8592919340677,-0.02204626406824452,0.88625027198363,13.255250535608479,
+training,Directional reclaim,London only,Saved stop,,,Saved management,,saved,full,242,-6.250749999999494,-0.027454069024433477,0.8468084845662778,14.60609153143351,15.289256198347106
+training,Directional reclaim,London only,Saved stop,,,Saved management,,saved,early,134,-10.75154999999992,-0.08911519770888335,0.41688406072209516,11.053345997031956,
+training,Directional reclaim,London only,Saved stop,,,Saved management,,saved,year2025,108,5.043000746792137,0.04905140545442101,1.2012394144526886,10.550222455208349,
+training,Directional reclaim,New York only,Saved stop,,,Saved management,,saved,full,152,-13.949649999999691,-0.10197098010248551,0.6566679465028495,18.96442153772938,20.394736842105264
+training,Directional reclaim,New York only,Saved stop,,,Saved management,,saved,early,68,-6.497799999999787,-0.10309388193444324,0.5397669724120908,6.5701147311978385,
+training,Directional reclaim,New York only,Saved stop,,,Saved management,,saved,year2025,84,-7.969705525645265,-0.1010619643337578,0.7189222117027567,13.265891069942489,
+training,Directional reclaim,Buy only,Saved stop,,,Saved management,,saved,full,178,-1.775199999999677,-0.009163304579256955,0.953368882818041,11.680699999999943,17.97752808988764
+training,Directional reclaim,Buy only,Saved stop,,,Saved management,,saved,early,81,-8.343500000000025,-0.11361337797308,0.4043845747490714,8.608899999999977,
+training,Directional reclaim,Buy only,Saved stop,,,Saved management,,saved,year2025,97,7.166212979985431,0.07805789072898704,1.2729875980848584,5.183858218699503,
+training,Directional reclaim,Sell only,Saved stop,,,Saved management,,saved,full,216,-18.34469999999957,-0.09949053730441111,0.5708139344454105,21.861387786809807,16.203703703703702
+training,Directional reclaim,Sell only,Saved stop,,,Saved management,,saved,early,121,-9.822649999999722,-0.0901879607580682,0.47111004619809166,10.64507275040505,
+training,Directional reclaim,Sell only,Saved stop,,,Saved management,,saved,year2025,95,-9.450322059807503,-0.11133908216870049,0.6474237509722471,12.827851206277813,
+training,Directional reclaim,London buys,Saved stop,,,Saved management,,saved,full,116,6.442349999999886,0.06639342561926877,1.3061589640014197,4.924350000000068,18.96551724137931
+training,Directional reclaim,London buys,Saved stop,,,Saved management,,saved,early,56,-4.660350000000091,-0.08513810420590384,0.46003892989143225,4.867250000000022,
+training,Directional reclaim,London buys,Saved stop,,,Saved management,,saved,year2025,60,11.64541720050365,0.20782285345609655,1.894542202455768,4.698854406625105,
+training,Directional reclaim,London sells,Saved stop,,,Saved management,,saved,full,127,-13.249849999999642,-0.11814627809000351,0.4053029622980321,13.865368079702083,11.811023622047244
+training,Directional reclaim,London sells,Saved stop,,,Saved management,,saved,early,79,-6.743249999999934,-0.09298923825491838,0.37520847231488524,7.404934339211917,
+training,Directional reclaim,London sells,Saved stop,,,Saved management,,saved,year2025,48,-6.977082087891439,-0.15955057281858112,0.433578243610285,11.870580520435006,
+training,Directional reclaim,New York buys,Saved stop,,,Saved management,,saved,full,63,-8.043149999999766,-0.14069739634711392,0.5842731764803217,12.419465790994717,17.46031746031746
+training,Directional reclaim,New York buys,Saved stop,,,Saved management,,saved,early,26,-3.253549999999994,-0.13092335055612098,0.49496290087237316,4.09657415736738,
+training,Directional reclaim,New York buys,Saved stop,,,Saved management,,saved,year2025,37,-4.95067260865879,-0.14756564474078462,0.6288570321580846,9.702916382086336,
+training,Directional reclaim,New York sells,Saved stop,,,Saved management,,saved,full,89,-6.537700000000058,-0.0757765716583099,0.7302751006667103,11.356997485933134,21.34831460674157
+training,Directional reclaim,New York sells,Saved stop,,,Saved management,,saved,early,42,-3.4433999999998965,-0.08577706035332971,0.6028877535722237,3.670737060537046,
+training,Directional reclaim,New York sells,Saved stop,,,Saved management,,saved,year2025,47,-3.204648879517469,-0.06683996473935602,0.8012307850429985,7.9913512976159495,
+training,Directional reclaim,First 30 minutes,Saved stop,,,Saved management,,saved,full,169,-14.720249999999602,-0.09624909592315063,0.6076556490496792,16.980965324955076,17.75147928994083
+training,Directional reclaim,First 30 minutes,Saved stop,,,Saved management,,saved,early,79,-7.044999999999946,-0.09744173480496186,0.43648565418057256,7.1733792165434656,
+training,Directional reclaim,First 30 minutes,Saved stop,,,Saved management,,saved,year2025,90,-8.25695228874148,-0.09520222401578297,0.6931961721723048,10.777710163872404,
+training,Directional reclaim,30 minutes or later,Saved stop,,,Saved management,,saved,full,242,-7.933699999999533,-0.0330666986098421,0.8354239745762545,18.37548417628362,16.94214876033058
+training,Directional reclaim,30 minutes or later,Saved stop,,,Saved management,,saved,early,134,-10.976249999999732,-0.09204975592845656,0.4923878408938545,11.492426170572926,
+training,Directional reclaim,30 minutes or later,Saved stop,,,Saved management,,saved,year2025,108,3.417683483340328,0.04011598361880918,1.1144521434267742,12.741589264158398,
+training,Directional reclaim,High or extreme volatility,Saved stop,,,Saved management,,saved,full,182,-9.02379999999966,-0.048458629673319153,0.8050775149424454,17.65275342403152,20.32967032967033
+training,Directional reclaim,High or extreme volatility,Saved stop,,,Saved management,,saved,early,85,-8.183099999999854,-0.1062426916780533,0.5190316096345358,8.834568175815464,
+training,Directional reclaim,High or extreme volatility,Saved stop,,,Saved management,,saved,year2025,97,-0.9156266438965055,0.002176888578251979,0.9712880586055573,9.672729094534658,
+training,Directional reclaim,Low or normal volatility,Saved stop,,,Saved management,,saved,full,213,-12.651049999999486,-0.0671027981377842,0.6519177328380832,15.479054272430831,14.084507042253522
+training,Directional reclaim,Low or normal volatility,Saved stop,,,Saved management,,saved,early,118,-10.077849999999856,-0.09545912377953082,0.35818866146145645,10.57638664445702,
+training,Directional reclaim,Low or normal volatility,Saved stop,,,Saved management,,saved,year2025,95,-2.861586383332282,-0.031881256814351555,0.8753463677408146,12.502111260512422,
+training,Directional reclaim,Candle body at least 50%,Saved stop,,,Saved management,,saved,full,274,-16.527049999999623,-0.06720012018168624,0.7155138877413352,23.00329980376546,15.693430656934307
+training,Directional reclaim,Candle body at least 50%,Saved stop,,,Saved management,,saved,early,139,-14.227399999999758,-0.11614775975829575,0.4102974335168172,14.517442318214032,
+training,Directional reclaim,Candle body at least 50%,Saved stop,,,Saved management,,saved,year2025,135,-2.681100957648308,-0.016802180173177198,0.9322995171926556,13.300431054562651,
+training,Directional reclaim,Setup stop at least 2 ACS,Saved stop,,,Saved management,,saved,full,347,-26.452249999999456,-0.09065675047903718,0.5575285261098725,28.26061174435103,16.138328530259365
+training,Directional reclaim,Setup stop at least 2 ACS,Saved stop,,,Saved management,,saved,early,198,-16.773549999999705,-0.09759993819159038,0.45371036818707716,17.054982444565265,
+training,Directional reclaim,Setup stop at least 2 ACS,Saved stop,,,Saved management,,saved,year2025,149,-11.62935581176383,-0.08143023257913426,0.6671521350003227,13.767907168138146,
+training,Directional reclaim,Skip Monday,Saved stop,,,Saved management,,saved,full,323,-17.607949999999295,-0.06148135237839755,0.7212017429690696,23.834975266743218,17.3374613003096
+training,Directional reclaim,Skip Monday,Saved stop,,,Saved management,,saved,early,154,-13.427699999999565,-0.09876407334034405,0.4152411726792997,14.041956181129212,
+training,Directional reclaim,Skip Monday,Saved stop,,,Saved management,,saved,year2025,169,-4.828623012210265,-0.027507748661594215,0.8959976414272878,11.757010759495266,
+training,Directional reclaim,Skip Tuesday,Saved stop,,,Saved management,,saved,full,309,-18.659849999999633,-0.07077666420269736,0.6898046135700787,23.92317865482395,16.50485436893204
+training,Directional reclaim,Skip Tuesday,Saved stop,,,Saved management,,saved,early,165,-13.929349999999829,-0.0951863265422604,0.47319125600393586,14.220400182181661,
+training,Directional reclaim,Skip Tuesday,Saved stop,,,Saved management,,saved,year2025,144,-5.496066312964743,-0.04280725943861471,0.8596879945067614,11.649689024897276,
+training,Directional reclaim,Skip Wednesday,Saved stop,,,Saved management,,saved,full,317,-12.847999999999482,-0.04532082348029846,0.793956781921828,24.53864039314558,16.7192429022082
+training,Directional reclaim,Skip Wednesday,Saved stop,,,Saved management,,saved,early,165,-15.475699999999692,-0.10726600594773943,0.41748190417399583,15.761521158708163,
+training,Directional reclaim,Skip Wednesday,Saved stop,,,Saved management,,saved,year2025,152,3.108810129158357,0.021922302224489442,1.0734221037499045,11.290883806046823,
+training,Directional reclaim,Skip Thursday,Saved stop,,,Saved management,,saved,full,307,-19.263299999999994,-0.07326296721804745,0.677412170161884,22.849960399113222,17.263843648208468
+training,Directional reclaim,Skip Thursday,Saved stop,,,Saved management,,saved,early,154,-11.350400000000027,-0.08236946407850612,0.5322084751770114,11.793900269445277,
+training,Directional reclaim,Skip Thursday,Saved stop,,,Saved management,,saved,year2025,153,-8.926041403458084,-0.06409695077026553,0.7767939499761634,13.110673079509025,
+training,Directional reclaim,Skip Friday,Saved stop,,,Saved management,,saved,full,318,-16.25824999999952,-0.05614420879984261,0.743892574526858,23.567286197929935,17.29559748427673
+training,Directional reclaim,Skip Friday,Saved stop,,,Saved management,,saved,early,167,-16.254949999999624,-0.11206125548204202,0.41183462569699403,16.538136104198053,
+training,Directional reclaim,Skip Friday,Saved stop,,,Saved management,,saved,year2025,151,-0.00394053141038464,0.005697822961265343,0.9999079381065126,11.52687746990143,
+training,Sweep reclaim,London buys,Saved stop,,0.75,Saved management,,saved,full,138,-1.2843000000004268,-0.009736892382438833,0.945037168277907,3.7572749999999724,23.18840579710145
+training,Sweep reclaim,London buys,Saved stop,,0.75,Saved management,,saved,early,63,-2.87032500000014,-0.04766762323259912,0.6839197224975015,3.7572749999999724,
+training,Sweep reclaim,London buys,Saved stop,,0.75,Saved management,,saved,year2025,75,1.6328943754827963,0.022124921531695818,1.1110218610218314,2.606617035118364,
+training,Sweep reclaim,London buys,Saved stop,,1.0,Saved management,,saved,full,138,1.387799999999384,0.010521575370502413,1.056603773584879,3.0519000000000234,20.28985507246377
+training,Sweep reclaim,London buys,Saved stop,,1.0,Saved management,,saved,early,63,-2.084400000000186,-0.03461572953098756,0.7802656546489364,3.0519000000000234,
+training,Sweep reclaim,London buys,Saved stop,,1.0,Saved management,,saved,year2025,75,3.546115225765445,0.04843691148775399,1.2309903005627778,2.2319182927762338,
+training,Sweep reclaim,London buys,Saved stop,,1.5,Saved management,,saved,full,138,-0.6775500000003598,-0.0003445781817239964,0.9738908777026954,6.441650000000027,13.768115942028986
+training,Sweep reclaim,London buys,Saved stop,,1.5,Saved management,,saved,early,63,-6.177650000000046,-0.10237497384390541,0.38554690219714655,6.177650000000049,
+training,Sweep reclaim,London buys,Saved stop,,1.5,Saved management,,saved,year2025,75,5.862249240186057,0.0853609541745084,1.3459878717729035,3.21651308778978,
+training,Sweep reclaim,London buys,Saved stop,,2.0,Saved management,,saved,full,138,1.821699999999482,0.01639646278555058,1.0669735260272557,7.072600000000075,11.594202898550725
+training,Sweep reclaim,London buys,Saved stop,,2.0,Saved management,,saved,early,63,-6.808600000000098,-0.11780707260933818,0.3540227703984709,6.808600000000096,
+training,Sweep reclaim,London buys,Saved stop,,2.0,Saved management,,saved,year2025,75,9.2608330811637,0.12912743251725714,1.5180158820669103,3.258332755805155,
+training,Sweep reclaim,London buys,Structural,,,Saved management,,saved,full,140,-7.9578737500007435,-0.04431825905118515,0.8746109226325557,21.118261250000096,17.142857142857142
+training,Sweep reclaim,London buys,Structural,,,Saved management,,saved,early,64,-17.866761250000252,-0.3081144866762796,0.411994443541457,21.118261250000096,
+training,Sweep reclaim,London buys,Structural,,,Saved management,,saved,year2025,76,12.064406141538564,0.17782593263310487,1.2995423832798307,7.900155168121434,
+training,Sweep reclaim,London buys,Structural,,0.75,Saved management,,saved,full,144,-24.392848437499758,-0.19469971656694418,0.5195461642351245,24.548095937499646,34.72222222222222
+training,Sweep reclaim,London buys,Structural,,0.75,Saved management,,saved,early,66,-17.86818281249982,-0.30099145475605,0.34387585865716624,18.00110249999983,
+training,Sweep reclaim,London buys,Structural,,0.75,Saved management,,saved,year2025,78,-7.944138883600571,-0.10476055348385466,0.722797014190286,8.665072146246818,
+training,Sweep reclaim,London buys,Structural,,1.0,Saved management,,saved,full,142,-26.646049999999754,-0.21822660158749807,0.5047835890131624,27.158541249999264,27.464788732394368
+training,Sweep reclaim,London buys,Structural,,1.0,Saved management,,saved,early,65,-18.948561249999695,-0.32358569556693384,0.33521217397873,18.948561249999692,
+training,Sweep reclaim,London buys,Structural,,1.0,Saved management,,saved,year2025,77,-9.497041469853029,-0.12928710666979262,0.6957960263433723,11.040909965851773,
+training,Sweep reclaim,London buys,Structural,,1.5,Saved management,,saved,full,141,-21.65571937499976,-0.17065885346961157,0.6224374644140024,23.256208124998984,23.404255319148938
+training,Sweep reclaim,London buys,Structural,,1.5,Saved management,,saved,early,65,-17.48552437499944,-0.2942922453102502,0.41384707054892117,17.639984374999475,
+training,Sweep reclaim,London buys,Structural,,1.5,Saved management,,saved,year2025,76,-5.05389505103614,-0.0649197683427496,0.8484978487564148,7.418108858736358,
+training,Sweep reclaim,London buys,Structural,,2.0,Saved management,,saved,full,141,-17.9631674999996,-0.13510780529160712,0.704337741150222,22.852743749999092,20.56737588652482
+training,Sweep reclaim,London buys,Structural,,2.0,Saved management,,saved,early,65,-17.73460624999945,-0.3009873957268519,0.4342377051138437,18.63508624999963,
+training,Sweep reclaim,London buys,Structural,,2.0,Saved management,,saved,year2025,76,-0.27783401936266605,0.006762897054325952,0.9922282685409884,6.640936546327899,
+training,Sweep reclaim,London buys,Fixed 50 strategy pips,,,Saved management,,saved,full,138,10.080849999999518,0.0837050225461127,1.2199591757026629,12.44335000000041,16.666666666666664
+training,Sweep reclaim,London buys,Fixed 50 strategy pips,,,Saved management,,saved,early,63,-10.626400000000269,-0.1799063634943966,0.3831113794424612,11.107500000000183,
+training,Sweep reclaim,London buys,Fixed 50 strategy pips,,,Saved management,,saved,year2025,75,23.169313980862192,0.3051385868201405,1.723909490556632,8.001048526242856,
+training,Sweep reclaim,London buys,Fixed 50 strategy pips,,0.75,Saved management,,saved,full,141,-11.913925000001768,-0.091305746952386,0.6754733504577248,12.712750000000888,29.078014184397162
+training,Sweep reclaim,London buys,Fixed 50 strategy pips,,0.75,Saved management,,saved,early,64,-9.168900000000734,-0.15438028247332006,0.42921618307112996,9.16890000000074,
+training,Sweep reclaim,London buys,Fixed 50 strategy pips,,0.75,Saved management,,saved,year2025,77,-3.022120176900911,-0.038880158986934296,0.8670561313444012,4.798844549414929,
+training,Sweep reclaim,London buys,Fixed 50 strategy pips,,1.0,Saved management,,saved,full,139,-13.105200000001261,-0.10197393686475434,0.6687092370695947,13.803300000000673,23.741007194244602
+training,Sweep reclaim,London buys,Fixed 50 strategy pips,,1.0,Saved management,,saved,early,63,-10.67280000000057,-0.1815511495226893,0.38398670175923544,10.67280000000057,
+training,Sweep reclaim,London buys,Fixed 50 strategy pips,,1.0,Saved management,,saved,year2025,76,-2.723022774698758,-0.03600861584567672,0.8905921088141302,4.890872732152495,
+training,Sweep reclaim,London buys,Fixed 50 strategy pips,,1.5,Saved management,,saved,full,138,-5.410550000002146,-0.038249780803559785,0.8726141117915007,10.26010000000093,21.014492753623188
+training,Sweep reclaim,London buys,Fixed 50 strategy pips,,1.5,Saved management,,saved,early,63,-7.280500000000645,-0.11997966446365978,0.5846099424313286,7.758900000000467,
+training,Sweep reclaim,London buys,Fixed 50 strategy pips,,1.5,Saved management,,saved,year2025,75,2.016781798864864,0.030403321470924206,1.0749575095803494,4.767940897048977,
+training,Sweep reclaim,London buys,Fixed 50 strategy pips,,2.0,Saved management,,saved,full,138,0.5495999999978851,0.010405384496350758,1.0121411608769681,7.635300000000971,18.84057971014493
+training,Sweep reclaim,London buys,Fixed 50 strategy pips,,2.0,Saved management,,saved,early,63,-6.2739000000006655,-0.10142348754449504,0.6609820545657663,7.624300000000457,
+training,Sweep reclaim,London buys,Fixed 50 strategy pips,,2.0,Saved management,,saved,year2025,75,7.280255979922989,0.10434163701066122,1.2549754497148387,6.0381451596097415,
+training,Sweep reclaim,London buys,2× recent M5 ACS,,,Saved management,,saved,full,138,-3.277140000000678,-0.0153387833102513,0.9347073492037207,17.737150000000295,16.666666666666664
+training,Sweep reclaim,London buys,2× recent M5 ACS,,,Saved management,,saved,early,63,-16.525600000000416,-0.28776038178942664,0.3439631918158106,17.737150000000295,
+training,Sweep reclaim,London buys,2× recent M5 ACS,,,Saved management,,saved,year2025,75,15.871285088601784,0.213495359412256,1.5299063936538173,6.508625542355263,
+training,Sweep reclaim,London buys,2× recent M5 ACS,,0.75,Saved management,,saved,full,140,-17.185175000000253,-0.13679206856622103,0.5938754872971878,17.553465000000195,31.428571428571427
+training,Sweep reclaim,London buys,2× recent M5 ACS,,0.75,Saved management,,saved,early,65,-14.531205000000046,-0.24303697702260524,0.3791051823113122,14.531205000000044,
+training,Sweep reclaim,London buys,2× recent M5 ACS,,0.75,Saved management,,saved,year2025,75,-3.1051917837383924,-0.044713147904021394,0.8596628804122755,3.8496565265096274,
+training,Sweep reclaim,London buys,2× recent M5 ACS,,1.0,Saved management,,saved,full,138,-19.037110000000357,-0.15485032896244025,0.5785201731074968,19.037110000000357,24.637681159420293
+training,Sweep reclaim,London buys,2× recent M5 ACS,,1.0,Saved management,,saved,early,63,-14.279420000000098,-0.245562308315704,0.4016564899442417,14.279420000000101,
+training,Sweep reclaim,London buys,2× recent M5 ACS,,1.0,Saved management,,saved,year2025,75,-5.550230761388065,-0.07865226630569866,0.7766593325913144,6.2071157018351855,
+training,Sweep reclaim,London buys,2× recent M5 ACS,,1.5,Saved management,,saved,full,138,-13.935715000000549,-0.10768742378427576,0.7107548630540671,16.86241500000031,21.014492753623188
+training,Sweep reclaim,London buys,2× recent M5 ACS,,1.5,Saved management,,saved,early,63,-14.632945000000142,-0.25254521372575156,0.42877567503526526,14.632945000000145,
+training,Sweep reclaim,London buys,2× recent M5 ACS,,1.5,Saved management,,saved,year2025,75,0.8167436489399771,0.013993119766563934,1.0309017634787045,4.910045063522817,
+training,Sweep reclaim,London buys,2× recent M5 ACS,,2.0,Saved management,,saved,full,138,-12.350130000000558,-0.09357184774351825,0.7546870664238787,17.492940000000306,17.391304347826086
+training,Sweep reclaim,London buys,2× recent M5 ACS,,2.0,Saved management,,saved,early,63,-15.01422000000019,-0.2597780886149959,0.42868699629379026,15.800260000000343,
+training,Sweep reclaim,London buys,2× recent M5 ACS,,2.0,Saved management,,saved,year2025,75,3.1347479543043955,0.04604139458852301,1.1107076531559839,7.181231611186681,
+training,Sweep reclaim,London buys,3× today's M5 ACS,,,Saved management,,saved,full,138,-4.847194214863393,-0.03125795175241521,0.8783360566176204,14.604160561016688,16.666666666666664
+training,Sweep reclaim,London buys,3× today's M5 ACS,,,Saved management,,saved,early,63,-13.563260561016799,-0.23478176843822143,0.3587326287744004,14.604160561016688,
+training,Sweep reclaim,London buys,3× today's M5 ACS,,,Saved management,,saved,year2025,75,10.083751889213932,0.13970205426366206,1.4663458543197523,5.094500791793924,
+training,Sweep reclaim,London buys,3× today's M5 ACS,,0.75,Saved management,,saved,full,138,-15.277156879690533,-0.12244023352700387,0.576114124685923,15.306130028573369,25.36231884057971
+training,Sweep reclaim,London buys,3× today's M5 ACS,,0.75,Saved management,,saved,early,63,-12.414804076073649,-0.21393744174434212,0.37102342103154073,12.414804076073652,
+training,Sweep reclaim,London buys,3× today's M5 ACS,,0.75,Saved management,,saved,year2025,75,-3.2680783246783363,-0.045582578624439825,0.824423850249643,5.059530657978171,
+training,Sweep reclaim,London buys,3× today's M5 ACS,,1.0,Saved management,,saved,full,138,-13.019361791547945,-0.1035744997142178,0.6584593570400403,14.645200649810123,22.463768115942027
+training,Sweep reclaim,London buys,3× today's M5 ACS,,1.0,Saved management,,saved,early,63,-11.654161360601922,-0.19875400644310234,0.43761594822819316,11.65416136060192,
+training,Sweep reclaim,London buys,3× today's M5 ACS,,1.0,Saved management,,saved,year2025,75,-1.5452911557253701,-0.023623714061954768,0.9215254521111972,4.054240225264091,
+training,Sweep reclaim,London buys,3× today's M5 ACS,,1.5,Saved management,,saved,full,138,-8.332536683395597,-0.06229559718728318,0.7942614742701554,13.425216976291557,18.84057971014493
+training,Sweep reclaim,London buys,3× today's M5 ACS,,1.5,Saved management,,saved,early,63,-12.037630398247689,-0.20556021758160217,0.4514331611343485,12.604952557338365,
+training,Sweep reclaim,London buys,3× today's M5 ACS,,1.5,Saved management,,saved,year2025,75,4.212134952283386,0.05804668394394476,1.1996619565582025,4.126300649323806,
+training,Sweep reclaim,London buys,3× today's M5 ACS,,2.0,Saved management,,saved,full,138,-6.860577706011828,-0.04861715096189468,0.8348494666746268,13.86906290306895,15.217391304347828
+training,Sweep reclaim,London buys,3× today's M5 ACS,,2.0,Saved management,,saved,early,63,-12.484633357614783,-0.21331805470627496,0.442125446783969,13.86906290306895,
+training,Sweep reclaim,London buys,3× today's M5 ACS,,2.0,Saved management,,saved,year2025,75,6.42636358319173,0.08973160818338471,1.293493809460576,5.807914949650633,
+training,Sweep reclaim,London buys,3× weekly M5 ACS,,,Saved management,,saved,full,136,-0.5101221739133854,0.0036399595845940623,0.9855967152957088,11.529689130435017,16.911764705882355
+training,Sweep reclaim,London buys,3× weekly M5 ACS,,,Saved management,,saved,early,61,-11.018489130435027,-0.19380605404157175,0.37154597058884775,11.297139130434953,
+training,Sweep reclaim,London buys,3× weekly M5 ACS,,,Saved management,,saved,year2025,75,11.80960724742639,0.16422938400054227,1.5875722372404493,4.970227643050955,
+training,Sweep reclaim,London buys,3× weekly M5 ACS,,0.75,Saved management,,saved,full,137,-9.723286007377496,-0.07689710066907687,0.6986960225550326,10.841012636328252,26.277372262773724
+training,Sweep reclaim,London buys,3× weekly M5 ACS,,0.75,Saved management,,saved,early,62,-7.85072799950054,-0.1337806526993604,0.5155725586812296,7.850727999500541,
+training,Sweep reclaim,London buys,3× weekly M5 ACS,,0.75,Saved management,,saved,year2025,75,-2.0320920254983776,-0.0298733643240425,0.8834349245235138,3.778845578914241,
+training,Sweep reclaim,London buys,3× weekly M5 ACS,,1.0,Saved management,,saved,full,136,-8.966947471640474,-0.07066719428601546,0.7371297309260906,10.957668298098943,22.058823529411764
+training,Sweep reclaim,London buys,3× weekly M5 ACS,,1.0,Saved management,,saved,early,61,-8.743332937198334,-0.1507292535763486,0.4943886959535794,8.743332937198337,
+training,Sweep reclaim,London buys,3× weekly M5 ACS,,1.0,Saved management,,saved,year2025,75,-0.24503912058090327,-0.005550052729877855,0.9867047153349372,3.6215639150181405,
+training,Sweep reclaim,London buys,3× weekly M5 ACS,,1.5,Saved management,,saved,full,136,-9.811968109277313,-0.07706394475792055,0.7264066254515689,12.672661396423518,15.441176470588236
+training,Sweep reclaim,London buys,3× weekly M5 ACS,,1.5,Saved management,,saved,early,61,-10.865363753623548,-0.19095416956557482,0.40714025455536795,11.337253536232183,
+training,Sweep reclaim,London buys,3× weekly M5 ACS,,1.5,Saved management,,saved,year2025,75,1.1818028195398123,0.015566771418971613,1.0600694840504703,5.372059097624174,
+training,Sweep reclaim,London buys,3× weekly M5 ACS,,2.0,Saved management,,saved,full,136,-3.0923228220317123,-0.017661832656680997,0.9167356611252108,10.620944570048868,14.705882352941178
+training,Sweep reclaim,London buys,3× weekly M5 ACS,,2.0,Saved management,,saved,early,61,-10.109744570048884,-0.17886529806516588,0.4605155147502544,10.109744570048878,
+training,Sweep reclaim,London buys,3× weekly M5 ACS,,2.0,Saved management,,saved,year2025,75,7.806654586142137,0.11345031920888672,1.3814026966291857,5.328580410298091,
+training,Second candle,Buy only,Saved stop,,0.75,Saved management,,saved,full,119,-2.299725000000341,-0.020219104590993332,0.9248279006824974,5.0032627961797855,34.45378151260504
+training,Second candle,Buy only,Saved stop,,0.75,Saved management,,saved,early,49,-0.49432499999984003,-0.010554786886503215,0.9477750309023608,3.3216749999998503,
+training,Second candle,Buy only,Saved stop,,0.75,Saved management,,saved,year2025,70,-1.8143688789614254,-0.026984126984136422,0.914547390841292,5.0032627961797855,
+training,Second candle,Buy only,Saved stop,,1.0,Saved management,,saved,full,119,-0.17280000000043927,-0.0015192517685065023,0.9948387096774104,4.867312719243726,30.252100840336134
+training,Second candle,Buy only,Saved stop,,1.0,Saved management,,saved,early,49,-1.3535999999999548,-0.028901956262729716,0.8723693143245127,3.7156855616656834,
+training,Second candle,Buy only,Saved stop,,1.0,Saved management,,saved,year2025,70,1.1970026275662349,0.017648641377449755,1.0516210261252597,4.867312719243726,
+training,Second candle,Buy only,Saved stop,,1.5,Saved management,,saved,full,118,-5.919500000000122,-0.04827795333397441,0.8461668399168332,6.628655362521788,20.33898305084746
+training,Second candle,Buy only,Saved stop,,1.5,Saved management,,saved,early,49,-5.229549999999894,-0.11333064299165993,0.571587148146935,5.22954999999989,
+training,Second candle,Buy only,Saved stop,,1.5,Saved management,,saved,year2025,69,-0.7280222896485444,-0.002081115750980319,0.9737393998446976,6.628655362521788,
+training,Second candle,Buy only,Saved stop,,2.0,Saved management,,saved,full,118,3.432599999999719,0.030435060167892686,1.0869485922717335,4.713093795729562,19.491525423728813
+training,Second candle,Buy only,Saved stop,,2.0,Saved management,,saved,early,49,-2.9564999999999286,-0.06312694569353164,0.7593406593406591,4.564399005554425,
+training,Second candle,Buy only,Saved stop,,2.0,Saved management,,saved,year2025,69,6.583748525145583,0.0968776440404984,1.234949528379929,4.176334106728532,
+training,Second candle,Buy only,Structural,,,Saved management,,saved,full,119,-0.8877187499988781,0.0033775948796762475,0.9839958958461879,13.987117499999204,26.89075630252101
+training,Second candle,Buy only,Structural,,,Saved management,,saved,early,49,-11.685017499999017,-0.2526117759941304,0.5307660969877379,13.987117499999204,
+training,Second candle,Buy only,Structural,,,Saved management,,saved,year2025,70,12.225896947893311,0.18257015449134095,1.3532469698324894,5.533366954327755,
+training,Second candle,Buy only,Structural,,0.75,Saved management,,saved,full,122,-15.937015312498659,-0.14639566033121296,0.6457108816168138,15.937015312498662,40.16393442622951
+training,Second candle,Buy only,Structural,,0.75,Saved management,,saved,early,50,-10.84611499999908,-0.23106606871136884,0.4987168215674569,12.148283437499414,
+training,Second candle,Buy only,Structural,,0.75,Saved management,,saved,year2025,72,-5.710239450024557,-0.08759676562277136,0.7819404494305773,7.692354281399555,
+training,Second candle,Buy only,Structural,,1.0,Saved management,,saved,full,121,-12.949574999999003,-0.11258189794327711,0.7320720651520904,13.97440749999905,36.36363636363637
+training,Second candle,Buy only,Structural,,1.0,Saved management,,saved,early,50,-9.9808274999993,-0.20986452968687566,0.5677733778595422,11.190756249999522,
+training,Second candle,Buy only,Structural,,1.0,Saved management,,saved,year2025,71,-3.2979057877916773,-0.04407300234919364,0.8823822997444402,5.959398762484821,
+training,Second candle,Buy only,Structural,,1.5,Saved management,,saved,full,120,-14.490169999999015,-0.13046092349942534,0.734359212939794,14.9749762499988,27.500000000000004
+training,Second candle,Buy only,Structural,,1.5,Saved management,,saved,early,49,-10.097943749999171,-0.21796755753429062,0.5937733389036812,12.505494999999156,
+training,Second candle,Buy only,Structural,,1.5,Saved management,,saved,year2025,71,-4.88556817631165,-0.07006902113733522,0.8520641889452596,10.010724623024773,
+training,Second candle,Buy only,Structural,,2.0,Saved management,,saved,full,119,-6.784066249999121,-0.055755056854302425,0.8813073161126237,11.605199999999423,25.210084033613445
+training,Second candle,Buy only,Structural,,2.0,Saved management,,saved,early,49,-7.229862499999284,-0.1489188564463849,0.7152814464922954,11.605199999999423,
+training,Second candle,Buy only,Structural,,2.0,Saved management,,saved,year2025,70,0.48053852458735946,0.0094596028601553,1.0140348365487066,8.141297080819728,
+training,Second candle,Buy only,Fixed 50 strategy pips,,,Saved management,,saved,full,121,11.832850000001095,0.10839543009253763,1.1931253804861641,9.637499999999473,26.446280991735538
+training,Second candle,Buy only,Fixed 50 strategy pips,,,Saved management,,saved,early,49,-6.396699999999489,-0.1348462872693459,0.6384227097241238,6.8222999999995775,
+training,Second candle,Buy only,Fixed 50 strategy pips,,,Saved management,,saved,year2025,72,19.475328327100083,0.2739349321860417,1.4183085049748703,8.146013532939985,
+training,Second candle,Buy only,Fixed 50 strategy pips,,0.75,Saved management,,saved,full,122,-8.03005000000101,-0.06833396534625354,0.808606002535996,9.954399999999914,43.44262295081967
+training,Second candle,Buy only,Fixed 50 strategy pips,,0.75,Saved management,,saved,early,49,-4.753899999999833,-0.09822790326094677,0.6850908512794747,6.338574999999892,
+training,Second candle,Buy only,Fixed 50 strategy pips,,0.75,Saved management,,saved,year2025,73,-3.439668395872564,-0.04826817140351424,0.8780263966194137,7.924550934722423,
+training,Second candle,Buy only,Fixed 50 strategy pips,,1.0,Saved management,,saved,full,122,-7.5604000000004445,-0.06179627793011378,0.843026684051847,10.285043236896017,37.704918032786885
+training,Second candle,Buy only,Fixed 50 strategy pips,,1.0,Saved management,,saved,early,49,-2.4352999999998737,-0.04866003340837909,0.8447676901600614,5.511999999999916,
+training,Second candle,Buy only,Fixed 50 strategy pips,,1.0,Saved management,,saved,year2025,73,-5.2530269656961615,-0.07061375712963433,0.8421856476420526,10.285043236896017,
+training,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,,saved,full,121,-1.3306500000004107,-0.006918914149588423,0.9756129968715471,7.822080533935837,32.231404958677686
+training,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,,saved,early,49,-0.029549999999967103,0.0032137410124207155,0.9983017631778585,6.108049999999948,
+training,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,,saved,year2025,72,-1.3014845886964,-0.013814748912622403,0.9649898421838472,7.822080533935837,
+training,Second candle,Buy only,Fixed 50 strategy pips,,2.0,Saved management,,saved,full,121,0.27419999999913625,0.015073086085696682,1.0046090308092215,7.977900000000009,27.27272727272727
+training,Second candle,Buy only,Fixed 50 strategy pips,,2.0,Saved management,,saved,early,49,-4.297100000000043,-0.08101532427917799,0.783582465400188,7.977900000000009,
+training,Second candle,Buy only,Fixed 50 strategy pips,,2.0,Saved management,,saved,year2025,72,4.7765532705896785,0.0804665875840142,1.1153311484674178,5.318092202171304,
+training,Second candle,Buy only,2× recent M5 ACS,,,Saved management,,saved,full,120,-3.8286899999991353,-0.021281112093448705,0.9317254860561924,14.41464999999933,26.666666666666668
+training,Second candle,Buy only,2× recent M5 ACS,,,Saved management,,saved,early,49,-11.822409999999294,-0.25375807373618814,0.5119085316437394,12.450609999999415,
+training,Second candle,Buy only,2× recent M5 ACS,,,Saved management,,saved,year2025,71,9.065477974619274,0.13916073467407572,1.250931609167085,7.030643702372242,
+training,Second candle,Buy only,2× recent M5 ACS,,0.75,Saved management,,saved,full,122,-17.427834999999337,-0.15825133226581584,0.6192928058809751,17.42783499999934,39.34426229508197
+training,Second candle,Buy only,2× recent M5 ACS,,0.75,Saved management,,saved,early,49,-9.552532499999455,-0.20560171748559908,0.5378813826213223,9.653557499999623,
+training,Second candle,Buy only,2× recent M5 ACS,,0.75,Saved management,,saved,year2025,73,-8.707045888266407,-0.12646819698130374,0.6863224099391588,9.16230162743113,
+training,Second candle,Buy only,2× recent M5 ACS,,1.0,Saved management,,saved,full,121,-11.174889999999394,-0.095763140487037,0.7679341429033141,12.709009999999235,37.1900826446281
+training,Second candle,Buy only,2× recent M5 ACS,,1.0,Saved management,,saved,early,49,-7.276129999999537,-0.1495563522585648,0.662423372727411,9.413469999999688,
+training,Second candle,Buy only,2× recent M5 ACS,,1.0,Saved management,,saved,year2025,72,-4.204699394017785,-0.05915387136474722,0.8534297996800784,7.102576152887494,
+training,Second candle,Buy only,2× recent M5 ACS,,1.5,Saved management,,saved,full,120,-14.209714999999745,-0.12633532459137334,0.7374410316021304,14.994924999999457,27.500000000000004
+training,Second candle,Buy only,2× recent M5 ACS,,1.5,Saved management,,saved,early,49,-11.047724999999575,-0.23766985450588152,0.550528553010113,12.92675499999974,
+training,Second candle,Buy only,2× recent M5 ACS,,1.5,Saved management,,saved,year2025,71,-3.554703912856816,-0.04949881803065646,0.892961647515697,7.949137732494803,
+training,Second candle,Buy only,2× recent M5 ACS,,2.0,Saved management,,saved,full,120,-14.678879999999882,-0.1285606783206702,0.7464041230787094,16.291839999999645,22.5
+training,Second candle,Buy only,2× recent M5 ACS,,2.0,Saved management,,saved,early,49,-11.34582999999968,-0.24267165124391504,0.5684603128538493,12.197589999999781,
+training,Second candle,Buy only,2× recent M5 ACS,,2.0,Saved management,,saved,year2025,71,-3.7596088260712257,-0.049808035035613915,0.894495187780233,7.995499802819649,
+training,Second candle,Buy only,3× today's M5 ACS,,,Saved management,,saved,full,119,-6.045484308644045,-0.04802118118496351,0.8765880337856039,11.887835811933746,26.05042016806723
+training,Second candle,Buy only,3× today's M5 ACS,,,Saved management,,saved,early,49,-9.615783918128095,-0.20800027847329722,0.5574276749250628,10.406689473684073,
+training,Second candle,Buy only,3× today's M5 ACS,,,Saved management,,saved,year2025,70,3.950136167856999,0.06396418691687016,1.1309760718716435,6.415577587840761,
+training,Second candle,Buy only,3× today's M5 ACS,,0.75,Saved management,,saved,full,121,-13.450155799916352,-0.11992460228684411,0.6765476064311056,13.582025038081555,38.01652892561984
+training,Second candle,Buy only,3× today's M5 ACS,,0.75,Saved management,,saved,early,49,-6.697667616754222,-0.14176150804436682,0.6292282075501857,7.834455228768002,
+training,Second candle,Buy only,3× today's M5 ACS,,0.75,Saved management,,saved,year2025,72,-7.237212629825606,-0.10506337475741893,0.7128920117266863,7.928135026103386,
+training,Second candle,Buy only,3× today's M5 ACS,,1.0,Saved management,,saved,full,120,-7.347400936452941,-0.06330249858828836,0.8333641373827662,8.462435550380834,35.833333333333336
+training,Second candle,Buy only,3× today's M5 ACS,,1.0,Saved management,,saved,early,49,-4.116003744896846,-0.08565696770231628,0.780816745745278,7.835840305023721,
+training,Second candle,Buy only,3× today's M5 ACS,,1.0,Saved management,,saved,year2025,71,-3.37011109023746,-0.047874766382832466,0.872346072327943,6.268732680039752,
+training,Second candle,Buy only,3× today's M5 ACS,,1.5,Saved management,,saved,full,119,-9.405474484088028,-0.0828704976834662,0.8155032559744052,10.404960789697725,26.89075630252101
+training,Second candle,Buy only,3× today's M5 ACS,,1.5,Saved management,,saved,early,49,-4.701072768350056,-0.09851356234902423,0.7854909270154184,7.29941235193297,
+training,Second candle,Buy only,3× today's M5 ACS,,1.5,Saved management,,saved,year2025,70,-4.936468701586372,-0.07192035241757562,0.8381341558175525,8.883880069079582,
+training,Second candle,Buy only,3× today's M5 ACS,,2.0,Saved management,,saved,full,119,-10.16665193166405,-0.08420454746930019,0.8083370920945987,12.203949430052816,21.84873949579832
+training,Second candle,Buy only,3× today's M5 ACS,,2.0,Saved management,,saved,early,49,-8.734611090398925,-0.18604338143604504,0.6362177034806649,10.141724540818615,
+training,Second candle,Buy only,3× today's M5 ACS,,2.0,Saved management,,saved,year2025,70,-1.569095205065718,-0.012917363692578784,0.9506769330901741,6.6084422564348655,
+training,Second candle,Buy only,3× weekly M5 ACS,,,Saved management,,saved,full,119,-2.0161376178924884,-0.006730195718850597,0.9559141713833234,9.728137892392478,26.05042016806723
+training,Second candle,Buy only,3× weekly M5 ACS,,,Saved management,,saved,early,49,-7.683473095951465,-0.16420457850027845,0.5959102376841654,8.278367878560548,
+training,Second candle,Buy only,3× weekly M5 ACS,,,Saved management,,saved,year2025,70,6.139025879894144,0.1035018722281489,1.2121181127965472,5.335613166381316,
+training,Second candle,Buy only,3× weekly M5 ACS,,0.75,Saved management,,saved,full,121,-11.03948301642237,-0.09802718655303774,0.7196417995638706,11.039483016422363,37.1900826446281
+training,Second candle,Buy only,3× weekly M5 ACS,,0.75,Saved management,,saved,early,49,-5.2716200448834405,-0.10973032976780056,0.673407410002237,6.842550443434393,
+training,Second candle,Buy only,3× weekly M5 ACS,,0.75,Saved management,,saved,year2025,72,-6.088843675223632,-0.09006254742076862,0.751760558315717,6.939845872969809,
+training,Second candle,Buy only,3× weekly M5 ACS,,1.0,Saved management,,saved,full,119,-8.230373263787627,-0.07226541111855161,0.8050207723281143,8.230373263787625,32.773109243697476
+training,Second candle,Buy only,3× weekly M5 ACS,,1.0,Saved management,,saved,early,49,-2.802046563467653,-0.057201711276841816,0.8341245465148563,5.76923637023132,
+training,Second candle,Buy only,3× weekly M5 ACS,,1.0,Saved management,,saved,year2025,70,-5.584815840659163,-0.0828100010077485,0.7856032035986195,6.995267922063546,
+training,Second candle,Buy only,3× weekly M5 ACS,,1.5,Saved management,,saved,full,119,-6.24560993102854,-0.050893890550590834,0.8657400762284562,9.15554816479231,26.05042016806723
+training,Second candle,Buy only,3× weekly M5 ACS,,1.5,Saved management,,saved,early,49,-5.169060519864466,-0.10824928879110879,0.732992513392758,9.15554816479231,
+training,Second candle,Buy only,3× weekly M5 ACS,,1.5,Saved management,,saved,year2025,70,-1.135230144366095,-0.010745111782228273,0.9603620467501793,5.861630251391546,
+training,Second candle,Buy only,3× weekly M5 ACS,,2.0,Saved management,,saved,full,119,-7.503967752613894,-0.060669211957038324,0.8504115271639053,9.518095875888775,21.008403361344538
+training,Second candle,Buy only,3× weekly M5 ACS,,2.0,Saved management,,saved,early,49,-5.099705458270288,-0.105931683884238,0.753900792323239,8.473940704647575,
+training,Second candle,Buy only,3× weekly M5 ACS,,2.0,Saved management,,saved,year2025,70,-2.5334613616888157,-0.028985481607998555,0.9183388199461631,7.9786143408618,
+training,Directional reclaim,All entries,Saved stop,,0.75,Saved management,,saved,full,398,-16.87305000000019,-0.0469100445731519,0.7644053952163401,19.161448614654265,23.869346733668344
+training,Directional reclaim,All entries,Saved stop,,0.75,Saved management,,saved,early,202,-14.081349999999638,-0.07881286009957197,0.5685424690608963,15.015625718661529,
+training,Directional reclaim,All entries,Saved stop,,0.75,Saved management,,saved,year2025,196,-3.2492363415865255,-0.01403061224490263,0.92838544672837,5.200517569464875,
+training,Directional reclaim,All entries,Saved stop,,1.0,Saved management,,saved,full,395,-16.92920000000018,-0.048334882833920664,0.7788570562693552,23.765160066342013,19.49367088607595
+training,Directional reclaim,All entries,Saved stop,,1.0,Saved management,,saved,early,201,-12.490899999999616,-0.06972669608642507,0.6312464389356759,16.214173645515427,
+training,Directional reclaim,All entries,Saved stop,,1.0,Saved management,,saved,year2025,194,-5.071815388343093,-0.026171200031068192,0.896009597023409,10.954000093280616,
+training,Directional reclaim,All entries,Saved stop,,1.5,Saved management,,saved,full,393,-20.415850000000212,-0.060564348796982644,0.7431642258953549,26.20184713267859,13.486005089058525
+training,Directional reclaim,All entries,Saved stop,,1.5,Saved management,,saved,early,200,-16.197649999999687,-0.09272363465160327,0.5282947711752056,17.111490712013705,
+training,Directional reclaim,All entries,Saved stop,,1.5,Saved management,,saved,year2025,193,-5.033510396785424,-0.027238663973541567,0.9065765402623044,12.010216758549852,
+training,Directional reclaim,All entries,Saved stop,,2.0,Saved management,,saved,full,389,-26.390300000000423,-0.08067670738143047,0.6643732218914064,30.68897231692855,9.768637532133676
+training,Directional reclaim,All entries,Saved stop,,2.0,Saved management,,saved,early,196,-20.473199999999693,-0.12333294899881153,0.41478724681427015,20.74212198012112,
+training,Directional reclaim,All entries,Saved stop,,2.0,Saved management,,saved,year2025,193,-7.440384876545647,-0.03735741537621446,0.8644287982550246,13.4383829331742,
+training,Directional reclaim,All entries,Structural,,,Saved management,,saved,full,397,-47.67108749999798,-0.16068564195054547,0.614207802809099,56.39114627886885,16.3727959697733
+training,Directional reclaim,All entries,Structural,,,Saved management,,saved,early,202,-44.42820499999819,-0.2913837022874679,0.4446082476694901,45.23284405514004,
+training,Directional reclaim,All entries,Structural,,,Saved management,,saved,year2025,195,-5.835482730042607,-0.025295856370759158,0.9255748371639615,20.971358392777866,
+training,Directional reclaim,All entries,Structural,,0.75,Saved management,,saved,full,401,-47.591301562497414,-0.16504998268028526,0.5306353314158297,48.78928687499699,34.413965087281795
+training,Directional reclaim,All entries,Structural,,0.75,Saved management,,saved,early,203,-42.77693937499777,-0.28006368654212144,0.3703618336315126,43.015726874998016,
+training,Directional reclaim,All entries,Structural,,0.75,Saved management,,saved,year2025,198,-8.4133252134999,-0.04713189235729158,0.8560996697102303,11.071776490938056,
+training,Directional reclaim,All entries,Structural,,1.0,Saved management,,saved,full,400,-47.00454749999696,-0.16193321238791078,0.5688999326448605,49.35433999999677,28.999999999999996
+training,Directional reclaim,All entries,Structural,,1.0,Saved management,,saved,early,203,-41.538701249997466,-0.26938777460719643,0.42007942151744426,41.59215124999782,
+training,Directional reclaim,All entries,Structural,,1.0,Saved management,,saved,year2025,197,-9.34951218475839,-0.05120592238529665,0.8538766533617781,14.099394796184589,
+training,Directional reclaim,All entries,Structural,,1.5,Saved management,,saved,full,398,-34.77750499999795,-0.1058819722067077,0.717770340156395,43.509611895800674,24.87437185929648
+training,Directional reclaim,All entries,Structural,,1.5,Saved management,,saved,early,202,-37.376724374997686,-0.23148627666321928,0.5101906040545717,38.988191399477884,
+training,Directional reclaim,All entries,Structural,,1.5,Saved management,,saved,year2025,196,4.150564385300193,0.02356736197806448,1.0554022403508225,10.83126549389746,
+training,Directional reclaim,All entries,Structural,,2.0,Saved management,,saved,full,398,-39.23811249999801,-0.12136027122809662,0.6926506224897901,50.54557845952709,19.597989949748744
+training,Directional reclaim,All entries,Structural,,2.0,Saved management,,saved,early,202,-40.05343124999796,-0.2533619413091947,0.5038984988966799,41.54934205311927,
+training,Directional reclaim,All entries,Structural,,2.0,Saved management,,saved,year2025,196,1.3600757591316182,0.014682266304463681,1.0173731604534437,17.620476084397552,
+training,Directional reclaim,All entries,Fixed 50 strategy pips,,,Saved management,,saved,full,400,-36.4191499999992,-0.1088576587581581,0.6918612497170952,46.785899172204275,16.25
+training,Directional reclaim,All entries,Fixed 50 strategy pips,,,Saved management,,saved,early,202,-30.39699999999954,-0.18513574820067305,0.45508976668729073,30.84024487062369,
+training,Directional reclaim,All entries,Fixed 50 strategy pips,,,Saved management,,saved,year2025,198,-8.652141430684912,-0.031038597811753922,0.9035023975579811,23.525636082717654,
+training,Directional reclaim,All entries,Fixed 50 strategy pips,,0.75,Saved management,,saved,full,405,-39.601700000001685,-0.12722859276834098,0.5986758899689345,40.08362500000018,31.11111111111111
+training,Directional reclaim,All entries,Fixed 50 strategy pips,,0.75,Saved management,,saved,early,203,-29.436125000000267,-0.1767548165419132,0.43435687095143394,29.500624999999964,
+training,Directional reclaim,All entries,Fixed 50 strategy pips,,0.75,Saved management,,saved,year2025,202,-14.40620289064547,-0.07745718966915706,0.7820300187617011,15.376983251269758,
+training,Directional reclaim,All entries,Fixed 50 strategy pips,,1.0,Saved management,,saved,full,404,-38.47490000000141,-0.1216438814700058,0.63523328539288,40.378505759631835,26.48514851485149
+training,Directional reclaim,All entries,Fixed 50 strategy pips,,1.0,Saved management,,saved,early,203,-31.142400000000016,-0.18906789614852457,0.4338568935427567,31.423004789961233,
+training,Directional reclaim,All entries,Fixed 50 strategy pips,,1.0,Saved management,,saved,year2025,201,-10.648788223814643,-0.05354898107329279,0.8547159605389884,13.551266614180912,
+training,Directional reclaim,All entries,Fixed 50 strategy pips,,1.5,Saved management,,saved,full,403,-30.835650000001824,-0.09218229824360832,0.7452693883620124,35.206266104634246,21.83622828784119
+training,Directional reclaim,All entries,Fixed 50 strategy pips,,1.5,Saved management,,saved,early,203,-25.84205000000018,-0.15079852041442973,0.5588776511756873,27.673783752679864,
+training,Directional reclaim,All entries,Fixed 50 strategy pips,,1.5,Saved management,,saved,year2025,200,-6.733735223265547,-0.03268683274022455,0.9200633909347542,11.097863047134918,
+training,Directional reclaim,All entries,Fixed 50 strategy pips,,2.0,Saved management,,saved,full,401,-30.77440000000258,-0.09005067402668744,0.7569034064203851,38.73540647996106,17.70573566084788
+training,Directional reclaim,All entries,Fixed 50 strategy pips,,2.0,Saved management,,saved,early,202,-25.43170000000048,-0.1473344843381195,0.5849234289594002,29.165848489856362,
+training,Directional reclaim,All entries,Fixed 50 strategy pips,,2.0,Saved management,,saved,year2025,199,-7.164840823784557,-0.03190328868543484,0.9182115444082544,16.27332014576336,
+training,Directional reclaim,All entries,2× recent M5 ACS,,,Saved management,,saved,full,396,-42.680689999998776,-0.13585521224705796,0.6273800517975345,49.315142208591496,16.91919191919192
+training,Directional reclaim,All entries,2× recent M5 ACS,,,Saved management,,saved,early,203,-39.24142999999927,-0.24828209989213987,0.45021672496343457,39.78716899382392,
+training,Directional reclaim,All entries,2× recent M5 ACS,,,Saved management,,saved,year2025,193,-5.660534801920902,-0.01760309726285262,0.920324737287278,16.456330162562704,
+training,Directional reclaim,All entries,2× recent M5 ACS,,0.75,Saved management,,saved,full,401,-42.0019974999983,-0.13691044067753846,0.5672394238087728,43.210589999998014,31.92019950124688
+training,Directional reclaim,All entries,2× recent M5 ACS,,0.75,Saved management,,saved,early,204,-36.76774249999859,-0.22837527492321008,0.4125014880108481,36.981304999998656,
+training,Directional reclaim,All entries,2× recent M5 ACS,,0.75,Saved management,,saved,year2025,197,-8.27782402043703,-0.04219558694090392,0.8481610806552101,10.743416128881462,
+training,Directional reclaim,All entries,2× recent M5 ACS,,1.0,Saved management,,saved,full,399,-42.21705999999897,-0.13795687529806844,0.597174875205694,45.4517899999989,26.81704260651629
+training,Directional reclaim,All entries,2× recent M5 ACS,,1.0,Saved management,,saved,early,204,-35.88970999999924,-0.22092780130948375,0.464017656945243,35.88970999999924,
+training,Directional reclaim,All entries,2× recent M5 ACS,,1.0,Saved management,,saved,year2025,195,-9.869476491214835,-0.05115652193228011,0.8327948199122582,15.621971553074651,
+training,Directional reclaim,All entries,2× recent M5 ACS,,1.5,Saved management,,saved,full,398,-39.074359999999096,-0.12609455949593482,0.6561836525869689,45.12617065478665,20.85427135678392
+training,Directional reclaim,All entries,2× recent M5 ACS,,1.5,Saved management,,saved,early,204,-38.053839999999305,-0.23988786223346392,0.46761241618015953,38.11041945453398,
+training,Directional reclaim,All entries,2× recent M5 ACS,,1.5,Saved management,,saved,year2025,194,-1.6474306074820033,-0.006435622596677412,0.9758005635595702,12.502732099411752,
+training,Directional reclaim,All entries,2× recent M5 ACS,,2.0,Saved management,,saved,full,396,-38.51597999999898,-0.12234875076656579,0.6795641417812174,45.67458051613033,16.91919191919192
+training,Directional reclaim,All entries,2× recent M5 ACS,,2.0,Saved management,,saved,early,202,-36.322989999999265,-0.22308680190210467,0.5097525169342217,36.854535887803024,
+training,Directional reclaim,All entries,2× recent M5 ACS,,2.0,Saved management,,saved,year2025,194,-3.4439274080232174,-0.017456553192447977,0.9524375487853592,14.611482050051228,
+training,Directional reclaim,All entries,3× today's M5 ACS,,,Saved management,,saved,full,394,-34.404062140644655,-0.1107621623488257,0.6708533064377777,42.129043825024034,17.00507614213198
+training,Directional reclaim,All entries,3× today's M5 ACS,,,Saved management,,saved,early,202,-33.52349622692908,-0.20574705866617635,0.4842423689002465,34.126259818649764,
+training,Directional reclaim,All entries,3× today's M5 ACS,,,Saved management,,saved,year2025,192,-1.324627294963554,-0.010830136014946682,0.9777221187536024,12.674258374860598,
+training,Directional reclaim,All entries,3× today's M5 ACS,,0.75,Saved management,,saved,full,401,-38.98669733016853,-0.12532034398392733,0.5774582291995282,40.67043772731977,29.177057356608476
+training,Directional reclaim,All entries,3× today's M5 ACS,,0.75,Saved management,,saved,early,204,-33.38044627774433,-0.20351244087716913,0.4343200684014262,33.38044627774434,
+training,Directional reclaim,All entries,3× today's M5 ACS,,0.75,Saved management,,saved,year2025,197,-8.415323638758176,-0.044349847708692186,0.8314297894180807,11.509964214003185,
+training,Directional reclaim,All entries,3× today's M5 ACS,,1.0,Saved management,,saved,full,399,-37.88633221138946,-0.12264106221295754,0.6182144242500557,41.55699413480776,24.81203007518797
+training,Directional reclaim,All entries,3× today's M5 ACS,,1.0,Saved management,,saved,early,204,-34.06135707777413,-0.20910101159418581,0.4634148551577933,34.06135707777413,
+training,Directional reclaim,All entries,3× today's M5 ACS,,1.0,Saved management,,saved,year2025,195,-5.8008096073904,-0.032190653629518715,0.893027355685064,11.76901686555821,
+training,Directional reclaim,All entries,3× today's M5 ACS,,1.5,Saved management,,saved,full,396,-31.770053010787848,-0.09722759924219794,0.7014671890307725,40.903989425112144,19.696969696969695
+training,Directional reclaim,All entries,3× today's M5 ACS,,1.5,Saved management,,saved,early,203,-33.52655811590305,-0.2042948532451555,0.4978187485097099,33.702380677301036,
+training,Directional reclaim,All entries,3× today's M5 ACS,,1.5,Saved management,,saved,year2025,193,2.6424163625795805,0.01538718087490234,1.0442904547651681,11.26302215446222,
+training,Directional reclaim,All entries,3× today's M5 ACS,,2.0,Saved management,,saved,full,396,-33.55265794817226,-0.10427120985101558,0.7001513107239102,43.00390805540598,15.404040404040403
+training,Directional reclaim,All entries,3× today's M5 ACS,,2.0,Saved management,,saved,early,203,-32.44345817245426,-0.19479656932630454,0.5352643095702767,33.9351127001273,
+training,Directional reclaim,All entries,3× today's M5 ACS,,2.0,Saved management,,saved,year2025,193,-1.6418835921908292,-0.009055417242292224,0.9736457456004121,14.50886374642682,
+training,Directional reclaim,All entries,3× weekly M5 ACS,,,Saved management,,saved,full,388,-30.11716067400252,-0.09563833987511014,0.6938630374733428,40.44748003763035,17.2680412371134
+training,Directional reclaim,All entries,3× weekly M5 ACS,,,Saved management,,saved,early,196,-28.573694822032493,-0.17612504654784872,0.5010412272129665,30.914384558796108,
+training,Directional reclaim,All entries,3× weekly M5 ACS,,,Saved management,,saved,year2025,192,-2.160920753389506,-0.013474826813356109,0.9624565143285861,14.159500146499065,
+training,Directional reclaim,All entries,3× weekly M5 ACS,,0.75,Saved management,,saved,full,394,-32.03274278404893,-0.10043267120717206,0.6383725715983503,35.67847121538506,28.934010152284262
+training,Directional reclaim,All entries,3× weekly M5 ACS,,0.75,Saved management,,saved,early,198,-27.038205833335027,-0.1639224032310524,0.4936891831155195,28.210982545683656,
+training,Directional reclaim,All entries,3× weekly M5 ACS,,0.75,Saved management,,saved,year2025,196,-6.845414107148995,-0.0362950847748848,0.8580170520234295,11.725242840610766,
+training,Directional reclaim,All entries,3× weekly M5 ACS,,1.0,Saved management,,saved,full,392,-36.318614868003586,-0.1176205393154951,0.6146569753605519,38.46618255271461,22.95918367346939
+training,Directional reclaim,All entries,3× weekly M5 ACS,,1.0,Saved management,,saved,early,198,-29.98492225021,-0.18575163072959294,0.46819343201292796,30.08880146155311,
+training,Directional reclaim,All entries,3× weekly M5 ACS,,1.0,Saved management,,saved,year2025,194,-9.04618379547909,-0.048084683129972536,0.832738259555431,12.434538580856836,
+training,Directional reclaim,All entries,3× weekly M5 ACS,,1.5,Saved management,,saved,full,390,-29.592716823919908,-0.09048325814831713,0.7072122984770237,36.286253153639606,18.205128205128204
+training,Directional reclaim,All entries,3× weekly M5 ACS,,1.5,Saved management,,saved,early,197,-28.398252514623522,-0.17288023723450743,0.5200327566955714,29.405562053598818,
+training,Directional reclaim,All entries,3× weekly M5 ACS,,1.5,Saved management,,saved,year2025,193,-1.668205527442379,-0.006378569651014121,0.9714960384235461,10.249888869891379,
+training,Directional reclaim,All entries,3× weekly M5 ACS,,2.0,Saved management,,saved,full,390,-24.889210238530936,-0.06992366946385475,0.7660281595423393,38.0735353889084,15.384615384615385
+training,Directional reclaim,All entries,3× weekly M5 ACS,,2.0,Saved management,,saved,early,197,-28.181088021305143,-0.17021139757413065,0.5445415684410647,30.82751049128675,
+training,Directional reclaim,All entries,3× weekly M5 ACS,,2.0,Saved management,,saved,year2025,193,4.583580692159117,0.03244256078342167,1.0739700753321328,11.411752431716714,
+training,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Break-even at 80%,,saved,full,121,-1.0607000000003919,-0.0029116790682672897,0.9799614985708264,6.871091675569129,31.40495867768595
+training,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Break-even at 80%,,saved,early,49,0.7811500000000082,0.0230045754956802,1.0470864452039514,6.108049999999948,
+training,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Break-even at 80%,,saved,year2025,72,-1.8275739064303131,-0.020549130090953754,0.9493209220931287,6.871091675569129,
+training,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Volatility target,,saved,full,122,-13.499600000000578,-0.1160667405635676,0.7587198547271657,13.512573114033453,27.049180327868854
+training,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Volatility target,,saved,early,49,-5.464899999999851,-0.11101024039508901,0.7200057383222598,5.916899999999987,
+training,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Volatility target,,saved,year2025,73,-8.499171207308931,-0.11946082971775185,0.7794603645146961,9.496352144404115,
+training,Second candle,Buy only,Fixed 50 strategy pips,,,Opposite Asia boundary,,saved,full,121,9.518000000000981,0.09217699130382803,1.157430043037738,10.784399999999568,26.446280991735538
+training,Second candle,Buy only,Fixed 50 strategy pips,,,Opposite Asia boundary,,saved,early,49,-7.082199999999572,-0.1511547679569951,0.5979746030665029,7.50779999999966,
+training,Second candle,Buy only,Fixed 50 strategy pips,,,Opposite Asia boundary,,saved,year2025,72,17.865468188011846,0.2577777719118882,1.3874721945367279,8.19011905224582,
+training,Second candle,Buy only,Fixed 50 strategy pips,,,20% Asia boundary runner,,saved,full,121,10.925850000001036,0.09852546821152144,1.1798828424052763,10.397399999999507,26.446280991735538
+training,Second candle,Buy only,Fixed 50 strategy pips,,,20% Asia boundary runner,,saved,early,49,-6.8946499999994915,-0.14664415588298427,0.6089761403787606,7.40199999999959,
+training,Second candle,Buy only,Fixed 50 strategy pips,,,20% Asia boundary runner,,saved,year2025,72,19.14014608183141,0.2653770179425044,1.413407289868809,8.178722834436693,
+evaluations,Sweep reclaim,All entries,Saved stop,,,Saved management,Reference,saved,full,647,-44.311700000000386,-0.08892838581209352,0.6875049806170217,44.50001146111281,14.837712519319938
+evaluations,Sweep reclaim,All entries,Saved stop,,,Saved management,Reference,saved,train,438,-22.448799999999515,-0.059001702722842046,0.7243010596861791,26.406502736215643,
+evaluations,Sweep reclaim,All entries,Saved stop,,,Saved management,Reference,saved,check,209,-28.1915689247887,-0.15164554941540523,0.6378794742495301,37.31855000965243,
+evaluations,Second candle,All entries,Saved stop,,,Saved management,Reference,saved,full,370,-24.37244999999931,-0.07023905463171014,0.7853424883148062,24.78605150278549,21.08108108108108
+evaluations,Second candle,All entries,Saved stop,,,Saved management,Reference,saved,train,257,-17.191199999999128,-0.07220996854754305,0.7379895492713755,19.59265996286323,
+evaluations,Second candle,All entries,Saved stop,,,Saved management,Reference,saved,check,113,-8.672085575446209,-0.06575653360189548,0.8501672806026427,21.675178108523053,
+evaluations,Directional reclaim,All entries,Saved stop,,,Saved management,Reference,saved,full,585,-45.966800000000205,-0.10381127649175624,0.645086769470239,46.149514696634505,14.871794871794872
+evaluations,Directional reclaim,All entries,Saved stop,,,Saved management,Reference,saved,train,393,-22.30524999999949,-0.0616814643064988,0.6986275920540201,28.435817271995635,
+evaluations,Directional reclaim,All entries,Saved stop,,,Saved management,Reference,saved,check,192,-30.454503039137858,-0.19004573580845507,0.5736914979005687,36.87883568617028,
+evaluations,Sweep reclaim,London buys,Saved stop,,,Saved management,Reference,saved,full,197,-7.6546000000003005,-0.03553206551930665,0.8469633992494633,16.482282731177257,14.213197969543149
+evaluations,Sweep reclaim,London buys,Saved stop,,,Saved management,Reference,saved,train,138,4.847999999999808,0.04327488771830805,1.196939476046738,5.579928276089011,
+evaluations,Sweep reclaim,London buys,Saved stop,,,Saved management,Reference,saved,check,59,-11.924500228902923,-0.21986019343101557,0.5077987827442519,12.874065313596969,
+evaluations,Second candle,Buy only,Saved stop,,,Saved management,Reference,saved,full,166,-6.19369999999948,-0.03968983277743456,0.9000563158463837,12.170620985972864,22.89156626506024
+evaluations,Second candle,Buy only,Saved stop,,,Saved management,Reference,saved,train,118,2.7197000000003912,0.025055770124241712,1.0766704442302082,6.824015508615315,
+evaluations,Second candle,Buy only,Saved stop,,,Saved management,Reference,saved,check,48,-8.677400732283914,-0.19885610657738875,0.6636363979425882,11.258110870718804,
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Reference,saved,full,174,-8.021050000002273,-0.04457090849594567,0.9062846494020582,13.19489469169331,32.758620689655174
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Reference,saved,train,121,-1.3306500000004107,-0.0069189141495884145,0.9756129968715471,7.822080533935837,
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Reference,saved,check,53,-6.7806264052635346,-0.13053112200366693,0.784358723118912,9.765154216723603,
+evaluations,Second candle,Buy only,Saved stop,,0.75,Saved management,Reference,saved,full,171,-8.544975000000854,-0.05075109304964462,0.8297118345140686,10.859116895826642,36.25730994152047
+evaluations,Second candle,Buy only,Saved stop,,0.75,Saved management,Reference,saved,train,119,-2.299725000000341,-0.020219104590993336,0.9248279006824974,5.0032627961797855,
+evaluations,Second candle,Buy only,Saved stop,,0.75,Saved management,Reference,saved,check,52,-6.392254269499786,-0.12062237433001968,0.6811484323545659,7.9478557533082,
+evaluations,Second candle,Buy only,Saved stop,,1.0,Saved management,Reference,saved,full,171,-5.890600000000845,-0.03699298465876429,0.8945308443476656,10.316225233407696,31.57894736842105
+evaluations,Second candle,Buy only,Saved stop,,1.0,Saved management,Reference,saved,train,119,-0.17280000000043927,-0.0015192517685064944,0.9948387096774104,4.867312719243726,
+evaluations,Second candle,Buy only,Saved stop,,1.0,Saved management,Reference,saved,check,52,-5.72769746121341,-0.11817325800377732,0.7444147438246819,7.689274486628395,
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Break-even at 80%,Reference,saved,full,174,-10.937250000002319,-0.06129075142145846,0.8678151751042997,15.313951990219849,30.45977011494253
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Break-even at 80%,Reference,saved,train,121,-1.0607000000003919,-0.0029116790682672884,0.9799614985708264,6.871091675569129,
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Break-even at 80%,Reference,saved,check,53,-9.982433673981884,-0.19457127509572508,0.6686722130899453,12.856839538644364,
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Volatility target,Reference,saved,full,174,-19.170600000001905,-0.12096576267028117,0.769749903615043,19.18272259161315,28.735632183908045
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Volatility target,Reference,saved,train,122,-13.499600000000578,-0.1160667405635676,0.7587198547271657,13.512573114033453,
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Volatility target,Reference,saved,check,52,-6.556039047219864,-0.13245962222834,0.7923471255949709,11.194537374271347,
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,,Opposite Asia boundary,Reference,saved,full,172,1.5854000000006918,0.030513686851367173,1.0152575664691639,18.031736605219002,22.674418604651162
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,,Opposite Asia boundary,Reference,saved,train,121,9.518000000000981,0.09217699130382799,1.157430043037738,10.784399999999568,
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,,Opposite Asia boundary,Reference,saved,check,51,-7.243192899797501,-0.1157855256730987,0.8174336313736258,18.031736605219002,
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,,20% Asia boundary runner,Reference,saved,full,172,3.404050000000658,0.03656638017804093,1.0324597429767828,17.814810001879437,22.674418604651162
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,,20% Asia boundary runner,Reference,saved,train,121,10.925850000001036,0.09852546821152144,1.1798828424052763,10.397399999999507,
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,,20% Asia boundary runner,Reference,saved,check,51,-6.780926177261925,-0.1104345933915893,0.829558226379516,17.814810001879437,
+evaluations,Sweep reclaim,All entries,Saved stop,,,Saved management,Reference,50% higher,full,647,-49.49284999999936,-0.11184145795221007,0.6398630263079881,49.62500878944024,14.528593508500773
+evaluations,Sweep reclaim,All entries,Saved stop,,,Saved management,Reference,50% higher,train,438,-28.81895000000043,-0.08272137324807066,0.6450428901606622,31.14189922737763,
+evaluations,Sweep reclaim,All entries,Saved stop,,,Saved management,Reference,50% higher,check,209,-29.044106542400037,-0.17286823833696155,0.6323849219121016,39.15413328899946,
+evaluations,Second candle,All entries,Saved stop,,,Saved management,Reference,50% higher,full,370,-28.731549999997995,-0.09337779607862247,0.747932818464406,29.103226335931883,20.27027027027027
+evaluations,Second candle,All entries,Saved stop,,,Saved management,Reference,50% higher,train,257,-20.90219999999967,-0.09639007238897314,0.6869414402473066,23.19420438351927,
+evaluations,Second candle,All entries,Saved stop,,,Saved management,Reference,50% higher,check,113,-9.898315755935439,-0.08652686677101076,0.8341801507963673,23.026547076385427,
+evaluations,Directional reclaim,All entries,Saved stop,,,Saved management,Reference,50% higher,full,585,-50.10384999999948,-0.1254148754702773,0.6067197096385928,50.234410025298104,14.529914529914532
+evaluations,Directional reclaim,All entries,Saved stop,,,Saved management,Reference,50% higher,train,393,-27.032700000000343,-0.08408467599963011,0.6419782599338424,32.374216243685225,
+evaluations,Directional reclaim,All entries,Saved stop,,,Saved management,Reference,50% higher,check,192,-31.618478414302366,-0.21001262751175834,0.5554186314051215,38.66537104167433,
+evaluations,Sweep reclaim,London buys,Saved stop,,,Saved management,Reference,50% higher,full,197,-11.01350000000042,-0.06149256389705442,0.7863375124281555,17.04365134112686,14.213197969543149
+evaluations,Sweep reclaim,London buys,Saved stop,,,Saved management,Reference,50% higher,train,138,2.205549999999512,0.01710894321998504,1.0843358060568837,6.91035000000049,
+evaluations,Sweep reclaim,London buys,Saved stop,,,Saved management,Reference,50% higher,check,59,-12.933788820665804,-0.2453401568148755,0.47944711893440817,13.223645878330409,
+evaluations,Second candle,Buy only,Saved stop,,,Saved management,Reference,50% higher,full,166,-10.553499999998984,-0.06306419893176214,0.8286032140450195,13.96496135245152,23.49397590361446
+evaluations,Second candle,Buy only,Saved stop,,,Saved management,Reference,50% higher,train,118,-0.7940499999997463,-0.0011691993885962083,0.9779636534184113,7.16076148557379,
+evaluations,Second candle,Buy only,Saved stop,,,Saved management,Reference,50% higher,check,48,-9.837565186361507,-0.21522273947537843,0.6178736366893535,12.393156114745725,
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Reference,50% higher,full,174,-19.3734999999988,-0.12074633780879089,0.7743462815211768,20.350540013289734,30.45977011494253
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Reference,50% higher,train,121,-8.503250000000495,-0.07035070807876365,0.8490658974927815,9.649259940623006,
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Reference,50% higher,check,53,-11.88047662894951,-0.23580051134338142,0.6317354111967783,14.55889365760426,
+evaluations,Second candle,Buy only,Saved stop,,0.75,Saved management,Reference,50% higher,full,171,-12.020437500000003,-0.07551243837510149,0.7647320891206207,12.23196942468991,35.67251461988304
+evaluations,Second candle,Buy only,Saved stop,,0.75,Saved management,Reference,50% higher,train,119,-6.065337500000423,-0.050749939865147864,0.8118770615994498,6.39144581665115,
+evaluations,Second candle,Buy only,Saved stop,,0.75,Saved management,Reference,50% higher,check,52,-6.33961930719622,-0.13218046381134155,0.6840996859616536,7.759732724161104,
+evaluations,Second candle,Buy only,Saved stop,,1.0,Saved management,Reference,50% higher,full,171,-9.98129999999976,-0.06038025195336566,0.8194609494972561,11.360355587764857,30.994152046783626
+evaluations,Second candle,Buy only,Saved stop,,1.0,Saved management,Reference,50% higher,train,119,-4.078950000000381,-0.02986568588654604,0.8818481618749174,5.548427563959818,
+evaluations,Second candle,Buy only,Saved stop,,1.0,Saved management,Reference,50% higher,check,52,-6.153341732601336,-0.1302116627601259,0.7157295497070789,7.972806501903464,
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Break-even at 80%,Reference,50% higher,full,174,-20.371899999998845,-0.1289899647088919,0.7558738499609104,21.12833838859803,28.735632183908045
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Break-even at 80%,Reference,50% higher,train,121,-8.1357750000005,-0.06639921749855017,0.8514119542169521,9.008452187185831,
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Break-even at 80%,Reference,50% higher,check,53,-13.319793423390236,-0.2718858215475966,0.573570232467394,15.944241929706049,
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Volatility target,Reference,50% higher,full,174,-32.39404999999841,-0.22720865124898248,0.6126207195098093,32.3940499999984,25.287356321839084
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Volatility target,Reference,50% higher,train,122,-21.626499999999982,-0.20182493040519986,0.6262406653059531,21.626499999999986,
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Volatility target,Reference,50% higher,check,52,-13.738763740292848,-0.28676276553631863,0.5820293849349177,17.866677519619934,
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,,Opposite Asia boundary,Reference,50% higher,full,172,-23.724499999995874,-0.15104668956814116,0.7482939860888067,26.350473854707584,21.511627906976745
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,,Opposite Asia boundary,Reference,50% higher,train,121,-2.751949999998593,-0.011424710224010067,0.9531862665879872,16.475800000000017,
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,,Opposite Asia boundary,Reference,50% higher,check,51,-21.566036542631938,-0.48230667977676595,0.4087192730697278,26.350473854707584,
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,,20% Asia boundary runner,Reference,50% higher,full,172,-22.81167499999599,-0.1421685295991795,0.7599952128821159,26.381860302754824,21.511627906976745
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,,20% Asia boundary runner,Reference,50% higher,train,121,-1.8372249999986878,-0.002017555317479048,0.9689800725173205,16.008800000000065,
+evaluations,Second candle,Buy only,Fixed 50 strategy pips,,,20% Asia boundary runner,Reference,50% higher,check,51,-21.367010050395397,-0.47468358622831197,0.41444045840956245,26.381860302754824,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Reference,saved,full,174,-8.021050000002273,-0.04457090849594567,0.9062846494020582,13.19489469169331,32.758620689655174
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Reference,saved,train,121,-1.3306500000004107,-0.0069189141495884145,0.9756129968715471,7.822080533935837,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Reference,saved,check,53,-6.7806264052635346,-0.13053112200366693,0.784358723118912,9.765154216723603,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,15-minute cap,saved,full,185,-21.207050000001125,-0.1321631239780819,0.6308890180734409,23.00518686593445,35.67567567567568
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,15-minute cap,saved,train,131,-8.887799999999856,-0.07305560837793193,0.7252578084427617,10.967074932037471,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,15-minute cap,saved,check,54,-13.520966456743711,-0.2755535784895568,0.5092870686083455,16.16647550629235,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,30-minute cap,saved,full,178,-15.075550000002025,-0.09107721220362036,0.7689011285491069,17.055396219930465,38.764044943820224
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,30-minute cap,saved,train,125,-6.06725000000049,-0.04866192170819133,0.8381047806085801,8.257106984826265,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,30-minute cap,saved,check,53,-9.59015891688636,-0.1911132746928398,0.6754677964391543,12.342340343068361,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,45-minute cap,saved,full,176,-11.681200000002045,-0.06927875283081275,0.8361483098217876,14.135340758123856,39.20454545454545
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,45-minute cap,saved,train,123,-4.797050000000269,-0.037294216358538294,0.8877300024808089,7.477725391716838,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,45-minute cap,saved,check,53,-7.231025929345458,-0.1435070167192988,0.7589878691336326,10.205243588871735,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap,saved,full,174,-8.31080000000185,-0.04751094203789163,0.8894109537819257,10.311920431338155,39.6551724137931
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap,saved,train,121,-2.4113000000000495,-0.019499426487458737,0.9466828521899034,5.597948571473249,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap,saved,check,53,-6.045269585517388,-0.11146176055869118,0.8028551664677738,9.058430641696066,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Close at 30 minutes if net P&L is zero or negative,saved,full,177,-7.600850000002623,-0.042905683897317255,0.9031061213510743,12.751108444101266,29.37853107344633
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Close at 30 minutes if net P&L is zero or negative,saved,train,124,-1.5611000000007924,-0.010001721960746906,0.9674703740979713,8.857921332691944,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Close at 30 minutes if net P&L is zero or negative,saved,check,53,-6.135531786724446,-0.11988853823948184,0.8016828107042563,9.029988874778846,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,No time cap · Skip Wednesday,saved,full,132,3.6683499999971447,0.032850749487742074,1.0563541369022522,8.78420261896538,36.36363636363637
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,No time cap · Skip Wednesday,saved,train,92,5.9347999999992185,0.06808950951569946,1.1471410047577446,7.288799999999937,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,No time cap · Skip Wednesday,saved,check,40,-2.1394763571575104,-0.04819839857655993,0.9084650956159234,8.78420261896538,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,No time cap · Skip Tuesday,saved,full,131,-7.154450000001833,-0.05438591725301108,0.8869210282995463,10.46476864277705,32.06106870229007
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,No time cap · Skip Tuesday,saved,train,89,-6.264000000000102,-0.07143428365788763,0.8490093043436261,9.600030089603443,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,No time cap · Skip Tuesday,saved,check,42,-0.9499551933107142,-0.01825961701410605,0.9591227305069646,5.943043427828619,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,No time cap · Skip Wednesday and Tuesday,saved,full,89,3.988899999998119,0.05580990843294441,1.094703453711859,6.804074153399518,37.07865168539326
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,No time cap · Skip Wednesday and Tuesday,saved,train,60,0.07639999999973224,0.012396204033209164,1.002798463043059,6.804074153399518,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,No time cap · Skip Wednesday and Tuesday,saved,check,29,3.9095131319655696,0.1456313658117069,1.2640156013818882,6.073196661268159,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap · Skip Wednesday,saved,full,132,-1.0334000000022159,-0.00411139868436934,0.9816413689206843,8.767876929657453,42.42424242424242
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap · Skip Wednesday,saved,train,92,0.022249999999601755,0.004071251740673148,1.000657315552811,7.103802308704217,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap · Skip Wednesday,saved,check,40,-1.0554151701264725,-0.022931494661967027,0.9529563543346299,8.767876929657453,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap · Skip Tuesday,saved,full,131,-4.995100000001407,-0.03554643992286204,0.9102872188337116,6.5230098578302185,39.69465648854962
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap · Skip Tuesday,saved,train,89,-4.681799999999825,-0.05506017833579991,0.8631960657692106,5.8027523163129455,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap · Skip Tuesday,saved,check,42,-0.32868854007060966,0.005804100999791963,0.9853980919178458,5.920652619528929,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap · Skip Wednesday and Tuesday,saved,full,89,2.7927999999984188,0.034467591666982746,1.0769896623018176,6.307429466271046,43.82022471910113
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap · Skip Wednesday and Tuesday,saved,train,60,-2.1597500000000935,-0.03610616844602922,0.9056271930016135,6.307429466271046,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap · Skip Wednesday and Tuesday,saved,check,29,5.061873819822127,0.18048226776286955,1.3698775924776954,6.050480382551041,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Omit Wednesday,saved,full,132,3.6683499999971447,0.032850749487742074,1.0563541369022522,8.78420261896538,36.36363636363637
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Omit Wednesday,saved,train,92,5.9347999999992185,0.06808950951569946,1.1471410047577446,7.288799999999937,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Omit Wednesday,saved,check,40,-2.1394763571575104,-0.04819839857655993,0.9084650956159234,8.78420261896538,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Omit Days 11–20,saved,full,106,-4.695600000000977,-0.03833176660177157,0.9103985467146282,7.372263695978254,33.0188679245283
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Omit Days 11–20,saved,train,79,-0.40785000000030935,-0.0003603765935462661,0.9886297741845421,6.725357348694427,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Omit Days 11–20,saved,check,27,-4.305309203587515,-0.14943324107028264,0.7406926956710613,7.215397833341161,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Reference,50% higher,full,174,-19.3734999999988,-0.12074633780879089,0.7743462815211768,20.350540013289734,30.45977011494253
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Reference,50% higher,train,121,-8.503250000000495,-0.07035070807876365,0.8490658974927815,9.649259940623006,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Reference,50% higher,check,53,-11.88047662894951,-0.23580051134338142,0.6317354111967783,14.55889365760426,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,15-minute cap,50% higher,full,185,-27.75847499999796,-0.1801794075378891,0.5205388534272913,27.75847499999796,31.351351351351354
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,15-minute cap,50% higher,train,131,-15.222624999999246,-0.12914249800321542,0.5555113511935345,15.222624999999242,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,15-minute cap,50% higher,check,54,-14.786787158718473,-0.30399116955719013,0.46989024279370006,17.232022992145396,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,30-minute cap,50% higher,full,178,-24.62892499999807,-0.15928122651144816,0.6229381640589293,24.628924999998073,34.831460674157306
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,30-minute cap,50% higher,train,125,-13.868674999999897,-0.11843910806174905,0.6476745441496862,13.868674999999895,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,30-minute cap,50% higher,check,53,-12.492841599729443,-0.2556069775720593,0.5854227068263407,15.02761957560991,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,45-minute cap,50% higher,full,176,-21.16474999999817,-0.13689234757522836,0.7030150676204878,21.71071986732326,36.93181818181818
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,45-minute cap,50% higher,train,123,-11.726774999999956,-0.10200253803567132,0.7354386372583644,12.433442281886803,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,45-minute cap,50% higher,check,53,-10.691775450594676,-0.21786303763872872,0.6496675024731211,13.476463197703845,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap,50% higher,full,174,-20.60697499999784,-0.13304646990397306,0.7186234831634231,20.60697499999784,37.35632183908046
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap,50% higher,train,121,-12.105449999999395,-0.10550302652282462,0.7380161166580396,12.201449999999731,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap,50% higher,check,53,-9.672414273693164,-0.1959286708307461,0.6854717724556305,12.50064059786736,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Close at 30 minutes if net P&L is zero or negative,50% higher,full,177,-17.95264999999914,-0.10896299095850899,0.7720556026049186,20.153829273055738,27.11864406779661
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Close at 30 minutes if net P&L is zero or negative,50% higher,train,124,-7.608950000000769,-0.05913517401649392,0.8450926162499989,10.104783845152813,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Close at 30 minutes if net P&L is zero or negative,50% higher,check,53,-11.1955649383771,-0.22554127965303494,0.6510169688811395,13.837145895854485,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,No time cap · Skip Wednesday,50% higher,full,132,-8.12542499999921,-0.06139872134725594,0.8782573811498469,11.274300089810854,33.33333333333333
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,No time cap · Skip Wednesday,50% higher,train,92,-1.112725000000514,-0.008301327466630131,0.9736431951015784,7.923474999999962,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,No time cap · Skip Wednesday,50% higher,check,40,-7.091610118691949,-0.1835227272726953,0.714057957422905,9.949841216943355,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,No time cap · Skip Tuesday,50% higher,full,131,-15.716349999999657,-0.13062535189137317,0.7564244035118999,15.716349999999657,29.770992366412212
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,No time cap · Skip Tuesday,50% higher,train,89,-10.076200000000412,-0.12172124038777073,0.7611250323005742,10.076200000000409,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,No time cap · Skip Tuesday,50% higher,check,42,-6.272143748372816,-0.14949358817281647,0.7475494145450856,9.404493086720937,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,No time cap · Skip Wednesday and Tuesday,50% higher,full,89,-4.5378749999999695,-0.047266174571663544,0.8972949208472409,7.354577551475104,33.70786516853933
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,No time cap · Skip Wednesday and Tuesday,50% higher,train,60,-3.141775000000413,-0.05140794739851942,0.8885656319884108,7.354577551475104,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,No time cap · Skip Wednesday and Tuesday,50% higher,check,29,-1.4413850759701141,-0.03869698941265137,0.9126869965477854,6.579212624932451,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap · Skip Wednesday,50% higher,full,132,-12.532799999998655,-0.09995971724100956,0.7792053697660181,12.532799999998662,39.39393939393939
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap · Skip Wednesday,50% higher,train,92,-7.599124999999751,-0.0865976210008165,0.7853339359741317,10.318624999999829,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap · Skip Wednesday,50% higher,check,40,-5.339424545491478,-0.1306925385934536,0.7690497366881628,8.842422199096747,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap · Skip Tuesday,50% higher,full,131,-14.746449999999022,-0.12077566679323105,0.7336750938908545,14.746449999999022,37.404580152671755
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap · Skip Tuesday,50% higher,train,89,-11.020774999999572,-0.13096729431263648,0.6826654515508659,11.020774999999576,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap · Skip Tuesday,50% higher,check,42,-4.1871290742298894,-0.09917912276401478,0.819500798170647,7.422002891787508,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap · Skip Wednesday and Tuesday,50% higher,full,89,-5.770974999999668,-0.06591246362286754,0.8454700518270781,8.501650000000117,40.44943820224719
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap · Skip Wednesday and Tuesday,50% higher,train,60,-6.6022749999999135,-0.11428673527729988,0.7221948720538118,8.501650000000117,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,60-minute cap · Skip Wednesday and Tuesday,50% higher,check,29,0.8900645063894652,0.03417223635181993,1.061217276041119,6.099743273862256,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Omit Wednesday,50% higher,full,132,-8.12542499999921,-0.06139872134725594,0.8782573811498469,11.274300089810854,33.33333333333333
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Omit Wednesday,50% higher,train,92,-1.112725000000514,-0.008301327466630131,0.9736431951015784,7.923474999999962,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Omit Wednesday,50% higher,check,40,-7.091610118691949,-0.1835227272726953,0.714057957422905,9.949841216943355,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Omit Days 11–20,50% higher,full,106,-10.464149999999517,-0.10486989870221869,0.8041664561261743,12.40700639466247,31.132075471698112
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Omit Days 11–20,50% higher,train,79,-6.4950750000001385,-0.08478624313351003,0.8284952113880997,9.721375040905663,
+replays,Second candle,Buy only,Fixed 50 strategy pips,,1.5,Saved management,Omit Days 11–20,50% higher,check,27,-4.244776411509211,-0.16363318721806996,0.7449639525021527,7.15451003042671,
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,0.8,1.5,Saved management,Reference,saved,full,176,-20.654800000001817,-0.13035306669315008,0.770838071759252,21.12407233166468,31.25
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,0.8,1.5,Saved management,Reference,saved,train,122,-12.253149999999803,-0.10670949960627464,0.7979864842362749,12.772112317765377,
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,0.8,1.5,Saved management,Reference,saved,check,54,-9.57487362794447,-0.18377001455609107,0.7149741491613101,12.584466856934235,
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,1.2,1.5,Saved management,Reference,saved,full,174,-10.665800000001724,-0.06101791446620286,0.8699620949345479,15.228056457567995,29.88505747126437
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,1.2,1.5,Saved management,Reference,saved,train,121,-2.3420500000008726,-0.013488695306884091,0.9552762235758999,7.329396537163442,
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,1.2,1.5,Saved management,Reference,saved,check,53,-8.523371625147702,-0.16952801858464756,0.7193014699682986,11.363941911534585,
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,1.0,1.4,Saved management,Reference,saved,full,174,-9.102700000001418,-0.049586861373594644,0.8915396209778589,13.712358390085932,33.90804597701149
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,1.0,1.4,Saved management,Reference,saved,train,121,-0.7371000000007788,0.0002941089967867569,0.9860811864697855,6.375099999999984,
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,1.0,1.4,Saved management,Reference,saved,check,53,-8.427720729497846,-0.16346605787955984,0.729875296260156,11.18201778171297,
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,1.0,1.6,Saved management,Reference,saved,full,174,-7.824300000002838,-0.041784268008362616,0.9121351880362564,14.721379028329034,31.60919540229885
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,1.0,1.6,Saved management,Reference,saved,train,121,1.9367999999993613,0.02433751948471627,1.0347247995094513,7.098402500932052,
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,1.0,1.6,Saved management,Reference,saved,check,53,-9.575639023397109,-0.1927415564359579,0.7066413012117059,12.676516674468436,
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,0.8,1.5,Saved management,Reference,50% higher,full,176,-25.28864999999778,-0.16545478269120173,0.7177136599724845,25.28864999999778,30.681818181818183
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,0.8,1.5,Saved management,Reference,50% higher,train,122,-14.941625000000025,-0.1313486087819613,0.7549370146734676,14.941625000000021,
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,0.8,1.5,Saved management,Reference,50% higher,check,54,-12.164616359056657,-0.24250947189355976,0.638399869996261,14.883134467917039,
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,1.2,1.5,Saved management,Reference,50% higher,full,174,-15.77399999999921,-0.09454106643912086,0.8060247430971524,16.465063644731313,29.310344827586203
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,1.2,1.5,Saved management,Reference,50% higher,train,121,-7.268425000000511,-0.05532799210846622,0.8628487782970949,8.029275808554253,
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,1.2,1.5,Saved management,Reference,50% higher,check,53,-9.172253355988769,-0.18406525500533244,0.6997037842532876,11.896913551996285,
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,1.0,1.4,Saved management,Reference,50% higher,full,174,-20.787749999998884,-0.13668401648232048,0.7495444263386379,20.787749999998887,31.03448275862069
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,1.0,1.4,Saved management,Reference,50% higher,train,121,-11.169100000000254,-0.09959173837234249,0.7976084340842485,11.169100000000254,
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,1.0,1.4,Saved management,Reference,50% higher,check,53,-10.828045195983227,-0.22136638726170424,0.6541814148554083,13.433634247001205,
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,1.0,1.6,Saved management,Reference,50% higher,full,174,-19.222699999998294,-0.12019676268211359,0.7820459181301803,20.462099337077834,29.310344827586203
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,1.0,1.6,Saved management,Reference,50% higher,train,121,-7.616900000000825,-0.06165742880229606,0.868190647590936,9.17877178860481,
+sensitivity,Second candle,Buy only,Fixed 50 strategy pips,1.0,1.6,Saved management,Reference,50% higher,check,53,-12.562687331338285,-0.25384316644547067,0.6183413710154011,15.42108941654798,

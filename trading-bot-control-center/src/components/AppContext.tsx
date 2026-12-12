@@ -168,10 +168,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     void refreshGlobalState();
   }, [refreshGlobalState]);
 
-  // Load everything the app shows in one go when the screen opens.
   useEffect(() => {
-    prefetchAllData();
-  }, []);
+    if (isAuthenticated) return prefetchAllData();
+  }, [isAuthenticated]);
 
   const setBotStatusDirect = useCallback((status: BotStatusInfo) => {
     setBotStatus(status);

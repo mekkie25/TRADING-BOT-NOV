@@ -11,8 +11,10 @@ instruments are subscribed one after another, a short time apart.
 
 import logging
 import os
+from collections import deque
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+from time import monotonic
 from typing import Callable, Optional, Set
 
 from dotenv import load_dotenv
@@ -21,6 +23,7 @@ from ctrader_open_api import Client, EndPoints, Protobuf, TcpProtocol
 from ctrader_open_api.messages.OpenApiMessages_pb2 import (
     ProtoOAAccountAuthReq,
     ProtoOAAccountAuthRes,
+    ProtoOAAccountDisconnectEvent,
     ProtoOAApplicationAuthReq,
     ProtoOAApplicationAuthRes,
     ProtoOAErrorRes,
@@ -48,9 +51,44 @@ load_dotenv()
 logger = logging.getLogger(__name__)
 CTRADER_PRICE_SCALE = 100_000
 ACCOUNT_FACTS_REFRESH_SECONDS = 30
-# Gap between the instruments that share one connection. Each instrument sends
-# 4 requests, so 0.3 seconds keeps the rate well below a burst.
-CHILD_SUBSCRIBE_SPACING_SECONDS = 0.3
+# Pace setup through the SDK's outgoing queue. A symbol sends up to four requests.
+CHILD_SUBSCRIBE_SPACING_SECONDS = 0.5
+MESSAGES_PER_SECOND = 12
+REQUEST_TIMEOUT_SECONDS = 10
+SYMBOL_DETAILS_RETRY_SECONDS = 5
+SUBSCRIPTION_RETRY_SECONDS = 3
+HEARTBEAT_SECONDS = 8
+NO_BROKER_MESSAGES_SECONDS = 45
+AUTH_ERROR_CODES = {
+    "CH_CLIENT_AUTH_FAILURE", "CH_ACCESS_TOKEN_INVALID", "OA_AUTH_TOKEN_EXPIRED",
+    "CH_CTID_TRADER_ACCOUNT_NOT_FOUND", "CH_OA_CLIENT_NOT_FOUND", "RET_ACCOUNT_DISABLED",
+}
+
+
+class MarketDataProtocol(TcpProtocol):
+    """Keep each socket alive and let the SDK reconnect a silent transport."""
+
+    def connectionMade(self):
+        self._send_queue = deque()
+        self._last_message = monotonic()
+        super().connectionMade()
+        self._heartbeat_loop = LoopingCall(self._check_connection)
+        self._heartbeat_loop.start(HEARTBEAT_SECONDS, now=False)
+
+    def connectionLost(self, reason):
+        if self._heartbeat_loop.running:
+            self._heartbeat_loop.stop()
+        super().connectionLost(reason)
+
+    def stringReceived(self, data):
+        self._last_message = monotonic()
+        return super().stringReceived(data)
+
+    def _check_connection(self):
+        if monotonic() - self._last_message >= NO_BROKER_MESSAGES_SECONDS:
+            self.transport.loseConnection()
+        else:
+            self.heartbeat()
 
 
 @dataclass(frozen=True)
@@ -160,8 +198,10 @@ class LiveCTraderFeed:
         self._children: list["LiveCTraderFeed"] = []
         self._pending_subscriptions: list = []
         self._unavailable = False
-        self._subscription_requests_sent = 0
-        self._subscription_responses_received = 0
+        self._market_session = None
+        self._connection_session = None
+        self._account_authorized = False
+        self._auth_rejected = False
         self.symbol_id: Optional[int] = None
         self.connection_state = "disconnected"
         self.on_quote = on_quote
@@ -173,11 +213,11 @@ class LiveCTraderFeed:
         self._latest_bid: Optional[float] = None
         self._latest_ask: Optional[float] = None
         self._active_candles: dict[str, Candle] = {}
-        self._confirmed_subscriptions: Set[int] = set()
         self._base_asset_id: Optional[int] = None
         self._quote_asset_id: Optional[int] = None
         self._matched_symbol_name: Optional[str] = None
         self._account_refresh: Optional[LoopingCall] = None
+        self._symbol_request = None
         self._pending_account_responses: Set[str] = set()
         self._account_balance: Optional[float] = None
         self._account_leverage: Optional[float] = None
@@ -197,7 +237,7 @@ class LiveCTraderFeed:
             if self.env == "demo"
             else EndPoints.PROTOBUF_LIVE_HOST
         )
-        self.client = Client(host, EndPoints.PROTOBUF_PORT, TcpProtocol)
+        self.client = Client(host, EndPoints.PROTOBUF_PORT, MarketDataProtocol, numberOfMessagesToSendPerSecond=MESSAGES_PER_SECOND)
         self.client.setConnectedCallback(self._on_connected)
         self.client.setDisconnectedCallback(self._on_disconnected)
         self.client.setMessageReceivedCallback(self._on_message)
@@ -244,15 +284,20 @@ class LiveCTraderFeed:
         if self.on_status is not None:
             self.on_status(state, message)
 
-    def _send(self, client, request, instrument: Optional[str] = None) -> None:
+    def _send(self, client, request, instrument: Optional[str] = None, on_failure=None, on_response=None) -> None:
         """Send a request. A request nobody answers is logged, not left unhandled."""
-        result = client.send(request)
+        result = client.send(request, responseTimeoutInSeconds=REQUEST_TIMEOUT_SECONDS)
+        if on_response is not None:
+            result.addCallback(on_response)
         add_errback = getattr(result, "addErrback", None)
         if callable(add_errback):
             request_name = request.DESCRIPTOR.name
-            add_errback(
-                lambda failure: self._on_request_failed(request_name, instrument, failure)
-            )
+            def request_failed(failure):
+                self._on_request_failed(request_name, instrument, failure)
+                if on_failure is not None:
+                    on_failure()
+
+            add_errback(request_failed)
 
     @staticmethod
     def _on_request_failed(request_name: str, instrument: Optional[str], failure) -> None:
@@ -363,20 +408,41 @@ class LiveCTraderFeed:
         )
 
     def _on_connected(self, client) -> None:
-        self._set_connection_state("connected", "Connected to cTrader.")
+        self._connection_session = object()
+        self._auth_rejected = False
+        self._set_connection_state("connected", "Connected to cTrader. Authenticating.")
         request = ProtoOAApplicationAuthReq()
         request.clientId = self.client_id
         request.clientSecret = self.client_secret
-        self._send(client, request)
+        self._send_auth_request(client, request)
+
+    def _send_auth_request(self, client, request):
+        session = self._connection_session
+        self._send(client, request, on_failure=lambda: self._reconnect(client, session))
+
+    def _reconnect(self, client, session):
+        if session is None or session is not self._connection_session or not reactor.running:
+            return
+
+        def drop_transport(protocol):
+            if session is self._connection_session:
+                protocol.transport.loseConnection()
+
+        connected = client.whenConnected(failAfterFailures=1)
+        connected.addCallbacks(drop_transport, lambda _: None)
 
     def _clear_session_data(self) -> None:
+        self._symbol_request = None
         self._latest_bid = None
         self._latest_ask = None
         self._active_candles.clear()
-        self._confirmed_subscriptions.clear()
         self._pending_account_responses.clear()
-        self._subscription_requests_sent = 0
-        self._subscription_responses_received = 0
+        self._market_session = None
+        self._connection_session = None
+        self._account_authorized = False
+        self.symbol_id = None
+        self._base_asset_id = None
+        self._quote_asset_id = None
 
     def _on_disconnected(self, _, reason) -> None:
         if self._account_refresh is not None and self._account_refresh.running:
@@ -385,7 +451,8 @@ class LiveCTraderFeed:
         for feed in self._group():
             feed._clear_session_data()
             feed._unavailable = False
-        self._set_connection_state("disconnected", f"Disconnected from cTrader: {reason}")
+        if not self._auth_rejected:
+            self._set_connection_state("disconnected", "Connection to cTrader was lost. Reconnecting automatically.")
 
     def _cancel_pending_subscriptions(self) -> None:
         """Forget instruments that were waiting for their turn to subscribe."""
@@ -416,19 +483,33 @@ class LiveCTraderFeed:
 
         if payload_type == ProtoOAErrorRes().payloadType:
             error = Protobuf.extract(message)
-            description = error.description or "cTrader returned an unspecified error."
-            self._set_connection_state("error", f"cTrader error: {description}")
-            client.stopService()
+            code = error.errorCode
+            if code in AUTH_ERROR_CODES:
+                self._auth_rejected = True
+                self._set_connection_state("error", f"cTrader rejected authentication ({code}).")
+                client.stopService()
+            elif not self._account_authorized or code in ("ACCOUNT_NOT_AUTHORIZED", "CH_CLIENT_NOT_AUTHENTICATED"):
+                self._report_data_error(f"cTrader could not use the account session ({code}). Retrying.")
+                if reactor.running:
+                    delay = max(5, getattr(error, "retryAfter", 0))
+                    reactor.callLater(delay, self._reconnect, client, self._connection_session)
+            else:
+                self._report_data_error(f"cTrader rejected a request ({code}).")
+        elif payload_type == ProtoOAAccountDisconnectEvent().payloadType:
+            event = Protobuf.extract(message)
+            if event.ctidTraderAccountId == self.account_id:
+                self._reconnect(client, self._connection_session)
         elif payload_type == ProtoOAApplicationAuthRes().payloadType:
             request = ProtoOAAccountAuthReq()
             request.ctidTraderAccountId = self.account_id
             request.accessToken = self.access_token
-            self._send(client, request)
+            self._send_auth_request(client, request)
             self._set_connection_state("authenticated", "Application authenticated.")
         elif payload_type == ProtoOAAccountAuthRes().payloadType:
+            self._account_authorized = True
             request = ProtoOASymbolsListReq()
             request.ctidTraderAccountId = self.account_id
-            self._send(client, request)
+            self._send_auth_request(client, request)
             if self.track_account:
                 self._request_account_facts()
                 self._account_refresh = LoopingCall(self._request_account_facts)
@@ -455,16 +536,9 @@ class LiveCTraderFeed:
             event = Protobuf.extract(message)
             for feed in self._group():
                 feed._on_spot_event(event)
-        elif payload_type in (
-            ProtoOASubscribeSpotsRes().payloadType,
-            ProtoOASubscribeLiveTrendbarRes().payloadType,
-        ):
-            self._on_subscription_confirmed(payload_type)
 
     def _request_account_facts(self) -> None:
-        if self._pending_account_responses:
-            return
-
+        # Start a fresh polling round even if an earlier broker reply was lost.
         self._account_balance = None
         self._account_leverage = None
         self._account_deposit_asset_id = None
@@ -615,6 +689,7 @@ class LiveCTraderFeed:
 
         self._matched_symbol_name = symbol.symbolName
         self.symbol_id = symbol.symbolId
+        self._subscribe(client)
         if (
             not symbol.HasField("baseAssetId")
             or not symbol.HasField("quoteAssetId")
@@ -637,7 +712,6 @@ class LiveCTraderFeed:
                 extra_missing_fields=("full symbol specification response is pending",),
             )
             self._request_symbol_details(client)
-        self._subscribe(client)
 
     def _on_symbol_changed(self, client, event) -> None:
         if (
@@ -658,7 +732,17 @@ class LiveCTraderFeed:
         symbol_request = ProtoOASymbolByIdReq()
         symbol_request.ctidTraderAccountId = self.account_id
         symbol_request.symbolId.append(self.symbol_id)
-        self._send(client, symbol_request, self.symbol_name)
+        self._symbol_request = symbol_request
+
+        def retry_if_pending():
+            if self._symbol_request is symbol_request:
+                self._request_symbol_details(client)
+
+        def schedule_retry():
+            if self._symbol_request is symbol_request and reactor.running:
+                reactor.callLater(SYMBOL_DETAILS_RETRY_SECONDS, retry_if_pending)
+
+        self._send(client, symbol_request, self.symbol_name, on_failure=schedule_retry)
 
     def _on_symbol_details(self, response) -> None:
         if (
@@ -685,6 +769,7 @@ class LiveCTraderFeed:
             )
             return
 
+        self._symbol_request = None
         self._report_symbol_diagnostic(symbol)
         required_fields = (
             "digits",
@@ -724,46 +809,54 @@ class LiveCTraderFeed:
         if self.symbol_id is None:
             raise RuntimeError("Cannot subscribe before the symbol ID is known.")
 
-        spot_request = ProtoOASubscribeSpotsReq()
-        spot_request.ctidTraderAccountId = self.account_id
-        spot_request.symbolId.append(self.symbol_id)
-        # Without this flag cTrader sends quotes with no timestamp.
-        spot_request.subscribeToSpotTimestamp = True
-        self._send(client, spot_request, self.symbol_name)
-
-        for period in (ProtoOATrendbarPeriod.M1, ProtoOATrendbarPeriod.M5):
-            candle_request = ProtoOASubscribeLiveTrendbarReq()
-            candle_request.ctidTraderAccountId = self.account_id
-            candle_request.symbolId = self.symbol_id
-            candle_request.period = period
-            self._send(client, candle_request, self.symbol_name)
-        root = self._parent if self._parent is not None else self
-        root._subscription_requests_sent += 3
+        self._market_session = session = object()
         self._set_connection_state(
             "subscribing",
             f"Subscribing to {self.symbol_name} quotes and M1/M5 candles.",
             broadcast=False,
         )
+        spot_request = ProtoOASubscribeSpotsReq()
+        spot_request.ctidTraderAccountId = self.account_id
+        spot_request.symbolId.append(self.symbol_id)
+        spot_request.subscribeToSpotTimestamp = True
 
-    def _on_subscription_confirmed(self, payload_type: int) -> None:
-        self._confirmed_subscriptions.add(payload_type)
-        self._subscription_responses_received += 1
-        expected = {
-            ProtoOASubscribeSpotsRes().payloadType,
-            ProtoOASubscribeLiveTrendbarRes().payloadType,
-        }
-        if not expected.issubset(self._confirmed_subscriptions):
-            return
-        # Every instrument on this connection must be confirmed, not just the first.
-        if self._subscription_responses_received < self._subscription_requests_sent:
-            return
-        for feed in self._group():
-            if not feed._unavailable and feed.symbol_id is not None:
-                feed._set_connection_state(
-                    "subscribed",
-                    f"Receiving {feed.symbol_name} data.",
-                    broadcast=False,
+        def subscribe_candles():
+            for period in (ProtoOATrendbarPeriod.M1, ProtoOATrendbarPeriod.M5):
+                request = ProtoOASubscribeLiveTrendbarReq()
+                request.ctidTraderAccountId = self.account_id
+                request.symbolId = self.symbol_id
+                request.period = period
+                self._send_subscription(
+                    client, session, request, ProtoOASubscribeLiveTrendbarRes().payloadType
                 )
+
+        self._send_subscription(
+            client, session, spot_request, ProtoOASubscribeSpotsRes().payloadType, subscribe_candles
+        )
+
+    def _send_subscription(self, client, session, request, expected_payload, on_ready=None, attempt=1):
+        if self._market_session is not session:
+            return
+
+        def response_received(response):
+            if self._market_session is not session:
+                return
+            subscribed = response.payloadType == expected_payload
+            if response.payloadType == ProtoOAErrorRes().payloadType:
+                subscribed = Protobuf.extract(response).errorCode == "ALREADY_SUBSCRIBED"
+            if subscribed and on_ready is not None:
+                on_ready()
+
+        def retry():
+            if attempt < 3 and self._market_session is session and reactor.running:
+                reactor.callLater(
+                    SUBSCRIPTION_RETRY_SECONDS,
+                    self._send_subscription,
+                    client, session, request, expected_payload, on_ready, attempt + 1,
+                )
+
+        self._send(client, request, self.symbol_name, retry, response_received)
+
 
     def _on_spot_event(self, event) -> None:
         if (

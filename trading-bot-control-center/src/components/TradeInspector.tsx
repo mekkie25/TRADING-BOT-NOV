@@ -9,12 +9,14 @@ import type {
 } from '../types';
 import { api } from '../services/api';
 import { formatCurrency, formatPairPrice } from '../utils/formatters';
+import { ExitReviewPanel } from './ExitReviewPanel';
 
 interface TradeInspectorProps {
   result: BacktestResult;
   trade: JournalTrade;
   tradeIndex: number;
   tradeCount: number;
+  initialReviewMinutes?: 60 | 120;
   onSelectTrade: (tradeId: string) => void;
   onClose: () => void;
 }
@@ -24,6 +26,7 @@ export function TradeInspector({
   trade,
   tradeIndex,
   tradeCount,
+  initialReviewMinutes,
   onSelectTrade,
   onClose,
 }: TradeInspectorProps) {
@@ -132,6 +135,21 @@ export function TradeInspector({
         </div>
       </div>
 
+      {!!trade.exitFills?.length && (
+        <section aria-label="Exit fills" className="mt-4 text-xs">
+          <h5 className="font-semibold">Exit fills</h5>
+          <ul className="mt-1 space-y-1">
+            {trade.exitFills.map((fill) => (
+              <li key={fill.reason}>
+                {describeExitReason(fill.reason)} ? {fill.sizeLots} lots ? {formatPairPrice(fill.price, trade.pair)}
+                {' ? '}{formatCurrency(fill.pnl, trade.currency, { signed: true })}
+                {' ? '}{formatUtc(fill.time)}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {loading && (
         <p role="status" className="mt-4 rounded-lg bg-slate-100 px-3 py-2 text-xs text-slate-600 dark:bg-slate-900 dark:text-slate-300">
           Loading candles from the backtest data store…
@@ -155,6 +173,10 @@ export function TradeInspector({
         />
       )}
 
+      <div className="mt-4">
+        <ExitReviewPanel backtestId={result.id} tradeId={trade.id} initialMinutes={initialReviewMinutes} />
+      </div>
+
       <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
         <TradeDetail
           label="Strategy"
@@ -172,7 +194,7 @@ export function TradeInspector({
           description="The recorded UTC time when the simulator opened the trade."
         />
         <TradeDetail
-          label="Entry price"
+          label={trade.entryFills && trade.entryFills.length > 1 ? 'Average entry price' : 'Entry price'}
           value={formatPairPrice(trade.entryPrice, trade.pair)}
           description="The recorded price used to open the simulated trade."
         />
@@ -183,7 +205,7 @@ export function TradeInspector({
         />
         <TradeDetail
           label="Take-profit target"
-          value={formatPairPrice(trade.takeProfit, trade.pair)}
+          value={trade.takeProfit == null ? 'Open target' : formatPairPrice(trade.takeProfit, trade.pair)}
           description="The planned price where the simulator would take profit."
         />
         <TradeDetail
@@ -215,6 +237,15 @@ export function TradeInspector({
         />
       </div>
 
+      {trade.entryFills && trade.entryFills.length > 1 && (
+        <ul className="mt-3 space-y-1 text-xs text-slate-700 dark:text-slate-200" aria-label="Entry fills">
+          {trade.entryFills.map((fill, index) => (
+            <li key={fill.time}>
+              Entry {index + 1} · {formatPairPrice(fill.price, trade.pair)} · {fill.sizeLots} lots · {formatUtc(fill.time)}
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/60">
         <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
           Why the strategy fired
@@ -277,31 +308,12 @@ function TradeCandleChart({
   const plotHeight = height - top - bottom;
   const outcomeColor = trade.pnl > 0 ? '#16a34a' : trade.pnl < 0 ? '#dc2626' : '#64748b';
   const tradeLevels = [
-    { label: 'Target', value: trade.takeProfit, color: '#16a34a', dash: '6 4' },
+    ...(trade.takeProfit == null ? [] : [{ label: 'Target', value: trade.takeProfit, color: '#16a34a', dash: '6 4' }]),
     { label: 'Stop', value: trade.stopLoss, color: '#dc2626', dash: '6 4' },
     { label: 'Entry', value: trade.entryPrice, color: '#2563eb', dash: '3 3' },
     { label: 'Exit', value: trade.exitPrice, color: outcomeColor, dash: '2 3' },
   ].filter((level) => Number.isFinite(level.value));
-  const prices = [
-    ...candles.flatMap((candle) => [candle.high, candle.low]),
-    ...tradeLevels.map((level) => level.value),
-    ...keyLevels.map((level) => level.price),
-    ...(asiaRange ? [asiaRange.high, asiaRange.low] : []),
-    ...sweepMarkers.flatMap((marker) => [marker.sweepPrice, marker.reclaimPrice]),
-  ];
-  const rawMin = Math.min(...prices);
-  const rawMax = Math.max(...prices);
-  const rawRange = rawMax - rawMin || Math.max(Math.abs(rawMin) * 0.01, 1);
-  const minPrice = rawMin - rawRange * 0.08;
-  const maxPrice = rawMax + rawRange * 0.08;
-  const priceRange = maxPrice - minPrice;
-  const xForIndex = (index: number) =>
-    left + (candles.length <= 1 ? plotWidth / 2 : (index / (candles.length - 1)) * plotWidth);
-  const yForPrice = (price: number) => top + ((maxPrice - price) / priceRange) * plotHeight;
-  const entryIndex = findCandleIndex(candles, trade.openedAt, false);
-  const exitIndex = findCandleIndex(candles, trade.closedAt, true);
-  const candleWidth = Math.max(2, Math.min(12, (plotWidth / candles.length) * 0.58));
-  const ticks = Array.from({ length: 5 }, (_, index) => maxPrice - (priceRange * index) / 4);
+    // Only calculate price range from a reasonable subset of candles to avoid expensive Math.min/max on huge arrays  const priceSampleSize = Math.min(candles.length, 200);  const sampleCandles = candles.length > priceSampleSize ? candles.slice(0, priceSampleSize) : candles;  const allPrices = [...sampleCandles.flatMap((candle) => [candle.high, candle.low]),    ...tradeLevels.map((level) => level.value),    ...keyLevels.map((level) => level.price),    ...(asiaRange ? [asiaRange.high, asiaRange.low] : []),    ...sweepMarkers.flatMap((marker) => [marker.sweepPrice, marker.reclaimPrice]),  ];  const rawMin = Math.min(...allPrices);  const rawMax = Math.max(...allPrices);  const rawRange = rawMax - rawMin || Math.max(Math.abs(rawMin) * 0.01, 1);  const minPrice = rawMin - rawRange * 0.08;  const maxPrice = rawMax + rawRange * 0.08;  const priceRange = maxPrice - minPrice;  const xForIndex = (index: number) =>    left + (candles.length <= 1 ? plotWidth / 2 : (index / (candles.length - 1)) * plotWidth);  const yForPrice = (price: number) => top + ((maxPrice - price) / priceRange) * plotHeight;  const entryIndex = findCandleIndex(candles, trade.openedAt, false);  const exitIndex = findCandleIndex(candles, trade.closedAt, true);  // Reduce candle width for very large datasets to maintain SVG performance  const candleWidth = Math.max(2, Math.min(12, (plotWidth / Math.max(1, candles.length)) * 0.58));  // Reduce tick count for large datasets to avoid clutter and slow rendering  const tickCount = candles.length > 200 ? 3 : 5;  const ticks = Array.from({ length: tickCount }, (_, index) => maxPrice - (priceRange * index) / (tickCount - 1));
   const levelColors: Record<TradeKeyLevelId, string> = {
     asia_high: '#0f766e',
     asia_low: '#0891b2',
@@ -361,38 +373,8 @@ function TradeCandleChart({
         <line x1={left} x2={left} y1={top} y2={height - bottom} stroke="#94a3b8" />
         <line x1={left} x2={width - right} y1={height - bottom} y2={height - bottom} stroke="#94a3b8" />
 
-        {candles.map((candle, index) => {
-          const x = xForIndex(index);
-          const rising = candle.close >= candle.open;
-          const candleColor = rising ? '#16a34a' : '#dc2626';
-          const bodyTop = yForPrice(Math.max(candle.open, candle.close));
-          const bodyBottom = yForPrice(Math.min(candle.open, candle.close));
-          const bodyHeight = Math.max(1, bodyBottom - bodyTop);
-          return (
-            <g key={`${candle.time}-${index}`}>
-              <title>
-                {`${formatUtc(candle.time)} · O ${formatPairPrice(candle.open, trade.pair)} · H ${formatPairPrice(candle.high, trade.pair)} · L ${formatPairPrice(candle.low, trade.pair)} · C ${formatPairPrice(candle.close, trade.pair)}`}
-              </title>
-              <line
-                x1={x}
-                x2={x}
-                y1={yForPrice(candle.high)}
-                y2={yForPrice(candle.low)}
-                stroke={candleColor}
-                strokeWidth="1.5"
-              />
-              <rect
-                x={x - candleWidth / 2}
-                y={bodyTop}
-                width={candleWidth}
-                height={bodyHeight}
-                fill={candleColor}
-                stroke={candleColor}
-                rx="0.5"
-              />
-            </g>
-          );
-        })}
+                {candles.map((candle, index) => {          const x = xForIndex(index);          const rising = candle.close >= candle.open;          const candleColor = rising ? '#16a34a' : '#dc2626';          const bodyTop = yForPrice(Math.max(candle.open, candle.close));          const bodyBottom = yForPrice(Math.min(candle.open, candle.close));          const bodyHeight = Math.max(1, bodyBottom - bodyTop);          return (            <g key={`${candle.time}-${index}`}>              <title>                {`${formatUtc(candle.time)} · O ${formatPairPrice(candle.open, trade.pair)} · H ${formatPairPrice(candle.high, trade.pair)} · L ${formatPairPrice(candle.low, trade.pair)} · C ${formatPairPrice(candle.close, trade.pair)}`}              </title>              <line                x1={x}                x2={x}                y1={yForPrice(candle.high)}                y2={yForPrice(candle.low)}                stroke={candleColor}                strokeWidth="1.5"              />              <rect                x={x - candleWidth / 2}                y={bodyTop}                width={candleWidth}                height={bodyHeight}                fill={candleColor}                stroke={candleColor}                rx="0.5"                />
+            </g>          );        })}
 
         {keyLevels.map((level) => {
           const color = levelColors[level.id];
@@ -637,6 +619,22 @@ function describeExitReason(reason: string | undefined): string {
       return 'Stop hit';
     case 'stop_loss_both_touched':
       return 'Stop hit; both stop and target were touched, and the simulator counts the stop first';
+    case 'partial_1':
+      return 'First partial';
+    case 'partial_2':
+      return 'Second partial';
+    case 'runner':
+      return 'Runner target';
+    case 'break_even_stop':
+      return 'Break-even stop';
+    case 'trailing_stop':
+      return 'Trailing stop';
+    case 'orb_low_volume':
+      return 'ORB low volume';
+    case 'setup_invalidated':
+      return 'Candle closed through the setup boundary';
+    case 'ema_close':
+      return 'Body closed through the 9 EMA';
     case 'end_of_data':
       return 'End of available data';
     default:

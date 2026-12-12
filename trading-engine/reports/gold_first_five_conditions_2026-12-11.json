@@ -1,0 +1,5414 @@
+{
+  "label": "Prototype - unverified",
+  "strategy": "two_gs_first_five_fade",
+  "pair": "XAUUSD",
+  "timeframe": "M5",
+  "matrixId": "9625bfc0-e7c8-43fc-8f48-a134dfbe84e8",
+  "sourceResultId": "bt-matrix-cc720407-9b82-482d-8d44-41e270a37aad",
+  "trainSplit": "2025-01-01T00:00:00+00:00",
+  "checkStart": "2026-01-01T00:00:00+00:00",
+  "minimumTradesPerTrainingHalf": 30,
+  "selection": {
+    "profile": "Directional reclaim",
+    "entry": "30 minutes or later",
+    "stop": "3\u00d7 weekly M5 ACS",
+    "target_r": 0.75,
+    "management": "Fixed target"
+  },
+  "method": "Rank on the weaker expectancy of two pre-2026 periods, preferring rows with at least 30 trades per period. First screen entry conditions, then compare stops and targets on the top two entry rows and the unfiltered directional reclaim. Test management on the top training bracket. Evaluate the preselected settings on the previously reviewed 2026 sample and rerun with 50% higher spread, slippage and commission. M5 signals and features use completed candles. Scope is historical research.",
+  "training": [
+    {
+      "trial": {
+        "profile": "Touch",
+        "entry": "All entries",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 935,
+        "winRate": 35.61497326203209,
+        "netReturnPercent": -94.52797499998702,
+        "maxDrawdownPercent": 94.66933874998696,
+        "expectancyR": -0.3317765985325578,
+        "profitFactor": 0.4217440413964258
+      },
+      "early": {
+        "trades": 500,
+        "expectancyR": -0.3599270590298863,
+        "netReturnPercent": -83.15470624998798,
+        "maxDrawdownPercent": 83.291643749988,
+        "profitFactor": 0.4145156210792831
+      },
+      "year2025": {
+        "trades": 435,
+        "expectancyR": -0.29941974738620325,
+        "netReturnPercent": -67.51600131633764,
+        "maxDrawdownPercent": 68.61894802181207,
+        "profitFactor": 0.46961992657958707
+      }
+    },
+    {
+      "trial": {
+        "profile": "Touch",
+        "entry": "London only",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 482,
+        "winRate": 33.60995850622407,
+        "netReturnPercent": -83.002934999989,
+        "maxDrawdownPercent": 83.28899999998899,
+        "expectancyR": -0.3761837122015893,
+        "profitFactor": 0.3765787666612707
+      },
+      "early": {
+        "trades": 247,
+        "expectancyR": -0.41875634554167024,
+        "netReturnPercent": -64.27670749999032,
+        "maxDrawdownPercent": 64.27670749999034,
+        "profitFactor": 0.3577175271258391
+      },
+      "year2025": {
+        "trades": 235,
+        "expectancyR": -0.33143715715903627,
+        "netReturnPercent": -52.42021714542015,
+        "maxDrawdownPercent": 53.65285709846375,
+        "profitFactor": 0.4336637463197851
+      }
+    },
+    {
+      "trial": {
+        "profile": "Touch",
+        "entry": "New York only",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 493,
+        "winRate": 37.93103448275862,
+        "netReturnPercent": -74.2681487499907,
+        "maxDrawdownPercent": 74.2681487499907,
+        "expectancyR": -0.27834717067085624,
+        "profitFactor": 0.5182830787265735
+      },
+      "early": {
+        "trades": 253,
+        "expectancyR": -0.3024929334630459,
+        "netReturnPercent": -53.6061949999924,
+        "maxDrawdownPercent": 53.997444999992474,
+        "profitFactor": 0.4991518097707332
+      },
+      "year2025": {
+        "trades": 240,
+        "expectancyR": -0.2528935123940895,
+        "netReturnPercent": -44.536018871474134,
+        "maxDrawdownPercent": 44.555737675059234,
+        "profitFactor": 0.5617176233999265
+      }
+    },
+    {
+      "trial": {
+        "profile": "Touch",
+        "entry": "Buy only",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 488,
+        "winRate": 35.450819672131146,
+        "netReturnPercent": -79.66799249998934,
+        "maxDrawdownPercent": 79.93606011908929,
+        "expectancyR": -0.3362616572001403,
+        "profitFactor": 0.43713162338713396
+      },
+      "early": {
+        "trades": 265,
+        "expectancyR": -0.37638174617836717,
+        "netReturnPercent": -63.12460124999053,
+        "maxDrawdownPercent": 63.320144767721274,
+        "profitFactor": 0.41170308199057437
+      },
+      "year2025": {
+        "trades": 223,
+        "expectancyR": -0.2885853182798259,
+        "netReturnPercent": -44.86294877013243,
+        "maxDrawdownPercent": 45.67136911281337,
+        "profitFactor": 0.516822040256355
+      }
+    },
+    {
+      "trial": {
+        "profile": "Touch",
+        "entry": "Sell only",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 487,
+        "winRate": 36.34496919917864,
+        "netReturnPercent": -77.8885912499903,
+        "maxDrawdownPercent": 78.10998999999016,
+        "expectancyR": -0.3130776446827796,
+        "profitFactor": 0.4598323537647929
+      },
+      "early": {
+        "trades": 235,
+        "expectancyR": -0.34137177352202486,
+        "netReturnPercent": -54.862634999992174,
+        "maxDrawdownPercent": 55.23432249999223,
+        "profitFactor": 0.4468672916534709
+      },
+      "year2025": {
+        "trades": 252,
+        "expectancyR": -0.28669224675729305,
+        "netReturnPercent": -51.01307143204781,
+        "maxDrawdownPercent": 51.928674395357945,
+        "profitFactor": 0.48840375853762624
+      }
+    },
+    {
+      "trial": {
+        "profile": "Touch",
+        "entry": "London buys",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 245,
+        "winRate": 34.285714285714285,
+        "netReturnPercent": -59.40814499999109,
+        "maxDrawdownPercent": 60.845828763673815,
+        "expectancyR": -0.3705209970874629,
+        "profitFactor": 0.3920709910519769
+      },
+      "early": {
+        "trades": 138,
+        "expectancyR": -0.4404841472544785,
+        "netReturnPercent": -45.50327124999247,
+        "maxDrawdownPercent": 45.53971335080403,
+        "profitFactor": 0.34050108205308766
+      },
+      "year2025": {
+        "trades": 107,
+        "expectancyR": -0.28028814920850814,
+        "netReturnPercent": -25.51506130539384,
+        "maxDrawdownPercent": 28.567233961211393,
+        "profitFactor": 0.515938723830771
+      }
+    },
+    {
+      "trial": {
+        "profile": "Touch",
+        "entry": "London sells",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 238,
+        "winRate": 33.193277310924366,
+        "netReturnPercent": -58.90884374999419,
+        "maxDrawdownPercent": 59.25411874999417,
+        "expectancyR": -0.37630967330681375,
+        "profitFactor": 0.4028047262380095
+      },
+      "early": {
+        "trades": 109,
+        "expectancyR": -0.3912477525474726,
+        "netReturnPercent": -34.739823749995566,
+        "maxDrawdownPercent": 34.739823749995566,
+        "profitFactor": 0.3944525585424857
+      },
+      "year2025": {
+        "trades": 129,
+        "expectancyR": -0.3636875753437765,
+        "netReturnPercent": -37.034867799636054,
+        "maxDrawdownPercent": 38.09979363688816,
+        "profitFactor": 0.41441413720226633
+      }
+    },
+    {
+      "trial": {
+        "profile": "Touch",
+        "entry": "New York buys",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 244,
+        "winRate": 36.47540983606557,
+        "netReturnPercent": -52.04182874999508,
+        "maxDrawdownPercent": 52.394787482101435,
+        "expectancyR": -0.3045821492919675,
+        "profitFactor": 0.5110187279988024
+      },
+      "early": {
+        "trades": 127,
+        "expectancyR": -0.3067271686310966,
+        "netReturnPercent": -32.50985499999594,
+        "maxDrawdownPercent": 33.00656359809272,
+        "profitFactor": 0.5044829272097046
+      },
+      "year2025": {
+        "trades": 117,
+        "expectancyR": -0.3022537949665881,
+        "netReturnPercent": -28.9404827178812,
+        "maxDrawdownPercent": 29.77475943670416,
+        "profitFactor": 0.5215230992126363
+      }
+    },
+    {
+      "trial": {
+        "profile": "Touch",
+        "entry": "New York sells",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 249,
+        "winRate": 39.3574297188755,
+        "netReturnPercent": -46.71497749999307,
+        "maxDrawdownPercent": 48.68600124999292,
+        "expectancyR": -0.2526389988493655,
+        "profitFactor": 0.5492478881629066
+      },
+      "early": {
+        "trades": 126,
+        "expectancyR": -0.2982250932539789,
+        "netReturnPercent": -31.46849624999494,
+        "maxDrawdownPercent": 33.782063749995935,
+        "profitFactor": 0.500758179431806
+      },
+      "year2025": {
+        "trades": 123,
+        "expectancyR": -0.20594104848366404,
+        "netReturnPercent": -22.24740508484321,
+        "maxDrawdownPercent": 25.14970214918258,
+        "profitFactor": 0.6245196667502053
+      }
+    },
+    {
+      "trial": {
+        "profile": "Touch",
+        "entry": "First 30 minutes",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 931,
+        "winRate": 35.660580021482275,
+        "netReturnPercent": -94.53935499998691,
+        "maxDrawdownPercent": 94.68071874998685,
+        "expectancyR": -0.3309338707439283,
+        "profitFactor": 0.42529672302389016
+      },
+      "early": {
+        "trades": 497,
+        "expectancyR": -0.35606343966789405,
+        "netReturnPercent": -82.7283449999879,
+        "maxDrawdownPercent": 82.86528249998791,
+        "profitFactor": 0.4198086568097071
+      },
+      "year2025": {
+        "trades": 434,
+        "expectancyR": -0.30215646116970957,
+        "netReturnPercent": -68.38377677177287,
+        "maxDrawdownPercent": 69.45266216965108,
+        "profitFactor": 0.4610074089742268
+      }
+    },
+    {
+      "trial": {
+        "profile": "Touch",
+        "entry": "30 minutes or later",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 5,
+        "winRate": 40.0,
+        "netReturnPercent": -1.2071687499996542,
+        "maxDrawdownPercent": 2.9328737499997803,
+        "expectancyR": -0.2260966435256624,
+        "profitFactor": 0.5884007110774072
+      },
+      "early": {
+        "trades": 3,
+        "expectancyR": -0.9999999999999423,
+        "netReturnPercent": -2.932873749999776,
+        "maxDrawdownPercent": 2.9328737499997803,
+        "profitFactor": 0.0
+      },
+      "year2025": {
+        "trades": 2,
+        "expectancyR": 0.9347583911857575,
+        "netReturnPercent": 1.7778470082193465,
+        "maxDrawdownPercent": 0.6276090182057886,
+        "profitFactor": null
+      }
+    },
+    {
+      "trial": {
+        "profile": "Touch",
+        "entry": "High or extreme volatility",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 524,
+        "winRate": 37.404580152671755,
+        "netReturnPercent": -76.87159999999014,
+        "maxDrawdownPercent": 77.05468667813011,
+        "expectancyR": -0.28632262369724476,
+        "profitFactor": 0.5095840486712305
+      },
+      "early": {
+        "trades": 278,
+        "expectancyR": -0.29728914500736464,
+        "netReturnPercent": -56.446709999991974,
+        "maxDrawdownPercent": 57.1408196505353,
+        "profitFactor": 0.49928931751555666
+      },
+      "year2025": {
+        "trades": 246,
+        "expectancyR": -0.2739295630297109,
+        "netReturnPercent": -46.89631942843905,
+        "maxDrawdownPercent": 46.91460234035899,
+        "profitFactor": 0.5359516310181294
+      }
+    },
+    {
+      "trial": {
+        "profile": "Touch",
+        "entry": "Low or normal volatility",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 450,
+        "winRate": 34.22222222222222,
+        "netReturnPercent": -80.11787624998942,
+        "maxDrawdownPercent": 80.45693124998938,
+        "expectancyR": -0.3678476596818354,
+        "profitFactor": 0.3838875893411658
+      },
+      "early": {
+        "trades": 221,
+        "expectancyR": -0.4358241954882164,
+        "netReturnPercent": -61.75895874999073,
+        "maxDrawdownPercent": 61.758958749990725,
+        "profitFactor": 0.3479144597906453
+      },
+      "year2025": {
+        "trades": 229,
+        "expectancyR": -0.3022458500171621,
+        "netReturnPercent": -48.00841425831792,
+        "maxDrawdownPercent": 49.36872238113334,
+        "profitFactor": 0.480327403133023
+      }
+    },
+    {
+      "trial": {
+        "profile": "Touch",
+        "entry": "Candle body at least 50%",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 473,
+        "winRate": 33.82663847780127,
+        "netReturnPercent": -82.17710624998908,
+        "maxDrawdownPercent": 82.17710624998908,
+        "expectancyR": -0.371877882593273,
+        "profitFactor": 0.38929957094336026
+      },
+      "early": {
+        "trades": 254,
+        "expectancyR": -0.4049617569390691,
+        "netReturnPercent": -64.18235124999046,
+        "maxDrawdownPercent": 64.4757887499905,
+        "profitFactor": 0.3720243782692945
+      },
+      "year2025": {
+        "trades": 219,
+        "expectancyR": -0.333506631068925,
+        "netReturnPercent": -50.23991140678614,
+        "maxDrawdownPercent": 50.23991140678613,
+        "profitFactor": 0.4438664249098554
+      }
+    },
+    {
+      "trial": {
+        "profile": "Touch",
+        "entry": "Setup stop at least 2 ACS",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 11,
+        "winRate": 27.27272727272727,
+        "netReturnPercent": -4.865575000000188,
+        "maxDrawdownPercent": 4.917965201174276,
+        "expectancyR": -0.4897502123416741,
+        "profitFactor": 0.3416945607260494
+      },
+      "early": {
+        "trades": 5,
+        "expectancyR": -0.25129410596309515,
+        "netReturnPercent": -1.2620137499999684,
+        "maxDrawdownPercent": 2.475006271544242,
+        "profitFactor": 0.5724003891385125
+      },
+      "year2025": {
+        "trades": 6,
+        "expectancyR": -0.6884636343238232,
+        "netReturnPercent": -3.649619955663441,
+        "maxDrawdownPercent": 4.621877936996554,
+        "profitFactor": 0.18832655026344453
+      }
+    },
+    {
+      "trial": {
+        "profile": "Touch",
+        "entry": "Skip Monday",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 775,
+        "winRate": 36.0,
+        "netReturnPercent": -90.85547624998756,
+        "maxDrawdownPercent": 90.92452124998758,
+        "expectancyR": -0.32285468710611537,
+        "profitFactor": 0.45034829090405515
+      },
+      "early": {
+        "trades": 407,
+        "expectancyR": -0.3549876719500635,
+        "netReturnPercent": -76.41185499998888,
+        "maxDrawdownPercent": 76.6074799999889,
+        "profitFactor": 0.4383559023431627
+      },
+      "year2025": {
+        "trades": 368,
+        "expectancyR": -0.2873163044118576,
+        "netReturnPercent": -61.23254393252153,
+        "maxDrawdownPercent": 61.866170133633894,
+        "profitFactor": 0.50613576750095
+      }
+    },
+    {
+      "trial": {
+        "profile": "Touch",
+        "entry": "Skip Tuesday",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 766,
+        "winRate": 36.161879895561356,
+        "netReturnPercent": -90.57152874998762,
+        "maxDrawdownPercent": 90.70570499998757,
+        "expectancyR": -0.31972756898531696,
+        "profitFactor": 0.43001918610390083
+      },
+      "early": {
+        "trades": 398,
+        "expectancyR": -0.37350184083083776,
+        "netReturnPercent": -77.19310249998891,
+        "maxDrawdownPercent": 77.19310249998891,
+        "profitFactor": 0.41396419777569143
+      },
+      "year2025": {
+        "trades": 368,
+        "expectancyR": -0.2615695249784766,
+        "netReturnPercent": -58.659562310008205,
+        "maxDrawdownPercent": 59.58154704390544,
+        "profitFactor": 0.5078198660813014
+      }
+    },
+    {
+      "trial": {
+        "profile": "Touch",
+        "entry": "Skip Wednesday",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 771,
+        "winRate": 33.85214007782101,
+        "netReturnPercent": -92.78635499998775,
+        "maxDrawdownPercent": 92.78635499998774,
+        "expectancyR": -0.36271525790918974,
+        "profitFactor": 0.39597226274964076
+      },
+      "early": {
+        "trades": 398,
+        "expectancyR": -0.38248046270627806,
+        "netReturnPercent": -77.92895124998856,
+        "maxDrawdownPercent": 78.10501374998859,
+        "profitFactor": 0.38995310558554536
+      },
+      "year2025": {
+        "trades": 373,
+        "expectancyR": -0.34162530748226966,
+        "netReturnPercent": -67.31625632421064,
+        "maxDrawdownPercent": 67.5927109886072,
+        "profitFactor": 0.42569383939347993
+      }
+    },
+    {
+      "trial": {
+        "profile": "Touch",
+        "entry": "Skip Thursday",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 772,
+        "winRate": 37.17616580310881,
+        "netReturnPercent": -89.25087749998758,
+        "maxDrawdownPercent": 89.37849624998756,
+        "expectancyR": -0.30205890480874653,
+        "profitFactor": 0.4571502162802227
+      },
+      "early": {
+        "trades": 398,
+        "expectancyR": -0.3474214492298787,
+        "netReturnPercent": -74.79724624998892,
+        "maxDrawdownPercent": 74.99287124998895,
+        "profitFactor": 0.4382140953461584
+      },
+      "year2025": {
+        "trades": 374,
+        "expectancyR": -0.2537853949702155,
+        "netReturnPercent": -57.349412660877604,
+        "maxDrawdownPercent": 57.90188336139449,
+        "profitFactor": 0.5377771635898413
+      }
+    },
+    {
+      "trial": {
+        "profile": "Touch",
+        "entry": "Skip Friday",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 775,
+        "winRate": 36.12903225806451,
+        "netReturnPercent": -90.6333387499881,
+        "maxDrawdownPercent": 90.75190374998805,
+        "expectancyR": -0.32106760385804656,
+        "profitFactor": 0.4285349291058796
+      },
+      "early": {
+        "trades": 399,
+        "expectancyR": -0.34140211021261413,
+        "netReturnPercent": -74.28074374998943,
+        "maxDrawdownPercent": 74.49593124998947,
+        "profitFactor": 0.41509114885980725
+      },
+      "year2025": {
+        "trades": 376,
+        "expectancyR": -0.2994892314232794,
+        "netReturnPercent": -63.58113485490837,
+        "maxDrawdownPercent": 64.33662321793284,
+        "profitFactor": 0.4825585838214886
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "All entries",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 716,
+        "winRate": 41.75977653631285,
+        "netReturnPercent": -74.4464249999897,
+        "maxDrawdownPercent": 74.5811423023346,
+        "expectancyR": -0.1959759733384712,
+        "profitFactor": 0.6457698848737677
+      },
+      "early": {
+        "trades": 370,
+        "expectancyR": -0.17888321602085352,
+        "netReturnPercent": -48.79638999999148,
+        "maxDrawdownPercent": 48.95232596795338,
+        "profitFactor": 0.6616686119561102
+      },
+      "year2025": {
+        "trades": 346,
+        "expectancyR": -0.21425435544112595,
+        "netReturnPercent": -50.09419257742558,
+        "maxDrawdownPercent": 50.636921819208794,
+        "profitFactor": 0.6109941841435228
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "London only",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 353,
+        "winRate": 36.827195467422094,
+        "netReturnPercent": -64.37622999999346,
+        "maxDrawdownPercent": 64.96425249999342,
+        "expectancyR": -0.29748199927715463,
+        "profitFactor": 0.4952499814422525
+      },
+      "early": {
+        "trades": 187,
+        "expectancyR": -0.29386239076165044,
+        "netReturnPercent": -42.421952499994696,
+        "maxDrawdownPercent": 42.421952499994696,
+        "profitFactor": 0.497073972455323
+      },
+      "year2025": {
+        "trades": 166,
+        "expectancyR": -0.30155951007474063,
+        "netReturnPercent": -38.12959704824437,
+        "maxDrawdownPercent": 39.73857401906723,
+        "profitFactor": 0.4916877621451323
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "New York only",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 369,
+        "winRate": 46.612466124661246,
+        "netReturnPercent": -30.55533999999376,
+        "maxDrawdownPercent": 32.739233461372095,
+        "expectancyR": -0.09638294197922397,
+        "profitFactor": 0.8148730295233755
+      },
+      "early": {
+        "trades": 186,
+        "expectancyR": -0.056669737140203735,
+        "netReturnPercent": -10.736939999995432,
+        "maxDrawdownPercent": 13.636006565398084,
+        "profitFactor": 0.8776068133956342
+      },
+      "year2025": {
+        "trades": 183,
+        "expectancyR": -0.13674718296314617,
+        "netReturnPercent": -22.202241330285243,
+        "maxDrawdownPercent": 24.062811227100283,
+        "profitFactor": 0.743702420435957
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "Buy only",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 374,
+        "winRate": 41.44385026737968,
+        "netReturnPercent": -54.05440374999254,
+        "maxDrawdownPercent": 54.73885801472935,
+        "expectancyR": -0.20497129546236284,
+        "profitFactor": 0.618792561573911
+      },
+      "early": {
+        "trades": 200,
+        "expectancyR": -0.209710279652311,
+        "netReturnPercent": -34.450931249993886,
+        "maxDrawdownPercent": 35.42741960398843,
+        "profitFactor": 0.6176061071704804
+      },
+      "year2025": {
+        "trades": 174,
+        "expectancyR": -0.19952418719805462,
+        "netReturnPercent": -29.90656141090765,
+        "maxDrawdownPercent": 29.985175663854363,
+        "profitFactor": 0.6208598820391903
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "Sell only",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 347,
+        "winRate": 42.07492795389049,
+        "netReturnPercent": -47.25631499999482,
+        "maxDrawdownPercent": 47.87617706874596,
+        "expectancyR": -0.18654230832366836,
+        "profitFactor": 0.6731428191603902
+      },
+      "early": {
+        "trades": 172,
+        "expectancyR": -0.14164986282623093,
+        "netReturnPercent": -22.09934749999638,
+        "maxDrawdownPercent": 22.335539685898556,
+        "profitFactor": 0.7289516958650505
+      },
+      "year2025": {
+        "trades": 175,
+        "expectancyR": -0.23066516904114978,
+        "netReturnPercent": -32.2936544080902,
+        "maxDrawdownPercent": 33.46861973164815,
+        "profitFactor": 0.6009680467101518
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "London buys",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 182,
+        "winRate": 36.81318681318682,
+        "netReturnPercent": -42.48011624999478,
+        "maxDrawdownPercent": 44.24978916263959,
+        "expectancyR": -0.30368132245598545,
+        "profitFactor": 0.48903932664881883
+      },
+      "early": {
+        "trades": 104,
+        "expectancyR": -0.27927691218686934,
+        "netReturnPercent": -25.36768749999574,
+        "maxDrawdownPercent": 26.883000736171752,
+        "profitFactor": 0.5131762758308923
+      },
+      "year2025": {
+        "trades": 78,
+        "expectancyR": -0.3362205361481403,
+        "netReturnPercent": -22.928980995996962,
+        "maxDrawdownPercent": 24.807800764534374,
+        "profitFactor": 0.44850515269141494
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "London sells",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 171,
+        "winRate": 36.84210526315789,
+        "netReturnPercent": -38.778294999997456,
+        "maxDrawdownPercent": 39.905014999997384,
+        "expectancyR": -0.2908838892271709,
+        "profitFactor": 0.5197017858531245
+      },
+      "early": {
+        "trades": 83,
+        "expectancyR": -0.3121381711445086,
+        "netReturnPercent": -22.776116249998267,
+        "maxDrawdownPercent": 22.776116249998267,
+        "profitFactor": 0.49843385250320227
+      },
+      "year2025": {
+        "trades": 88,
+        "expectancyR": -0.27083723696422735,
+        "netReturnPercent": -20.72180000918281,
+        "maxDrawdownPercent": 22.83565275579071,
+        "profitFactor": 0.5470392483404042
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "New York buys",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 193,
+        "winRate": 46.1139896373057,
+        "netReturnPercent": -19.06325624999674,
+        "maxDrawdownPercent": 20.85524431409835,
+        "expectancyR": -0.10661279616511374,
+        "profitFactor": 0.7904747010574157
+      },
+      "early": {
+        "trades": 97,
+        "expectancyR": -0.12458002996866385,
+        "netReturnPercent": -11.633053749997636,
+        "maxDrawdownPercent": 13.10051770382844,
+        "profitFactor": 0.7635476720184151
+      },
+      "year2025": {
+        "trades": 96,
+        "expectancyR": -0.08845840367610998,
+        "netReturnPercent": -8.40835042435214,
+        "maxDrawdownPercent": 10.455208024044675,
+        "profitFactor": 0.8221791749069541
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "New York sells",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 176,
+        "winRate": 47.159090909090914,
+        "netReturnPercent": -14.379078749996555,
+        "maxDrawdownPercent": 20.120070681054248,
+        "expectancyR": -0.08516497687765168,
+        "profitFactor": 0.8321418028025512
+      },
+      "early": {
+        "trades": 89,
+        "expectancyR": 0.01734485167283705,
+        "netReturnPercent": 0.8878162500024045,
+        "maxDrawdownPercent": 9.844283483829141,
+        "profitFactor": 1.021944056964335
+      },
+      "year2025": {
+        "trades": 87,
+        "expectancyR": -0.19003135321091028,
+        "netReturnPercent": -15.132545799353247,
+        "maxDrawdownPercent": 17.418923398288495,
+        "profitFactor": 0.6622659396939307
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "First 30 minutes",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 631,
+        "winRate": 39.77812995245642,
+        "netReturnPercent": -76.25933999999066,
+        "maxDrawdownPercent": 76.3885362335016,
+        "expectancyR": -0.23553490453689518,
+        "profitFactor": 0.5916900851130592
+      },
+      "early": {
+        "trades": 327,
+        "expectancyR": -0.2187046452758867,
+        "netReturnPercent": -51.15421124999229,
+        "maxDrawdownPercent": 51.30296668636862,
+        "profitFactor": 0.6054090893996948
+      },
+      "year2025": {
+        "trades": 304,
+        "expectancyR": -0.25363850578146685,
+        "netReturnPercent": -51.39671073485206,
+        "maxDrawdownPercent": 51.930079828257924,
+        "profitFactor": 0.5605589406050457
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 90,
+        "winRate": 56.666666666666664,
+        "netReturnPercent": 8.434646250001098,
+        "maxDrawdownPercent": 4.911935404829452,
+        "expectancyR": 0.10051192697346277,
+        "profitFactor": 1.2149414460674708
+      },
+      "early": {
+        "trades": 46,
+        "expectancyR": 0.1309474092327919,
+        "netReturnPercent": 5.657991250000838,
+        "maxDrawdownPercent": 3.7608784501635144,
+        "profitFactor": 1.2956693942838104
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": 0.06869301370234591,
+        "netReturnPercent": 2.627964971840435,
+        "maxDrawdownPercent": 4.772661744515937,
+        "profitFactor": 1.138104997086303
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "High or extreme volatility",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 395,
+        "winRate": 45.56962025316456,
+        "netReturnPercent": -37.20497624999323,
+        "maxDrawdownPercent": 41.00329327507161,
+        "expectancyR": -0.11636615189319612,
+        "profitFactor": 0.7803261546103123
+      },
+      "early": {
+        "trades": 211,
+        "expectancyR": -0.06611702547790427,
+        "netReturnPercent": -13.93370874999479,
+        "maxDrawdownPercent": 16.098269566780615,
+        "profitFactor": 0.8576233835234921
+      },
+      "year2025": {
+        "trades": 184,
+        "expectancyR": -0.17398879142377535,
+        "netReturnPercent": -27.038771117021998,
+        "maxDrawdownPercent": 30.18914049845232,
+        "profitFactor": 0.6745252975927114
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "Low or normal volatility",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 325,
+        "winRate": 37.230769230769226,
+        "netReturnPercent": -60.716897499993735,
+        "maxDrawdownPercent": 61.06217249999371,
+        "expectancyR": -0.2907470120876882,
+        "profitFactor": 0.503963982285001
+      },
+      "early": {
+        "trades": 160,
+        "expectancyR": -0.3213943962238163,
+        "netReturnPercent": -40.1442862499951,
+        "maxDrawdownPercent": 40.14428624999509,
+        "profitFactor": 0.47252429468255075
+      },
+      "year2025": {
+        "trades": 165,
+        "expectancyR": -0.2610283365617457,
+        "netReturnPercent": -34.37033820350518,
+        "maxDrawdownPercent": 35.57836133616891,
+        "profitFactor": 0.5556459696311383
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "Candle body at least 50%",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 302,
+        "winRate": 40.728476821192054,
+        "netReturnPercent": -46.28584874999486,
+        "maxDrawdownPercent": 47.62242402133829,
+        "expectancyR": -0.2124025256027391,
+        "profitFactor": 0.6443329468978435
+      },
+      "early": {
+        "trades": 157,
+        "expectancyR": -0.16908179789289013,
+        "netReturnPercent": -23.544489999995665,
+        "maxDrawdownPercent": 24.474441861768994,
+        "profitFactor": 0.691270687942725
+      },
+      "year2025": {
+        "trades": 145,
+        "expectancyR": -0.2593084169851272,
+        "netReturnPercent": -29.744564845617937,
+        "maxDrawdownPercent": 31.259090327306893,
+        "profitFactor": 0.5778910980482059
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "Setup stop at least 2 ACS",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 112,
+        "winRate": 48.214285714285715,
+        "netReturnPercent": -6.399993749999489,
+        "maxDrawdownPercent": 8.451937154068485,
+        "expectancyR": -0.0589107719271925,
+        "profitFactor": 0.8808955814264781
+      },
+      "early": {
+        "trades": 52,
+        "expectancyR": -0.02892772039268467,
+        "netReturnPercent": -1.7068849999993252,
+        "maxDrawdownPercent": 6.1582292148097535,
+        "profitFactor": 0.9311526367604442
+      },
+      "year2025": {
+        "trades": 60,
+        "expectancyR": -0.08489608325709928,
+        "netReturnPercent": -4.774605779865782,
+        "maxDrawdownPercent": 5.577786358608918,
+        "profitFactor": 0.8378443665050441
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "Skip Monday",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 570,
+        "winRate": 42.280701754385966,
+        "netReturnPercent": -65.88151999999138,
+        "maxDrawdownPercent": 66.32628836876603,
+        "expectancyR": -0.18604892720725622,
+        "profitFactor": 0.6541048584125869
+      },
+      "early": {
+        "trades": 299,
+        "expectancyR": -0.1742245677735805,
+        "netReturnPercent": -41.45091249999311,
+        "maxDrawdownPercent": 42.18791112607374,
+        "profitFactor": 0.6660059181723695
+      },
+      "year2025": {
+        "trades": 271,
+        "expectancyR": -0.19909499167466962,
+        "netReturnPercent": -41.72670923350498,
+        "maxDrawdownPercent": 42.26411403309832,
+        "profitFactor": 0.6318474548208
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "Skip Tuesday",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 584,
+        "winRate": 42.63698630136986,
+        "netReturnPercent": -64.4511899999903,
+        "maxDrawdownPercent": 64.86853624998994,
+        "expectancyR": -0.1795267417222196,
+        "profitFactor": 0.6717186593757528
+      },
+      "early": {
+        "trades": 305,
+        "expectancyR": -0.16748948936155966,
+        "netReturnPercent": -40.54457624999256,
+        "maxDrawdownPercent": 40.54457624999256,
+        "profitFactor": 0.6874916653698004
+      },
+      "year2025": {
+        "trades": 279,
+        "expectancyR": -0.19268574519892673,
+        "netReturnPercent": -40.20930680860675,
+        "maxDrawdownPercent": 41.421755479565775,
+        "profitFactor": 0.6409876400824079
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "Skip Wednesday",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 573,
+        "winRate": 41.53577661431064,
+        "netReturnPercent": -68.53201374999067,
+        "maxDrawdownPercent": 69.07647551264344,
+        "expectancyR": -0.20050506689721587,
+        "profitFactor": 0.641486242255755
+      },
+      "early": {
+        "trades": 294,
+        "expectancyR": -0.16317265794176034,
+        "netReturnPercent": -39.11373874999222,
+        "maxDrawdownPercent": 39.518255775800206,
+        "profitFactor": 0.6860176707953605
+      },
+      "year2025": {
+        "trades": 279,
+        "expectancyR": -0.23984459461371738,
+        "netReturnPercent": -48.31677031244004,
+        "maxDrawdownPercent": 49.3213947457018,
+        "profitFactor": 0.5581702188214643
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "Skip Thursday",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 566,
+        "winRate": 41.51943462897527,
+        "netReturnPercent": -67.24835249999104,
+        "maxDrawdownPercent": 67.48563671059102,
+        "expectancyR": -0.19963260676645755,
+        "profitFactor": 0.6383789975055999
+      },
+      "early": {
+        "trades": 287,
+        "expectancyR": -0.18703131341510407,
+        "netReturnPercent": -41.986744999992624,
+        "maxDrawdownPercent": 42.21915544651916,
+        "profitFactor": 0.6545744644924006
+      },
+      "year2025": {
+        "trades": 279,
+        "expectancyR": -0.21259522752573518,
+        "netReturnPercent": -43.544544259747575,
+        "maxDrawdownPercent": 43.79052494456795,
+        "profitFactor": 0.6078172069419924
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "Skip Friday",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 578,
+        "winRate": 41.17647058823529,
+        "netReturnPercent": -70.04205124999213,
+        "maxDrawdownPercent": 70.0992287499921,
+        "expectancyR": -0.20716124904880112,
+        "profitFactor": 0.6114443283229836
+      },
+      "early": {
+        "trades": 297,
+        "expectancyR": -0.20237702744177508,
+        "netReturnPercent": -45.83795749999366,
+        "maxDrawdownPercent": 45.83795749999366,
+        "profitFactor": 0.6120062130019958
+      },
+      "year2025": {
+        "trades": 281,
+        "expectancyR": -0.21221788185053328,
+        "netReturnPercent": -44.688295774657384,
+        "maxDrawdownPercent": 45.27025478006102,
+        "profitFactor": 0.6103757537758033
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "All entries",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 538,
+        "winRate": 44.42379182156134,
+        "netReturnPercent": -53.572603749992176,
+        "maxDrawdownPercent": 56.37511696867447,
+        "expectancyR": -0.1398689592749707,
+        "profitFactor": 0.7353708585184595
+      },
+      "early": {
+        "trades": 272,
+        "expectancyR": -0.1033088019373549,
+        "netReturnPercent": -25.47264624999379,
+        "maxDrawdownPercent": 26.707288543093387,
+        "profitFactor": 0.7877840458778355
+      },
+      "year2025": {
+        "trades": 266,
+        "expectancyR": -0.1772537818156906,
+        "netReturnPercent": -37.704220109916406,
+        "maxDrawdownPercent": 41.00082382832843,
+        "profitFactor": 0.6590322486361407
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "London only",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 267,
+        "winRate": 39.325842696629216,
+        "netReturnPercent": -47.793113749995385,
+        "maxDrawdownPercent": 48.67514749999533,
+        "expectancyR": -0.2453941175878383,
+        "profitFactor": 0.5761070814663605
+      },
+      "early": {
+        "trades": 140,
+        "expectancyR": -0.22679965820587114,
+        "netReturnPercent": -27.273182499996228,
+        "maxDrawdownPercent": 27.273182499996228,
+        "profitFactor": 0.5995851043514087
+      },
+      "year2025": {
+        "trades": 127,
+        "expectancyR": -0.2658919468278021,
+        "netReturnPercent": -28.215082077526766,
+        "maxDrawdownPercent": 30.09394270614906,
+        "profitFactor": 0.5402806101160057
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "New York only",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 273,
+        "winRate": 49.45054945054945,
+        "netReturnPercent": -10.08870374999573,
+        "maxDrawdownPercent": 21.85961171870708,
+        "expectancyR": -0.03632335728173617,
+        "profitFactor": 0.9220258550543105
+      },
+      "early": {
+        "trades": 134,
+        "expectancyR": 0.0258578520740959,
+        "netReturnPercent": 2.4579550000029426,
+        "maxDrawdownPercent": 9.658172524052276,
+        "profitFactor": 1.0401054492400899
+      },
+      "year2025": {
+        "trades": 139,
+        "expectancyR": -0.09626783248807787,
+        "netReturnPercent": -12.245665795299466,
+        "maxDrawdownPercent": 19.81011964373144,
+        "profitFactor": 0.8157556683665464
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "Buy only",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 275,
+        "winRate": 45.09090909090909,
+        "netReturnPercent": -30.180196249994694,
+        "maxDrawdownPercent": 33.084554383911495,
+        "expectancyR": -0.1288070256952584,
+        "profitFactor": 0.7467885171185384
+      },
+      "early": {
+        "trades": 143,
+        "expectancyR": -0.11413081072734639,
+        "netReturnPercent": -15.546358749995925,
+        "maxDrawdownPercent": 16.97939936021111,
+        "profitFactor": 0.7685319777992267
+      },
+      "year2025": {
+        "trades": 132,
+        "expectancyR": -0.14470625857716304,
+        "netReturnPercent": -17.32765726072002,
+        "maxDrawdownPercent": 20.163546856319908,
+        "profitFactor": 0.7187180249995847
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "Sell only",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 264,
+        "winRate": 43.56060606060606,
+        "netReturnPercent": -33.20464374999638,
+        "maxDrawdownPercent": 36.82906847439824,
+        "expectancyR": -0.154649878877796,
+        "profitFactor": 0.7218519277238089
+      },
+      "early": {
+        "trades": 130,
+        "expectancyR": -0.09830221686884594,
+        "netReturnPercent": -12.434626249997239,
+        "maxDrawdownPercent": 14.923815046045203,
+        "profitFactor": 0.8027699716226874
+      },
+      "year2025": {
+        "trades": 134,
+        "expectancyR": -0.20931552112528487,
+        "netReturnPercent": -23.719441384784222,
+        "maxDrawdownPercent": 26.93566858483229,
+        "profitFactor": 0.6312879350550861
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "London buys",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 143,
+        "winRate": 38.46153846153847,
+        "netReturnPercent": -31.275208749996786,
+        "maxDrawdownPercent": 31.766968749996522,
+        "expectancyR": -0.26495353530932136,
+        "profitFactor": 0.55223391015556
+      },
+      "early": {
+        "trades": 79,
+        "expectancyR": -0.20805183524247953,
+        "netReturnPercent": -15.298738749997353,
+        "maxDrawdownPercent": 17.34193249999751,
+        "profitFactor": 0.6162069775749345
+      },
+      "year2025": {
+        "trades": 64,
+        "expectancyR": -0.3351915713293292,
+        "netReturnPercent": -18.86213943478786,
+        "maxDrawdownPercent": 19.532307771591718,
+        "profitFactor": 0.4671890568200735
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "London sells",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 124,
+        "winRate": 40.32258064516129,
+        "netReturnPercent": -23.83554749999811,
+        "maxDrawdownPercent": 26.0774428558738,
+        "expectancyR": -0.22283769231225706,
+        "profitFactor": 0.6142985007786727
+      },
+      "early": {
+        "trades": 61,
+        "expectancyR": -0.2510796256502635,
+        "netReturnPercent": -14.283044999998607,
+        "maxDrawdownPercent": 15.224765395154446,
+        "profitFactor": 0.5797348877866126
+      },
+      "year2025": {
+        "trades": 63,
+        "expectancyR": -0.19549232828656826,
+        "netReturnPercent": -11.14423919981683,
+        "maxDrawdownPercent": 13.531170293407548,
+        "profitFactor": 0.6565344814660992
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "New York buys",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 133,
+        "winRate": 52.63157894736842,
+        "netReturnPercent": 2.623531250002298,
+        "maxDrawdownPercent": 6.774273927075332,
+        "expectancyR": 0.024657275481987196,
+        "profitFactor": 1.0425434346612028
+      },
+      "early": {
+        "trades": 65,
+        "expectancyR": 0.014282818557119197,
+        "netReturnPercent": 0.6759350000014042,
+        "maxDrawdownPercent": 5.704718675281929,
+        "profitFactor": 1.0220899286261316
+      },
+      "year2025": {
+        "trades": 68,
+        "expectancyR": 0.03457403577781687,
+        "netReturnPercent": 1.9345201512167343,
+        "maxDrawdownPercent": 6.774273927075332,
+        "profitFactor": 1.0626884079814563
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "New York sells",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 140,
+        "winRate": 46.42857142857143,
+        "netReturnPercent": -12.237202499998112,
+        "maxDrawdownPercent": 17.778569185016103,
+        "expectancyR": -0.09425495840727338,
+        "profitFactor": 0.8223656001152385
+      },
+      "early": {
+        "trades": 69,
+        "expectancyR": 0.036761869155305826,
+        "netReturnPercent": 2.4308400000014885,
+        "maxDrawdownPercent": 7.432422344659952,
+        "profitFactor": 1.080130448826441
+      },
+      "year2025": {
+        "trades": 71,
+        "expectancyR": -0.22158117110893488,
+        "netReturnPercent": -14.31994748847064,
+        "maxDrawdownPercent": 17.44332268096024,
+        "profitFactor": 0.6195434352887299
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "First 30 minutes",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 451,
+        "winRate": 41.90687361419069,
+        "netReturnPercent": -57.204784999992995,
+        "maxDrawdownPercent": 58.941030721367596,
+        "expectancyR": -0.1895400872760053,
+        "profitFactor": 0.662577428998043
+      },
+      "early": {
+        "trades": 229,
+        "expectancyR": -0.15419467596332517,
+        "netReturnPercent": -29.99852999999435,
+        "maxDrawdownPercent": 31.158195157716968,
+        "profitFactor": 0.7073821374427071
+      },
+      "year2025": {
+        "trades": 222,
+        "expectancyR": -0.22599999353998612,
+        "netReturnPercent": -38.86526240091308,
+        "maxDrawdownPercent": 40.87528829947318,
+        "profitFactor": 0.594038202630183
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 89,
+        "winRate": 57.30337078651685,
+        "netReturnPercent": 9.778197500000886,
+        "maxDrawdownPercent": 4.9284884085244345,
+        "expectancyR": 0.11287722952372566,
+        "profitFactor": 1.2537479074670814
+      },
+      "early": {
+        "trades": 45,
+        "expectancyR": 0.15607957388240806,
+        "netReturnPercent": 6.764052500000606,
+        "maxDrawdownPercent": 2.792855250526637,
+        "profitFactor": 1.3725137488669246
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": 0.06869301370234589,
+        "netReturnPercent": 2.8231833931184225,
+        "maxDrawdownPercent": 4.9284884085244345,
+        "profitFactor": 1.1479173349218832
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "High or extreme volatility",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 293,
+        "winRate": 47.44027303754266,
+        "netReturnPercent": -19.68320624999541,
+        "maxDrawdownPercent": 30.565164850282535,
+        "expectancyR": -0.0750097223521481,
+        "profitFactor": 0.8561046012745777
+      },
+      "early": {
+        "trades": 154,
+        "expectancyR": 0.007120059328090098,
+        "netReturnPercent": 0.39139500000340277,
+        "maxDrawdownPercent": 11.564776136480681,
+        "profitFactor": 1.005503864373198
+      },
+      "year2025": {
+        "trades": 139,
+        "expectancyR": -0.16600243011298754,
+        "netReturnPercent": -19.996336588407935,
+        "maxDrawdownPercent": 27.87188251763434,
+        "profitFactor": 0.694336680863623
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "Low or normal volatility",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 246,
+        "winRate": 41.05691056910569,
+        "netReturnPercent": -40.727452499995685,
+        "maxDrawdownPercent": 41.270027499995635,
+        "expectancyR": -0.21324657432799768,
+        "profitFactor": 0.6161065714473808
+      },
+      "early": {
+        "trades": 119,
+        "expectancyR": -0.23851671518839496,
+        "netReturnPercent": -24.845511249996566,
+        "maxDrawdownPercent": 24.845511249996573,
+        "profitFactor": 0.5842169830605566
+      },
+      "year2025": {
+        "trades": 127,
+        "expectancyR": -0.18956825336431826,
+        "netReturnPercent": -21.132392108779253,
+        "maxDrawdownPercent": 22.593676498120985,
+        "profitFactor": 0.6572333827475093
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "Candle body at least 50%",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 260,
+        "winRate": 43.46153846153846,
+        "netReturnPercent": -32.44792999999615,
+        "maxDrawdownPercent": 35.16219980265241,
+        "expectancyR": -0.15572284916516443,
+        "profitFactor": 0.7295563319881823
+      },
+      "early": {
+        "trades": 131,
+        "expectancyR": -0.07389885381609651,
+        "netReturnPercent": -9.528499999996798,
+        "maxDrawdownPercent": 10.893804069116742,
+        "profitFactor": 0.8481286318690928
+      },
+      "year2025": {
+        "trades": 129,
+        "expectancyR": -0.23881543358941168,
+        "netReturnPercent": -25.333314911324045,
+        "maxDrawdownPercent": 27.51724329663421,
+        "profitFactor": 0.5995890619406862
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "Setup stop at least 2 ACS",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 112,
+        "winRate": 48.214285714285715,
+        "netReturnPercent": -6.399993749999489,
+        "maxDrawdownPercent": 8.451937154068485,
+        "expectancyR": -0.0589107719271925,
+        "profitFactor": 0.8808955814264781
+      },
+      "early": {
+        "trades": 52,
+        "expectancyR": -0.02892772039268467,
+        "netReturnPercent": -1.7068849999993252,
+        "maxDrawdownPercent": 6.1582292148097535,
+        "profitFactor": 0.9311526367604442
+      },
+      "year2025": {
+        "trades": 60,
+        "expectancyR": -0.08489608325709928,
+        "netReturnPercent": -4.774605779865782,
+        "maxDrawdownPercent": 5.577786358608918,
+        "profitFactor": 0.8378443665050441
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "Skip Monday",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 427,
+        "winRate": 44.49648711943794,
+        "netReturnPercent": -44.621719999993616,
+        "maxDrawdownPercent": 46.452143061224916,
+        "expectancyR": -0.13834728716651548,
+        "profitFactor": 0.7392795482476846
+      },
+      "early": {
+        "trades": 219,
+        "expectancyR": -0.11265163838632648,
+        "netReturnPercent": -22.574616249995394,
+        "maxDrawdownPercent": 24.152876047557207,
+        "profitFactor": 0.7722371741937148
+      },
+      "year2025": {
+        "trades": 208,
+        "expectancyR": -0.16540184044950298,
+        "netReturnPercent": -28.47529154157651,
+        "maxDrawdownPercent": 30.2887139712421,
+        "profitFactor": 0.6939312617439587
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "Skip Tuesday",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 442,
+        "winRate": 45.022624434389144,
+        "netReturnPercent": -43.32891374999308,
+        "maxDrawdownPercent": 46.21765781988662,
+        "expectancyR": -0.12800904624950613,
+        "profitFactor": 0.7610019330894596
+      },
+      "early": {
+        "trades": 224,
+        "expectancyR": -0.08222810090382797,
+        "netReturnPercent": -17.742839999994853,
+        "maxDrawdownPercent": 18.984417711167723,
+        "profitFactor": 0.8278294079518526
+      },
+      "year2025": {
+        "trades": 218,
+        "expectancyR": -0.17505001761387268,
+        "netReturnPercent": -31.104980709273978,
+        "maxDrawdownPercent": 34.703748053207676,
+        "profitFactor": 0.6729802830627845
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "Skip Wednesday",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 429,
+        "winRate": 44.05594405594406,
+        "netReturnPercent": -46.541131249993676,
+        "maxDrawdownPercent": 51.65668519005945,
+        "expectancyR": -0.1464469837069658,
+        "profitFactor": 0.7229834024873747
+      },
+      "early": {
+        "trades": 216,
+        "expectancyR": -0.11016066822230838,
+        "netReturnPercent": -21.926893749994935,
+        "maxDrawdownPercent": 22.516075699084865,
+        "profitFactor": 0.7754328755978258
+      },
+      "year2025": {
+        "trades": 213,
+        "expectancyR": -0.18324437405760435,
+        "netReturnPercent": -31.52716560447746,
+        "maxDrawdownPercent": 38.168058406664215,
+        "profitFactor": 0.6502056863871937
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "Skip Thursday",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 424,
+        "winRate": 44.339622641509436,
+        "netReturnPercent": -44.378917499992596,
+        "maxDrawdownPercent": 46.857020937129825,
+        "expectancyR": -0.14094004536643576,
+        "profitFactor": 0.7431130193966635
+      },
+      "early": {
+        "trades": 212,
+        "expectancyR": -0.0947998229365066,
+        "netReturnPercent": -18.719662499994037,
+        "maxDrawdownPercent": 19.316203194413518,
+        "profitFactor": 0.8090846835095041
+      },
+      "year2025": {
+        "trades": 212,
+        "expectancyR": -0.1870802677963649,
+        "netReturnPercent": -31.56883422143355,
+        "maxDrawdownPercent": 34.208729102806096,
+        "profitFactor": 0.6565228765116882
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "Skip Friday",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 432,
+        "winRate": 44.21296296296296,
+        "netReturnPercent": -46.349523749993736,
+        "maxDrawdownPercent": 49.9517646077734,
+        "expectancyR": -0.14570921503617726,
+        "profitFactor": 0.7279807927817468
+      },
+      "early": {
+        "trades": 219,
+        "expectancyR": -0.11691740705093022,
+        "netReturnPercent": -23.304217499994806,
+        "maxDrawdownPercent": 25.308880466328915,
+        "profitFactor": 0.7631628320746828
+      },
+      "year2025": {
+        "trades": 213,
+        "expectancyR": -0.17531205986607915,
+        "netReturnPercent": -30.047683847540608,
+        "maxDrawdownPercent": 34.06456102378047,
+        "profitFactor": 0.6798951474339803
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "Structural",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 90,
+        "winRate": 63.33333333333333,
+        "netReturnPercent": 6.212348125000866,
+        "maxDrawdownPercent": 4.718574515122681,
+        "expectancyR": 0.07543629791592853,
+        "profitFactor": 1.1890411821258822
+      },
+      "early": {
+        "trades": 46,
+        "expectancyR": 0.09821041622041986,
+        "netReturnPercent": 4.373417187500772,
+        "maxDrawdownPercent": 3.315672309835443,
+        "profitFactor": 1.2792077613056254
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": 0.05162699241577851,
+        "netReturnPercent": 1.7618767182802308,
+        "maxDrawdownPercent": 4.718574515122681,
+        "profitFactor": 1.1069224220785958
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "Structural",
+        "target_r": 1.5,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 90,
+        "winRate": 43.333333333333336,
+        "netReturnPercent": 2.697283750001045,
+        "maxDrawdownPercent": 8.252798732337228,
+        "expectancyR": 0.03817524203601176,
+        "profitFactor": 1.053135280934468
+      },
+      "early": {
+        "trades": 46,
+        "expectancyR": 0.0491260915830624,
+        "netReturnPercent": 1.977564375000762,
+        "maxDrawdownPercent": 5.199573728310996,
+        "profitFactor": 1.0770640985835322
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": 0.026726626600458846,
+        "netReturnPercent": 0.7057624678636687,
+        "maxDrawdownPercent": 7.299106872905367,
+        "profitFactor": 1.028672612212523
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "Structural",
+        "target_r": 2.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 90,
+        "winRate": 33.33333333333333,
+        "netReturnPercent": -4.549953749999036,
+        "maxDrawdownPercent": 12.18254328454839,
+        "expectancyR": -0.04164003527897731,
+        "profitFactor": 0.9201187547730532
+      },
+      "early": {
+        "trades": 46,
+        "expectancyR": -0.05385090466923686,
+        "netReturnPercent": -2.7521562499990826,
+        "maxDrawdownPercent": 7.073538749999899,
+        "profitFactor": 0.9066661534501207
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": -0.028874126370978682,
+        "netReturnPercent": -1.8486759507199246,
+        "maxDrawdownPercent": 11.633046593328606,
+        "profitFactor": 0.9345583130450688
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "Fixed 50 strategy pips",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 90,
+        "winRate": 56.666666666666664,
+        "netReturnPercent": -0.18262500000050252,
+        "maxDrawdownPercent": 6.105030573588045,
+        "expectancyR": 0.0028766310794691072,
+        "profitFactor": 0.9946953127042109
+      },
+      "early": {
+        "trades": 46,
+        "expectancyR": 0.03983250812316837,
+        "netReturnPercent": 1.6475500000003862,
+        "maxDrawdownPercent": 6.105030573588045,
+        "profitFactor": 1.1048560063643729
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": -0.035759058557125564,
+        "netReturnPercent": -1.8005106861905484,
+        "maxDrawdownPercent": 5.375225036136247,
+        "profitFactor": 0.9022060316543727
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "Fixed 50 strategy pips",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 90,
+        "winRate": 47.77777777777778,
+        "netReturnPercent": -1.5764000000003442,
+        "maxDrawdownPercent": 7.482450620027616,
+        "expectancyR": -0.01502570185844627,
+        "profitFactor": 0.9608114155024
+      },
+      "early": {
+        "trades": 46,
+        "expectancyR": -0.007156119449170712,
+        "netReturnPercent": -0.3706999999999572,
+        "maxDrawdownPercent": 4.963428510576796,
+        "profitFactor": 0.9807131002117565
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": -0.023252992559052565,
+        "netReturnPercent": -1.2101861600958497,
+        "maxDrawdownPercent": 7.482450620027616,
+        "profitFactor": 0.9426012939344806
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "Fixed 50 strategy pips",
+        "target_r": 1.5,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 90,
+        "winRate": 38.88888888888889,
+        "netReturnPercent": 0.443549999999715,
+        "maxDrawdownPercent": 9.211735602163081,
+        "expectancyR": 0.00827402135230826,
+        "profitFactor": 1.009032243612969
+      },
+      "early": {
+        "trades": 46,
+        "expectancyR": 0.06502398267058923,
+        "netReturnPercent": 2.8591500000001435,
+        "maxDrawdownPercent": 4.985573873688843,
+        "profitFactor": 1.1260826042475163
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": -0.05105548366225823,
+        "netReturnPercent": -2.3484541725266372,
+        "maxDrawdownPercent": 9.211735602163081,
+        "profitFactor": 0.9086059340309878
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "Fixed 50 strategy pips",
+        "target_r": 2.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 89,
+        "winRate": 34.831460674157306,
+        "netReturnPercent": 6.685799999999298,
+        "maxDrawdownPercent": 10.429045795691144,
+        "expectancyR": 0.08143068495341144,
+        "profitFactor": 1.122973298582422
+      },
+      "early": {
+        "trades": 45,
+        "expectancyR": 0.21799130090945135,
+        "netReturnPercent": 9.687499999999849,
+        "maxDrawdownPercent": 4.75120596147016,
+        "profitFactor": 1.4185334157079017
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": -0.058233581365265755,
+        "netReturnPercent": -2.73659259259309,
+        "maxDrawdownPercent": 10.429045795691144,
+        "profitFactor": 0.9038582263560944
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 90,
+        "winRate": 64.44444444444444,
+        "netReturnPercent": 10.454125000000868,
+        "maxDrawdownPercent": 4.704460696118154,
+        "expectancyR": 0.1194816901290968,
+        "profitFactor": 1.3504542877841255
+      },
+      "early": {
+        "trades": 46,
+        "expectancyR": 0.12879746894960892,
+        "netReturnPercent": 5.74067750000089,
+        "maxDrawdownPercent": 4.704460696118154,
+        "profitFactor": 1.4015170166470643
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": 0.10974246681674327,
+        "netReturnPercent": 4.457553716733043,
+        "maxDrawdownPercent": 3.627219984096782,
+        "profitFactor": 1.3034524172811752
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 90,
+        "winRate": 56.666666666666664,
+        "netReturnPercent": 11.5498600000004,
+        "maxDrawdownPercent": 4.9459905539129965,
+        "expectancyR": 0.13268912116580836,
+        "profitFactor": 1.3135736123656583
+      },
+      "early": {
+        "trades": 46,
+        "expectancyR": 0.17623755269184935,
+        "netReturnPercent": 7.950890000000754,
+        "maxDrawdownPercent": 4.445695109156709,
+        "profitFactor": 1.4705843707719206
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": 0.08716121547949278,
+        "netReturnPercent": 3.3338956260570374,
+        "maxDrawdownPercent": 4.9459905539129965,
+        "profitFactor": 1.1805150464733392
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 1.5,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 90,
+        "winRate": 41.11111111111111,
+        "netReturnPercent": 1.2897550000007918,
+        "maxDrawdownPercent": 9.106956887324515,
+        "expectancyR": 0.017404871429228537,
+        "profitFactor": 1.0249742174517509
+      },
+      "early": {
+        "trades": 46,
+        "expectancyR": 0.14686674774149003,
+        "netReturnPercent": 6.512180000001067,
+        "maxDrawdownPercent": 4.575911851257083,
+        "profitFactor": 1.280077982702957
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": -0.11794163562449937,
+        "netReturnPercent": -4.903124694284,
+        "maxDrawdownPercent": 9.106956887324515,
+        "profitFactor": 0.8160609534677654
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 2.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 90,
+        "winRate": 33.33333333333333,
+        "netReturnPercent": -1.7636299999990501,
+        "maxDrawdownPercent": 12.019509472272889,
+        "expectancyR": -0.006943605829871538,
+        "profitFactor": 0.9688375468308056
+      },
+      "early": {
+        "trades": 46,
+        "expectancyR": 0.11920698966254777,
+        "netReturnPercent": 5.00759000000115,
+        "maxDrawdownPercent": 4.910511054544153,
+        "profitFactor": 1.188871082292042
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": -0.138828319299219,
+        "netReturnPercent": -6.448314831337543,
+        "maxDrawdownPercent": 10.825249820765551,
+        "profitFactor": 0.7749037280130145
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 today's M5 ACS",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 90,
+        "winRate": 64.44444444444444,
+        "netReturnPercent": 12.78547711533109,
+        "maxDrawdownPercent": 3.984599919216647,
+        "expectancyR": 0.14081117981826097,
+        "profitFactor": 1.442688635913422
+      },
+      "early": {
+        "trades": 46,
+        "expectancyR": 0.22518014219083413,
+        "netReturnPercent": 10.533605752579579,
+        "maxDrawdownPercent": 3.984599919216647,
+        "profitFactor": 1.914832159214151
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": 0.05260726461057088,
+        "netReturnPercent": 2.0372730514121917,
+        "maxDrawdownPercent": 3.3274039304595897,
+        "profitFactor": 1.1296625240665852
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 today's M5 ACS",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 90,
+        "winRate": 54.44444444444444,
+        "netReturnPercent": 10.49512084970894,
+        "maxDrawdownPercent": 4.907766357031105,
+        "expectancyR": 0.11723933612032099,
+        "profitFactor": 1.2894329381860257
+      },
+      "early": {
+        "trades": 46,
+        "expectancyR": 0.15987582228989447,
+        "netReturnPercent": 7.350573785407488,
+        "maxDrawdownPercent": 4.307529028401423,
+        "profitFactor": 1.4325577590545242
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": 0.07266482785213052,
+        "netReturnPercent": 2.929231725009074,
+        "maxDrawdownPercent": 4.679897444347163,
+        "profitFactor": 1.1632030393523727
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 today's M5 ACS",
+        "target_r": 1.5,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 90,
+        "winRate": 44.44444444444444,
+        "netReturnPercent": 10.526161817971524,
+        "maxDrawdownPercent": 7.266818820216063,
+        "expectancyR": 0.12342448490109624,
+        "profitFactor": 1.2188515652896443
+      },
+      "early": {
+        "trades": 46,
+        "expectancyR": 0.22397397986166298,
+        "netReturnPercent": 10.19558086779988,
+        "maxDrawdownPercent": 4.381689430047054,
+        "profitFactor": 1.47759211985211
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": 0.018304558351412828,
+        "netReturnPercent": 0.29999474349906574,
+        "maxDrawdownPercent": 7.266818820216063,
+        "profitFactor": 1.012358451859571
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 today's M5 ACS",
+        "target_r": 2.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 90,
+        "winRate": 34.44444444444444,
+        "netReturnPercent": 4.416421636203727,
+        "maxDrawdownPercent": 13.001237007684166,
+        "expectancyR": 0.053112173855318676,
+        "profitFactor": 1.0789482668072132
+      },
+      "early": {
+        "trades": 46,
+        "expectancyR": 0.2756705138828798,
+        "netReturnPercent": 12.854016601411722,
+        "maxDrawdownPercent": 3.966233678410749,
+        "profitFactor": 1.5329640903175945
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": -0.17956245435531334,
+        "netReturnPercent": -7.476557077280366,
+        "maxDrawdownPercent": 12.173652780294745,
+        "profitFactor": 0.7348563060247582
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 weekly M5 ACS",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 90,
+        "winRate": 63.33333333333333,
+        "netReturnPercent": 11.13678487741996,
+        "maxDrawdownPercent": 4.5800818004598645,
+        "expectancyR": 0.12444426085672103,
+        "profitFactor": 1.3776510805936546
+      },
+      "early": {
+        "trades": 46,
+        "expectancyR": 0.1239047872515341,
+        "netReturnPercent": 5.7352292648001235,
+        "maxDrawdownPercent": 4.5800818004598645,
+        "profitFactor": 1.4003540736230418
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": 0.12500825598941637,
+        "netReturnPercent": 5.108567551399856,
+        "maxDrawdownPercent": 3.249403072163495,
+        "profitFactor": 1.3562039346075805
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 weekly M5 ACS",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 90,
+        "winRate": 48.888888888888886,
+        "netReturnPercent": 0.05482849602473916,
+        "maxDrawdownPercent": 8.04650847509924,
+        "expectancyR": 0.005850909365640238,
+        "profitFactor": 1.0013510212228038
+      },
+      "early": {
+        "trades": 46,
+        "expectancyR": 0.05299999157261251,
+        "netReturnPercent": 2.2544326463068254,
+        "maxDrawdownPercent": 5.119606575627925,
+        "profitFactor": 1.1183257671694793
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": -0.04344131294164895,
+        "netReturnPercent": -2.1511088501076747,
+        "maxDrawdownPercent": 6.899961732176497,
+        "profitFactor": 0.8978365223208088
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 weekly M5 ACS",
+        "target_r": 1.5,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 90,
+        "winRate": 42.22222222222222,
+        "netReturnPercent": 7.31514955503767,
+        "maxDrawdownPercent": 4.889233740458035,
+        "expectancyR": 0.08780046449526394,
+        "profitFactor": 1.1558665396766832
+      },
+      "early": {
+        "trades": 46,
+        "expectancyR": 0.09619439536905276,
+        "netReturnPercent": 4.147446078408734,
+        "maxDrawdownPercent": 3.188989291192147,
+        "profitFactor": 1.1843798945217805
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": 0.07902499130903017,
+        "netReturnPercent": 3.0415565584239967,
+        "maxDrawdownPercent": 4.889233740458035,
+        "profitFactor": 1.1296214601459178
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 weekly M5 ACS",
+        "target_r": 2.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 90,
+        "winRate": 33.33333333333333,
+        "netReturnPercent": 3.0081328055778345,
+        "maxDrawdownPercent": 15.054299807932717,
+        "expectancyR": 0.040987526060938584,
+        "profitFactor": 1.0554570919806554
+      },
+      "early": {
+        "trades": 46,
+        "expectancyR": 0.18260629920823182,
+        "netReturnPercent": 8.15021152637938,
+        "maxDrawdownPercent": 4.8565236470641535,
+        "profitFactor": 1.3328719107949034
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": -0.1070684640475953,
+        "netReturnPercent": -4.754571117549133,
+        "maxDrawdownPercent": 12.373572885559778,
+        "profitFactor": 0.8272034795403035
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "Structural",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 89,
+        "winRate": 64.04494382022472,
+        "netReturnPercent": 7.036185625000679,
+        "maxDrawdownPercent": 4.685520394923205,
+        "expectancyR": 0.08751985182509552,
+        "profitFactor": 1.2189488399125714
+      },
+      "early": {
+        "trades": 45,
+        "expectancyR": 0.12261509213642773,
+        "netReturnPercent": 5.214780625000581,
+        "maxDrawdownPercent": 2.7654363848675465,
+        "profitFactor": 1.3510212311990704
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": 0.05162699241577851,
+        "netReturnPercent": 1.7311303499190078,
+        "maxDrawdownPercent": 4.685520394923205,
+        "profitFactor": 1.1054042687338532
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "Structural",
+        "target_r": 1.5,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 89,
+        "winRate": 43.82022471910113,
+        "netReturnPercent": 3.4670600000008323,
+        "maxDrawdownPercent": 8.280097520429528,
+        "expectancyR": 0.0498401323959662,
+        "profitFactor": 1.069171732713456
+      },
+      "early": {
+        "trades": 45,
+        "expectancyR": 0.07244000472935122,
+        "netReturnPercent": 2.86787125000052,
+        "maxDrawdownPercent": 4.242515667446194,
+        "profitFactor": 1.1156271015806558
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": 0.026726626600458825,
+        "netReturnPercent": 0.5824838627642048,
+        "maxDrawdownPercent": 7.342272461025345,
+        "profitFactor": 1.0236648879160086
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "Structural",
+        "target_r": 2.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 89,
+        "winRate": 33.70786516853933,
+        "netReturnPercent": -3.0456887499992424,
+        "maxDrawdownPercent": 11.538241924906723,
+        "expectancyR": -0.03087194578773062,
+        "profitFactor": 0.9459825216711235
+      },
+      "early": {
+        "trades": 45,
+        "expectancyR": -0.032825369217443605,
+        "netReturnPercent": -1.7701537499993036,
+        "maxDrawdownPercent": 7.073538749999899,
+        "profitFactor": 0.9383504456209828
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": -0.028874126370978723,
+        "netReturnPercent": -1.2985208148994065,
+        "maxDrawdownPercent": 11.08560017632067,
+        "profitFactor": 0.953902262467645
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "Fixed 50 strategy pips",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 89,
+        "winRate": 57.30337078651685,
+        "netReturnPercent": 0.18537499999948803,
+        "maxDrawdownPercent": 5.8653421192803075,
+        "expectancyR": 0.005767923547514185,
+        "profitFactor": 1.0054178186685439
+      },
+      "early": {
+        "trades": 45,
+        "expectancyR": 0.0463720838276064,
+        "netReturnPercent": 1.8980250000004029,
+        "maxDrawdownPercent": 5.8653421192803075,
+        "profitFactor": 1.1224437462906252
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": -0.035759058557125585,
+        "netReturnPercent": -1.6807489644680484,
+        "maxDrawdownPercent": 5.2864309506978895,
+        "profitFactor": 0.908485888023197
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "Fixed 50 strategy pips",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 89,
+        "winRate": 48.31460674157304,
+        "netReturnPercent": -1.445700000000305,
+        "maxDrawdownPercent": 7.472950419950698,
+        "expectancyR": -0.01233555919869237,
+        "profitFactor": 0.9639434048379628
+      },
+      "early": {
+        "trades": 45,
+        "expectancyR": -0.0016607354685624367,
+        "netReturnPercent": -0.18379999999993402,
+        "maxDrawdownPercent": 4.723726998613401,
+        "profitFactor": 0.9903432912669333
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": -0.023252992559052565,
+        "netReturnPercent": -1.2642236430563059,
+        "maxDrawdownPercent": 7.472950419950698,
+        "profitFactor": 0.9400861270825291
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "Fixed 50 strategy pips",
+        "target_r": 1.5,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 89,
+        "winRate": 39.325842696629216,
+        "netReturnPercent": 0.5885499999997101,
+        "maxDrawdownPercent": 9.241748958067982,
+        "expectancyR": 0.011225958654879622,
+        "profitFactor": 1.0120204483440256
+      },
+      "early": {
+        "trades": 45,
+        "expectancyR": 0.0721233689205255,
+        "netReturnPercent": 3.116550000000151,
+        "maxDrawdownPercent": 4.815238741490322,
+        "profitFactor": 1.13901130271105
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": -0.05105548366225823,
+        "netReturnPercent": -2.451594821588232,
+        "maxDrawdownPercent": 9.241748958067982,
+        "profitFactor": 0.9047583166936447
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "Fixed 50 strategy pips",
+        "target_r": 2.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 88,
+        "winRate": 35.22727272727273,
+        "netReturnPercent": 6.881899999999308,
+        "maxDrawdownPercent": 10.449627915702383,
+        "expectancyR": 0.08524749272079729,
+        "profitFactor": 1.1267872901356006
+      },
+      "early": {
+        "trades": 44,
+        "expectancyR": 0.22872856680686027,
+        "netReturnPercent": 9.99599999999985,
+        "maxDrawdownPercent": 4.791797253996411,
+        "profitFactor": 1.4356485698471504
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": -0.058233581365265755,
+        "netReturnPercent": -2.8311029491986495,
+        "maxDrawdownPercent": 10.449627915702383,
+        "profitFactor": 0.9006159443415916
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 89,
+        "winRate": 65.1685393258427,
+        "netReturnPercent": 10.921112500000918,
+        "maxDrawdownPercent": 4.361724710399996,
+        "expectancyR": 0.12549358403155678,
+        "profitFactor": 1.3700302160560136
+      },
+      "early": {
+        "trades": 45,
+        "expectancyR": 0.14089467641937445,
+        "netReturnPercent": 6.097250000000942,
+        "maxDrawdownPercent": 4.361724710399996,
+        "profitFactor": 1.4360981792199878
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": 0.10974246681674327,
+        "netReturnPercent": 4.546642349353958,
+        "maxDrawdownPercent": 3.613727482024868,
+        "profitFactor": 1.3105609506114184
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 89,
+        "winRate": 57.30337078651685,
+        "netReturnPercent": 11.935260000000468,
+        "maxDrawdownPercent": 4.983293681724078,
+        "expectancyR": 0.1388494131698044,
+        "profitFactor": 1.3264626768426475
+      },
+      "early": {
+        "trades": 45,
+        "expectancyR": 0.18938898424477577,
+        "netReturnPercent": 8.491620000000788,
+        "maxDrawdownPercent": 3.968127997142553,
+        "profitFactor": 1.5156818758737816
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": 0.08716121547949278,
+        "netReturnPercent": 3.1741069033715874,
+        "maxDrawdownPercent": 4.983293681724078,
+        "profitFactor": 1.171388812575384
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 1.5,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 89,
+        "winRate": 41.57303370786517,
+        "netReturnPercent": 1.6323550000008513,
+        "maxDrawdownPercent": 9.154273772045812,
+        "expectancyR": 0.022269834784498965,
+        "profitFactor": 1.031749781330109
+      },
+      "early": {
+        "trades": 45,
+        "expectancyR": 0.15936549473996406,
+        "netReturnPercent": 6.946520000001111,
+        "maxDrawdownPercent": 4.185038502318665,
+        "profitFactor": 1.3029549195306753
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": -0.11794163562449939,
+        "netReturnPercent": -4.968992913467607,
+        "maxDrawdownPercent": 9.154273772045812,
+        "profitFactor": 0.8134326105036853
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 2.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 89,
+        "winRate": 33.70786516853933,
+        "netReturnPercent": -1.239759999999046,
+        "maxDrawdownPercent": 11.818639430256223,
+        "expectancyR": -0.002352220870770771,
+        "profitFactor": 0.9779587564056588
+      },
+      "early": {
+        "trades": 45,
+        "expectancyR": 0.13109107537037856,
+        "netReturnPercent": 5.355020000001165,
+        "maxDrawdownPercent": 4.890957534444245,
+        "profitFactor": 1.204656911454063
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": -0.13882831929921904,
+        "netReturnPercent": -6.259578328588555,
+        "maxDrawdownPercent": 10.62553334660694,
+        "profitFactor": 0.7807691387114383
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 today's M5 ACS",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 89,
+        "winRate": 65.1685393258427,
+        "netReturnPercent": 13.367863366965228,
+        "maxDrawdownPercent": 3.6984992074629575,
+        "expectancyR": 0.14580228277183893,
+        "profitFactor": 1.4649790009394452
+      },
+      "early": {
+        "trades": 45,
+        "expectancyR": 0.23692630052952326,
+        "netReturnPercent": 10.953791466608621,
+        "maxDrawdownPercent": 3.6984992074629575,
+        "profitFactor": 1.976800496955865
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": 0.05260726461057086,
+        "netReturnPercent": 2.1757452976116864,
+        "maxDrawdownPercent": 3.3092819269911313,
+        "profitFactor": 1.1376681520029202
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 today's M5 ACS",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 89,
+        "winRate": 55.0561797752809,
+        "netReturnPercent": 10.799090849708982,
+        "maxDrawdownPercent": 4.937596930798523,
+        "expectancyR": 0.12196558689751759,
+        "profitFactor": 1.3000016119298312
+      },
+      "early": {
+        "trades": 45,
+        "expectancyR": 0.17017077351967386,
+        "netReturnPercent": 7.65454378540753,
+        "maxDrawdownPercent": 4.015041446444875,
+        "profitFactor": 1.4575592437050275
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": 0.07266482785213052,
+        "netReturnPercent": 2.9209608380019736,
+        "maxDrawdownPercent": 4.667004879595738,
+        "profitFactor": 1.1632030393523727
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 today's M5 ACS",
+        "target_r": 1.5,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 89,
+        "winRate": 44.9438202247191,
+        "netReturnPercent": 11.397828541577649,
+        "maxDrawdownPercent": 7.058838960406989,
+        "expectancyR": 0.12822023173200944,
+        "profitFactor": 1.2382276840775457
+      },
+      "early": {
+        "trades": 45,
+        "expectancyR": 0.2356933345930372,
+        "netReturnPercent": 10.598377797196123,
+        "maxDrawdownPercent": 4.1273471870009475,
+        "profitFactor": 1.5024146195458297
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": 0.01830455835141282,
+        "netReturnPercent": 0.7228412932488659,
+        "maxDrawdownPercent": 7.058838960406989,
+        "profitFactor": 1.029886699561503
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 today's M5 ACS",
+        "target_r": 2.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 89,
+        "winRate": 34.831460674157306,
+        "netReturnPercent": 4.570202281364999,
+        "maxDrawdownPercent": 13.049994395531575,
+        "expectancyR": 0.05711789471942537,
+        "profitFactor": 1.0819224648836943
+      },
+      "early": {
+        "trades": 45,
+        "expectancyR": 0.28853868048139214,
+        "netReturnPercent": 13.007797246573016,
+        "maxDrawdownPercent": 3.954743553027573,
+        "profitFactor": 1.5428012735126782
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": -0.17956245435531334,
+        "netReturnPercent": -7.4663830025798354,
+        "maxDrawdownPercent": 12.15737558988556,
+        "profitFactor": 0.7348563060247582
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 weekly M5 ACS",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 89,
+        "winRate": 64.04494382022472,
+        "netReturnPercent": 11.49950708394174,
+        "maxDrawdownPercent": 4.362809105033141,
+        "expectancyR": 0.12833640741550598,
+        "profitFactor": 1.3922201063430786
+      },
+      "early": {
+        "trades": 45,
+        "expectancyR": 0.13159059992101574,
+        "netReturnPercent": 5.9640292648001525,
+        "maxDrawdownPercent": 4.362809105033141,
+        "profitFactor": 1.4230830424034586
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": 0.12500825598941637,
+        "netReturnPercent": 5.223921605801363,
+        "maxDrawdownPercent": 3.312377997081932,
+        "profitFactor": 1.3636397510661136
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 weekly M5 ACS",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 89,
+        "winRate": 49.43820224719101,
+        "netReturnPercent": 0.22670914819868937,
+        "maxDrawdownPercent": 7.884340044425629,
+        "expectancyR": 0.008410546357109661,
+        "profitFactor": 1.0056100683335076
+      },
+      "early": {
+        "trades": 45,
+        "expectancyR": 0.059110142115895846,
+        "netReturnPercent": 2.4263132984807756,
+        "maxDrawdownPercent": 4.957438144954314,
+        "profitFactor": 1.1285063599920144
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": -0.04344131294164895,
+        "netReturnPercent": -2.1474990941753758,
+        "maxDrawdownPercent": 6.888651223273989,
+        "profitFactor": 0.8978365223208088
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 weekly M5 ACS",
+        "target_r": 1.5,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 89,
+        "winRate": 42.69662921348314,
+        "netReturnPercent": 7.651487598515949,
+        "maxDrawdownPercent": 4.874116891025794,
+        "expectancyR": 0.09128088300504372,
+        "profitFactor": 1.1635337348209835
+      },
+      "early": {
+        "trades": 45,
+        "expectancyR": 0.10326442155225699,
+        "netReturnPercent": 4.29114607840877,
+        "maxDrawdownPercent": 3.2620285760240306,
+        "profitFactor": 1.1919947898677434
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": 0.07902499130903017,
+        "netReturnPercent": 3.2220774691466225,
+        "maxDrawdownPercent": 4.874116891025794,
+        "profitFactor": 1.13750415013238
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 weekly M5 ACS",
+        "target_r": 2.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 89,
+        "winRate": 33.70786516853933,
+        "netReturnPercent": 3.147032805577865,
+        "maxDrawdownPercent": 15.102988155625713,
+        "expectancyR": 0.04394195649842259,
+        "profitFactor": 1.0581667622629887
+      },
+      "early": {
+        "trades": 45,
+        "expectancyR": 0.1915965899211956,
+        "netReturnPercent": 8.37901152637941,
+        "maxDrawdownPercent": 4.846767914491955,
+        "profitFactor": 1.3454446563639604
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": -0.1070684640475953,
+        "netReturnPercent": -4.8274833356715785,
+        "maxDrawdownPercent": 12.392297845293921,
+        "profitFactor": 0.8247119945528257
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "All entries",
+        "stop": "Structural",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 538,
+        "winRate": 50.92936802973978,
+        "netReturnPercent": -52.18564812499156,
+        "maxDrawdownPercent": 52.65080308430166,
+        "expectancyR": -0.13900419417618223,
+        "profitFactor": 0.7042656067907009
+      },
+      "early": {
+        "trades": 272,
+        "expectancyR": -0.12552154168664226,
+        "netReturnPercent": -28.81746624999334,
+        "maxDrawdownPercent": 29.509955163711744,
+        "profitFactor": 0.7231870921608623
+      },
+      "year2025": {
+        "trades": 266,
+        "expectancyR": -0.1527909666466893,
+        "netReturnPercent": -32.82853341111369,
+        "maxDrawdownPercent": 33.27065291648207,
+        "profitFactor": 0.6770419903127742
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "All entries",
+        "stop": "Structural",
+        "target_r": 1.5,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 538,
+        "winRate": 35.687732342007436,
+        "netReturnPercent": -53.70307312499163,
+        "maxDrawdownPercent": 57.555142117797374,
+        "expectancyR": -0.13765261619550878,
+        "profitFactor": 0.7683426306955159
+      },
+      "early": {
+        "trades": 272,
+        "expectancyR": -0.1241026723012286,
+        "netReturnPercent": -29.781338124992974,
+        "maxDrawdownPercent": 30.377707453073572,
+        "profitFactor": 0.7899607300458971
+      },
+      "year2025": {
+        "trades": 266,
+        "expectancyR": -0.15150819792199074,
+        "netReturnPercent": -34.06748912786265,
+        "maxDrawdownPercent": 40.44468951295562,
+        "profitFactor": 0.7342966749826819
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "All entries",
+        "stop": "Structural",
+        "target_r": 2.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 527,
+        "winRate": 29.411764705882355,
+        "netReturnPercent": -54.85362749999205,
+        "maxDrawdownPercent": 60.94321999999154,
+        "expectancyR": -0.14459199063260664,
+        "profitFactor": 0.7606286636379789
+      },
+      "early": {
+        "trades": 267,
+        "expectancyR": -0.15394868046688262,
+        "netReturnPercent": -34.46743749999362,
+        "maxDrawdownPercent": 34.46743749999363,
+        "profitFactor": 0.75944999704528
+      },
+      "year2025": {
+        "trades": 260,
+        "expectancyR": -0.13498338991817704,
+        "netReturnPercent": -31.108489004983486,
+        "maxDrawdownPercent": 40.85224240691149,
+        "profitFactor": 0.7625954068240945
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "All entries",
+        "stop": "Fixed 50 strategy pips",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 540,
+        "winRate": 41.85185185185185,
+        "netReturnPercent": -47.14694999999944,
+        "maxDrawdownPercent": 47.77109999999822,
+        "expectancyR": -0.12065045472519105,
+        "profitFactor": 0.706022409836882
+      },
+      "early": {
+        "trades": 274,
+        "expectancyR": -0.08804257474608122,
+        "netReturnPercent": -21.483599999998894,
+        "maxDrawdownPercent": 21.483599999998887,
+        "profitFactor": 0.7475994835350445
+      },
+      "year2025": {
+        "trades": 266,
+        "expectancyR": -0.15423902282397337,
+        "netReturnPercent": -32.685337076076074,
+        "maxDrawdownPercent": 33.69981364977198,
+        "profitFactor": 0.6589991349860156
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "All entries",
+        "stop": "Fixed 50 strategy pips",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 539,
+        "winRate": 36.54916512059369,
+        "netReturnPercent": -45.106299999999486,
+        "maxDrawdownPercent": 48.862499999998555,
+        "expectancyR": -0.11263444232432784,
+        "profitFactor": 0.7457469289560553
+      },
+      "early": {
+        "trades": 273,
+        "expectancyR": -0.09042795875536,
+        "netReturnPercent": -21.932099999999345,
+        "maxDrawdownPercent": 21.93209999999935,
+        "profitFactor": 0.7665190828155155
+      },
+      "year2025": {
+        "trades": 266,
+        "expectancyR": -0.13542530703984748,
+        "netReturnPercent": -29.684671933022344,
+        "maxDrawdownPercent": 34.81417179102672,
+        "profitFactor": 0.7223709084984331
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "All entries",
+        "stop": "Fixed 50 strategy pips",
+        "target_r": 1.5,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 538,
+        "winRate": 28.99628252788104,
+        "netReturnPercent": -43.16580000000057,
+        "maxDrawdownPercent": 46.75247844159033,
+        "expectancyR": -0.104707695564173,
+        "profitFactor": 0.7964561918562264
+      },
+      "early": {
+        "trades": 272,
+        "expectancyR": -0.07931560079547781,
+        "netReturnPercent": -19.312150000000205,
+        "maxDrawdownPercent": 19.907835473664985,
+        "profitFactor": 0.8289303981022353
+      },
+      "year2025": {
+        "trades": 266,
+        "expectancyR": -0.1306725443502072,
+        "netReturnPercent": -29.562877186590587,
+        "maxDrawdownPercent": 34.031567814847364,
+        "profitFactor": 0.7594930263649997
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "All entries",
+        "stop": "Fixed 50 strategy pips",
+        "target_r": 2.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 532,
+        "winRate": 25.75187969924812,
+        "netReturnPercent": -25.880700000000857,
+        "maxDrawdownPercent": 38.816762179116196,
+        "expectancyR": -0.05165828271747344,
+        "profitFactor": 0.8951564225486943
+      },
+      "early": {
+        "trades": 266,
+        "expectancyR": -0.028255692612313563,
+        "netReturnPercent": -8.023699999999877,
+        "maxDrawdownPercent": 15.963838325754242,
+        "profitFactor": 0.9344708264220494
+      },
+      "year2025": {
+        "trades": 266,
+        "expectancyR": -0.07506087282263335,
+        "netReturnPercent": -19.414784025885957,
+        "maxDrawdownPercent": 28.8363782368666,
+        "profitFactor": 0.8564617916031216
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "All entries",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 540,
+        "winRate": 44.62962962962963,
+        "netReturnPercent": -43.99783999999581,
+        "maxDrawdownPercent": 45.92488602843194,
+        "expectancyR": -0.1094666788043682,
+        "profitFactor": 0.739142008990937
+      },
+      "early": {
+        "trades": 274,
+        "expectancyR": -0.08793042833425496,
+        "netReturnPercent": -21.625704999996287,
+        "maxDrawdownPercent": 22.01806331622708,
+        "profitFactor": 0.7761015187328713
+      },
+      "year2025": {
+        "trades": 266,
+        "expectancyR": -0.13165063605553748,
+        "netReturnPercent": -28.54524560635405,
+        "maxDrawdownPercent": 32.111566642266965,
+        "profitFactor": 0.6896154720731298
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "All entries",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 540,
+        "winRate": 38.7037037037037,
+        "netReturnPercent": -42.29031999999613,
+        "maxDrawdownPercent": 44.670129999995524,
+        "expectancyR": -0.10147100234388812,
+        "profitFactor": 0.7724386370549837
+      },
+      "early": {
+        "trades": 274,
+        "expectancyR": -0.08601811551870847,
+        "netReturnPercent": -21.395819999996334,
+        "maxDrawdownPercent": 21.395819999996338,
+        "profitFactor": 0.7992608164907316
+      },
+      "year2025": {
+        "trades": 266,
+        "expectancyR": -0.11738863764501302,
+        "netReturnPercent": -26.58191968925675,
+        "maxDrawdownPercent": 30.861670784817612,
+        "profitFactor": 0.7363676945481415
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "All entries",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 1.5,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 539,
+        "winRate": 30.241187384044526,
+        "netReturnPercent": -45.297004999995735,
+        "maxDrawdownPercent": 47.54399999999524,
+        "expectancyR": -0.10787717546677224,
+        "profitFactor": 0.7837418344612554
+      },
+      "early": {
+        "trades": 273,
+        "expectancyR": -0.0996055467730181,
+        "netReturnPercent": -24.35962499999612,
+        "maxDrawdownPercent": 24.35962499999612,
+        "profitFactor": 0.7998812824258605
+      },
+      "year2025": {
+        "trades": 266,
+        "expectancyR": -0.11636647859983569,
+        "netReturnPercent": -27.68016419802062,
+        "maxDrawdownPercent": 31.568766078111643,
+        "profitFactor": 0.7613488055802634
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "All entries",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 2.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 534,
+        "winRate": 24.9063670411985,
+        "netReturnPercent": -45.10567999999614,
+        "maxDrawdownPercent": 51.00755999999556,
+        "expectancyR": -0.10727456788072064,
+        "profitFactor": 0.7902835102882206
+      },
+      "early": {
+        "trades": 270,
+        "expectancyR": -0.09636626271578733,
+        "netReturnPercent": -24.183709999996417,
+        "maxDrawdownPercent": 25.44521999999664,
+        "profitFactor": 0.8069182598323705
+      },
+      "year2025": {
+        "trades": 264,
+        "expectancyR": -0.1184307890721297,
+        "netReturnPercent": -27.595613027225063,
+        "maxDrawdownPercent": 35.870655499105894,
+        "profitFactor": 0.7670889877863514
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "All entries",
+        "stop": "3\u00d7 today's M5 ACS",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 540,
+        "winRate": 42.96296296296296,
+        "netReturnPercent": -35.73860943661978,
+        "maxDrawdownPercent": 39.163240682298564,
+        "expectancyR": -0.08378121618585602,
+        "profitFactor": 0.7846772525661708
+      },
+      "early": {
+        "trades": 274,
+        "expectancyR": -0.05267401053649898,
+        "netReturnPercent": -13.771101043738632,
+        "maxDrawdownPercent": 15.182858425847792,
+        "profitFactor": 0.8509941561525692
+      },
+      "year2025": {
+        "trades": 266,
+        "expectancyR": -0.1158239768923364,
+        "netReturnPercent": -25.475807599055532,
+        "maxDrawdownPercent": 29.790400979715564,
+        "profitFactor": 0.7013541887624338
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "All entries",
+        "stop": "3\u00d7 today's M5 ACS",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 540,
+        "winRate": 36.666666666666664,
+        "netReturnPercent": -37.12407999964111,
+        "maxDrawdownPercent": 42.982081909152456,
+        "expectancyR": -0.08758967442856593,
+        "profitFactor": 0.7870379866316118
+      },
+      "early": {
+        "trades": 274,
+        "expectancyR": -0.09717052607976542,
+        "netReturnPercent": -23.306565750719656,
+        "maxDrawdownPercent": 23.952509571727926,
+        "profitFactor": 0.7771490709872096
+      },
+      "year2025": {
+        "trades": 266,
+        "expectancyR": -0.07772067686304451,
+        "netReturnPercent": -18.016554329813584,
+        "maxDrawdownPercent": 26.09483006179168,
+        "profitFactor": 0.8018678623627788
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "All entries",
+        "stop": "3\u00d7 today's M5 ACS",
+        "target_r": 1.5,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 538,
+        "winRate": 28.99628252788104,
+        "netReturnPercent": -35.42722496062822,
+        "maxDrawdownPercent": 41.27253300207286,
+        "expectancyR": -0.07882849177181935,
+        "profitFactor": 0.8265176146221904
+      },
+      "early": {
+        "trades": 273,
+        "expectancyR": -0.07013913091104557,
+        "netReturnPercent": -17.93055811048565,
+        "maxDrawdownPercent": 18.483491672723055,
+        "profitFactor": 0.8500724121148137
+      },
+      "year2025": {
+        "trades": 265,
+        "expectancyR": -0.08778017296046559,
+        "netReturnPercent": -21.319344261774543,
+        "maxDrawdownPercent": 28.288392065769628,
+        "profitFactor": 0.7932262396961035
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "All entries",
+        "stop": "3\u00d7 today's M5 ACS",
+        "target_r": 2.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 532,
+        "winRate": 24.24812030075188,
+        "netReturnPercent": -30.601114081803836,
+        "maxDrawdownPercent": 39.464697880165666,
+        "expectancyR": -0.06990840982840713,
+        "profitFactor": 0.8669652363841464
+      },
+      "early": {
+        "trades": 271,
+        "expectancyR": -0.03726458176801403,
+        "netReturnPercent": -10.752223808055383,
+        "maxDrawdownPercent": 15.369902612585298,
+        "profitFactor": 0.9190661348923955
+      },
+      "year2025": {
+        "trades": 261,
+        "expectancyR": -0.10380295927042436,
+        "netReturnPercent": -22.240207118505197,
+        "maxDrawdownPercent": 30.234782040053933,
+        "profitFactor": 0.7957333456210389
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "All entries",
+        "stop": "3\u00d7 weekly M5 ACS",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 536,
+        "winRate": 41.417910447761194,
+        "netReturnPercent": -36.40452821468894,
+        "maxDrawdownPercent": 38.943448600571216,
+        "expectancyR": -0.08479969909578966,
+        "profitFactor": 0.7670660992677779
+      },
+      "early": {
+        "trades": 270,
+        "expectancyR": -0.07701095675223642,
+        "netReturnPercent": -18.832267961420847,
+        "maxDrawdownPercent": 18.832267961420847,
+        "profitFactor": 0.7868190784294385
+      },
+      "year2025": {
+        "trades": 266,
+        "expectancyR": -0.0927055653843587,
+        "netReturnPercent": -21.64931779160216,
+        "maxDrawdownPercent": 25.359945433532204,
+        "profitFactor": 0.7413850413666339
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "All entries",
+        "stop": "3\u00d7 weekly M5 ACS",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 535,
+        "winRate": 34.57943925233645,
+        "netReturnPercent": -41.236730958866794,
+        "maxDrawdownPercent": 45.443624553653585,
+        "expectancyR": -0.1018353313931166,
+        "profitFactor": 0.7585659713455754
+      },
+      "early": {
+        "trades": 269,
+        "expectancyR": -0.0866754501219034,
+        "netReturnPercent": -20.680059852422307,
+        "maxDrawdownPercent": 20.99246062968976,
+        "profitFactor": 0.7906194340473622
+      },
+      "year2025": {
+        "trades": 266,
+        "expectancyR": -0.11716618876889236,
+        "netReturnPercent": -25.91614550918474,
+        "maxDrawdownPercent": 31.24261117579171,
+        "profitFactor": 0.714614969835754
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "All entries",
+        "stop": "3\u00d7 weekly M5 ACS",
+        "target_r": 1.5,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 534,
+        "winRate": 28.08988764044944,
+        "netReturnPercent": -33.61012457026929,
+        "maxDrawdownPercent": 39.75890095736198,
+        "expectancyR": -0.07328088148095395,
+        "profitFactor": 0.8264147333401116
+      },
+      "early": {
+        "trades": 268,
+        "expectancyR": -0.08464244840659965,
+        "netReturnPercent": -20.49287463074907,
+        "maxDrawdownPercent": 20.508588880275823,
+        "profitFactor": 0.815530238828483
+      },
+      "year2025": {
+        "trades": 266,
+        "expectancyR": -0.06183388924007782,
+        "netReturnPercent": -16.498206769016534,
+        "maxDrawdownPercent": 24.53954038041506,
+        "profitFactor": 0.8410655307985061
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "All entries",
+        "stop": "3\u00d7 weekly M5 ACS",
+        "target_r": 2.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 524,
+        "winRate": 24.045801526717558,
+        "netReturnPercent": -23.53593369908744,
+        "maxDrawdownPercent": 37.75396324863867,
+        "expectancyR": -0.04791570107779296,
+        "profitFactor": 0.8939104170008811
+      },
+      "early": {
+        "trades": 263,
+        "expectancyR": -0.033602726591837995,
+        "netReturnPercent": -9.77533747239059,
+        "maxDrawdownPercent": 15.429605163142982,
+        "profitFactor": 0.9211934670431535
+      },
+      "year2025": {
+        "trades": 261,
+        "expectancyR": -0.06233835352915753,
+        "netReturnPercent": -15.251479851737892,
+        "maxDrawdownPercent": 27.371912823980587,
+        "profitFactor": 0.8593092495625461
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 weekly M5 ACS",
+        "target_r": 0.75,
+        "management": "Break-even at 80%"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 89,
+        "winRate": 58.42696629213483,
+        "netReturnPercent": 9.470089904697176,
+        "maxDrawdownPercent": 4.427066129341154,
+        "expectancyR": 0.10700122802940654,
+        "profitFactor": 1.3468115877461548
+      },
+      "early": {
+        "trades": 45,
+        "expectancyR": 0.10575221859379913,
+        "netReturnPercent": 4.826180569147942,
+        "maxDrawdownPercent": 4.427066129341154,
+        "profitFactor": 1.3920049963546766
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": 0.1082786240430959,
+        "netReturnPercent": 4.430104493300613,
+        "maxDrawdownPercent": 3.296152879104006,
+        "profitFactor": 1.3097049597225479
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 weekly M5 ACS",
+        "target_r": 1,
+        "management": "Volatility target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 89,
+        "winRate": 42.69662921348314,
+        "netReturnPercent": 13.111392995001125,
+        "maxDrawdownPercent": 6.505258168909725,
+        "expectancyR": 0.15261437158827396,
+        "profitFactor": 1.2696761080686172
+      },
+      "early": {
+        "trades": 45,
+        "expectancyR": 0.2095622761729795,
+        "netReturnPercent": 9.448308400775396,
+        "maxDrawdownPercent": 4.654033186028697,
+        "profitFactor": 1.4146512199755816
+      },
+      "year2025": {
+        "trades": 44,
+        "expectancyR": 0.09437219644482507,
+        "netReturnPercent": 3.3468626859104234,
+        "maxDrawdownPercent": 6.105966725904262,
+        "profitFactor": 1.1417993128340174
+      }
+    }
+  ],
+  "entryLeads": [
+    {
+      "profile": "Close back inside",
+      "entry": "30 minutes or later",
+      "stop": "Structural",
+      "target_r": 1.0,
+      "management": "Fixed target"
+    },
+    {
+      "profile": "Directional reclaim",
+      "entry": "30 minutes or later",
+      "stop": "Structural",
+      "target_r": 1.0,
+      "management": "Fixed target"
+    }
+  ],
+  "bracketLeads": [
+    {
+      "profile": "Directional reclaim",
+      "entry": "30 minutes or later",
+      "stop": "3\u00d7 weekly M5 ACS",
+      "target_r": 0.75,
+      "management": "Fixed target"
+    },
+    {
+      "profile": "Close back inside",
+      "entry": "30 minutes or later",
+      "stop": "3\u00d7 weekly M5 ACS",
+      "target_r": 0.75,
+      "management": "Fixed target"
+    },
+    {
+      "profile": "Directional reclaim",
+      "entry": "30 minutes or later",
+      "stop": "2\u00d7 recent M5 ACS",
+      "target_r": 0.75,
+      "management": "Fixed target"
+    }
+  ],
+  "evaluations": [
+    {
+      "trial": {
+        "profile": "Touch",
+        "entry": "All entries",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 1188,
+        "winRate": 37.03703703703704,
+        "netReturnPercent": -96.19713624998782,
+        "maxDrawdownPercent": 96.25164124998784,
+        "expectancyR": -0.30177638072451674,
+        "profitFactor": 0.42909187950718675
+      },
+      "train": {
+        "trades": 935,
+        "expectancyR": -0.3317765985325578,
+        "netReturnPercent": -94.52797499998702,
+        "maxDrawdownPercent": 94.66933874998696,
+        "profitFactor": 0.4217440413964258
+      },
+      "check": {
+        "trades": 253,
+        "expectancyR": -0.19090601056436482,
+        "netReturnPercent": -30.50353845234336,
+        "maxDrawdownPercent": 32.76038785536095,
+        "profitFactor": 0.6680027816251297
+      },
+      "entryBreakdown": {
+        "train": [
+          {
+            "dimension": "direction",
+            "condition": "BUY",
+            "trades": 463,
+            "expectancyR": -0.3384565487041733,
+            "netPnlUsd": -5097.69787499926
+          },
+          {
+            "dimension": "direction",
+            "condition": "SELL",
+            "trades": 472,
+            "expectancyR": -0.32522402029218084,
+            "netPnlUsd": -4355.099624999436
+          },
+          {
+            "dimension": "first30minutes",
+            "condition": "False",
+            "trades": 4,
+            "expectancyR": -0.527921491336072,
+            "netPnlUsd": -181.34112499999074
+          },
+          {
+            "dimension": "first30minutes",
+            "condition": "True",
+            "trades": 931,
+            "expectancyR": -0.3309338707439283,
+            "netPnlUsd": -9271.456374998705
+          },
+          {
+            "dimension": "session",
+            "condition": "London",
+            "trades": 474,
+            "expectancyR": -0.37389911662996245,
+            "netPnlUsd": -5442.475249999226
+          },
+          {
+            "dimension": "session",
+            "condition": "New York",
+            "trades": 461,
+            "expectancyR": -0.2884662436992177,
+            "netPnlUsd": -4010.32224999947
+          },
+          {
+            "dimension": "volatility",
+            "condition": "Extreme",
+            "trades": 181,
+            "expectancyR": -0.2576650470692176,
+            "netPnlUsd": -1529.0222499997853
+          },
+          {
+            "dimension": "volatility",
+            "condition": "High",
+            "trades": 313,
+            "expectancyR": -0.3231608294246095,
+            "netPnlUsd": -2793.3956249996286
+          },
+          {
+            "dimension": "volatility",
+            "condition": "Low",
+            "trades": 31,
+            "expectancyR": -0.386998525966727,
+            "netPnlUsd": -243.3178749999764
+          },
+          {
+            "dimension": "volatility",
+            "condition": "Normal",
+            "trades": 409,
+            "expectancyR": -0.36534829387174056,
+            "netPnlUsd": -4789.617874999308
+          },
+          {
+            "dimension": "volatility",
+            "condition": "Unknown",
+            "trades": 1,
+            "expectancyR": -0.9999999999999822,
+            "netPnlUsd": -97.44387499999796
+          },
+          {
+            "dimension": "weekday",
+            "condition": "Friday",
+            "trades": 183,
+            "expectancyR": -0.3524181216596323,
+            "netPnlUsd": -1701.8969999997264
+          },
+          {
+            "dimension": "weekday",
+            "condition": "Monday",
+            "trades": 184,
+            "expectancyR": -0.34838291506401126,
+            "netPnlUsd": -2192.5884999997224
+          },
+          {
+            "dimension": "weekday",
+            "condition": "Thursday",
+            "trades": 186,
+            "expectancyR": -0.4210669804970122,
+            "netPnlUsd": -2370.523124999704
+          },
+          {
+            "dimension": "weekday",
+            "condition": "Tuesday",
+            "trades": 194,
+            "expectancyR": -0.35273918513138947,
+            "netPnlUsd": -1886.8629999997386
+          },
+          {
+            "dimension": "weekday",
+            "condition": "Wednesday",
+            "trades": 188,
+            "expectancyR": -0.18545897183253687,
+            "netPnlUsd": -1300.9258749998046
+          }
+        ],
+        "check": [
+          {
+            "dimension": "direction",
+            "condition": "BUY",
+            "trades": 121,
+            "expectancyR": -0.3967930419052767,
+            "netPnlUsd": -167.1941250000415
+          },
+          {
+            "dimension": "direction",
+            "condition": "SELL",
+            "trades": 132,
+            "expectancyR": -0.002176231835195691,
+            "netPnlUsd": 0.2779999999617495
+          },
+          {
+            "dimension": "first30minutes",
+            "condition": "False",
+            "trades": 5,
+            "expectancyR": 0.4999105000575573,
+            "netPnlUsd": 8.088124999999836
+          },
+          {
+            "dimension": "first30minutes",
+            "condition": "True",
+            "trades": 248,
+            "expectancyR": -0.20483376279464557,
+            "netPnlUsd": -175.0042500000796
+          },
+          {
+            "dimension": "session",
+            "condition": "London",
+            "trades": 154,
+            "expectancyR": -0.1549717449337274,
+            "netPnlUsd": -80.86112500005781
+          },
+          {
+            "dimension": "session",
+            "condition": "New York",
+            "trades": 99,
+            "expectancyR": -0.24680375710091204,
+            "netPnlUsd": -86.05500000002196
+          },
+          {
+            "dimension": "volatility",
+            "condition": "Extreme",
+            "trades": 17,
+            "expectancyR": -0.32660715381760214,
+            "netPnlUsd": -20.339500000002552
+          },
+          {
+            "dimension": "volatility",
+            "condition": "High",
+            "trades": 70,
+            "expectancyR": -0.23813700927230894,
+            "netPnlUsd": -59.63800000001836
+          },
+          {
+            "dimension": "volatility",
+            "condition": "Low",
+            "trades": 26,
+            "expectancyR": -0.3435053229644808,
+            "netPnlUsd": -36.178250000011026
+          },
+          {
+            "dimension": "volatility",
+            "condition": "Normal",
+            "trades": 140,
+            "expectancyR": -0.12247264294104962,
+            "netPnlUsd": -50.76037500004783
+          },
+          {
+            "dimension": "weekday",
+            "condition": "Friday",
+            "trades": 56,
+            "expectancyR": -0.16129267299152664,
+            "netPnlUsd": -31.988375000025442
+          },
+          {
+            "dimension": "weekday",
+            "condition": "Monday",
+            "trades": 56,
+            "expectancyR": -0.10167622551854473,
+            "netPnlUsd": -21.32837500001285
+          },
+          {
+            "dimension": "weekday",
+            "condition": "Thursday",
+            "trades": 40,
+            "expectancyR": -0.42168708083718337,
+            "netPnlUsd": -62.72325000001501
+          },
+          {
+            "dimension": "weekday",
+            "condition": "Tuesday",
+            "trades": 50,
+            "expectancyR": -0.227519350591553,
+            "netPnlUsd": -33.95375000001073
+          },
+          {
+            "dimension": "weekday",
+            "condition": "Wednesday",
+            "trades": 51,
+            "expectancyR": -0.10450022731677118,
+            "netPnlUsd": -16.92237500001574
+          }
+        ]
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "All entries",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 1036,
+        "winRate": 42.760617760617755,
+        "netReturnPercent": -81.68771999999217,
+        "maxDrawdownPercent": 82.00593793630408,
+        "expectancyR": -0.16993076520286654,
+        "profitFactor": 0.6599705482735885
+      },
+      "train": {
+        "trades": 716,
+        "expectancyR": -0.1959759733384712,
+        "netReturnPercent": -74.4464249999897,
+        "maxDrawdownPercent": 74.5811423023346,
+        "profitFactor": 0.6457698848737677
+      },
+      "check": {
+        "trades": 320,
+        "expectancyR": -0.11165461199945104,
+        "netReturnPercent": -28.33769834553308,
+        "maxDrawdownPercent": 29.660770324209295,
+        "profitFactor": 0.759210784895568
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "All entries",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 783,
+        "winRate": 44.18901660280971,
+        "netReturnPercent": -66.41997749999514,
+        "maxDrawdownPercent": 67.74203584962038,
+        "expectancyR": -0.13756622691451623,
+        "profitFactor": 0.7338908759410943
+      },
+      "train": {
+        "trades": 538,
+        "expectancyR": -0.1398689592749707,
+        "netReturnPercent": -53.572603749992176,
+        "maxDrawdownPercent": 56.37511696867447,
+        "profitFactor": 0.7353708585184595
+      },
+      "check": {
+        "trades": 245,
+        "expectancyR": -0.13250961462911007,
+        "netReturnPercent": -27.671966958519256,
+        "maxDrawdownPercent": 29.63134388070465,
+        "profitFactor": 0.7275367583113557
+      },
+      "entryBreakdown": {
+        "train": [
+          {
+            "dimension": "direction",
+            "condition": "BUY",
+            "trades": 274,
+            "expectancyR": -0.1256274892926864,
+            "netPnlUsd": -2660.503124999517
+          },
+          {
+            "dimension": "direction",
+            "condition": "SELL",
+            "trades": 264,
+            "expectancyR": -0.154649878877796,
+            "netPnlUsd": -2696.7572499996772
+          },
+          {
+            "dimension": "first30minutes",
+            "condition": "False",
+            "trades": 88,
+            "expectancyR": 0.12552356167740408,
+            "netPnlUsd": 755.201125000073
+          },
+          {
+            "dimension": "first30minutes",
+            "condition": "True",
+            "trades": 450,
+            "expectancyR": -0.19176794115010176,
+            "netPnlUsd": -6112.461499999267
+          },
+          {
+            "dimension": "session",
+            "condition": "London",
+            "trades": 265,
+            "expectancyR": -0.24654046623403866,
+            "netPnlUsd": -4771.8642499995285
+          },
+          {
+            "dimension": "session",
+            "condition": "New York",
+            "trades": 273,
+            "expectancyR": -0.0363233572817362,
+            "netPnlUsd": -585.3961249996655
+          },
+          {
+            "dimension": "volatility",
+            "condition": "Extreme",
+            "trades": 117,
+            "expectancyR": -0.04637053352749147,
+            "netPnlUsd": -400.4119999998857
+          },
+          {
+            "dimension": "volatility",
+            "condition": "High",
+            "trades": 176,
+            "expectancyR": -0.09404827401399375,
+            "netPnlUsd": -1017.4936249997306
+          },
+          {
+            "dimension": "volatility",
+            "condition": "Low",
+            "trades": 15,
+            "expectancyR": -0.337491973584598,
+            "netPnlUsd": -353.4241249999893
+          },
+          {
+            "dimension": "volatility",
+            "condition": "Normal",
+            "trades": 229,
+            "expectancyR": -0.2061540254890213,
+            "netPnlUsd": -3488.4867499995908
+          },
+          {
+            "dimension": "volatility",
+            "condition": "Unknown",
+            "trades": 1,
+            "expectancyR": -0.9999999999999822,
+            "netPnlUsd": -97.44387499999796
+          },
+          {
+            "dimension": "weekday",
+            "condition": "Friday",
+            "trades": 107,
+            "expectancyR": -0.10738434615175939,
+            "netPnlUsd": -815.0038749998282
+          },
+          {
+            "dimension": "weekday",
+            "condition": "Monday",
+            "trades": 112,
+            "expectancyR": -0.1533500756235008,
+            "netPnlUsd": -1190.2537499998111
+          },
+          {
+            "dimension": "weekday",
+            "condition": "Thursday",
+            "trades": 114,
+            "expectancyR": -0.1358852706540831,
+            "netPnlUsd": -1225.4597499998752
+          },
+          {
+            "dimension": "weekday",
+            "condition": "Tuesday",
+            "trades": 96,
+            "expectancyR": -0.19447397549638037,
+            "netPnlUsd": -1373.3162499998423
+          },
+          {
+            "dimension": "weekday",
+            "condition": "Wednesday",
+            "trades": 109,
+            "expectancyR": -0.11397930348298985,
+            "netPnlUsd": -753.2267499998376
+          }
+        ],
+        "check": [
+          {
+            "dimension": "direction",
+            "condition": "BUY",
+            "trades": 123,
+            "expectancyR": -0.19213902669562444,
+            "netPnlUsd": -919.6552500001592
+          },
+          {
+            "dimension": "direction",
+            "condition": "SELL",
+            "trades": 122,
+            "expectancyR": -0.07239143688991936,
+            "netPnlUsd": -365.0821250001315
+          },
+          {
+            "dimension": "first30minutes",
+            "condition": "False",
+            "trades": 51,
+            "expectancyR": -0.028445954175834603,
+            "netPnlUsd": -151.7852500000127
+          },
+          {
+            "dimension": "first30minutes",
+            "condition": "True",
+            "trades": 194,
+            "expectancyR": -0.15986655629466187,
+            "netPnlUsd": -1132.952125000278
+          },
+          {
+            "dimension": "session",
+            "condition": "London",
+            "trades": 130,
+            "expectancyR": -0.13259674895635096,
+            "netPnlUsd": -656.2050000001933
+          },
+          {
+            "dimension": "session",
+            "condition": "New York",
+            "trades": 115,
+            "expectancyR": -0.13241111495483776,
+            "netPnlUsd": -628.5323750000974
+          },
+          {
+            "dimension": "volatility",
+            "condition": "Extreme",
+            "trades": 38,
+            "expectancyR": 0.04817461060293669,
+            "netPnlUsd": 17.905999999971833
+          },
+          {
+            "dimension": "volatility",
+            "condition": "High",
+            "trades": 74,
+            "expectancyR": -0.1918529577186168,
+            "netPnlUsd": -558.3227500000476
+          },
+          {
+            "dimension": "volatility",
+            "condition": "Low",
+            "trades": 27,
+            "expectancyR": 0.15919079323385482,
+            "netPnlUsd": 115.01524999998453
+          },
+          {
+            "dimension": "volatility",
+            "condition": "Normal",
+            "trades": 106,
+            "expectancyR": -0.2301558805016981,
+            "netPnlUsd": -859.3358750001995
+          },
+          {
+            "dimension": "weekday",
+            "condition": "Friday",
+            "trades": 46,
+            "expectancyR": -0.35279164401028235,
+            "netPnlUsd": -601.0952500000701
+          },
+          {
+            "dimension": "weekday",
+            "condition": "Monday",
+            "trades": 49,
+            "expectancyR": 0.012463435317423213,
+            "netPnlUsd": -22.167625000094123
+          },
+          {
+            "dimension": "weekday",
+            "condition": "Thursday",
+            "trades": 49,
+            "expectancyR": -0.18453429833514895,
+            "netPnlUsd": -316.9363750000662
+          },
+          {
+            "dimension": "weekday",
+            "condition": "Tuesday",
+            "trades": 51,
+            "expectancyR": -0.18276718893090313,
+            "netPnlUsd": -302.48887500002684
+          },
+          {
+            "dimension": "weekday",
+            "condition": "Wednesday",
+            "trades": 50,
+            "expectancyR": 0.030323179273712784,
+            "netPnlUsd": -42.04925000003341
+          }
+        ]
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 144,
+        "winRate": 54.166666666666664,
+        "netReturnPercent": 7.671397500000743,
+        "maxDrawdownPercent": 6.838103539244339,
+        "expectancyR": 0.05886069912972141,
+        "profitFactor": 1.1160722254566984
+      },
+      "train": {
+        "trades": 90,
+        "expectancyR": 0.10051192697346278,
+        "netReturnPercent": 8.434646250001098,
+        "maxDrawdownPercent": 4.911935404829452,
+        "profitFactor": 1.2149414460674708
+      },
+      "check": {
+        "trades": 54,
+        "expectancyR": -0.01055801394318084,
+        "netReturnPercent": -0.7038790427191022,
+        "maxDrawdownPercent": 5.521271929549725,
+        "profitFactor": 0.9715735887946545
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 141,
+        "winRate": 53.90070921985816,
+        "netReturnPercent": 6.9408987500005015,
+        "maxDrawdownPercent": 7.731751225545766,
+        "expectancyR": 0.05386758698329086,
+        "profitFactor": 1.1059795027597856
+      },
+      "train": {
+        "trades": 89,
+        "expectancyR": 0.11287722952372566,
+        "netReturnPercent": 9.778197500000886,
+        "maxDrawdownPercent": 4.9284884085244345,
+        "profitFactor": 1.2537479074670814
+      },
+      "check": {
+        "trades": 52,
+        "expectancyR": -0.04712968582629942,
+        "netReturnPercent": -2.5845739997692574,
+        "maxDrawdownPercent": 6.470696415842523,
+        "profitFactor": 0.8947501841306752
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 weekly M5 ACS",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 141,
+        "winRate": 58.156028368794324,
+        "netReturnPercent": 8.835768840252323,
+        "maxDrawdownPercent": 5.383891302101037,
+        "expectancyR": 0.05979186713675911,
+        "profitFactor": 1.175686601838021
+      },
+      "train": {
+        "trades": 89,
+        "expectancyR": 0.12833640741550598,
+        "netReturnPercent": 11.49950708394174,
+        "maxDrawdownPercent": 4.362809105033141,
+        "profitFactor": 1.3922201063430786
+      },
+      "check": {
+        "trades": 52,
+        "expectancyR": -0.05752474987878839,
+        "netReturnPercent": -2.38901347042193,
+        "maxDrawdownPercent": 4.995927810132343,
+        "profitFactor": 0.8729967019936931
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 weekly M5 ACS",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 144,
+        "winRate": 58.333333333333336,
+        "netReturnPercent": 10.099590908186972,
+        "maxDrawdownPercent": 4.5800818004598645,
+        "expectancyR": 0.06711589108687611,
+        "profitFactor": 1.1991292451578637
+      },
+      "train": {
+        "trades": 90,
+        "expectancyR": 0.12444426085672103,
+        "netReturnPercent": 11.13678487741996,
+        "maxDrawdownPercent": 4.5800818004598645,
+        "profitFactor": 1.3776510805936546
+      },
+      "check": {
+        "trades": 54,
+        "expectancyR": -0.028431391862865404,
+        "netReturnPercent": -0.9332589298646554,
+        "maxDrawdownPercent": 4.073240718984406,
+        "profitFactor": 0.9511429527523664
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 141,
+        "winRate": 62.4113475177305,
+        "netReturnPercent": 12.080127500000337,
+        "maxDrawdownPercent": 7.7290333686837425,
+        "expectancyR": 0.0851455240576114,
+        "profitFactor": 1.235082215634288
+      },
+      "train": {
+        "trades": 89,
+        "expectancyR": 0.12549358403155678,
+        "netReturnPercent": 10.921112500000918,
+        "maxDrawdownPercent": 4.361724710399996,
+        "profitFactor": 1.3700302160560136
+      },
+      "check": {
+        "trades": 52,
+        "expectancyR": 0.01608826756374339,
+        "netReturnPercent": 1.0449002663937446,
+        "maxDrawdownPercent": 7.7290333686837425,
+        "profitFactor": 1.052989090057858
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 weekly M5 ACS",
+        "target_r": 0.75,
+        "management": "Break-even at 80%"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 141,
+        "winRate": 52.4822695035461,
+        "netReturnPercent": 7.320302552293567,
+        "maxDrawdownPercent": 6.054771826676188,
+        "expectancyR": 0.05025890300895851,
+        "profitFactor": 1.160418578994527
+      },
+      "train": {
+        "trades": 89,
+        "expectancyR": 0.10700122802940652,
+        "netReturnPercent": 9.470089904697176,
+        "maxDrawdownPercent": 4.427066129341154,
+        "profitFactor": 1.3468115877461548
+      },
+      "check": {
+        "trades": 52,
+        "expectancyR": -0.04685776866065447,
+        "netReturnPercent": -1.96381253936595,
+        "maxDrawdownPercent": 6.054771826676188,
+        "profitFactor": 0.8826942461898534
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 weekly M5 ACS",
+        "target_r": 1,
+        "management": "Volatility target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 141,
+        "winRate": 40.42553191489361,
+        "netReturnPercent": 12.616910171257189,
+        "maxDrawdownPercent": 9.175784006582589,
+        "expectancyR": 0.09327785313848408,
+        "profitFactor": 1.1672981464271794
+      },
+      "train": {
+        "trades": 89,
+        "expectancyR": 0.15261437158827396,
+        "netReturnPercent": 13.111392995001125,
+        "maxDrawdownPercent": 6.505258168909725,
+        "profitFactor": 1.2696761080686172
+      },
+      "check": {
+        "trades": 52,
+        "expectancyR": -0.008278880362117824,
+        "netReturnPercent": -0.43716447181034734,
+        "maxDrawdownPercent": 9.175784006582589,
+        "profitFactor": 0.9815468636494776
+      }
+    },
+    {
+      "trial": {
+        "profile": "Touch",
+        "entry": "All entries",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 999,
+        "winRate": 32.932932932932935,
+        "netReturnPercent": -97.36820125000766,
+        "maxDrawdownPercent": 97.38759625000768,
+        "expectancyR": -0.4007381314913099,
+        "profitFactor": 0.29679191222813267
+      },
+      "train": {
+        "trades": 872,
+        "expectancyR": -0.4055197301646864,
+        "netReturnPercent": -96.21612125000793,
+        "maxDrawdownPercent": 96.24068625000794,
+        "profitFactor": 0.29426674511924367
+      },
+      "check": {
+        "trades": 127,
+        "expectancyR": -0.3679069972930084,
+        "netReturnPercent": -30.44706440453838,
+        "maxDrawdownPercent": 32.084453656228526,
+        "profitFactor": 0.4585807176245398
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "All entries",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 992,
+        "winRate": 39.71774193548387,
+        "netReturnPercent": -89.09901500000792,
+        "maxDrawdownPercent": 89.09901500000792,
+        "expectancyR": -0.2455717609979834,
+        "profitFactor": 0.56334639098063
+      },
+      "train": {
+        "trades": 711,
+        "expectancyR": -0.2587358965225569,
+        "netReturnPercent": -82.53391375000896,
+        "maxDrawdownPercent": 82.68719500000897,
+        "profitFactor": 0.5557081773662783
+      },
+      "check": {
+        "trades": 281,
+        "expectancyR": -0.21226321879879562,
+        "netReturnPercent": -37.587706576236194,
+        "maxDrawdownPercent": 37.773856806763646,
+        "profitFactor": 0.640948163887043
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "All entries",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 776,
+        "winRate": 42.78350515463917,
+        "netReturnPercent": -73.6873612500051,
+        "maxDrawdownPercent": 73.7315287500051,
+        "expectancyR": -0.17921037771607837,
+        "profitFactor": 0.6648428149640424
+      },
+      "train": {
+        "trades": 536,
+        "expectancyR": -0.18962586059873085,
+        "netReturnPercent": -62.902872500006644,
+        "maxDrawdownPercent": 64.7109975000071,
+        "profitFactor": 0.657038087179908
+      },
+      "check": {
+        "trades": 240,
+        "expectancyR": -0.15594913261148782,
+        "netReturnPercent": -29.070953674244414,
+        "maxDrawdownPercent": 29.388919207904113,
+        "profitFactor": 0.7041166499616007
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 144,
+        "winRate": 53.47222222222222,
+        "netReturnPercent": 4.840315000000572,
+        "maxDrawdownPercent": 7.199936802997335,
+        "expectancyR": 0.0331404115759016,
+        "profitFactor": 1.0746509144980596
+      },
+      "train": {
+        "trades": 90,
+        "expectancyR": 0.06357027671016623,
+        "netReturnPercent": 5.175042499999205,
+        "maxDrawdownPercent": 6.789130154407258,
+        "profitFactor": 1.1308362936644956
+      },
+      "check": {
+        "trades": 54,
+        "expectancyR": -0.017576030314539425,
+        "netReturnPercent": -0.3182575371896146,
+        "maxDrawdownPercent": 5.821493757360151,
+        "profitFactor": 0.9867622112350817
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "Structural",
+        "target_r": 1.0,
+        "management": "Fixed target"
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 141,
+        "winRate": 53.191489361702125,
+        "netReturnPercent": 4.093132500000252,
+        "maxDrawdownPercent": 8.064284424029314,
+        "expectancyR": 0.027969570478886884,
+        "profitFactor": 1.063859817183206
+      },
+      "train": {
+        "trades": 89,
+        "expectancyR": 0.07552050453837099,
+        "netReturnPercent": 6.174853749999154,
+        "maxDrawdownPercent": 6.797300755259905,
+        "profitFactor": 1.15881901058426
+      },
+      "check": {
+        "trades": 52,
+        "expectancyR": -0.053415682045999335,
+        "netReturnPercent": -1.9606537484860076,
+        "maxDrawdownPercent": 6.625283798315102,
+        "profitFactor": 0.9174436852966126
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 weekly M5 ACS",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 141,
+        "winRate": 55.319148936170215,
+        "netReturnPercent": 0.9395461139475092,
+        "maxDrawdownPercent": 8.363977877984063,
+        "expectancyR": 0.004232472255996255,
+        "profitFactor": 1.0182384358528231
+      },
+      "train": {
+        "trades": 89,
+        "expectancyR": 0.07898399390735195,
+        "netReturnPercent": 6.800486625945834,
+        "maxDrawdownPercent": 4.88286840250752,
+        "profitFactor": 1.224719530203421
+      },
+      "check": {
+        "trades": 52,
+        "expectancyR": -0.12370763210882406,
+        "netReturnPercent": -5.487747010484578,
+        "maxDrawdownPercent": 6.987085542478942,
+        "profitFactor": 0.7242236539605811
+      }
+    },
+    {
+      "trial": {
+        "profile": "Close back inside",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 weekly M5 ACS",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 144,
+        "winRate": 55.55555555555556,
+        "netReturnPercent": 2.350352708913195,
+        "maxDrawdownPercent": 7.3164725750268635,
+        "expectancyR": 0.012319537744541528,
+        "profitFactor": 1.0454596005893233
+      },
+      "train": {
+        "trades": 90,
+        "expectancyR": 0.07524205798978008,
+        "netReturnPercent": 6.711748147684937,
+        "maxDrawdownPercent": 5.081875366843555,
+        "profitFactor": 1.2211387487399263
+      },
+      "check": {
+        "trades": 54,
+        "expectancyR": -0.09255132933085604,
+        "netReturnPercent": -4.087080864550863,
+        "maxDrawdownPercent": 6.026596849841557,
+        "profitFactor": 0.7957303149960697
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 141,
+        "winRate": 61.702127659574465,
+        "netReturnPercent": 8.119225000000307,
+        "maxDrawdownPercent": 7.8026113226515355,
+        "expectancyR": 0.05947003320911969,
+        "profitFactor": 1.1581046698295883
+      },
+      "train": {
+        "trades": 89,
+        "expectancyR": 0.08954848494042533,
+        "netReturnPercent": 7.648769999999239,
+        "maxDrawdownPercent": 5.188738479153096,
+        "profitFactor": 1.2556146515812805
+      },
+      "check": {
+        "trades": 52,
+        "expectancyR": 0.007989606207461931,
+        "netReturnPercent": 0.4370277523849664,
+        "maxDrawdownPercent": 7.8026113226515355,
+        "profitFactor": 1.0219526626391073
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 weekly M5 ACS",
+        "target_r": 0.75,
+        "management": "Break-even at 80%"
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 141,
+        "winRate": 51.06382978723404,
+        "netReturnPercent": 2.368281025186958,
+        "maxDrawdownPercent": 5.848237132261111,
+        "expectancyR": 0.013932847248755474,
+        "profitFactor": 1.0513857215865214
+      },
+      "train": {
+        "trades": 89,
+        "expectancyR": 0.06175598580558183,
+        "netReturnPercent": 5.52747256237236,
+        "maxDrawdownPercent": 5.790233222823579,
+        "profitFactor": 1.1931785964777284
+      },
+      "check": {
+        "trades": 52,
+        "expectancyR": -0.06791829374273582,
+        "netReturnPercent": -2.9937147744329318,
+        "maxDrawdownPercent": 5.848237132261111,
+        "profitFactor": 0.8192168472512411
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "3\u00d7 weekly M5 ACS",
+        "target_r": 1,
+        "management": "Volatility target"
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 141,
+        "winRate": 38.297872340425535,
+        "netReturnPercent": 3.7743784388395873,
+        "maxDrawdownPercent": 9.03086966797772,
+        "expectancyR": 0.0246945919363644,
+        "profitFactor": 1.0506132061873543
+      },
+      "train": {
+        "trades": 89,
+        "expectancyR": 0.08211829583013787,
+        "netReturnPercent": 6.694663975597281,
+        "maxDrawdownPercent": 8.225946594524611,
+        "profitFactor": 1.1367560886210866
+      },
+      "check": {
+        "trades": 52,
+        "expectancyR": -0.07358828588182484,
+        "netReturnPercent": -2.737049284325599,
+        "maxDrawdownPercent": 8.605356610810738,
+        "profitFactor": 0.8860139758933656
+      }
+    }
+  ],
+  "sensitivityReference": {
+    "profile": "Directional reclaim",
+    "entry": "30 minutes or later",
+    "stop": "2\u00d7 recent M5 ACS",
+    "target_r": 0.75,
+    "management": "Fixed target"
+  },
+  "sensitivityMethod": "Change one condition at a time around the 2\u00d7 recent M5 range and 0.75R candidate. Use the same history and cost assumptions. This sensitivity check followed the initial 2026 comparison.",
+  "sensitivity": [
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "25 minutes or later",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 205,
+        "winRate": 55.1219512195122,
+        "netReturnPercent": -4.006219999999994,
+        "maxDrawdownPercent": 8.696826637161701,
+        "expectancyR": -0.01514356390195614,
+        "profitFactor": 0.9479452225667817
+      },
+      "train": {
+        "trades": 132,
+        "expectancyR": -0.01726562793443125,
+        "netReturnPercent": -2.754934999998948,
+        "maxDrawdownPercent": 8.146476437781896,
+        "profitFactor": 0.9448375874134834
+      },
+      "check": {
+        "trades": 73,
+        "expectancyR": -0.01130640702131622,
+        "netReturnPercent": -1.286733676409213,
+        "maxDrawdownPercent": 7.447464003961719,
+        "profitFactor": 0.9536893347253851
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "35 minutes or later",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 105,
+        "winRate": 64.76190476190476,
+        "netReturnPercent": 12.197250000000315,
+        "maxDrawdownPercent": 7.8048268798958444,
+        "expectancyR": 0.11646663312795578,
+        "profitFactor": 1.325257137737195
+      },
+      "train": {
+        "trades": 61,
+        "expectancyR": 0.21229450084597395,
+        "netReturnPercent": 13.097132500000907,
+        "maxDrawdownPercent": 3.643405839687398,
+        "profitFactor": 1.7622957284050431
+      },
+      "check": {
+        "trades": 44,
+        "expectancyR": -0.01638563802656935,
+        "netReturnPercent": -0.7956722510188974,
+        "maxDrawdownPercent": 7.8048268798958444,
+        "profitFactor": 0.9557126131198052
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "1.75\u00d7 recent M5 ACS",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 141,
+        "winRate": 63.12056737588653,
+        "netReturnPercent": 11.982920312499434,
+        "maxDrawdownPercent": 6.994477964456191,
+        "expectancyR": 0.08478549685971376,
+        "profitFactor": 1.2318912718688402
+      },
+      "train": {
+        "trades": 89,
+        "expectancyR": 0.11457565300683957,
+        "netReturnPercent": 10.171297500000387,
+        "maxDrawdownPercent": 3.999068308962174,
+        "profitFactor": 1.3425287512121915
+      },
+      "check": {
+        "trades": 52,
+        "expectancyR": 0.033798498838671545,
+        "netReturnPercent": 1.6443691357080015,
+        "maxDrawdownPercent": 6.994477964456191,
+        "profitFactor": 1.0824213825425477
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "2.25\u00d7 recent M5 ACS",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 141,
+        "winRate": 58.86524822695035,
+        "netReturnPercent": 5.245306250000459,
+        "maxDrawdownPercent": 7.960045419943064,
+        "expectancyR": 0.039820966193349884,
+        "profitFactor": 1.0991836428965875
+      },
+      "train": {
+        "trades": 89,
+        "expectancyR": 0.06467033456918417,
+        "netReturnPercent": 5.191942812501238,
+        "maxDrawdownPercent": 5.05612586711604,
+        "profitFactor": 1.162924547052377
+      },
+      "check": {
+        "trades": 52,
+        "expectancyR": -0.002709683526828014,
+        "netReturnPercent": 0.050729586385100944,
+        "maxDrawdownPercent": 7.960045419943064,
+        "profitFactor": 1.0025389845334267
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 0.65,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 141,
+        "winRate": 66.66666666666666,
+        "netReturnPercent": 12.602940000000128,
+        "maxDrawdownPercent": 7.4611314275625675,
+        "expectancyR": 0.09144279503853327,
+        "profitFactor": 1.2736387746882416
+      },
+      "train": {
+        "trades": 89,
+        "expectancyR": 0.11634972262950946,
+        "netReturnPercent": 10.076694500000706,
+        "maxDrawdownPercent": 3.6071529279039902,
+        "profitFactor": 1.3778565841359445
+      },
+      "check": {
+        "trades": 52,
+        "expectancyR": 0.04881363050782401,
+        "netReturnPercent": 2.294986701294355,
+        "maxDrawdownPercent": 7.4611314275625675,
+        "profitFactor": 1.1302939943193735
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 0.85,
+        "management": "Fixed target"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 141,
+        "winRate": 58.156028368794324,
+        "netReturnPercent": 10.560389499999644,
+        "maxDrawdownPercent": 7.383683146495869,
+        "expectancyR": 0.07518128621019646,
+        "profitFactor": 1.1875544038671662
+      },
+      "train": {
+        "trades": 89,
+        "expectancyR": 0.09679020272421417,
+        "netReturnPercent": 8.258237000000346,
+        "maxDrawdownPercent": 4.882363099690463,
+        "profitFactor": 1.2474346248123342
+      },
+      "check": {
+        "trades": 52,
+        "expectancyR": 0.038196794484281524,
+        "netReturnPercent": 2.1265379557209307,
+        "maxDrawdownPercent": 7.383683146495869,
+        "profitFactor": 1.100397792267062
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 0.75,
+        "management": "Break-even at 80%"
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 141,
+        "winRate": 56.73758865248227,
+        "netReturnPercent": 15.102400000000337,
+        "maxDrawdownPercent": 7.693471930401913,
+        "expectancyR": 0.11109881276491951,
+        "profitFactor": 1.3458726204710847
+      },
+      "train": {
+        "trades": 89,
+        "expectancyR": 0.14987184302604623,
+        "netReturnPercent": 13.002230000001136,
+        "maxDrawdownPercent": 3.622177725854782,
+        "profitFactor": 1.5340586796966065
+      },
+      "check": {
+        "trades": 52,
+        "expectancyR": 0.044737280202606436,
+        "netReturnPercent": 1.8585208451188828,
+        "maxDrawdownPercent": 7.693471930401913,
+        "profitFactor": 1.1087125541447829
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "25 minutes or later",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 205,
+        "winRate": 54.146341463414636,
+        "netReturnPercent": -8.862260000000477,
+        "maxDrawdownPercent": 12.044162457266875,
+        "expectancyR": -0.04318543165764774,
+        "profitFactor": 0.8834267172548065
+      },
+      "train": {
+        "trades": 132,
+        "expectancyR": -0.05642683122495181,
+        "netReturnPercent": -7.347645000001579,
+        "maxDrawdownPercent": 11.072775679343474,
+        "profitFactor": 0.8537507053565033
+      },
+      "check": {
+        "trades": 73,
+        "expectancyR": -0.019242079015399285,
+        "netReturnPercent": -1.6347290902631983,
+        "maxDrawdownPercent": 7.7982316853211,
+        "profitFactor": 0.9412542136090184
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "35 minutes or later",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 105,
+        "winRate": 63.8095238095238,
+        "netReturnPercent": 9.157710000000563,
+        "maxDrawdownPercent": 7.819346317140763,
+        "expectancyR": 0.08730823810868109,
+        "profitFactor": 1.2441960275157384
+      },
+      "train": {
+        "trades": 61,
+        "expectancyR": 0.16726515674810466,
+        "netReturnPercent": 10.098854999999563,
+        "maxDrawdownPercent": 3.5683963325318846,
+        "profitFactor": 1.567606189519871
+      },
+      "check": {
+        "trades": 44,
+        "expectancyR": -0.02354112636870157,
+        "netReturnPercent": -0.8548181541025324,
+        "maxDrawdownPercent": 7.819346317140763,
+        "profitFactor": 0.9522490722729567
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "1.75\u00d7 recent M5 ACS",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 141,
+        "winRate": 63.12056737588653,
+        "netReturnPercent": 10.076958437499517,
+        "maxDrawdownPercent": 7.009740134437827,
+        "expectancyR": 0.06990153916517722,
+        "profitFactor": 1.1965855519509059
+      },
+      "train": {
+        "trades": 89,
+        "expectancyR": 0.09601487186209687,
+        "netReturnPercent": 8.433849374998449,
+        "maxDrawdownPercent": 3.979233799871171,
+        "profitFactor": 1.2828910063605778
+      },
+      "check": {
+        "trades": 52,
+        "expectancyR": 0.02520756589544937,
+        "netReturnPercent": 1.5153100917949303,
+        "maxDrawdownPercent": 7.009740134437827,
+        "profitFactor": 1.0766130942927727
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "2.25\u00d7 recent M5 ACS",
+        "target_r": 0.75,
+        "management": "Fixed target"
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 141,
+        "winRate": 57.446808510638306,
+        "netReturnPercent": 0.8620087500003759,
+        "maxDrawdownPercent": 9.380441902865856,
+        "expectancyR": 0.008248703585056787,
+        "profitFactor": 1.01623072341667
+      },
+      "train": {
+        "trades": 89,
+        "expectancyR": 0.03415428362068596,
+        "netReturnPercent": 2.7153640624997255,
+        "maxDrawdownPercent": 5.051330840937954,
+        "profitFactor": 1.0855947829014998
+      },
+      "check": {
+        "trades": 52,
+        "expectancyR": -0.03608969301438542,
+        "netReturnPercent": -1.8043603597331481,
+        "maxDrawdownPercent": 9.380441902865856,
+        "profitFactor": 0.9133387981068002
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 0.65,
+        "management": "Fixed target"
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 141,
+        "winRate": 64.53900709219859,
+        "netReturnPercent": 5.65137349999989,
+        "maxDrawdownPercent": 7.653384279290583,
+        "expectancyR": 0.04340372198438439,
+        "profitFactor": 1.1187276061151048
+      },
+      "train": {
+        "trades": 89,
+        "expectancyR": 0.0815922979285635,
+        "netReturnPercent": 6.886948999998577,
+        "maxDrawdownPercent": 4.09899187640292,
+        "profitFactor": 1.2540521188811333
+      },
+      "check": {
+        "trades": 52,
+        "expectancyR": -0.02195749453546061,
+        "netReturnPercent": -1.1559647941664974,
+        "maxDrawdownPercent": 7.653384279290583,
+        "profitFactor": 0.9397017873143447
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 0.85,
+        "management": "Fixed target"
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 141,
+        "winRate": 57.446808510638306,
+        "netReturnPercent": 6.700828500000067,
+        "maxDrawdownPercent": 8.77272051602596,
+        "expectancyR": 0.04989504635850296,
+        "profitFactor": 1.1185144109854608
+      },
+      "train": {
+        "trades": 89,
+        "expectancyR": 0.0786434939709427,
+        "netReturnPercent": 6.616152999998937,
+        "maxDrawdownPercent": 4.980657745663833,
+        "profitFactor": 1.1983632710234096
+      },
+      "check": {
+        "trades": 52,
+        "expectancyR": 0.0006909725602888145,
+        "netReturnPercent": 0.07942089225552174,
+        "maxDrawdownPercent": 8.77272051602596,
+        "profitFactor": 1.0036519342306864
+      }
+    },
+    {
+      "trial": {
+        "profile": "Directional reclaim",
+        "entry": "30 minutes or later",
+        "stop": "2\u00d7 recent M5 ACS",
+        "target_r": 0.75,
+        "management": "Break-even at 80%"
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 141,
+        "winRate": 56.73758865248227,
+        "netReturnPercent": 8.158267500000393,
+        "maxDrawdownPercent": 8.486202922018983,
+        "expectancyR": 0.06327087148911247,
+        "profitFactor": 1.1756170180614056
+      },
+      "train": {
+        "trades": 89,
+        "expectancyR": 0.08150656997343454,
+        "netReturnPercent": 6.65968499999936,
+        "maxDrawdownPercent": 4.422456269366206,
+        "profitFactor": 1.2424466646716417
+      },
+      "check": {
+        "trades": 52,
+        "expectancyR": 0.03205977216017663,
+        "netReturnPercent": 1.4050130562461627,
+        "maxDrawdownPercent": 8.486202922018983,
+        "profitFactor": 1.0789300081849367
+      }
+    }
+  ]
+}

@@ -9,6 +9,7 @@ from engine.models import Direction, Signal
 from knowledge.operational_definitions import close_back_rejection
 from strategies.base import BarContext
 from strategies.common import make_signal
+from strategies.two_gs_asia import asia_signal, completed_sweeps
 from strategies.context import MarketFacts, build_market_facts
 
 
@@ -210,3 +211,32 @@ class AsiaFadeStrategy:
             parameters=self.parameters,
             variant=self.variant,
         )
+
+
+def evaluate_2gs(bars, low, high, first_side, first_close, sides_taken, instrument, variant, parameters):
+    settings = dict(parameters)
+    if not bars or (settings.get("use_day_type_filter", True) and len(sides_taken) == 2):
+        return None
+    row = bars[-1]
+    if not low < row.close < high:
+        return None
+    reclaim = bars if variant == "sweep_reclaim" else list(bars)[:-1]
+    sweeps = completed_sweeps(reclaim, low, high, settings)
+    if len(sweeps) != 1:
+        return None
+    sweep = sweeps[0]
+    side = sweep.side
+    if variant == "second_candle_confirmation" and side * (row.close - bars[-2].close) <= 0:
+        return None
+    eq = (high + low) / 2 if settings.get("eq_reference", "previous_day") == "asia" else row.eq
+    far = high if side == 1 else low
+    stop_pips = float(settings.get("gold_stop", 100.0) if instrument.symbol == "XAUUSD" else settings.get("index_stop", 30.0))
+    first_partial = float(settings.get("eq_partial_pct", 50.0))
+    if not 0 <= first_partial < 100:
+        raise ValueError("EQ partial percentage must be between zero and 100.")
+    return asia_signal(
+        "two_gs_asia_fade", variant, row, side, instrument, settings,
+        structural_stop=sweep.extreme, target_levels=(eq, far), invalidation=low if side == 1 else high,
+        fixed_stop=stop_pips, target_r=2.0, partial_percentages=(first_partial, 0.0),
+        reasons=("Asia sweep reclaimed on a close",),
+    )

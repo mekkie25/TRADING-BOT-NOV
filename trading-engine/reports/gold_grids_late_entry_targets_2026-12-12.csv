@@ -1,0 +1,37 @@
+﻿stage,profile,entry,stop,stop_scale,target_r,management,rule,costs,period,trades,netReturnPercent,expectancyR,profitFactor,maxDrawdownPercent,winRate
+evaluations,Grid hold,All entries,Saved stop,1.0,,Saved management,Reference,saved,full,1094,-71.3000999999951,-0.1204802782482802,0.7182210724498977,71.93729999999515,52.925045703839125
+evaluations,Grid hold,All entries,Saved stop,1.0,,Saved management,Reference,saved,train,598,-52.9642999999905,-0.1268651924643035,0.7116614649087256,53.47429999999047,
+evaluations,Grid hold,All entries,Saved stop,1.0,,Saved management,Reference,saved,check,496,-38.98273013902392,-0.11278233731847796,0.7355961336856993,41.228347578050546,
+evaluations,Grid hold,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,full,1097,-81.41309999999584,-0.16253018980958658,0.6246620946432477,81.45214999999584,50.4102096627165
+evaluations,Grid hold,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,train,596,-62.20735000000076,-0.16811103167060307,0.6242204779870179,62.59210000000075,
+evaluations,Grid hold,All entries,Saved stop,1.0,,Saved management,Reference,50% higher,check,501,-50.81874385626692,-0.15589110448191032,0.6260853905459832,51.577060791527465,
+evaluations,Grid hold,All entries,Saved stop,1.0,2.0,Saved management,Reference,saved,full,969,-62.3233000000017,-0.10034583486012434,0.8616680239440088,64.68432214082827,30.856553147574818
+evaluations,Grid hold,All entries,Saved stop,1.0,2.0,Saved management,Reference,saved,train,529,-32.28709999999408,-0.06395398380614851,0.8940165682509086,37.019741233759376,
+evaluations,Grid hold,All entries,Saved stop,1.0,2.0,Saved management,Reference,saved,check,440,-44.35816513545423,-0.14409876487729076,0.7941194614623825,46.021509132436705,
+evaluations,Grid hold,All entries,Saved stop,1.0,2.0,Saved management,Reference,50% higher,full,969,-73.49834999999693,-0.14284567676931398,0.806472724285377,73.49834999999693,29.721362229102166
+evaluations,Grid hold,All entries,Saved stop,1.0,2.0,Saved management,Reference,50% higher,train,530,-46.30540000000315,-0.11584504214831132,0.8300765098629312,47.734050000003364,
+evaluations,Grid hold,All entries,Saved stop,1.0,2.0,Saved management,Reference,50% higher,check,439,-50.643733261809174,-0.17544325387439694,0.7465130684485363,51.05524779738432,
+evaluations,Grid hold,All entries,Saved stop,1.0,3.0,Saved management,Reference,saved,full,919,-54.98700000000163,-0.07715902455573116,0.8748759272179104,59.53113703109118,23.721436343852012
+evaluations,Grid hold,All entries,Saved stop,1.0,3.0,Saved management,Reference,saved,train,497,-43.33939999999353,-0.0986759274612743,0.8516924879528582,51.20693642251975,
+evaluations,Grid hold,All entries,Saved stop,1.0,3.0,Saved management,Reference,saved,check,422,-20.55678902095419,-0.05181802753190429,0.9208901253249425,25.98344637123003,
+evaluations,Grid hold,All entries,Saved stop,1.0,3.0,Saved management,Reference,50% higher,full,919,-68.36029999999712,-0.11962930443335447,0.8162262675923088,70.18393969634879,22.850924918389552
+evaluations,Grid hold,All entries,Saved stop,1.0,3.0,Saved management,Reference,50% higher,train,498,-53.650100000002055,-0.14278215708664838,0.7951310786338045,58.49582015204208,
+evaluations,Grid hold,All entries,Saved stop,1.0,3.0,Saved management,Reference,50% higher,check,421,-31.737285301577188,-0.09224184452518254,0.8663991052222535,31.737874404255823,
+evaluations,Grid hold,35 minutes or later,Saved stop,1.0,,Saved management,Reference,saved,full,688,-44.40729999999944,-0.08780298289208084,0.779299400727397,46.4497757003942,55.087209302325576
+evaluations,Grid hold,35 minutes or later,Saved stop,1.0,,Saved management,Reference,saved,train,375,-32.44099999999433,-0.1069086853201668,0.742248833441822,33.64424400531746,
+evaluations,Grid hold,35 minutes or later,Saved stop,1.0,,Saved management,Reference,saved,check,313,-17.712369928513006,-0.0649127643280801,0.8411881261703249,21.337932103327965,
+evaluations,Grid hold,35 minutes or later,Saved stop,1.0,,Saved management,Reference,50% higher,full,690,-57.230449999993716,-0.12278249817367468,0.6833279245526507,58.39582237507962,52.89855072463768
+evaluations,Grid hold,35 minutes or later,Saved stop,1.0,,Saved management,Reference,50% higher,train,376,-42.25259999999993,-0.14861203987887872,0.6452753585226849,43.002657926019076,
+evaluations,Grid hold,35 minutes or later,Saved stop,1.0,,Saved management,Reference,50% higher,check,314,-25.93683871480581,-0.09185285587699717,0.7568959038871397,28.328326951404193,
+evaluations,Grid hold,35 minutes or later,Saved stop,1.0,2.0,Saved management,Reference,saved,full,624,-37.063000000003456,-0.06426670006112085,0.8915552486551453,46.15962194471296,32.05128205128205
+evaluations,Grid hold,35 minutes or later,Saved stop,1.0,2.0,Saved management,Reference,saved,train,341,-22.9589999999965,-0.06960063648017716,0.8902711271930728,32.386244448503746,
+evaluations,Grid hold,35 minutes or later,Saved stop,1.0,2.0,Saved management,Reference,saved,check,283,-18.307135161805157,-0.057839589393636044,0.8935825060021562,29.44856567144376,
+evaluations,Grid hold,35 minutes or later,Saved stop,1.0,2.0,Saved management,Reference,50% higher,full,624,-50.5859499999963,-0.10775434052710263,0.8366128049745583,56.325502064680755,30.929487179487182
+evaluations,Grid hold,35 minutes or later,Saved stop,1.0,2.0,Saved management,Reference,50% higher,train,341,-32.03975000000202,-0.10708550381352074,0.8401855239077515,39.00912528442178,
+evaluations,Grid hold,35 minutes or later,Saved stop,1.0,2.0,Saved management,Reference,50% higher,check,283,-27.289776008762235,-0.10856025331625965,0.8300492362561795,34.175528793911006,
+evaluations,Grid hold,35 minutes or later,Saved stop,1.0,3.0,Saved management,Reference,saved,full,603,-36.15580000000192,-0.061910642557279835,0.9017472594871991,56.95545649928766,24.046434494195687
+evaluations,Grid hold,35 minutes or later,Saved stop,1.0,3.0,Saved management,Reference,saved,train,332,-33.10949999999507,-0.1085214892641863,0.8607312581655102,53.685056999131845,
+evaluations,Grid hold,35 minutes or later,Saved stop,1.0,3.0,Saved management,Reference,saved,check,271,-4.554159409791558,-0.004808055447711799,0.9766118104099691,18.790789532747123,
+evaluations,Grid hold,35 minutes or later,Saved stop,1.0,3.0,Saved management,Reference,50% higher,full,602,-44.15019999999687,-0.09081230366866565,0.8684523692470196,57.78876218830287,23.588039867109632
+evaluations,Grid hold,35 minutes or later,Saved stop,1.0,3.0,Saved management,Reference,50% higher,train,332,-38.70570000000178,-0.1435793104204438,0.8261712513422482,53.869155727761374,
+evaluations,Grid hold,35 minutes or later,Saved stop,1.0,3.0,Saved management,Reference,50% higher,check,270,-8.882555147860838,-0.025928428699812524,0.9517996878422637,19.231022580059935,

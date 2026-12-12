@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { formatDateTime } from '../utils/formatters';
 import { fetchMarketSnapshot, useSelectedSymbol } from '../services/liveFeed';
 import type { MarketSnapshotData } from '../services/liveFeed';
@@ -10,7 +10,25 @@ function formatReport(value: unknown): string {
   if (typeof value === 'string') {
     return value;
   }
-  return JSON.stringify(value, null, 2) ?? 'Unavailable';
+  if (typeof value === 'number') {
+    return String(value);
+  }
+  if (typeof value === 'boolean') {
+    return value ? 'true' : 'false';
+  }
+  if (value === null || value === undefined) {
+    return value !== undefined ? 'null' : 'Unavailable';
+  }
+  // Fast path for small objects/arrays - avoid expensive JSON.stringify with indent  if (
+    typeof value === 'object' &&
+    value !== null &&
+    value !== null &&
+    !(value instanceof Date) &&
+    Object.keys(value).length <= 3
+  ) {
+    return JSON.stringify(value);
+  }
+  // For larger objects, show a concise summary instead  return `${String(Object.keys(value).length)} key${Object.keys(value).length !== 1 ? 's' : ''} object`;
 }
 
 function getReportSummary(value: unknown): string | null {
@@ -45,7 +63,7 @@ function ReportDetails({ name, value }: { name: string; value: unknown }) {
   );
 }
 
-export function MarketSnapshotPanel() {
+export function MarketSnapshotPanel() {
   const [symbol] = useSelectedSymbol();
   const [snapshot, setSnapshot] = useState<MarketSnapshotData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -73,8 +91,7 @@ export function MarketSnapshotPanel() {
         setError(
           requestError instanceof Error
             ? requestError.message
-            : 'Could not load the market snapshot.',
-        );
+            : 'Could not load the market snapshot.',        );
       } finally {
         polling = false;
         if (active) setLoading(false);
@@ -88,8 +105,7 @@ export function MarketSnapshotPanel() {
       window.clearInterval(timer);
     };
   }, [symbol]);
-
-  const contextReports = snapshot
+  const contextReports = snapshot
     ? {
         market_time: snapshot.market_time,
         session: snapshot.session,
@@ -101,8 +117,7 @@ export function MarketSnapshotPanel() {
         daily_profiles: snapshot.daily_profiles,
       }
     : null;
-
-  return (
+  return (
     <section
       aria-label="One-minute market snapshot"
       className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800/90 dark:bg-[#111824]"

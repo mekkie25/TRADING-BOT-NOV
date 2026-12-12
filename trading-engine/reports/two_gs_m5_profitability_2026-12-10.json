@@ -1,0 +1,1769 @@
+{
+  "label": "Prototype - unverified",
+  "matrixId": "9625bfc0-e7c8-43fc-8f48-a134dfbe84e8",
+  "status": "completed",
+  "checkStart": "2026-01-01T00:00:00+00:00",
+  "minTrainTrades": 40,
+  "minCheckTrades": 30,
+  "method": "Screen each pair for one weekday or direction exclusion using recorded trades from two periods before 2026. Recompute the original backtest and reapply one-position gating with the new entry filter. Compare a predeclared set of existing variants using training returns. Score the chosen settings on 2026 candles and rerun positive improvements and their original baselines with 50% higher spread, commission, and slippage.",
+  "results": [
+    {
+      "strategy": "two_gs_grabber",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-cd7ff9d3-3d69-4612-9b0f-fa8297fb7126",
+      "baseline": {
+        "train": {
+          "trades": 5,
+          "expectancyR": 0.286,
+          "netReturnPercent": 1.3409000000000004,
+          "maxDrawdownPercent": 2.415955496180269,
+          "profitFactor": 1.7859906213364594
+        },
+        "check": {
+          "trades": 3,
+          "expectancyR": 1.01,
+          "netReturnPercent": 3.0097423646326504,
+          "maxDrawdownPercent": 2.1580230734214854,
+          "profitFactor": 11.827476038338657
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [
+        {
+          "variant": "reverse_kick",
+          "changes": {},
+          "train": {
+            "trades": 5,
+            "expectancyR": -0.566799246388953,
+            "netReturnPercent": -2.7075999999999434,
+            "maxDrawdownPercent": 3.527232631562204,
+            "profitFactor": 0.0
+          }
+        },
+        {
+          "variant": "a_tier",
+          "changes": {},
+          "train": {
+            "trades": 4,
+            "expectancyR": 0.603961691438167,
+            "netReturnPercent": 2.26780000000002,
+            "maxDrawdownPercent": 0.9897938620927162,
+            "profitFactor": 3.2632734530937437
+          }
+        }
+      ],
+      "status": "reviewed"
+    },
+    {
+      "strategy": "two_gs_grabber",
+      "pair": "NAS100",
+      "resultId": "bt-matrix-a872992c-278a-413a-a035-6843f6323c85",
+      "baseline": {
+        "train": {
+          "trades": 2,
+          "expectancyR": -0.030000000000000027,
+          "netReturnPercent": -0.06099999999999994,
+          "maxDrawdownPercent": 3.7615604765554957,
+          "profitFactor": 0.9381223328591749
+        },
+        "check": {
+          "trades": 3,
+          "expectancyR": 0.10666666666666669,
+          "netReturnPercent": 0.3095888491980059,
+          "maxDrawdownPercent": 0.9722164599150873,
+          "profitFactor": 1.2677860481218624
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [
+        {
+          "variant": "reverse_kick",
+          "changes": {},
+          "train": {
+            "trades": 6,
+            "expectancyR": 0.5058183049699224,
+            "netReturnPercent": 2.985089999999868,
+            "maxDrawdownPercent": 1.113083093816483,
+            "profitFactor": 1.9896692913385405
+          }
+        },
+        {
+          "variant": "a_tier",
+          "changes": {},
+          "train": {
+            "trades": 2,
+            "expectancyR": 0.19316738633475428,
+            "netReturnPercent": 0.3802499999999709,
+            "maxDrawdownPercent": 2.720061635671154,
+            "profitFactor": 1.3863347726695086
+          }
+        }
+      ],
+      "status": "reviewed"
+    },
+    {
+      "strategy": "two_gs_grabber",
+      "pair": "US30",
+      "resultId": "bt-matrix-ddc8592b-54ea-4dfc-be5d-fdd9b364e1ba",
+      "baseline": {
+        "train": {
+          "trades": 1,
+          "expectancyR": -1.0,
+          "netReturnPercent": -0.992000000000004,
+          "maxDrawdownPercent": 0.9920000000000073,
+          "profitFactor": 0.0
+        },
+        "check": {
+          "trades": 1,
+          "expectancyR": 3.56,
+          "netReturnPercent": 3.455377343244992,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [
+        {
+          "variant": "reverse_kick",
+          "changes": {},
+          "train": {
+            "trades": 1,
+            "expectancyR": -1.0,
+            "netReturnPercent": -0.992000000000004,
+            "maxDrawdownPercent": 0.9920000000000073,
+            "profitFactor": 0.0
+          }
+        },
+        {
+          "variant": "a_tier",
+          "changes": {},
+          "train": {
+            "trades": 1,
+            "expectancyR": -1.0,
+            "netReturnPercent": -0.992000000000004,
+            "maxDrawdownPercent": 0.9920000000000073,
+            "profitFactor": 0.0
+          }
+        }
+      ],
+      "status": "reviewed"
+    },
+    {
+      "strategy": "two_gs_asia_fade",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-0b65d7b7-c5b3-4133-a51d-bca018b961a0",
+      "baseline": {
+        "train": {
+          "trades": 438,
+          "expectancyR": -0.059001702722842046,
+          "netReturnPercent": -22.448799999999515,
+          "maxDrawdownPercent": 26.406502736215643,
+          "profitFactor": 0.7243010596861791
+        },
+        "check": {
+          "trades": 209,
+          "expectancyR": -0.15164554941540523,
+          "netReturnPercent": -28.1915689247887,
+          "maxDrawdownPercent": 37.31855000965243,
+          "profitFactor": 0.6378794742495301
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [
+        {
+          "variant": "second_candle_confirmation",
+          "changes": {},
+          "train": {
+            "trades": 257,
+            "expectancyR": -0.07220996854754305,
+            "netReturnPercent": -17.191199999999128,
+            "maxDrawdownPercent": 19.59265996286323,
+            "profitFactor": 0.7379895492713755
+          }
+        }
+      ],
+      "status": "reviewed",
+      "baselineReproduced": true,
+      "selectedVariant": {
+        "variant": "second_candle_confirmation",
+        "changes": {},
+        "train": {
+          "trades": 257,
+          "expectancyR": -0.07220996854754305,
+          "netReturnPercent": -17.191199999999128,
+          "maxDrawdownPercent": 19.59265996286323,
+          "profitFactor": 0.7379895492713755
+        },
+        "check": {
+          "trades": 113,
+          "expectancyR": -0.06575653360189548,
+          "netReturnPercent": -8.672085575446209,
+          "maxDrawdownPercent": 21.675178108523053,
+          "profitFactor": 0.8501672806026427
+        },
+        "status": "training did not support change"
+      }
+    },
+    {
+      "strategy": "two_gs_asia_fade",
+      "pair": "NAS100",
+      "resultId": "bt-matrix-be5a250c-5a77-4140-b836-60b990b953e5",
+      "baseline": {
+        "train": {
+          "trades": 179,
+          "expectancyR": 0.0931201044863536,
+          "netReturnPercent": 15.196659999999373,
+          "maxDrawdownPercent": 14.657754645226262,
+          "profitFactor": 1.167054898169745
+        },
+        "check": {
+          "trades": 133,
+          "expectancyR": -0.11657720184338681,
+          "netReturnPercent": -16.052214534692578,
+          "maxDrawdownPercent": 19.917529295654095,
+          "profitFactor": 0.8218391053770577
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [
+        {
+          "variant": "second_candle_confirmation",
+          "changes": {},
+          "train": {
+            "trades": 91,
+            "expectancyR": -0.13234869086360343,
+            "netReturnPercent": -11.65764000000017,
+            "maxDrawdownPercent": 24.871109563359436,
+            "profitFactor": 0.7498010719738996
+          }
+        }
+      ],
+      "status": "reviewed",
+      "baselineReproduced": true,
+      "selectedVariant": {
+        "variant": "second_candle_confirmation",
+        "changes": {},
+        "train": {
+          "trades": 91,
+          "expectancyR": -0.13234869086360343,
+          "netReturnPercent": -11.65764000000017,
+          "maxDrawdownPercent": 24.871109563359436,
+          "profitFactor": 0.7498010719738996
+        },
+        "check": {
+          "trades": 60,
+          "expectancyR": -0.08302028579760687,
+          "netReturnPercent": -5.629592643891157,
+          "maxDrawdownPercent": 12.578901846831176,
+          "profitFactor": 0.8651452152767557
+        },
+        "status": "training did not support change"
+      }
+    },
+    {
+      "strategy": "two_gs_asia_fade",
+      "pair": "US30",
+      "resultId": "bt-matrix-98cc1b0a-251a-4a34-a28e-e8f7a5f59ff1",
+      "baseline": {
+        "train": {
+          "trades": 167,
+          "expectancyR": -0.08014358785827093,
+          "netReturnPercent": -14.554065000000026,
+          "maxDrawdownPercent": 24.785553624373843,
+          "profitFactor": 0.855760226877824
+        },
+        "check": {
+          "trades": 80,
+          "expectancyR": 0.8897842294101761,
+          "netReturnPercent": 87.4723414285304,
+          "maxDrawdownPercent": 11.10608874748579,
+          "profitFactor": 2.3335276905509597
+        }
+      },
+      "entryFilter": {
+        "kind": "weekday",
+        "excluded": 1,
+        "label": "Skip Tuesday entries",
+        "trainingScreen": [
+          {
+            "kept": 53,
+            "removed": 12,
+            "keptR": -3.96,
+            "removedR": -3.46
+          },
+          {
+            "kept": 76,
+            "removed": 26,
+            "keptR": 6.379999999999999,
+            "removedR": -12.34
+          }
+        ],
+        "train": {
+          "trades": 129,
+          "expectancyR": 0.021453979470084733,
+          "netReturnPercent": 0.6162100000001169,
+          "maxDrawdownPercent": 13.538737319243843,
+          "profitFactor": 1.0074429115782104
+        },
+        "check": {
+          "trades": 71,
+          "expectancyR": 0.9736146143918065,
+          "netReturnPercent": 84.60568133106977,
+          "maxDrawdownPercent": 9.440809253722163,
+          "profitFactor": 2.4825972917664485
+        },
+        "status": "original returned more in check"
+      },
+      "variantScreen": [
+        {
+          "variant": "second_candle_confirmation",
+          "changes": {},
+          "train": {
+            "trades": 82,
+            "expectancyR": -0.1730376366245064,
+            "netReturnPercent": -13.797759999999704,
+            "maxDrawdownPercent": 20.74802360176513,
+            "profitFactor": 0.7367556583350354
+          }
+        }
+      ],
+      "status": "reviewed",
+      "baselineReproduced": true,
+      "selectedVariant": {
+        "variant": "second_candle_confirmation",
+        "changes": {},
+        "train": {
+          "trades": 82,
+          "expectancyR": -0.1730376366245064,
+          "netReturnPercent": -13.797759999999704,
+          "maxDrawdownPercent": 20.74802360176513,
+          "profitFactor": 0.7367556583350354
+        },
+        "check": {
+          "trades": 33,
+          "expectancyR": 0.4199881245659577,
+          "netReturnPercent": 12.574261411304267,
+          "maxDrawdownPercent": 11.642452416721385,
+          "profitFactor": 1.4800502668349598
+        },
+        "status": "training did not support change"
+      },
+      "originalCheckWithHigherCosts": {
+        "trades": 81,
+        "expectancyR": 0.8044075607853709,
+        "netReturnPercent": 77.22385783137615,
+        "maxDrawdownPercent": 11.726053783936969,
+        "profitFactor": 2.1797800247775365
+      }
+    },
+    {
+      "strategy": "two_gs_asia_breakout",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-64deb7be-acca-4b6e-9d2a-e218635cd655",
+      "baseline": {
+        "train": {
+          "trades": 31,
+          "expectancyR": 0.0329032258064516,
+          "netReturnPercent": 0.8264999999999967,
+          "maxDrawdownPercent": 5.643014700151215,
+          "profitFactor": 1.0629584771132794
+        },
+        "check": {
+          "trades": 16,
+          "expectancyR": -0.28875,
+          "netReturnPercent": -4.621503275428573,
+          "maxDrawdownPercent": 8.842681467675211,
+          "profitFactor": 0.6046947639892768
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [
+        {
+          "variant": "retest",
+          "changes": {},
+          "train": {
+            "trades": 12,
+            "expectancyR": -0.39501779359431116,
+            "netReturnPercent": -4.528799999999922,
+            "maxDrawdownPercent": 4.661701587986357,
+            "profitFactor": 0.22603137710633475
+          }
+        },
+        {
+          "variant": "oi_oi",
+          "changes": {},
+          "train": {
+            "trades": 2,
+            "expectancyR": -0.8176156583629915,
+            "netReturnPercent": -1.562299999999961,
+            "maxDrawdownPercent": 1.5689933084550407,
+            "profitFactor": 0.0
+          }
+        }
+      ],
+      "status": "reviewed"
+    },
+    {
+      "strategy": "two_gs_asia_breakout",
+      "pair": "NAS100",
+      "resultId": "bt-matrix-3200ac1d-8dc9-4a0b-869a-f7542eec18c3",
+      "baseline": {
+        "train": {
+          "trades": 7,
+          "expectancyR": -0.5614285714285714,
+          "netReturnPercent": -3.7994000000000083,
+          "maxDrawdownPercent": 3.955760022683083,
+          "profitFactor": 0.1597779694376258
+        },
+        "check": {
+          "trades": 6,
+          "expectancyR": -0.6166666666666667,
+          "netReturnPercent": -3.5969630127046903,
+          "maxDrawdownPercent": 4.558023984941742,
+          "profitFactor": 0.21871260526969363
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [
+        {
+          "variant": "retest",
+          "changes": {},
+          "train": {
+            "trades": 0,
+            "expectancyR": null,
+            "netReturnPercent": 0.0,
+            "maxDrawdownPercent": 0.0,
+            "profitFactor": null
+          }
+        },
+        {
+          "variant": "oi_oi",
+          "changes": {},
+          "train": {
+            "trades": 0,
+            "expectancyR": null,
+            "netReturnPercent": 0.0,
+            "maxDrawdownPercent": 0.0,
+            "profitFactor": null
+          }
+        }
+      ],
+      "status": "reviewed"
+    },
+    {
+      "strategy": "two_gs_asia_breakout",
+      "pair": "US30",
+      "resultId": "bt-matrix-fef421aa-c488-4280-8472-bd1a40360748",
+      "baseline": {
+        "train": {
+          "trades": 3,
+          "expectancyR": -0.10666666666666669,
+          "netReturnPercent": -0.3395000000000037,
+          "maxDrawdownPercent": 3.4839034839034846,
+          "profitFactor": 0.8260758196721312
+        },
+        "check": {
+          "trades": 1,
+          "expectancyR": -1.0,
+          "netReturnPercent": -0.9953793127668309,
+          "maxDrawdownPercent": 0.9953793127668327,
+          "profitFactor": 0.0
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [
+        {
+          "variant": "retest",
+          "changes": {},
+          "train": {
+            "trades": 2,
+            "expectancyR": -1.0,
+            "netReturnPercent": -1.9520000000000093,
+            "maxDrawdownPercent": 1.9520000000000073,
+            "profitFactor": 0.0
+          }
+        },
+        {
+          "variant": "oi_oi",
+          "changes": {},
+          "train": {
+            "trades": 0,
+            "expectancyR": null,
+            "netReturnPercent": 0.0,
+            "maxDrawdownPercent": 0.0,
+            "profitFactor": null
+          }
+        }
+      ],
+      "status": "reviewed"
+    },
+    {
+      "strategy": "two_gs_power_ranger",
+      "pair": "NAS100",
+      "resultId": "bt-matrix-b13028e3-79fa-4afe-9632-026f68ea65d2",
+      "baseline": {
+        "train": {
+          "trades": 138,
+          "expectancyR": 0.23712921982122612,
+          "netReturnPercent": 35.728789999999734,
+          "maxDrawdownPercent": 7.884643914950453,
+          "profitFactor": 1.4887595183428473
+        },
+        "check": {
+          "trades": 21,
+          "expectancyR": 0.2894211576846308,
+          "netReturnPercent": 5.9127101921412795,
+          "maxDrawdownPercent": 5.781034460499645,
+          "profitFactor": 1.5013118031046007
+        }
+      },
+      "entryFilter": {
+        "kind": "weekday",
+        "excluded": 3,
+        "label": "Skip Thursday entries",
+        "trainingScreen": [
+          {
+            "kept": 62,
+            "removed": 19,
+            "keptR": 34.440000000000005,
+            "removedR": -5.949999999999999
+          },
+          {
+            "kept": 45,
+            "removed": 12,
+            "keptR": 9.240000000000002,
+            "removedR": -5.03
+          }
+        ],
+        "train": {
+          "trades": 107,
+          "expectancyR": 0.4083586098830372,
+          "netReturnPercent": 51.27494999999993,
+          "maxDrawdownPercent": 6.558013394666054,
+          "profitFactor": 1.97434954622155
+        },
+        "check": {
+          "trades": 17,
+          "expectancyR": 0.3603381472349419,
+          "netReturnPercent": 5.896964434627172,
+          "maxDrawdownPercent": 4.838796462029761,
+          "profitFactor": 1.6542871853849017
+        },
+        "status": "small sample"
+      },
+      "variantScreen": [
+        {
+          "variant": "two_candle_confirmation",
+          "changes": {},
+          "train": {
+            "trades": 118,
+            "expectancyR": 0.2655475489698565,
+            "netReturnPercent": 33.74442999999974,
+            "maxDrawdownPercent": 7.4522740044374425,
+            "profitFactor": 1.5071529385383948
+          }
+        }
+      ],
+      "status": "reviewed",
+      "baselineReproduced": true,
+      "selectedVariant": {
+        "variant": "two_candle_confirmation",
+        "changes": {},
+        "train": {
+          "trades": 118,
+          "expectancyR": 0.2655475489698565,
+          "netReturnPercent": 33.74442999999974,
+          "maxDrawdownPercent": 7.4522740044374425,
+          "profitFactor": 1.5071529385383948
+        },
+        "check": {
+          "trades": 19,
+          "expectancyR": 0.1785313583359629,
+          "netReturnPercent": 3.1454319256511543,
+          "maxDrawdownPercent": 4.599715136893597,
+          "profitFactor": 1.2800795730538228
+        },
+        "status": "small sample"
+      }
+    },
+    {
+      "strategy": "two_gs_power_ranger",
+      "pair": "US30",
+      "resultId": "bt-matrix-bc363abd-1b0e-4a6f-8d4f-06ec3d740844",
+      "baseline": {
+        "train": {
+          "trades": 47,
+          "expectancyR": 0.0963779128672745,
+          "netReturnPercent": 4.172500000000112,
+          "maxDrawdownPercent": 8.447516372607264,
+          "profitFactor": 1.190808277123585
+        },
+        "check": {
+          "trades": 4,
+          "expectancyR": -0.5327380952380952,
+          "netReturnPercent": -2.0619645299863154,
+          "maxDrawdownPercent": 2.8953091613406783,
+          "profitFactor": 0.0
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [
+        {
+          "variant": "two_candle_confirmation",
+          "changes": {},
+          "train": {
+            "trades": 47,
+            "expectancyR": 0.0963779128672745,
+            "netReturnPercent": 4.172500000000112,
+            "maxDrawdownPercent": 8.447516372607264,
+            "profitFactor": 1.190808277123585
+          }
+        }
+      ],
+      "status": "reviewed",
+      "baselineReproduced": true,
+      "selectedVariant": {
+        "variant": "two_candle_confirmation",
+        "changes": {},
+        "train": {
+          "trades": 47,
+          "expectancyR": 0.0963779128672745,
+          "netReturnPercent": 4.172500000000112,
+          "maxDrawdownPercent": 8.447516372607264,
+          "profitFactor": 1.190808277123585
+        },
+        "check": {
+          "trades": 4,
+          "expectancyR": -0.5327380952380952,
+          "netReturnPercent": -2.0619645299863154,
+          "maxDrawdownPercent": 2.8953091613406783,
+          "profitFactor": 0.0
+        },
+        "status": "small sample"
+      }
+    },
+    {
+      "strategy": "two_gs_intra_range",
+      "pair": "NAS100",
+      "resultId": "bt-matrix-d86f82dd-aee8-46b3-9051-954cd6997752",
+      "baseline": {
+        "train": {
+          "trades": 25,
+          "expectancyR": -0.12200000000000007,
+          "netReturnPercent": -2.987800000000007,
+          "maxDrawdownPercent": 4.521665504532327,
+          "profitFactor": 0.7533311318418229
+        },
+        "check": {
+          "trades": 35,
+          "expectancyR": -0.061428571428571416,
+          "netReturnPercent": -2.2267302462989025,
+          "maxDrawdownPercent": 6.348376802092923,
+          "profitFactor": 0.8605370366783525
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [],
+      "status": "reviewed"
+    },
+    {
+      "strategy": "two_gs_intra_range",
+      "pair": "US30",
+      "resultId": "bt-matrix-33202133-a480-4193-8b66-6623fd43128f",
+      "baseline": {
+        "train": {
+          "trades": 56,
+          "expectancyR": 0.3126785714285714,
+          "netReturnPercent": 18.322600000000012,
+          "maxDrawdownPercent": 5.3487949360438956,
+          "profitFactor": 1.7414004491472272
+        },
+        "check": {
+          "trades": 36,
+          "expectancyR": -0.061944444444444455,
+          "netReturnPercent": -2.3179848989119622,
+          "maxDrawdownPercent": 7.357263566271001,
+          "profitFactor": 0.8613125398222033
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [],
+      "status": "reviewed"
+    },
+    {
+      "strategy": "two_gs_first_five_fade",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-cc720407-9b82-482d-8d44-41e270a37aad",
+      "baseline": {
+        "train": {
+          "trades": 935,
+          "expectancyR": -0.3317765985325578,
+          "netReturnPercent": -94.52797499998702,
+          "maxDrawdownPercent": 94.66933874998696,
+          "profitFactor": 0.4217440413964258
+        },
+        "check": {
+          "trades": 253,
+          "expectancyR": -0.19090601056436482,
+          "netReturnPercent": -30.50353845234336,
+          "maxDrawdownPercent": 32.76038785536095,
+          "profitFactor": 0.6680027816251297
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [
+        {
+          "variant": "close_back_inside",
+          "changes": {},
+          "train": {
+            "trades": 716,
+            "expectancyR": -0.1959759733384712,
+            "netReturnPercent": -74.4464249999897,
+            "maxDrawdownPercent": 74.5811423023346,
+            "profitFactor": 0.6457698848737677
+          }
+        }
+      ],
+      "status": "reviewed",
+      "baselineReproduced": true,
+      "selectedVariant": {
+        "variant": "close_back_inside",
+        "changes": {},
+        "train": {
+          "trades": 716,
+          "expectancyR": -0.1959759733384712,
+          "netReturnPercent": -74.4464249999897,
+          "maxDrawdownPercent": 74.5811423023346,
+          "profitFactor": 0.6457698848737677
+        },
+        "check": {
+          "trades": 320,
+          "expectancyR": -0.11165461199945104,
+          "netReturnPercent": -28.33769834553308,
+          "maxDrawdownPercent": 29.660770324209295,
+          "profitFactor": 0.759210784895568
+        },
+        "status": "training did not support change"
+      }
+    },
+    {
+      "strategy": "two_gs_grids",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-226347cf-981d-4f57-97c6-d398dfc9f5d3",
+      "baseline": {
+        "train": {
+          "trades": 598,
+          "expectancyR": -0.1268651924643035,
+          "netReturnPercent": -52.9642999999905,
+          "maxDrawdownPercent": 53.47429999999047,
+          "profitFactor": 0.7116614649087256
+        },
+        "check": {
+          "trades": 496,
+          "expectancyR": -0.11278233731847796,
+          "netReturnPercent": -38.98273013902392,
+          "maxDrawdownPercent": 41.228347578050546,
+          "profitFactor": 0.7355961336856993
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [
+        {
+          "variant": "five_dollars_each_way",
+          "changes": {},
+          "train": {
+            "trades": 591,
+            "expectancyR": -0.11582095516386176,
+            "netReturnPercent": -49.59499999999727,
+            "maxDrawdownPercent": 50.572648896620024,
+            "profitFactor": 0.779349674374501
+          }
+        }
+      ],
+      "status": "reviewed",
+      "baselineReproduced": true,
+      "selectedVariant": {
+        "variant": "five_dollars_each_way",
+        "changes": {},
+        "train": {
+          "trades": 591,
+          "expectancyR": -0.11582095516386176,
+          "netReturnPercent": -49.59499999999727,
+          "maxDrawdownPercent": 50.572648896620024,
+          "profitFactor": 0.779349674374501
+        },
+        "check": {
+          "trades": 555,
+          "expectancyR": -0.16942255909050602,
+          "netReturnPercent": -58.4739609165912,
+          "maxDrawdownPercent": 59.757288646568,
+          "profitFactor": 0.6810298366935331
+        },
+        "status": "training did not support change"
+      }
+    },
+    {
+      "strategy": "two_gs_513",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-e741483e-16c7-4727-b9c1-aa100d1bd55d",
+      "baseline": {
+        "train": {
+          "trades": 14,
+          "expectancyR": 0.025994984426792215,
+          "netReturnPercent": -0.683147499999992,
+          "maxDrawdownPercent": 1.9277132664345313,
+          "profitFactor": 0.7772637147439249
+        },
+        "check": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [
+        {
+          "variant": "adr_target",
+          "changes": {
+            "scale_in_entries": 1
+          },
+          "train": {
+            "trades": 144,
+            "expectancyR": 0.037614828062854704,
+            "netReturnPercent": 3.551960000000154,
+            "maxDrawdownPercent": 4.29595943834214,
+            "profitFactor": 1.1143985321763865
+          }
+        },
+        {
+          "variant": "adr_target",
+          "changes": {
+            "scale_in_entries": 1,
+            "sl_mode": "fixed"
+          },
+          "train": {
+            "trades": 371,
+            "expectancyR": -0.09978345531454848,
+            "netReturnPercent": -38.0035724999928,
+            "maxDrawdownPercent": 51.613658979112444,
+            "profitFactor": 0.8035119836082644
+          }
+        }
+      ],
+      "status": "reviewed",
+      "baselineReproduced": true,
+      "selectedVariant": {
+        "variant": "adr_target",
+        "changes": {
+          "scale_in_entries": 1
+        },
+        "train": {
+          "trades": 144,
+          "expectancyR": 0.037614828062854704,
+          "netReturnPercent": 3.551960000000154,
+          "maxDrawdownPercent": 4.29595943834214,
+          "profitFactor": 1.1143985321763865
+        },
+        "check": {
+          "trades": 10,
+          "expectancyR": 0.11524404315850552,
+          "netReturnPercent": 1.8872554416159648,
+          "maxDrawdownPercent": 1.9597733585545543,
+          "profitFactor": 1.4323145207459453
+        },
+        "status": "small sample"
+      }
+    },
+    {
+      "strategy": "two_gs_513",
+      "pair": "NAS100",
+      "resultId": "bt-matrix-3d495947-8853-46ee-8db7-92bfa63d0463",
+      "baseline": {
+        "train": {
+          "trades": 26,
+          "expectancyR": 0.5274249009774395,
+          "netReturnPercent": 7.350141625000051,
+          "maxDrawdownPercent": 1.2427299772322948,
+          "profitFactor": 5.238732110083776
+        },
+        "check": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [
+        {
+          "variant": "adr_target",
+          "changes": {
+            "scale_in_entries": 1
+          },
+          "train": {
+            "trades": 82,
+            "expectancyR": -0.10107710401523462,
+            "netReturnPercent": -4.022210375000046,
+            "maxDrawdownPercent": 9.802465477505297,
+            "profitFactor": 0.8248439465195583
+          }
+        },
+        {
+          "variant": "adr_target",
+          "changes": {
+            "scale_in_entries": 1,
+            "sl_mode": "fixed"
+          },
+          "train": {
+            "trades": 134,
+            "expectancyR": -0.3030051966886219,
+            "netReturnPercent": -33.73586450000005,
+            "maxDrawdownPercent": 41.450306321018765,
+            "profitFactor": 0.6042927361104269
+          }
+        }
+      ],
+      "status": "reviewed",
+      "baselineReproduced": true,
+      "selectedVariant": {
+        "variant": "adr_target",
+        "changes": {
+          "scale_in_entries": 1
+        },
+        "train": {
+          "trades": 82,
+          "expectancyR": -0.10107710401523462,
+          "netReturnPercent": -4.022210375000046,
+          "maxDrawdownPercent": 9.802465477505297,
+          "profitFactor": 0.8248439465195583
+        },
+        "check": {
+          "trades": 48,
+          "expectancyR": -0.16045639099522216,
+          "netReturnPercent": -5.265544658556731,
+          "maxDrawdownPercent": 7.847206722169616,
+          "profitFactor": 0.5925660741898091
+        },
+        "status": "training did not support change"
+      }
+    },
+    {
+      "strategy": "two_gs_513",
+      "pair": "US30",
+      "resultId": "bt-matrix-291b78c5-6cc0-44b8-93aa-6cea41b76a0e",
+      "baseline": {
+        "train": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        },
+        "check": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [
+        {
+          "variant": "adr_target",
+          "changes": {
+            "scale_in_entries": 1
+          },
+          "train": {
+            "trades": 79,
+            "expectancyR": 0.12822618034327032,
+            "netReturnPercent": 8.228867500000048,
+            "maxDrawdownPercent": 2.0056443920148874,
+            "profitFactor": 1.5873566832906527
+          }
+        },
+        {
+          "variant": "adr_target",
+          "changes": {
+            "scale_in_entries": 1,
+            "sl_mode": "fixed"
+          },
+          "train": {
+            "trades": 140,
+            "expectancyR": 0.03452887384792628,
+            "netReturnPercent": -0.4005418749999268,
+            "maxDrawdownPercent": 25.103548550737987,
+            "profitFactor": 0.9960257197358695
+          }
+        }
+      ],
+      "status": "reviewed",
+      "baselineReproduced": true,
+      "selectedVariant": {
+        "variant": "adr_target",
+        "changes": {
+          "scale_in_entries": 1
+        },
+        "train": {
+          "trades": 79,
+          "expectancyR": 0.12822618034327032,
+          "netReturnPercent": 8.228867500000048,
+          "maxDrawdownPercent": 2.0056443920148874,
+          "profitFactor": 1.5873566832906527
+        },
+        "check": {
+          "trades": 25,
+          "expectancyR": -0.1779479824852943,
+          "netReturnPercent": -3.066305877218889,
+          "maxDrawdownPercent": 4.827731249811353,
+          "profitFactor": 0.6050205884070419
+        },
+        "status": "small sample"
+      }
+    },
+    {
+      "strategy": "the_flip",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-727cb873-cd7d-46e0-8f40-0cd7201d310b",
+      "baseline": {
+        "train": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        },
+        "check": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [],
+      "status": "reviewed"
+    },
+    {
+      "strategy": "the_flip",
+      "pair": "NAS100",
+      "resultId": "bt-matrix-dee64ea6-b87e-4c64-8370-27907ff3f497",
+      "baseline": {
+        "train": {
+          "trades": 18,
+          "expectancyR": -0.035,
+          "netReturnPercent": -0.5493000000000081,
+          "maxDrawdownPercent": 1.1576027376156717,
+          "profitFactor": 0.5963828848698721
+        },
+        "check": {
+          "trades": 8,
+          "expectancyR": 0.09125,
+          "netReturnPercent": 0.7188486355550916,
+          "maxDrawdownPercent": 0.6178921809400914,
+          "profitFactor": 2.743658536585366
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [
+        {
+          "variant": "2gs_v1_1",
+          "changes": {
+            "cross_hold_min": 15
+          },
+          "train": {
+            "trades": 16,
+            "expectancyR": -0.06846756735878735,
+            "netReturnPercent": -1.0579499999999964,
+            "maxDrawdownPercent": 1.3723325622568703,
+            "profitFactor": 0.19231209680499062
+          }
+        },
+        {
+          "variant": "2gs_v1_1",
+          "changes": {
+            "cross_hold_min": 30
+          },
+          "train": {
+            "trades": 9,
+            "expectancyR": -0.0972634837392629,
+            "netReturnPercent": -0.8010000000000184,
+            "maxDrawdownPercent": 0.9907765269792883,
+            "profitFactor": 0.13824636901559023
+          }
+        }
+      ],
+      "status": "reviewed"
+    },
+    {
+      "strategy": "the_flip",
+      "pair": "US30",
+      "resultId": "bt-matrix-e60aab62-d61a-42d7-93a6-362ec3142e71",
+      "baseline": {
+        "train": {
+          "trades": 19,
+          "expectancyR": -0.015263157894736845,
+          "netReturnPercent": -0.3535000000000066,
+          "maxDrawdownPercent": 0.6926444991117096,
+          "profitFactor": 0.6889182058047493
+        },
+        "check": {
+          "trades": 4,
+          "expectancyR": 0.1025,
+          "netReturnPercent": 0.4258052214578534,
+          "maxDrawdownPercent": 1.023808225561007,
+          "profitFactor": 3.9992932862190815
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [
+        {
+          "variant": "2gs_v1_1",
+          "changes": {
+            "cross_hold_min": 15
+          },
+          "train": {
+            "trades": 14,
+            "expectancyR": -0.056185356154957636,
+            "netReturnPercent": -0.7316499999999504,
+            "maxDrawdownPercent": 1.0039432963960953,
+            "profitFactor": 0.30319047619048173
+          }
+        },
+        {
+          "variant": "2gs_v1_1",
+          "changes": {
+            "cross_hold_min": 30
+          },
+          "train": {
+            "trades": 7,
+            "expectancyR": 0.033480998093856476,
+            "netReturnPercent": 0.14540999999996806,
+            "maxDrawdownPercent": 0.3830020316019454,
+            "profitFactor": 2.530631578947405
+          }
+        }
+      ],
+      "status": "reviewed"
+    },
+    {
+      "strategy": "the_ride",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-5574c70f-e6a8-419e-a0b2-035967451ae7",
+      "baseline": {
+        "train": {
+          "trades": 11,
+          "expectancyR": 0.6172727272727272,
+          "netReturnPercent": 6.540400000000002,
+          "maxDrawdownPercent": 3.7547714020311096,
+          "profitFactor": 2.2551190773186973
+        },
+        "check": {
+          "trades": 7,
+          "expectancyR": -0.4057142857142857,
+          "netReturnPercent": -2.7060157461395007,
+          "maxDrawdownPercent": 2.894229246938325,
+          "profitFactor": 0.07640802204139169
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [],
+      "status": "reviewed"
+    },
+    {
+      "strategy": "the_ride",
+      "pair": "NAS100",
+      "resultId": "bt-matrix-1c1af1ba-905c-4bc4-a74d-653cef0116cd",
+      "baseline": {
+        "train": {
+          "trades": 63,
+          "expectancyR": -0.3541269841269842,
+          "netReturnPercent": -20.122600000000002,
+          "maxDrawdownPercent": 24.5484,
+          "profitFactor": 0.4068533529845247
+        },
+        "check": {
+          "trades": 26,
+          "expectancyR": 0.2526923076923077,
+          "netReturnPercent": 6.307916882622622,
+          "maxDrawdownPercent": 5.566241591292301,
+          "profitFactor": 1.4871269324103527
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [],
+      "status": "reviewed"
+    },
+    {
+      "strategy": "the_ride",
+      "pair": "US30",
+      "resultId": "bt-matrix-9a77cd4b-6fc8-48f8-8871-450e6b53bb6e",
+      "baseline": {
+        "train": {
+          "trades": 76,
+          "expectancyR": -0.26894736842105266,
+          "netReturnPercent": -18.577900000000003,
+          "maxDrawdownPercent": 23.45882568471192,
+          "profitFactor": 0.5359529203707821
+        },
+        "check": {
+          "trades": 17,
+          "expectancyR": -0.1541176470588235,
+          "netReturnPercent": -2.872807259945398,
+          "maxDrawdownPercent": 5.282417066270519,
+          "profitFactor": 0.638401484115328
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [],
+      "status": "reviewed"
+    },
+    {
+      "strategy": "the_rubber_band",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-1baefec8-a36d-41e6-bf61-b3e0d75fac33",
+      "baseline": {
+        "train": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        },
+        "check": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [],
+      "status": "reviewed"
+    },
+    {
+      "strategy": "the_rubber_band",
+      "pair": "NAS100",
+      "resultId": "bt-matrix-20852af0-b9b4-4a9b-a331-48fe32ff9a8c",
+      "baseline": {
+        "train": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        },
+        "check": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [],
+      "status": "reviewed"
+    },
+    {
+      "strategy": "the_rubber_band",
+      "pair": "US30",
+      "resultId": "bt-matrix-26cb86da-b2d9-4d75-9281-9a37a67d5afb",
+      "baseline": {
+        "train": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        },
+        "check": {
+          "trades": 0,
+          "expectancyR": null,
+          "netReturnPercent": 0.0,
+          "maxDrawdownPercent": 0.0,
+          "profitFactor": null
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [],
+      "status": "reviewed"
+    },
+    {
+      "strategy": "two_gs_pre_market_orb",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-309a3bd1-4986-491d-a9d5-346ab209492e",
+      "baseline": {
+        "train": {
+          "trades": 963,
+          "expectancyR": -0.1112084111737472,
+          "netReturnPercent": -65.16682551825537,
+          "maxDrawdownPercent": 67.49164699453567,
+          "profitFactor": 0.5536392582375824
+        },
+        "check": {
+          "trades": 408,
+          "expectancyR": -0.13188181385135647,
+          "netReturnPercent": -33.81674462703717,
+          "maxDrawdownPercent": 34.33055295054398,
+          "profitFactor": 0.5017834632423552
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [
+        {
+          "variant": "pre_market_15m",
+          "changes": {},
+          "train": {
+            "trades": 985,
+            "expectancyR": -0.10886898580973789,
+            "netReturnPercent": -66.19813253231027,
+            "maxDrawdownPercent": 69.05406351722165,
+            "profitFactor": 0.5887942818775642
+          }
+        }
+      ],
+      "status": "reviewed",
+      "baselineReproduced": true,
+      "selectedVariant": {
+        "variant": "pre_market_15m",
+        "changes": {},
+        "train": {
+          "trades": 985,
+          "expectancyR": -0.10886898580973789,
+          "netReturnPercent": -66.19813253231027,
+          "maxDrawdownPercent": 69.05406351722165,
+          "profitFactor": 0.5887942818775642
+        },
+        "check": {
+          "trades": 405,
+          "expectancyR": -0.14425222053213715,
+          "netReturnPercent": -38.41734356586226,
+          "maxDrawdownPercent": 38.59917442611935,
+          "profitFactor": 0.4922000579735024
+        },
+        "status": "training did not support change"
+      }
+    },
+    {
+      "strategy": "two_gs_pre_market_orb",
+      "pair": "DAX",
+      "resultId": "bt-matrix-238c6751-660d-4bd4-a7f2-46524cf7c429",
+      "baseline": {
+        "train": {
+          "trades": 645,
+          "expectancyR": -0.0650358850547001,
+          "netReturnPercent": -34.72679136223926,
+          "maxDrawdownPercent": 36.25313148904923,
+          "profitFactor": 0.7781381604286779
+        },
+        "check": {
+          "trades": 275,
+          "expectancyR": -0.02901742595985252,
+          "netReturnPercent": -9.362102210791967,
+          "maxDrawdownPercent": 16.511699279958798,
+          "profitFactor": 0.8803715745827287
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [
+        {
+          "variant": "pre_market_15m",
+          "changes": {},
+          "train": {
+            "trades": 668,
+            "expectancyR": -0.08974513079995408,
+            "netReturnPercent": -45.500442404814564,
+            "maxDrawdownPercent": 46.91101808791315,
+            "profitFactor": 0.7167681246076334
+          }
+        }
+      ],
+      "status": "reviewed",
+      "baselineReproduced": true,
+      "selectedVariant": {
+        "variant": "pre_market_15m",
+        "changes": {},
+        "train": {
+          "trades": 668,
+          "expectancyR": -0.08974513079995408,
+          "netReturnPercent": -45.500442404814564,
+          "maxDrawdownPercent": 46.91101808791315,
+          "profitFactor": 0.7167681246076334
+        },
+        "check": {
+          "trades": 286,
+          "expectancyR": -0.025935938610808434,
+          "netReturnPercent": -8.850157150714722,
+          "maxDrawdownPercent": 16.79530996307569,
+          "profitFactor": 0.8889804128306593
+        },
+        "status": "training did not support change"
+      }
+    },
+    {
+      "strategy": "two_gs_pre_market_orb",
+      "pair": "NAS100",
+      "resultId": "bt-matrix-9eb71c37-2938-417d-a8d5-e20998a576fb",
+      "baseline": {
+        "train": {
+          "trades": 706,
+          "expectancyR": 0.006980453863474942,
+          "netReturnPercent": 1.0058440323035933,
+          "maxDrawdownPercent": 25.278913854890888,
+          "profitFactor": 1.0045838478385172
+        },
+        "check": {
+          "trades": 302,
+          "expectancyR": 0.005658420600285381,
+          "netReturnPercent": 0.37980358964393446,
+          "maxDrawdownPercent": 28.378102836994017,
+          "profitFactor": 1.0039072084449823
+        }
+      },
+      "entryFilter": {
+        "kind": "weekday",
+        "excluded": 4,
+        "label": "Skip Friday entries",
+        "trainingScreen": [
+          {
+            "kept": 295,
+            "removed": 68,
+            "keptR": 7.109999999999999,
+            "removedR": -7.66
+          },
+          {
+            "kept": 275,
+            "removed": 68,
+            "keptR": 7.519999999999999,
+            "removedR": -2.1200000000000006
+          }
+        ],
+        "train": {
+          "trades": 570,
+          "expectancyR": 0.025761283206037166,
+          "netReturnPercent": 11.254201090719818,
+          "maxDrawdownPercent": 21.423988855571057,
+          "profitFactor": 1.0609094490163975
+        },
+        "check": {
+          "trades": 243,
+          "expectancyR": 0.022676376428998106,
+          "netReturnPercent": 2.782860624964445,
+          "maxDrawdownPercent": 27.31353080318552,
+          "profitFactor": 1.0336763562648041
+        },
+        "status": "failed cost stress",
+        "checkWithHigherCosts": {
+          "trades": 243,
+          "expectancyR": -0.015594881242795748,
+          "netReturnPercent": -5.914933471058403,
+          "maxDrawdownPercent": 28.214157453362652,
+          "profitFactor": 0.927546317839904
+        },
+        "quarterlyWithHigherCosts": {
+          "2026-03": 1.758061434578373,
+          "2026-06": -13.307086958231418,
+          "2026-09": 4.526870479985279,
+          "2026-12": 2.032922785616731
+        }
+      },
+      "variantScreen": [
+        {
+          "variant": "pre_market_15m",
+          "changes": {},
+          "train": {
+            "trades": 697,
+            "expectancyR": -0.009620476594305693,
+            "netReturnPercent": -10.40194609673366,
+            "maxDrawdownPercent": 29.027170738399445,
+            "profitFactor": 0.949563988366209
+          }
+        }
+      ],
+      "status": "reviewed",
+      "baselineReproduced": true,
+      "originalCheckWithHigherCosts": {
+        "trades": 302,
+        "expectancyR": -0.027116685498194182,
+        "netReturnPercent": -8.859288021358825,
+        "maxDrawdownPercent": 30.141857941591706,
+        "profitFactor": 0.906665172533013
+      },
+      "selectedVariant": {
+        "variant": "pre_market_15m",
+        "changes": {},
+        "train": {
+          "trades": 697,
+          "expectancyR": -0.009620476594305693,
+          "netReturnPercent": -10.40194609673366,
+          "maxDrawdownPercent": 29.027170738399445,
+          "profitFactor": 0.949563988366209
+        },
+        "check": {
+          "trades": 295,
+          "expectancyR": -0.012642437278850126,
+          "netReturnPercent": -5.439636814708337,
+          "maxDrawdownPercent": 27.08428998416037,
+          "profitFactor": 0.9441663728611641
+        },
+        "status": "training did not support change"
+      }
+    },
+    {
+      "strategy": "two_gs_pivot_retest",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-00950523-6b88-4f74-a293-a33bbafc593a",
+      "baseline": {
+        "train": {
+          "trades": 74,
+          "expectancyR": -0.46810810810810805,
+          "netReturnPercent": -29.298999999999996,
+          "maxDrawdownPercent": 30.494494691309477,
+          "profitFactor": 0.4198447586234209
+        },
+        "check": {
+          "trades": 32,
+          "expectancyR": -0.41718749999999993,
+          "netReturnPercent": -11.987100606780665,
+          "maxDrawdownPercent": 16.676567516725367,
+          "profitFactor": 0.4793293480865286
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [
+        {
+          "variant": "weekly_pivot_bounce",
+          "changes": {},
+          "train": {
+            "trades": 22,
+            "expectancyR": -0.6924239640259041,
+            "netReturnPercent": -13.93363374999983,
+            "maxDrawdownPercent": 15.110385261822568,
+            "profitFactor": 0.0
+          }
+        }
+      ],
+      "status": "reviewed"
+    },
+    {
+      "strategy": "two_gs_pivot_retest",
+      "pair": "NAS100",
+      "resultId": "bt-matrix-91d106c7-6485-4b61-80f5-55f5f2445310",
+      "baseline": {
+        "train": {
+          "trades": 135,
+          "expectancyR": 0.09345047044712268,
+          "netReturnPercent": 11.08911062500113,
+          "maxDrawdownPercent": 19.964321251441532,
+          "profitFactor": 1.1261454422731627
+        },
+        "check": {
+          "trades": 64,
+          "expectancyR": -0.07951238863932675,
+          "netReturnPercent": -5.784313494378502,
+          "maxDrawdownPercent": 12.525269123807941,
+          "profitFactor": 0.8492156705544223
+        }
+      },
+      "entryFilter": {
+        "kind": "weekday",
+        "excluded": 3,
+        "label": "Skip Thursday entries",
+        "trainingScreen": [
+          {
+            "kept": 48,
+            "removed": 14,
+            "keptR": 35.44,
+            "removedR": -2.35
+          },
+          {
+            "kept": 56,
+            "removed": 17,
+            "keptR": -18.38,
+            "removedR": -2.14
+          }
+        ],
+        "train": {
+          "trades": 105,
+          "expectancyR": 0.15360444086724756,
+          "netReturnPercent": 15.342320375000762,
+          "maxDrawdownPercent": 18.192180811671367,
+          "profitFactor": 1.2301342085705758
+        },
+        "check": {
+          "trades": 51,
+          "expectancyR": -0.05092623645037841,
+          "netReturnPercent": -3.021683582402468,
+          "maxDrawdownPercent": 9.673744250842494,
+          "profitFactor": 0.9052634936864841
+        },
+        "status": "check period negative"
+      },
+      "variantScreen": [
+        {
+          "variant": "weekly_pivot_bounce",
+          "changes": {},
+          "train": {
+            "trades": 40,
+            "expectancyR": -0.2570738913636892,
+            "netReturnPercent": -9.9230643749997,
+            "maxDrawdownPercent": 12.186639788995441,
+            "profitFactor": 0.5915196259977586
+          }
+        }
+      ],
+      "status": "reviewed",
+      "baselineReproduced": true,
+      "selectedVariant": {
+        "variant": "weekly_pivot_bounce",
+        "changes": {},
+        "train": {
+          "trades": 40,
+          "expectancyR": -0.2570738913636892,
+          "netReturnPercent": -9.9230643749997,
+          "maxDrawdownPercent": 12.186639788995441,
+          "profitFactor": 0.5915196259977586
+        },
+        "check": {
+          "trades": 31,
+          "expectancyR": -0.7835297473263011,
+          "netReturnPercent": -21.243542525317636,
+          "maxDrawdownPercent": 21.243542525317633,
+          "profitFactor": 0.23683865324871556
+        },
+        "status": "training did not support change"
+      }
+    },
+    {
+      "strategy": "two_gs_pivot_retest",
+      "pair": "US30",
+      "resultId": "bt-matrix-fe1c3aa0-e15c-454b-94cb-ca78bcd4be0d",
+      "baseline": {
+        "train": {
+          "trades": 143,
+          "expectancyR": 0.11747296657879396,
+          "netReturnPercent": 16.00958916666606,
+          "maxDrawdownPercent": 17.568957294468444,
+          "profitFactor": 1.1651224771881283
+        },
+        "check": {
+          "trades": 66,
+          "expectancyR": -0.0982826816051102,
+          "netReturnPercent": -6.403449680348183,
+          "maxDrawdownPercent": 18.485099626693675,
+          "profitFactor": 0.8285823765982226
+        }
+      },
+      "entryFilter": {
+        "kind": "weekday",
+        "excluded": 0,
+        "label": "Skip Monday entries",
+        "trainingScreen": [
+          {
+            "kept": 67,
+            "removed": 10,
+            "keptR": 29.65,
+            "removedR": -3.8200000000000003
+          },
+          {
+            "kept": 54,
+            "removed": 12,
+            "keptR": -6.09,
+            "removedR": -2.98
+          }
+        ],
+        "train": {
+          "trades": 121,
+          "expectancyR": 0.19501585421389742,
+          "netReturnPercent": 24.421072916666752,
+          "maxDrawdownPercent": 12.407321408550096,
+          "profitFactor": 1.296656718666426
+        },
+        "check": {
+          "trades": 50,
+          "expectancyR": -0.06378333313604365,
+          "netReturnPercent": -3.2686365846213983,
+          "maxDrawdownPercent": 12.324539447979623,
+          "profitFactor": 0.8845589273016394
+        },
+        "status": "check period negative"
+      },
+      "variantScreen": [
+        {
+          "variant": "weekly_pivot_bounce",
+          "changes": {},
+          "train": {
+            "trades": 54,
+            "expectancyR": -0.4482175993172008,
+            "netReturnPercent": -21.630707291666894,
+            "maxDrawdownPercent": 21.947586748250732,
+            "profitFactor": 0.3623979510985654
+          }
+        }
+      ],
+      "status": "reviewed",
+      "baselineReproduced": true,
+      "selectedVariant": {
+        "variant": "weekly_pivot_bounce",
+        "changes": {},
+        "train": {
+          "trades": 54,
+          "expectancyR": -0.4482175993172008,
+          "netReturnPercent": -21.630707291666894,
+          "maxDrawdownPercent": 21.947586748250732,
+          "profitFactor": 0.3623979510985654
+        },
+        "check": {
+          "trades": 48,
+          "expectancyR": -0.5639159753799925,
+          "netReturnPercent": -22.585629434658237,
+          "maxDrawdownPercent": 24.775050846168888,
+          "profitFactor": 0.1366275655397444
+        },
+        "status": "training did not support change"
+      }
+    },
+    {
+      "strategy": "two_gs_first_pullback",
+      "pair": "XAUUSD",
+      "resultId": "bt-matrix-5d1dc69c-17a8-4621-a4a6-35f722c9c69e",
+      "baseline": {
+        "train": {
+          "trades": 66,
+          "expectancyR": -0.29181818181818187,
+          "netReturnPercent": -17.3652,
+          "maxDrawdownPercent": 19.695805379148336,
+          "profitFactor": 0.3397426635538893
+        },
+        "check": {
+          "trades": 28,
+          "expectancyR": 0.06071428571428572,
+          "netReturnPercent": 1.7826629942832906,
+          "maxDrawdownPercent": 2.9924390371868768,
+          "profitFactor": 1.2369805492543076
+        }
+      },
+      "entryFilter": null,
+      "variantScreen": [
+        {
+          "variant": "daily_flip_hold",
+          "changes": {},
+          "train": {
+            "trades": 3,
+            "expectancyR": -0.16483619117408002,
+            "netReturnPercent": -0.5033499999999025,
+            "maxDrawdownPercent": 0.9982189475198642,
+            "profitFactor": 0.49602002503136194
+          }
+        }
+      ],
+      "status": "reviewed"
+    }
+  ]
+}

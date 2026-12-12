@@ -15,6 +15,7 @@ import ast
 import importlib
 import inspect
 import math
+from textwrap import dedent
 from typing import Dict, List, Optional
 
 # Chosen with the variant picker on the screen, not as a setting.
@@ -22,8 +23,8 @@ SKIPPED_KEYS = {"variant"}
 
 # Settings that only accept a fixed set of words (see strategies/common.py).
 CHOICES: Dict[str, List[str]] = {
-    "sl_mode": ["volatility_scaled", "fixed", "structural"],
-    "tp_mode": ["volatility_scaled", "fixed", "structural"],
+    "sl_mode": ["volatility_scaled", "fixed", "structural", "adr"],
+    "tp_mode": ["volatility_scaled", "fixed", "structural", "adr"],
     # Empty means "use the strategy's own default"; these names never get
     # confused with a setting key during coercion.
     "stop_preset": [
@@ -35,6 +36,13 @@ CHOICES: Dict[str, List[str]] = {
     "range_minutes": ["5", "15", "60"],
     "dossier_rules": ["on", "off"],
     "entry_model": ["classic", "dossier"],
+    "be_rule": ["none", "80pct_of_target", "at_1R", "close_beyond_pivot", "after_partial"],
+    "vwap_anchor": ["daily_open", "session_open", "london"],
+    "flip_stop": ["swing", "both_lines"],
+    "asia_window": ["01:00-06:00", "00:00-05:00"],
+    "eq_reference": ["previous_day", "asia"],
+    "breakout_target": ["nearest", "r1_s1", "r2_s2", "prior_extreme", "adr"],
+    "orb_stop": ["supertrend", "opposite_edge"],
     "volume_profile_window": ["session", "day"],
 }
 
@@ -58,6 +66,11 @@ HINTS: Dict[str, str] = {
         "On means the strategy uses the dossier's defaults where they exist "
         "(Power Ranger NAS100 two-candle confirmation, Intra-Range 30-pip default stop)."
     ),
+    "be_rule": "Move the stop to the entry price after the selected trigger. The default is off.",
+    "pivot_high_volatility_only": "Confirmed first pivot variant. Require the 75th to below the 95th percentile of recent candle ranges.",
+    "pivot_last_entry_day": "Confirmed first pivot variant. Last entry day of the Johannesburg calendar month (31 allows every day).",
+    "pivot_stop_acs_days": "Confirmed first pivot variant. Active UTC dates for a range stop. 0 uses the recent-candle average.",
+    "eq_retrace_exit": "Reserved for a future EQ retracement exit experiment. Default off.",
     "entry_model": (
         "Grabber entry rule. 'classic' = screen's default (EQ hold / confirmation). "
         "'dossier' = dossier's reclaim/EQ-close entry and the dossier target ladder; "
@@ -88,7 +101,7 @@ def _kind(value: object) -> Optional[str]:
 
 def settings_from_source(source: str) -> Dict[str, object]:
     """{setting name: default} for every `x.get("name", plain default)` where x holds the parameters."""
-    tree = ast.parse(source)
+    tree = ast.parse(dedent(source))
 
     # Names that hold the parameters: `parameters` itself and anything built from it,
     # for example `settings = parameters or {}` or `settings = dict(parameters or {})`.
@@ -139,11 +152,54 @@ def _source_of(module_name: str) -> str:
 
 def settings_for(strategy_id: str) -> List[Dict[str, object]]:
     """The editable settings of one strategy: its own first, then the shared exit settings."""
-    from strategies.registry import STRATEGY_MODULES
+    from strategies.registry import STRATEGY_MODULES, TWO_GS_ASIA_STRATEGIES, TWO_GS_STRATEGIES
 
     if strategy_id not in STRATEGY_MODULES:
         return []
-    own = settings_from_source(_source_of(STRATEGY_MODULES[strategy_id]))
+    if strategy_id in TWO_GS_ASIA_STRATEGIES:
+        from strategies.two_gs_asia import asia_signal, completed_sweeps, opening_groups, replay
+
+        module = importlib.import_module(STRATEGY_MODULES[strategy_id])
+        functions = (module.evaluate_2gs, replay, opening_groups, completed_sweeps, asia_signal)
+        own = {}
+        for function in functions:
+            for key, default in settings_from_source(inspect.getsource(function)).items():
+                own.setdefault(key, default)
+        own["sl_mode"] = "fixed"
+        own["tp_mode"] = "structural"
+        if strategy_id in ("two_gs_first_five_fade", "two_gs_intra_range", "two_gs_grids"):
+            own["sl_mode"] = "structural"
+        if strategy_id in ("two_gs_first_five_fade", "two_gs_power_ranger"):
+            own["tp_mode"] = "risk_multiple"
+        own["target_r"] = {"two_gs_power_ranger": 3.0, "two_gs_first_five_fade": 1.0}.get(strategy_id, 2.0)
+        if strategy_id == "two_gs_power_ranger":
+            own["be_rule"] = "half_target"
+        if strategy_id == "two_gs_513":
+            own["sl_mode"] = "adr"
+            own["be_rule"] = "80pct_of_target"
+    elif strategy_id in ("the_ride", "the_rubber_band", "two_gs_pre_market_orb", "two_gs_pivot_retest", "two_gs_first_pullback"):
+        from strategies.the_flip import market_lines, playbook_inputs
+        from strategies.two_gs_asia import asia_signal
+
+        module = importlib.import_module(STRATEGY_MODULES[strategy_id])
+        if strategy_id == "two_gs_pre_market_orb":
+            source = inspect.getsource(module.PreMarketOrb.prepare)
+        elif strategy_id == "two_gs_first_pullback":
+            source = inspect.getsource(module.prepare_replay_2gs)
+        else:
+            source = inspect.getsource(module)
+        own = settings_from_source(source)
+        for function in (market_lines, playbook_inputs, asia_signal):
+            for key, default in settings_from_source(inspect.getsource(function)).items():
+                own.setdefault(key, default)
+        own["sl_mode"] = "structural"
+        own["tp_mode"] = "open" if strategy_id in ("the_ride", "two_gs_pre_market_orb") else "structural"
+        if strategy_id == "two_gs_pre_market_orb":
+            own["orb_fixed_stop"] = 80.0
+    else:
+        own = settings_from_source(_source_of(STRATEGY_MODULES[strategy_id]))
+    if strategy_id in TWO_GS_STRATEGIES:
+        own["max_session_loss_R"] = 2.0
     shared = {
         key: value
         for key, value in settings_from_source(_source_of("strategies.common")).items()
@@ -160,7 +216,18 @@ def settings_for(strategy_id: str) -> List[Dict[str, object]]:
                 "group": group,
             }
             if key in CHOICES:
-                row["choices"] = CHOICES[key]
+                choices = CHOICES[key]
+                if (strategy_id in TWO_GS_ASIA_STRATEGIES or strategy_id == "two_gs_pivot_retest") and key == "tp_mode":
+                    choices = [*choices, "risk_multiple"]
+                elif strategy_id in ("the_ride", "two_gs_pre_market_orb") and key == "tp_mode":
+                    choices = [*choices, "open"]
+                    if strategy_id == "two_gs_pre_market_orb":
+                        choices.append("risk_multiple")
+                elif strategy_id == "two_gs_power_ranger" and key == "be_rule":
+                    choices = [*choices, "half_target"]
+                elif strategy_id not in TWO_GS_STRATEGIES:
+                    choices = [choice for choice in choices if choice not in ("adr", "after_partial")]
+                row["choices"] = choices
             if key in HINTS:
                 row["hint"] = HINTS[key]
             rows.append(row)

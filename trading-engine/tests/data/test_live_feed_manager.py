@@ -1,6 +1,8 @@
 import os
 import unittest
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from threading import Event
 from unittest.mock import patch
 
@@ -303,6 +305,28 @@ class LiveFeedManagerTests(unittest.TestCase):
 
         manager._record_feed_status("disconnected", "cTrader disconnected.")
         self.assertIsNone(manager.get_symbol_info())
+
+
+    def test_stored_symbol_specs_survive_disconnect_and_restart_but_not_symbol_change(self):
+        symbol_info = BrokerSymbolInfo("EURUSD", 7, 1, 2, 5, 4, 10000000, 100000, 100000, 50000000)
+        with TemporaryDirectory() as folder, patch(
+            "data.live_feed_manager.BACKTEST_BROKER_CACHE", Path(folder)
+        ), patch.dict(os.environ, {"CTRADER_ENV": "demo", "CTRADER_ACCOUNT_ID": "123"}, clear=True):
+            manager = LiveFeedManager()
+            manager._feed = object()
+            manager._record_symbol_info(symbol_info)
+            manager._record_feed_status("disconnected", "cTrader disconnected.")
+            self.assertIsNone(manager.get_symbol_info())
+            restarted = LiveFeedManager()
+            self.assertEqual(restarted.get_stored_backtest_symbol_info(), symbol_info)
+
+            with patch.dict(os.environ, {"CTRADER_ENV": "live"}):
+                self.assertIsNone(LiveFeedManager().get_stored_backtest_symbol_info())
+            with patch.dict(os.environ, {"CTRADER_ACCOUNT_ID": "456"}):
+                self.assertIsNone(LiveFeedManager().get_stored_backtest_symbol_info())
+
+            manager._record_symbol_info(None)
+            self.assertIsNone(restarted.get_stored_backtest_symbol_info())
 
 
 if __name__ == "__main__":

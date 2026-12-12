@@ -7,6 +7,7 @@ a single backtest. One strategy/pair failure is recorded and the run continues.
 
 import json
 import threading
+import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -31,8 +32,10 @@ from research.pair_table import (
 from research.readiness import data_readiness, refresh_readiness
 from research import scheduler
 from research.alerts import alerts_configured, send_alert, watch_runs
+from research.ai_research import router as ai_research_router
 
 router = APIRouter(prefix="/api/research", tags=["research"])
+router.include_router(ai_research_router)
 
 MATRIX_DIR = Path(__file__).resolve().parent.parent / "data" / "strategy_matrix_runs"
 MATRIX_JOBS: Dict[str, dict] = {}
@@ -199,7 +202,12 @@ def _matrix_thread(job: dict, request: MatrixRequest) -> None:
     import api as backend
 
     table = load_pair_table()
-    strategies = [request.strategyId] if request.strategyId else list(backend.STRATEGY_MODULES)
+    if request.strategyId:
+        strategies = [request.strategyId]
+    elif request.strategyVersion == "2gs_v1_1":
+        strategies = list(backend.TWO_GS_STRATEGIES)
+    else:
+        strategies = [strategy for strategy in backend.STRATEGY_MODULES if strategy not in backend.TWO_GS_STRATEGIES]
     plan = []
     for strategy in strategies:
         if strategy in UNCONFIGURABLE:
@@ -210,6 +218,8 @@ def _matrix_thread(job: dict, request: MatrixRequest) -> None:
             if request.mode == "all"
             else pairs_for_strategy(strategy, table, list(backend.BACKTEST_INSTRUMENTS))
         )
+        if strategy in backend.TWO_GS_STRATEGIES:
+            pairs = list(backend.TWO_GS_STRATEGIES[strategy])
         if not pairs:
             job["skips"].append(
                 {"strategy": strategy, "pair": None, "reason": "No designed instrument in the config file."}
@@ -221,6 +231,7 @@ def _matrix_thread(job: dict, request: MatrixRequest) -> None:
     job["totalPairs"] = len(plan)
     job["currentStep"] = f"Running {len(plan)} strategy/pair tests"
     results = []
+    broker_deadlines = {}
     for index, (strategy, pair) in enumerate(plan):
         if job.get("_cancel"):
             job["status"] = "cancelled"
@@ -240,7 +251,7 @@ def _matrix_thread(job: dict, request: MatrixRequest) -> None:
                 acsLookbackDays=0,
                 afterExitCandles=24,
                 dataPart=request.dataPart,
-                finalCheckPercent=20.0,
+                finalCheckPercent=30.0 if strategy in backend.TWO_GS_STRATEGIES else 20.0,
                 pairs=[pair],
                 timeframe=request.timeframe,
                 historyLength=request.historyLength,
@@ -271,8 +282,20 @@ def _matrix_thread(job: dict, request: MatrixRequest) -> None:
             df, data_quality = backend._load_backtest_candles(
                 req, pair, child_job, refresh_history=not request.useStoredData
             )
+            broker_deadline = broker_deadlines.setdefault(
+                pair, time.monotonic() + backend.BACKTEST_BROKER_WAIT_SECONDS
+            )
+            while time.monotonic() < broker_deadline and not backend._backtest_broker_ready(pair, request.useStoredData):
+                if job.get("_cancel"):
+                    break
+                job["currentStep"] = f"Waiting for cTrader account and {pair} specifications"
+                time.sleep(0.25)
+            if job.get("_cancel"):
+                break
+            job["currentStep"] = f"{strategy} on {pair} ({index + 1} of {len(plan)})"
             config, max_exposure_note = backend._simulator_config(req, pair)
             child_id = f"bt-matrix-{uuid.uuid4()}"
+            job["_activeChild"] = child_job
             backend._simulate_and_store(
                 child_job,
                 child_id,
@@ -300,6 +323,8 @@ def _matrix_thread(job: dict, request: MatrixRequest) -> None:
                     "settingsUsed": dict(version_params),
                     "dataPart": request.dataPart,
                     **summary,
+                    "strategy": strategy,
+                    "pair": pair,
                     "verdict": pair_verdict(summary, periods, strategy_id=child_strategy),
                 }
             )
@@ -311,6 +336,8 @@ def _matrix_thread(job: dict, request: MatrixRequest) -> None:
                     "reason": f"{type(error).__name__}: {error}"[:300],
                 }
             )
+        finally:
+            job.pop("_activeChild", None)
         job["results"] = results
 
     job["completedPairs"] = len(results)
@@ -348,6 +375,13 @@ def start_matrix(request: MatrixRequest):
         raise HTTPException(status_code=400, detail="mode must be 'designed' or 'all'.")
     if request.strategyId and request.strategyId not in backend.STRATEGY_MODULES:
         raise HTTPException(status_code=400, detail=f"Unknown strategy: {request.strategyId}.")
+    if request.strategyVersion == "2gs_v1_1" and request.strategyId and request.strategyId not in backend.TWO_GS_STRATEGIES:
+        raise HTTPException(status_code=400, detail="Select a v1.1 strategy for this run.")
+    if request.strategyVersion == "2gs_v1_1" or request.strategyId in backend.TWO_GS_STRATEGIES:
+        selected = [request.strategyId] if request.strategyId else list(backend.TWO_GS_STRATEGIES)
+        allowed = set.intersection(*(set(backend.TWO_GS_TIMEFRAMES[name]) for name in selected))
+        if request.timeframe not in allowed:
+            raise HTTPException(status_code=400, detail=f"Choose a common 2GS timeframe: {', '.join(sorted(allowed))}.")
     if request.backtestMode not in ("all_possible", "follows_rules"):
         raise HTTPException(status_code=400, detail="Unknown backtest mode.")
     job_id = str(uuid.uuid4())
@@ -375,7 +409,16 @@ def get_matrix(job_id: str):
     job = MATRIX_JOBS.get(job_id)
     if job is None:
         raise HTTPException(status_code=404, detail="Unknown matrix run.")
-    return job
+    snapshot = {key: value for key, value in job.copy().items() if not key.startswith("_")}
+    child = job.get("_activeChild")
+    if child is not None and snapshot["status"] == "running":
+        snapshot["currentStep"] = f"{snapshot['currentStep']} ? {child['currentStep']}"
+        completed = snapshot["completedPairs"]
+        fraction = min(1.0, max(0.0, child["progressPercent"] / 100))
+        snapshot["progressPercent"] = min(
+            99, int(100 * (completed + fraction) / max(1, snapshot["totalPairs"]))
+        )
+    return snapshot
 
 
 @router.post("/matrix/{job_id}/cancel")

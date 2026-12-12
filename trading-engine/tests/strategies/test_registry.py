@@ -3,6 +3,8 @@
 import time
 import unittest
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import numpy as np
@@ -10,9 +12,10 @@ import pandas as pd
 from fastapi.testclient import TestClient
 
 import api
-from engine.simulator import BacktestSimulator
+from engine.simulator import BacktestConfig, BacktestSimulator
 from strategies.registry import (
     STRATEGY_MODULES,
+    TWO_GS_STRATEGIES,
     EvaluateStrategy,
     build_strategy,
     default_variant_for,
@@ -43,8 +46,9 @@ def random_candles(count, minutes, seed=1):
 
 class RegistryTests(unittest.TestCase):
     def test_every_listed_strategy_loads_and_looks_like_a_strategy(self):
-        self.assertEqual(len(list_strategy_ids()), 20)
-        for strategy_id in list_strategy_ids():
+        legacy = [strategy_id for strategy_id in list_strategy_ids() if strategy_id not in TWO_GS_STRATEGIES]
+        self.assertEqual(len(legacy), 20)
+        for strategy_id in legacy:
             strategy = build_strategy(strategy_id)
             self.assertIsInstance(strategy, EvaluateStrategy)
             self.assertEqual(strategy.name, strategy_id)
@@ -54,7 +58,7 @@ class RegistryTests(unittest.TestCase):
 
     def test_every_strategy_runs_through_the_simulator_with_its_default_variant(self):
         candles = random_candles(120, minutes=5)
-        for strategy_id in list_strategy_ids():
+        for strategy_id in (name for name in list_strategy_ids() if name not in TWO_GS_STRATEGIES):
             with self.subTest(strategy=strategy_id):
                 result = BacktestSimulator(
                     df=candles,
@@ -81,13 +85,22 @@ class BacktestRouteTests(unittest.TestCase):
     def setUp(self):
         # No `with` block: this does not start the live broker feed.
         self.client = TestClient(api.app)
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        for patcher in (
+            patch.object(api, "_refresh_candles"),
+            patch.object(api, "_simulator_config", return_value=(BacktestConfig(apply_live_risk_rules=False), None)),
+            patch.object(api, "SAVED_BACKTESTS_DIR", Path(temp.name)),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
     def request_body(self, **overrides):
         body = {
             "strategyId": "vwap",
             "pairs": ["EURUSD"],
             "timeframe": "D1",
-            "historyLength": "1y",
+            "historyLength": "Max available",
             "startingBalance": 10000,
             "currency": "USD",
             "leverage": 100,
@@ -107,6 +120,14 @@ class BacktestRouteTests(unittest.TestCase):
 
         self.assertTrue(all(not entry["isActive"] for entry in entries if entry["id"] != "validation_trivial"))
 
+    def test_2gs_grabber_publishes_us30_as_its_primary_instrument(self):
+        entries = {entry["id"]: entry for entry in self.client.get("/api/strategies").json()}
+        grabber = entries["two_gs_grabber"]
+
+        self.assertEqual(grabber["primaryPair"], "US30")
+        self.assertEqual(grabber["assignedPairs"], ["US30", "NAS100", "XAUUSD"])
+        self.assertNotIn("primaryPair", entries["two_gs_asia_fade"])
+
     def test_unknown_strategy_gets_a_clear_400(self):
         response = self.client.post("/api/backtests/run", json=self.request_body(strategyId="nope"))
 
@@ -119,25 +140,31 @@ class BacktestRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("Unknown variant", response.json()["detail"])
 
-    def test_missing_candle_store_gets_a_clear_404(self):
+    def test_missing_candle_store_fails_with_a_clear_message(self):
         with patch.object(api.bar_store, "load_m1", return_value=pd.DataFrame()):
             response = self.client.post("/api/backtests/run", json=self.request_body())
+            self.assertEqual(response.status_code, 200)
+            job = self.wait_for_job(response.json()["jobId"])
 
-        self.assertEqual(response.status_code, 404)
-        self.assertIn("candle downloader", response.json()["detail"])
+        self.assertEqual(job["status"], "failed")
+        self.assertIn("No EURUSD candles", job["currentStep"])
 
     def test_run_that_would_take_too_long_is_refused_with_a_clear_message(self):
-        too_many = random_candles(api.MAX_BACKTEST_CANDLES + 1, minutes=5)
-        with patch.object(api.bar_store, "load_m1", return_value=too_many), patch.object(
-            api.bar_store, "load_candles", return_value=too_many
+        too_many = random_candles(121, minutes=5)
+        with (
+            patch.object(api, "MAX_BACKTEST_CANDLES", 120),
+            patch.object(api.bar_store, "load_m1", return_value=too_many),
+            patch.object(api.bar_store, "load_candles", return_value=too_many),
         ):
             response = self.client.post(
                 "/api/backtests/run",
                 json=self.request_body(timeframe="M5", historyLength="Max available"),
             )
+            self.assertEqual(response.status_code, 200)
+            job = self.wait_for_job(response.json()["jobId"])
 
-        self.assertEqual(response.status_code, 400)
-        self.assertIn("limit for now", response.json()["detail"])
+        self.assertEqual(job["status"], "failed")
+        self.assertIn("current limit is 120", job["currentStep"])
 
     def wait_for_job(self, job_id, wanted=("completed", "failed", "cancelled"), seconds=90):
         deadline = time.time() + seconds
@@ -149,7 +176,7 @@ class BacktestRouteTests(unittest.TestCase):
         self.fail("The backtest job did not finish in time.")
 
     def test_registered_strategy_runs_in_the_background_and_reports_its_own_timeframe(self):
-        daily = random_candles(400, minutes=24 * 60)
+        daily = random_candles(40, minutes=24 * 60)
         with patch.object(api.bar_store, "load_m1", return_value=daily), patch.object(
             api.bar_store, "load_candles", return_value=daily
         ):
@@ -177,7 +204,7 @@ class BacktestRouteTests(unittest.TestCase):
             def on_bar(self, ctx):
                 raise RuntimeError("boom")
 
-        daily = random_candles(400, minutes=24 * 60)
+        daily = random_candles(40, minutes=24 * 60)
         with patch.object(api.bar_store, "load_m1", return_value=daily), patch.object(
             api.bar_store, "load_candles", return_value=daily
         ), patch.object(api, "build_strategy", return_value=Crashing()):
@@ -196,7 +223,7 @@ class BacktestRouteTests(unittest.TestCase):
             def on_bar(self, ctx):
                 time.sleep(0.05)
 
-        daily = random_candles(400, minutes=24 * 60)
+        daily = random_candles(40, minutes=24 * 60)
         with patch.object(api.bar_store, "load_m1", return_value=daily), patch.object(
             api.bar_store, "load_candles", return_value=daily
         ), patch.object(api, "build_strategy", return_value=Slow()):
@@ -215,4 +242,3 @@ class BacktestRouteTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-    

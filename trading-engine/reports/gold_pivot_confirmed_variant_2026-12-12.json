@@ -1,0 +1,2025 @@
+{
+  "label": "Prototype - unverified",
+  "strategy": "two_gs_pivot_retest",
+  "symbol": "XAUUSD",
+  "timeframe": "M5",
+  "matrixId": "9625bfc0-e7c8-43fc-8f48-a134dfbe84e8",
+  "sourceResultId": "bt-matrix-00950523-6b88-4f74-a293-a33bbafc593a",
+  "firstBar": "2023-12-08T12:55:00+00:00",
+  "lastBar": "2026-12-08T12:50:00+00:00",
+  "method": "Use the actual registered variant. Compare the original, the first-pivot and advancing-close rules, the two filters independently and together, and alternative stops and confirmation lengths. The previously reviewed 2026 slice is a comparison.",
+  "variantDefaults": {
+    "hold_candles": 2,
+    "pivot_high_volatility_only": true,
+    "pivot_last_entry_day": 20,
+    "sl_mode": "volatility_scaled",
+    "sl_multiple": 3.0,
+    "pivot_stop_acs_days": 1,
+    "tp_mode": "risk_multiple",
+    "target_r": 2.0
+  },
+  "profiles": {
+    "Daily pivot, two closes": [
+      "daily_break_and_retest",
+      {}
+    ],
+    "Daily confirmed, original bracket": [
+      "daily_confirmed_first_pivot",
+      {
+        "pivot_high_volatility_only": false,
+        "pivot_last_entry_day": 31,
+        "sl_mode": "structural",
+        "tp_mode": "structural"
+      }
+    ],
+    "Daily confirmed, structural stop and 2R": [
+      "daily_confirmed_first_pivot",
+      {
+        "pivot_high_volatility_only": false,
+        "pivot_last_entry_day": 31,
+        "sl_mode": "structural"
+      }
+    ],
+    "Daily confirmed, no volatility or date filter": [
+      "daily_confirmed_first_pivot",
+      {
+        "pivot_high_volatility_only": false,
+        "pivot_last_entry_day": 31
+      }
+    ],
+    "Daily confirmed, High only": [
+      "daily_confirmed_first_pivot",
+      {
+        "pivot_last_entry_day": 31
+      }
+    ],
+    "Daily confirmed, days 1\u201320 only": [
+      "daily_confirmed_first_pivot",
+      {
+        "pivot_high_volatility_only": false
+      }
+    ],
+    "Daily confirmed, High and days 1\u201320": [
+      "daily_confirmed_first_pivot",
+      {}
+    ],
+    "Daily confirmed, both filters and structural stop": [
+      "daily_confirmed_first_pivot",
+      {
+        "sl_mode": "structural"
+      }
+    ],
+    "Daily confirmed, both filters and two-date stop": [
+      "daily_confirmed_first_pivot",
+      {
+        "pivot_stop_acs_days": 2
+      }
+    ],
+    "Daily confirmed, one close and both filters": [
+      "daily_confirmed_first_pivot",
+      {
+        "hold_candles": 1
+      }
+    ]
+  },
+  "evaluations": [
+    {
+      "trial": {
+        "profile": "Daily pivot, two closes",
+        "entry": "All entries",
+        "stop": "Saved stop",
+        "target_r": null,
+        "management": "Saved management",
+        "stop_scale": 1.0
+      },
+      "rule": {
+        "name": "Reference",
+        "minutes": null,
+        "losing_only": false,
+        "omit": null,
+        "omit_weekdays": []
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 106,
+        "winRate": 15.09433962264151,
+        "netReturnPercent": -37.774049166663424,
+        "maxDrawdownPercent": 42.085641563179365,
+        "expectancyR": -0.4524848579074635,
+        "profitFactor": 0.4343419649747935
+      },
+      "train": {
+        "trades": 74,
+        "expectancyR": -0.467889437956369,
+        "netReturnPercent": -29.298976666662668,
+        "maxDrawdownPercent": 30.494446698086847,
+        "profitFactor": 0.41984571845381013
+      },
+      "check": {
+        "trades": 32,
+        "expectancyR": -0.4168617665443697,
+        "netReturnPercent": -11.98719919518414,
+        "maxDrawdownPercent": 16.676645698716378,
+        "profitFactor": 0.4793191908351325
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 1.5984000000000442,
+          "netProfit": 159.84000000000378
+        },
+        {
+          "year": 2024,
+          "returnPercent": -13.924218622863405,
+          "netProfit": -1414.678333333126
+        },
+        {
+          "year": 2025,
+          "returnPercent": -19.154126557977914,
+          "netProfit": -1675.0593333331444
+        },
+        {
+          "year": 2026,
+          "returnPercent": -11.98719919518414,
+          "netProfit": -847.507250000076
+        }
+      ],
+      "wins": 16,
+      "losses": 90,
+      "netProfit": -3777.4049166663426,
+      "exits": {
+        "take_profit": 16,
+        "stop_loss": 69,
+        "setup_invalidated": 21
+      }
+    },
+    {
+      "trial": {
+        "profile": "Daily pivot, two closes",
+        "entry": "All entries",
+        "stop": "Saved stop",
+        "target_r": null,
+        "management": "Saved management",
+        "stop_scale": 1.0
+      },
+      "rule": {
+        "name": "Reference",
+        "minutes": null,
+        "losing_only": false,
+        "omit": null,
+        "omit_weekdays": []
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 106,
+        "winRate": 15.09433962264151,
+        "netReturnPercent": -39.35688291666485,
+        "maxDrawdownPercent": 42.975734532996015,
+        "expectancyR": -0.4790402437635006,
+        "profitFactor": 0.40480138944111593
+      },
+      "train": {
+        "trades": 74,
+        "expectancyR": -0.4984640235861308,
+        "netReturnPercent": -30.590607499999003,
+        "maxDrawdownPercent": 31.530556026862204,
+        "profitFactor": 0.38895541365714603
+      },
+      "check": {
+        "trades": 32,
+        "expectancyR": -0.43412275292366725,
+        "netReturnPercent": -12.629811472079533,
+        "maxDrawdownPercent": 16.715746239481692,
+        "profitFactor": 0.45419352053656076
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 1.3727999999999518,
+          "netProfit": 137.2799999999952
+        },
+        {
+          "year": 2024,
+          "returnPercent": -14.871765815550885,
+          "netProfit": -1507.592541666676
+        },
+        {
+          "year": 2025,
+          "returnPercent": -19.56905411102077,
+          "netProfit": -1688.7482083332197
+        },
+        {
+          "year": 2026,
+          "returnPercent": -12.629811472079533,
+          "netProfit": -876.627541666584
+        }
+      ],
+      "wins": 16,
+      "losses": 90,
+      "netProfit": -3935.6882916664845,
+      "exits": {
+        "take_profit": 16,
+        "stop_loss": 70,
+        "setup_invalidated": 20
+      }
+    },
+    {
+      "trial": {
+        "profile": "Daily confirmed, original bracket",
+        "entry": "All entries",
+        "stop": "Saved stop",
+        "target_r": null,
+        "management": "Saved management",
+        "stop_scale": 1.0
+      },
+      "rule": {
+        "name": "Reference",
+        "minutes": null,
+        "losing_only": false,
+        "omit": null,
+        "omit_weekdays": []
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 56,
+        "winRate": 28.57142857142857,
+        "netReturnPercent": -1.0998554166649632,
+        "maxDrawdownPercent": 12.795966357080074,
+        "expectancyR": -0.0024719130938940298,
+        "profitFactor": 0.9699631384467711
+      },
+      "train": {
+        "trades": 42,
+        "expectancyR": -0.09550609654073551,
+        "netReturnPercent": -4.449785833331477,
+        "maxDrawdownPercent": 7.460875778226263,
+        "profitFactor": 0.8413982775083942
+      },
+      "check": {
+        "trades": 14,
+        "expectancyR": 0.27663063724663056,
+        "netReturnPercent": 3.5059371094901204,
+        "maxDrawdownPercent": 7.485605826602552,
+        "profitFactor": 1.3913240202446953
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 1.5984000000000442,
+          "netProfit": 159.84000000000378
+        },
+        {
+          "year": 2024,
+          "returnPercent": -3.8225638888001012,
+          "netProfit": -388.36637499986864
+        },
+        {
+          "year": 2025,
+          "returnPercent": -2.2151439653840366,
+          "netProfit": -216.45220833328312
+        },
+        {
+          "year": 2026,
+          "returnPercent": 3.5059371094901204,
+          "netProfit": 334.99304166665206
+        }
+      ],
+      "wins": 16,
+      "losses": 40,
+      "netProfit": -109.98554166649592,
+      "exits": {
+        "take_profit": 16,
+        "stop_loss": 30,
+        "setup_invalidated": 10
+      }
+    },
+    {
+      "trial": {
+        "profile": "Daily confirmed, original bracket",
+        "entry": "All entries",
+        "stop": "Saved stop",
+        "target_r": null,
+        "management": "Saved management",
+        "stop_scale": 1.0
+      },
+      "rule": {
+        "name": "Reference",
+        "minutes": null,
+        "losing_only": false,
+        "omit": null,
+        "omit_weekdays": []
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 56,
+        "winRate": 28.57142857142857,
+        "netReturnPercent": -2.7648033333325883,
+        "maxDrawdownPercent": 13.718895338130771,
+        "expectancyR": -0.046541126830478494,
+        "profitFactor": 0.923347258108762
+      },
+      "train": {
+        "trades": 42,
+        "expectancyR": -0.14309784720019655,
+        "netReturnPercent": -5.846480833333101,
+        "maxDrawdownPercent": 8.31073029451693,
+        "profitFactor": 0.7892386445631484
+      },
+      "check": {
+        "trades": 14,
+        "expectancyR": 0.24312903427867555,
+        "netReturnPercent": 3.2730348554953714,
+        "maxDrawdownPercent": 7.310660291497903,
+        "profitFactor": 1.3699764098348515
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 1.3727999999999518,
+          "netProfit": 137.2799999999952
+        },
+        {
+          "year": 2024,
+          "returnPercent": -4.921935009522649,
+          "netProfit": -498.95033333333777
+        },
+        {
+          "year": 2025,
+          "returnPercent": -2.313448052841738,
+          "netProfit": -222.97774999996727
+        },
+        {
+          "year": 2026,
+          "returnPercent": 3.2730348554953714,
+          "netProfit": 308.16775000005146
+        }
+      ],
+      "wins": 16,
+      "losses": 40,
+      "netProfit": -276.4803333332584,
+      "exits": {
+        "take_profit": 16,
+        "stop_loss": 30,
+        "setup_invalidated": 10
+      }
+    },
+    {
+      "trial": {
+        "profile": "Daily confirmed, structural stop and 2R",
+        "entry": "All entries",
+        "stop": "Saved stop",
+        "target_r": null,
+        "management": "Saved management",
+        "stop_scale": 1.0
+      },
+      "rule": {
+        "name": "Reference",
+        "minutes": null,
+        "losing_only": false,
+        "omit": null,
+        "omit_weekdays": []
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 58,
+        "winRate": 36.206896551724135,
+        "netReturnPercent": 3.6176245833333454,
+        "maxDrawdownPercent": 7.711488862371545,
+        "expectancyR": 0.06601050071796134,
+        "profitFactor": 1.105243356941889
+      },
+      "train": {
+        "trades": 42,
+        "expectancyR": 0.046196839962519116,
+        "netReturnPercent": 1.6415295833337673,
+        "maxDrawdownPercent": 7.711488862371545,
+        "profitFactor": 1.0651394435320956
+      },
+      "check": {
+        "trades": 16,
+        "expectancyR": 0.11802136020099728,
+        "netReturnPercent": 1.9441806986773225,
+        "maxDrawdownPercent": 4.515319231443264,
+        "profitFactor": 1.215409662010531
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 1.7166000000001125,
+          "netProfit": 171.66000000001077
+        },
+        {
+          "year": 2024,
+          "returnPercent": -1.8637534745219342,
+          "netProfit": -189.5746666665582
+        },
+        {
+          "year": 2025,
+          "returnPercent": 1.8239437844910222,
+          "netProfit": 182.0676249999251
+        },
+        {
+          "year": 2026,
+          "returnPercent": 1.9441806986773225,
+          "netProfit": 197.60949999995682
+        }
+      ],
+      "wins": 21,
+      "losses": 37,
+      "netProfit": 361.7624583333345,
+      "exits": {
+        "take_profit": 21,
+        "stop_loss": 27,
+        "setup_invalidated": 10
+      }
+    },
+    {
+      "trial": {
+        "profile": "Daily confirmed, structural stop and 2R",
+        "entry": "All entries",
+        "stop": "Saved stop",
+        "target_r": null,
+        "management": "Saved management",
+        "stop_scale": 1.0
+      },
+      "rule": {
+        "name": "Reference",
+        "minutes": null,
+        "losing_only": false,
+        "omit": null,
+        "omit_weekdays": []
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 57,
+        "winRate": 33.33333333333333,
+        "netReturnPercent": -2.4293062500010065,
+        "maxDrawdownPercent": 10.369888735856293,
+        "expectancyR": -0.03775763063554514,
+        "profitFactor": 0.9302163598235805
+      },
+      "train": {
+        "trades": 42,
+        "expectancyR": -0.11419570489948945,
+        "netReturnPercent": -4.89297708333466,
+        "maxDrawdownPercent": 9.008666544316418,
+        "profitFactor": 0.8201306583070318
+      },
+      "check": {
+        "trades": 15,
+        "expectancyR": 0.17626897730349894,
+        "netReturnPercent": 2.5904194640729905,
+        "maxDrawdownPercent": 3.3527421786961296,
+        "profitFactor": 1.3237828647704473
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 1.6461500000000129,
+          "netProfit": 164.6150000000016
+        },
+        {
+          "year": 2024,
+          "returnPercent": -2.518899715664169,
+          "netProfit": -256.0364583333576
+        },
+        {
+          "year": 2025,
+          "returnPercent": -4.015472535510489,
+          "netProfit": -397.8762500001103
+        },
+        {
+          "year": 2026,
+          "returnPercent": 2.5904194640729905,
+          "netProfit": 246.36708333336537
+        }
+      ],
+      "wins": 19,
+      "losses": 38,
+      "netProfit": -242.93062500010092,
+      "exits": {
+        "take_profit": 19,
+        "stop_loss": 29,
+        "setup_invalidated": 9
+      }
+    },
+    {
+      "trial": {
+        "profile": "Daily confirmed, no volatility or date filter",
+        "entry": "All entries",
+        "stop": "Saved stop",
+        "target_r": null,
+        "management": "Saved management",
+        "stop_scale": 1.0
+      },
+      "rule": {
+        "name": "Reference",
+        "minutes": null,
+        "losing_only": false,
+        "omit": null,
+        "omit_weekdays": []
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 57,
+        "winRate": 24.561403508771928,
+        "netReturnPercent": -0.5113187575659706,
+        "maxDrawdownPercent": 9.764262279505461,
+        "expectancyR": -0.013233284947523386,
+        "profitFactor": 0.9804377553099816
+      },
+      "train": {
+        "trades": 42,
+        "expectancyR": -0.040553772858147444,
+        "netReturnPercent": -1.680776899237446,
+        "maxDrawdownPercent": 5.300889489682846,
+        "profitFactor": 0.9172787798857438
+      },
+      "check": {
+        "trades": 15,
+        "expectancyR": 0.063264081202224,
+        "netReturnPercent": 1.1894501449355,
+        "maxDrawdownPercent": 5.212799283873546,
+        "profitFactor": 1.2009560830139345
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 1.8427584905660765,
+          "netProfit": 184.2758490566066
+        },
+        {
+          "year": 2024,
+          "returnPercent": -1.3634820906216594,
+          "netProfit": -138.8607772613941
+        },
+        {
+          "year": 2025,
+          "returnPercent": -2.125275662509818,
+          "netProfit": -213.4927617189569
+        },
+        {
+          "year": 2026,
+          "returnPercent": 1.1894501449355,
+          "netProfit": 116.94581416714755
+        }
+      ],
+      "wins": 14,
+      "losses": 43,
+      "netProfit": -51.131875756596855,
+      "exits": {
+        "take_profit": 14,
+        "setup_invalidated": 31,
+        "stop_loss": 12
+      }
+    },
+    {
+      "trial": {
+        "profile": "Daily confirmed, no volatility or date filter",
+        "entry": "All entries",
+        "stop": "Saved stop",
+        "target_r": null,
+        "management": "Saved management",
+        "stop_scale": 1.0
+      },
+      "rule": {
+        "name": "Reference",
+        "minutes": null,
+        "losing_only": false,
+        "omit": null,
+        "omit_weekdays": []
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 57,
+        "winRate": 22.807017543859647,
+        "netReturnPercent": -3.9966209486494875,
+        "maxDrawdownPercent": 11.696956085199743,
+        "expectancyR": -0.08624548461143876,
+        "profitFactor": 0.8508330010084023
+      },
+      "train": {
+        "trades": 42,
+        "expectancyR": -0.13651981097069874,
+        "netReturnPercent": -5.385662762147825,
+        "maxDrawdownPercent": 7.437679508953137,
+        "profitFactor": 0.7490950283210911
+      },
+      "check": {
+        "trades": 15,
+        "expectancyR": 0.054522629194489164,
+        "netReturnPercent": 1.4681092253559846,
+        "maxDrawdownPercent": 5.118329243602515,
+        "profitFactor": 1.2607070467942145
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 1.7602216981131846,
+          "netProfit": 176.02216981131824
+        },
+        {
+          "year": 2024,
+          "returnPercent": -2.2262926658937143,
+          "netProfit": -226.5480352462273
+        },
+        {
+          "year": 2025,
+          "returnPercent": -4.905187994653815,
+          "netProfit": -488.0404107798731
+        },
+        {
+          "year": 2026,
+          "returnPercent": 1.4681092253559846,
+          "netProfit": 138.90418134983338
+        }
+      ],
+      "wins": 13,
+      "losses": 44,
+      "netProfit": -399.6620948649488,
+      "exits": {
+        "take_profit": 13,
+        "setup_invalidated": 30,
+        "stop_loss": 14
+      }
+    },
+    {
+      "trial": {
+        "profile": "Daily confirmed, High only",
+        "entry": "All entries",
+        "stop": "Saved stop",
+        "target_r": null,
+        "management": "Saved management",
+        "stop_scale": 1.0
+      },
+      "rule": {
+        "name": "Reference",
+        "minutes": null,
+        "losing_only": false,
+        "omit": null,
+        "omit_weekdays": []
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 20,
+        "winRate": 35.0,
+        "netReturnPercent": 3.3244200542602576,
+        "maxDrawdownPercent": 4.870615675271453,
+        "expectancyR": 0.17605474429478402,
+        "profitFactor": 1.3528620151949153
+      },
+      "train": {
+        "trades": 15,
+        "expectancyR": -0.03966061349861918,
+        "netReturnPercent": -0.7458070944599049,
+        "maxDrawdownPercent": 4.870615675271453,
+        "profitFactor": 0.9062984259577989
+      },
+      "check": {
+        "trades": 5,
+        "expectancyR": 0.8232008176749936,
+        "netReturnPercent": 4.100811290253281,
+        "maxDrawdownPercent": 1.9846333825939964,
+        "profitFactor": 3.7841726520107426
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": -1.4436604591839375,
+          "netProfit": -144.36604591839387
+        },
+        {
+          "year": 2025,
+          "returnPercent": 0.7080755717748799,
+          "netProfit": 69.78533647240329
+        },
+        {
+          "year": 2026,
+          "returnPercent": 4.100811290253281,
+          "netProfit": 407.0227148720169
+        }
+      ],
+      "wins": 7,
+      "losses": 13,
+      "netProfit": 332.4420054260263,
+      "exits": {
+        "setup_invalidated": 8,
+        "take_profit": 7,
+        "stop_loss": 5
+      }
+    },
+    {
+      "trial": {
+        "profile": "Daily confirmed, High only",
+        "entry": "All entries",
+        "stop": "Saved stop",
+        "target_r": null,
+        "management": "Saved management",
+        "stop_scale": 1.0
+      },
+      "rule": {
+        "name": "Reference",
+        "minutes": null,
+        "losing_only": false,
+        "omit": null,
+        "omit_weekdays": []
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 20,
+        "winRate": 30.0,
+        "netReturnPercent": -0.07017741959285395,
+        "maxDrawdownPercent": 6.310092939977899,
+        "expectancyR": 0.01233383195883676,
+        "profitFactor": 0.9933096556688237
+      },
+      "train": {
+        "trades": 15,
+        "expectancyR": -0.25437654314664315,
+        "netReturnPercent": -3.572103994055509,
+        "maxDrawdownPercent": 5.3774751216743955,
+        "profitFactor": 0.6038387137810576
+      },
+      "check": {
+        "trades": 5,
+        "expectancyR": 0.8124649572752766,
+        "netReturnPercent": 3.6316529961897714,
+        "maxDrawdownPercent": 2.0505979509849332,
+        "profitFactor": 3.3781114464658573
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": -1.5321205994902054,
+          "netProfit": -153.21205994902084
+        },
+        {
+          "year": 2025,
+          "returnPercent": -2.0717247156992524,
+          "netProfit": -203.99833945652972
+        },
+        {
+          "year": 2026,
+          "returnPercent": 3.6316529961897714,
+          "netProfit": 350.192657446265
+        }
+      ],
+      "wins": 6,
+      "losses": 14,
+      "netProfit": -7.0177419592855586,
+      "exits": {
+        "setup_invalidated": 8,
+        "take_profit": 6,
+        "stop_loss": 6
+      }
+    },
+    {
+      "trial": {
+        "profile": "Daily confirmed, days 1\u201320 only",
+        "entry": "All entries",
+        "stop": "Saved stop",
+        "target_r": null,
+        "management": "Saved management",
+        "stop_scale": 1.0
+      },
+      "rule": {
+        "name": "Reference",
+        "minutes": null,
+        "losing_only": false,
+        "omit": null,
+        "omit_weekdays": []
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 36,
+        "winRate": 30.555555555555557,
+        "netReturnPercent": 5.815637816192365,
+        "maxDrawdownPercent": 6.188967131747352,
+        "expectancyR": 0.17735001336906336,
+        "profitFactor": 1.3997525200187084
+      },
+      "train": {
+        "trades": 27,
+        "expectancyR": 0.16051438018347217,
+        "netReturnPercent": 4.011858265065826,
+        "maxDrawdownPercent": 3.0094855822670277,
+        "profitFactor": 1.3704667117172062
+      },
+      "check": {
+        "trades": 9,
+        "expectancyR": 0.2278569129258369,
+        "netReturnPercent": 1.7342056773274273,
+        "maxDrawdownPercent": 3.82458184225724,
+        "profitFactor": 1.4850310459621867
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": 2.4063944394645764,
+          "netProfit": 240.6394439464584
+        },
+        {
+          "year": 2025,
+          "returnPercent": 1.5677378687033672,
+          "netProfit": 160.54638256012367
+        },
+        {
+          "year": 2026,
+          "returnPercent": 1.7342056773274273,
+          "netProfit": 180.37795511265358
+        }
+      ],
+      "wins": 11,
+      "losses": 25,
+      "netProfit": 581.5637816192357,
+      "exits": {
+        "setup_invalidated": 20,
+        "take_profit": 11,
+        "stop_loss": 5
+      }
+    },
+    {
+      "trial": {
+        "profile": "Daily confirmed, days 1\u201320 only",
+        "entry": "All entries",
+        "stop": "Saved stop",
+        "target_r": null,
+        "management": "Saved management",
+        "stop_scale": 1.0
+      },
+      "rule": {
+        "name": "Reference",
+        "minutes": null,
+        "losing_only": false,
+        "omit": null,
+        "omit_weekdays": []
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 36,
+        "winRate": 27.77777777777778,
+        "netReturnPercent": 2.724356587652288,
+        "maxDrawdownPercent": 5.876028456805948,
+        "expectancyR": 0.07105964402383831,
+        "profitFactor": 1.1760312170479985
+      },
+      "train": {
+        "trades": 27,
+        "expectancyR": 0.021962702859920993,
+        "netReturnPercent": 0.5377270365255482,
+        "maxDrawdownPercent": 3.1294565469037647,
+        "profitFactor": 1.0444066388579138
+      },
+      "check": {
+        "trades": 9,
+        "expectancyR": 0.21835046751559034,
+        "netReturnPercent": 2.174934341147705,
+        "maxDrawdownPercent": 3.5182201740727073,
+        "profitFactor": 1.6493534394044467
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": 1.9114056809149904,
+          "netProfit": 191.14056809149952
+        },
+        {
+          "year": 2025,
+          "returnPercent": -1.3479145294987172,
+          "netProfit": -137.3678644389438
+        },
+        {
+          "year": 2026,
+          "returnPercent": 2.174934341147705,
+          "netProfit": 218.66295511267344
+        }
+      ],
+      "wins": 10,
+      "losses": 26,
+      "netProfit": 272.43565876522916,
+      "exits": {
+        "setup_invalidated": 20,
+        "take_profit": 10,
+        "stop_loss": 6
+      }
+    },
+    {
+      "trial": {
+        "profile": "Daily confirmed, High and days 1\u201320",
+        "entry": "All entries",
+        "stop": "Saved stop",
+        "target_r": null,
+        "management": "Saved management",
+        "stop_scale": 1.0
+      },
+      "rule": {
+        "name": "Reference",
+        "minutes": null,
+        "losing_only": false,
+        "omit": null,
+        "omit_weekdays": []
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 12,
+        "winRate": 50.0,
+        "netReturnPercent": 6.439781273975309,
+        "maxDrawdownPercent": 3.0860547299968037,
+        "expectancyR": 0.551469047351524,
+        "profitFactor": 2.317548282135595
+      },
+      "train": {
+        "trades": 10,
+        "expectancyR": 0.2686320190661007,
+        "netReturnPercent": 2.649735254172403,
+        "maxDrawdownPercent": 3.0860547299968037,
+        "profitFactor": 1.5421230914095718
+      },
+      "check": {
+        "trades": 2,
+        "expectancyR": 1.9656541887786405,
+        "netReturnPercent": 3.6922121722168244,
+        "maxDrawdownPercent": 1.7011764463402697,
+        "profitFactor": null
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": 0.8076020408159801,
+          "netProfit": 80.7602040815982
+        },
+        {
+          "year": 2025,
+          "returnPercent": 1.8273752931952103,
+          "netProfit": 184.21332133564283
+        },
+        {
+          "year": 2026,
+          "returnPercent": 3.6922121722168244,
+          "netProfit": 379.0046019802903
+        }
+      ],
+      "wins": 6,
+      "losses": 6,
+      "netProfit": 643.9781273975314,
+      "exits": {
+        "take_profit": 6,
+        "stop_loss": 3,
+        "setup_invalidated": 3
+      }
+    },
+    {
+      "trial": {
+        "profile": "Daily confirmed, High and days 1\u201320",
+        "entry": "All entries",
+        "stop": "Saved stop",
+        "target_r": null,
+        "management": "Saved management",
+        "stop_scale": 1.0
+      },
+      "rule": {
+        "name": "Reference",
+        "minutes": null,
+        "losing_only": false,
+        "omit": null,
+        "omit_weekdays": []
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 12,
+        "winRate": 41.66666666666667,
+        "netReturnPercent": 3.4034755386785243,
+        "maxDrawdownPercent": 3.910671601009825,
+        "expectancyR": 0.28910970041884076,
+        "profitFactor": 1.581521432691378
+      },
+      "train": {
+        "trades": 10,
+        "expectancyR": -0.04290875885694578,
+        "netReturnPercent": -0.408020481124427,
+        "maxDrawdownPercent": 3.910671601009825,
+        "profitFactor": 0.9302851887564824
+      },
+      "check": {
+        "trades": 2,
+        "expectancyR": 1.9492019967977736,
+        "netReturnPercent": 3.82711141822476,
+        "maxDrawdownPercent": 1.751859651043862,
+        "profitFactor": null
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": 0.6886387755097978,
+          "netProfit": 68.86387755098076
+        },
+        {
+          "year": 2025,
+          "returnPercent": -1.0891588862168344,
+          "netProfit": -109.66592566342297
+        },
+        {
+          "year": 2026,
+          "returnPercent": 3.82711141822476,
+          "netProfit": 381.1496019802944
+        }
+      ],
+      "wins": 5,
+      "losses": 7,
+      "netProfit": 340.3475538678522,
+      "exits": {
+        "take_profit": 5,
+        "stop_loss": 4,
+        "setup_invalidated": 3
+      }
+    },
+    {
+      "trial": {
+        "profile": "Daily confirmed, both filters and structural stop",
+        "entry": "All entries",
+        "stop": "Saved stop",
+        "target_r": null,
+        "management": "Saved management",
+        "stop_scale": 1.0
+      },
+      "rule": {
+        "name": "Reference",
+        "minutes": null,
+        "losing_only": false,
+        "omit": null,
+        "omit_weekdays": []
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 12,
+        "winRate": 50.0,
+        "netReturnPercent": 5.564168749999809,
+        "maxDrawdownPercent": 5.24304733611805,
+        "expectancyR": 0.46470046073272275,
+        "profitFactor": 1.9869036150855477
+      },
+      "train": {
+        "trades": 10,
+        "expectancyR": 0.166441479106057,
+        "netReturnPercent": 1.7241712499997064,
+        "maxDrawdownPercent": 5.24304733611805,
+        "profitFactor": 1.3058122275050215
+      },
+      "check": {
+        "trades": 2,
+        "expectancyR": 1.9559953688660516,
+        "netReturnPercent": 3.7749115601667826,
+        "maxDrawdownPercent": 0.6084542336741758,
+        "profitFactor": null
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": -0.15468874999984283,
+          "netProfit": -15.46887499998411
+        },
+        {
+          "year": 2025,
+          "returnPercent": 1.881770887863854,
+          "netProfit": 187.88599999995495
+        },
+        {
+          "year": 2026,
+          "returnPercent": 3.7749115601667826,
+          "netProfit": 383.99975000000995
+        }
+      ],
+      "wins": 6,
+      "losses": 6,
+      "netProfit": 556.4168749999808,
+      "exits": {
+        "take_profit": 6,
+        "stop_loss": 4,
+        "setup_invalidated": 2
+      }
+    },
+    {
+      "trial": {
+        "profile": "Daily confirmed, both filters and structural stop",
+        "entry": "All entries",
+        "stop": "Saved stop",
+        "target_r": null,
+        "management": "Saved management",
+        "stop_scale": 1.0
+      },
+      "rule": {
+        "name": "Reference",
+        "minutes": null,
+        "losing_only": false,
+        "omit": null,
+        "omit_weekdays": []
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 12,
+        "winRate": 41.66666666666667,
+        "netReturnPercent": 2.25290499999955,
+        "maxDrawdownPercent": 5.274390183380831,
+        "expectancyR": 0.2035529609905494,
+        "profitFactor": 1.3403850759099158
+      },
+      "train": {
+        "trades": 10,
+        "expectancyR": -0.14277540165392139,
+        "netReturnPercent": -1.4177875000005558,
+        "maxDrawdownPercent": 5.274390183380831,
+        "profitFactor": 0.7857904768235241
+      },
+      "check": {
+        "trades": 2,
+        "expectancyR": 1.9351947742129032,
+        "netReturnPercent": 3.7234835848304115,
+        "maxDrawdownPercent": 0.5649803798984765,
+        "profitFactor": null
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": -0.414616250000055,
+          "netProfit": -41.46162500000537
+        },
+        {
+          "year": 2025,
+          "returnPercent": -1.0073478779967115,
+          "netProfit": -100.31712500005051
+        },
+        {
+          "year": 2026,
+          "returnPercent": 3.7234835848304115,
+          "netProfit": 367.0692500000114
+        }
+      ],
+      "wins": 5,
+      "losses": 7,
+      "netProfit": 225.2904999999555,
+      "exits": {
+        "take_profit": 5,
+        "stop_loss": 5,
+        "setup_invalidated": 2
+      }
+    },
+    {
+      "trial": {
+        "profile": "Daily confirmed, both filters and two-date stop",
+        "entry": "All entries",
+        "stop": "Saved stop",
+        "target_r": null,
+        "management": "Saved management",
+        "stop_scale": 1.0
+      },
+      "rule": {
+        "name": "Reference",
+        "minutes": null,
+        "losing_only": false,
+        "omit": null,
+        "omit_weekdays": []
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 13,
+        "winRate": 46.15384615384615,
+        "netReturnPercent": 6.16674068698031,
+        "maxDrawdownPercent": 3.3260622470304453,
+        "expectancyR": 0.48320455579912125,
+        "profitFactor": 2.1794326914973627
+      },
+      "train": {
+        "trades": 11,
+        "expectancyR": 0.21441135832005304,
+        "netReturnPercent": 2.288106040554694,
+        "maxDrawdownPercent": 3.3260622470304453,
+        "profitFactor": 1.4376164335141317
+      },
+      "check": {
+        "trades": 2,
+        "expectancyR": 1.9615671419339966,
+        "netReturnPercent": 3.791872580852962,
+        "maxDrawdownPercent": 1.174882352292352,
+        "profitFactor": null
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": 0.7939042767604709,
+          "netProfit": 79.3904276760477
+        },
+        {
+          "year": 2025,
+          "returnPercent": 1.4824326674472754,
+          "netProfit": 149.42017637942263
+        },
+        {
+          "year": 2026,
+          "returnPercent": 3.791872580852962,
+          "netProfit": 387.86346464255985
+        }
+      ],
+      "wins": 6,
+      "losses": 7,
+      "netProfit": 616.6740686980302,
+      "exits": {
+        "take_profit": 6,
+        "stop_loss": 4,
+        "setup_invalidated": 3
+      }
+    },
+    {
+      "trial": {
+        "profile": "Daily confirmed, both filters and two-date stop",
+        "entry": "All entries",
+        "stop": "Saved stop",
+        "target_r": null,
+        "management": "Saved management",
+        "stop_scale": 1.0
+      },
+      "rule": {
+        "name": "Reference",
+        "minutes": null,
+        "losing_only": false,
+        "omit": null,
+        "omit_weekdays": []
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 13,
+        "winRate": 46.15384615384615,
+        "netReturnPercent": 5.508979960254412,
+        "maxDrawdownPercent": 3.3651065145059875,
+        "expectancyR": 0.4616959604626938,
+        "profitFactor": 2.047727202600532
+      },
+      "train": {
+        "trades": 11,
+        "expectancyR": 0.19231862989003742,
+        "netReturnPercent": 1.8308089743064082,
+        "maxDrawdownPercent": 3.3651065145059875,
+        "profitFactor": 1.348193019213202
+      },
+      "check": {
+        "trades": 2,
+        "expectancyR": 1.943271278612304,
+        "netReturnPercent": 3.6120414077001506,
+        "maxDrawdownPercent": 1.1802620688560317,
+        "profitFactor": null
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": 0.5319716799565999,
+          "netProfit": 53.19716799566049
+        },
+        {
+          "year": 2025,
+          "returnPercent": 1.291964409575752,
+          "netProfit": 129.88372943498143
+        },
+        {
+          "year": 2026,
+          "returnPercent": 3.6120414077001506,
+          "netProfit": 367.8170985948
+        }
+      ],
+      "wins": 6,
+      "losses": 7,
+      "netProfit": 550.8979960254419,
+      "exits": {
+        "take_profit": 6,
+        "stop_loss": 4,
+        "setup_invalidated": 3
+      }
+    },
+    {
+      "trial": {
+        "profile": "Daily confirmed, one close and both filters",
+        "entry": "All entries",
+        "stop": "Saved stop",
+        "target_r": null,
+        "management": "Saved management",
+        "stop_scale": 1.0
+      },
+      "rule": {
+        "name": "Reference",
+        "minutes": null,
+        "losing_only": false,
+        "omit": null,
+        "omit_weekdays": []
+      },
+      "costs": "saved",
+      "full": {
+        "trades": 12,
+        "winRate": 50.0,
+        "netReturnPercent": 7.887138583380704,
+        "maxDrawdownPercent": 2.2517503248190742,
+        "expectancyR": 0.6811733015839853,
+        "profitFactor": 3.30926128439202
+      },
+      "train": {
+        "trades": 10,
+        "expectancyR": 0.4242879155248975,
+        "netReturnPercent": 4.102920583379999,
+        "maxDrawdownPercent": 2.2517503248190742,
+        "profitFactor": 2.201286823601536
+      },
+      "check": {
+        "trades": 2,
+        "expectancyR": 1.9656002318794248,
+        "netReturnPercent": 3.635073808491085,
+        "maxDrawdownPercent": 1.1547470541705966,
+        "profitFactor": null
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": 2.536966268426877,
+          "netProfit": 253.6966268426877
+        },
+        {
+          "year": 2025,
+          "returnPercent": 1.527209524469142,
+          "netProfit": 156.59543149531237
+        },
+        {
+          "year": 2026,
+          "returnPercent": 3.635073808491085,
+          "netProfit": 378.421800000071
+        }
+      ],
+      "wins": 6,
+      "losses": 6,
+      "netProfit": 788.7138583380711,
+      "exits": {
+        "take_profit": 6,
+        "setup_invalidated": 5,
+        "stop_loss": 1
+      }
+    },
+    {
+      "trial": {
+        "profile": "Daily confirmed, one close and both filters",
+        "entry": "All entries",
+        "stop": "Saved stop",
+        "target_r": null,
+        "management": "Saved management",
+        "stop_scale": 1.0
+      },
+      "rule": {
+        "name": "Reference",
+        "minutes": null,
+        "losing_only": false,
+        "omit": null,
+        "omit_weekdays": []
+      },
+      "costs": "50% higher",
+      "full": {
+        "trades": 12,
+        "winRate": 50.0,
+        "netReturnPercent": 7.6495280349528905,
+        "maxDrawdownPercent": 2.10024323638857,
+        "expectancyR": 0.6560733599950174,
+        "profitFactor": 3.160754182499914
+      },
+      "train": {
+        "trades": 10,
+        "expectancyR": 0.3974633456741778,
+        "netReturnPercent": 3.84386003495214,
+        "maxDrawdownPercent": 2.10024323638857,
+        "profitFactor": 2.0857711233315697
+      },
+      "check": {
+        "trades": 2,
+        "expectancyR": 1.9491234315992148,
+        "netReturnPercent": 3.6647982834226545,
+        "maxDrawdownPercent": 1.157766408030042,
+        "profitFactor": null
+      },
+      "annual": [
+        {
+          "year": 2023,
+          "returnPercent": 0.0,
+          "netProfit": 0.0
+        },
+        {
+          "year": 2024,
+          "returnPercent": 2.3700389488391815,
+          "netProfit": 237.00389488391738
+        },
+        {
+          "year": 2025,
+          "returnPercent": 1.439699643808412,
+          "netProfit": 147.38210861129664
+        },
+        {
+          "year": 2026,
+          "returnPercent": 3.6647982834226545,
+          "netProfit": 380.5668000000751
+        }
+      ],
+      "wins": 6,
+      "losses": 6,
+      "netProfit": 764.9528034952891,
+      "exits": {
+        "take_profit": 6,
+        "setup_invalidated": 5,
+        "stop_loss": 1
+      }
+    }
+  ],
+  "trades": [
+    {
+      "tradeId": "trd-0",
+      "entry": "2024-07-03T07:05:00+00:00",
+      "exit": "2024-07-03T10:10:00+00:00",
+      "period": "before 2025",
+      "direction": "BUY",
+      "weekday": "Wednesday",
+      "monthPart": "Days 1\u201310",
+      "volatility": "High",
+      "session": "London",
+      "durationMinutes": 185.0,
+      "pnl": 185.48999999992782,
+      "r": 1.8617886178861518,
+      "exitReason": "take_profit",
+      "checkpointR": {
+        "15": 0.7642276422767977,
+        "30": 0.016260162601661684,
+        "45": 0.6395663956642751,
+        "60": 1.5311653116537594
+      },
+      "minutesObserved": 180,
+      "pathComplete": true,
+      "firstCloseR": -0.14092140921409566,
+      "firstCloseAdverse": false,
+      "peakLiquidationR": 1.802168021680961,
+      "everNetGreen": true,
+      "trackedReleasesOnEntryDate": [],
+      "trackedReleasesWithin30MinutesOfEntry": [],
+      "trackedReleasesDuringTrade": [],
+      "pivotKey": "R1",
+      "pivotPrice": 2337.7466666666664,
+      "confluenceCount": 3,
+      "confluences": [
+        "200 EMA",
+        "Daily Flip",
+        "VWAP"
+      ],
+      "minutesAfterOpen": 5,
+      "market": "Trending",
+      "advanceAcs": 0.1186387761473952,
+      "bodyAcs": 0.11239463003423988,
+      "distanceFromPivotAcs": 1.625559371422698,
+      "initialStopAcs": 2.0418357789564454,
+      "targetDistanceR": 2.0,
+      "signalAt": "2024-07-03T07:05:00+00:00"
+    },
+    {
+      "tradeId": "trd-1",
+      "entry": "2024-08-20T08:10:00+00:00",
+      "exit": "2024-08-20T08:20:00+00:00",
+      "period": "before 2025",
+      "direction": "BUY",
+      "weekday": "Tuesday",
+      "monthPart": "Days 11\u201320",
+      "volatility": "High",
+      "session": "London",
+      "durationMinutes": 10.0,
+      "pnl": -98.67979591835463,
+      "r": -0.9999999999999825,
+      "exitReason": "stop_loss",
+      "checkpointR": {},
+      "minutesObserved": 6,
+      "pathComplete": true,
+      "firstCloseR": -0.20601988290308393,
+      "firstCloseAdverse": true,
+      "peakLiquidationR": -0.05583716452509638,
+      "everNetGreen": false,
+      "trackedReleasesOnEntryDate": [],
+      "trackedReleasesWithin30MinutesOfEntry": [],
+      "trackedReleasesDuringTrade": [],
+      "pivotKey": "R1",
+      "pivotPrice": 2514.3366666666666,
+      "confluenceCount": 3,
+      "confluences": [
+        "200 EMA",
+        "Daily Flip",
+        "VWAP"
+      ],
+      "minutesAfterOpen": 70,
+      "market": "Trending",
+      "advanceAcs": 1.371927042030123,
+      "bodyAcs": 1.371927042030123,
+      "distanceFromPivotAcs": 2.4755485064762968,
+      "initialStopAcs": 1.8928126365532474,
+      "targetDistanceR": 2.0,
+      "signalAt": "2024-08-20T08:10:00+00:00"
+    },
+    {
+      "tradeId": "trd-2",
+      "entry": "2024-10-08T08:20:00+00:00",
+      "exit": "2024-10-08T08:30:00+00:00",
+      "period": "before 2025",
+      "direction": "SELL",
+      "weekday": "Tuesday",
+      "monthPart": "Days 1\u201310",
+      "volatility": "High",
+      "session": "London",
+      "durationMinutes": 10.0,
+      "pnl": -90.45000000000054,
+      "r": -0.9215533446428452,
+      "exitReason": "setup_invalidated",
+      "checkpointR": {},
+      "minutesObserved": 10,
+      "pathComplete": true,
+      "firstCloseR": -0.14060183699358686,
+      "firstCloseAdverse": true,
+      "peakLiquidationR": 0.14977152201495034,
+      "everNetGreen": true,
+      "trackedReleasesOnEntryDate": [],
+      "trackedReleasesWithin30MinutesOfEntry": [],
+      "trackedReleasesDuringTrade": [],
+      "pivotKey": "S1",
+      "pivotPrice": 2633.7733333333335,
+      "confluenceCount": 3,
+      "confluences": [
+        "200 EMA",
+        "Daily Flip",
+        "VWAP"
+      ],
+      "minutesAfterOpen": 80,
+      "market": "Ranging",
+      "advanceAcs": 0.9049951028405061,
+      "bodyAcs": 0.908912830558337,
+      "distanceFromPivotAcs": 1.3920992491023416,
+      "initialStopAcs": 2.3989422135154745,
+      "targetDistanceR": 2.0,
+      "signalAt": "2024-10-08T08:20:00+00:00"
+    },
+    {
+      "tradeId": "trd-3",
+      "entry": "2024-10-11T07:40:00+00:00",
+      "exit": "2024-10-11T08:50:00+00:00",
+      "period": "before 2025",
+      "direction": "BUY",
+      "weekday": "Friday",
+      "monthPart": "Days 11\u201320",
+      "volatility": "High",
+      "session": "London",
+      "durationMinutes": 70.0,
+      "pnl": -69.80000000000146,
+      "r": -0.7242297108314805,
+      "exitReason": "setup_invalidated",
+      "checkpointR": {
+        "15": 0.2282672441016231,
+        "30": 0.23656787115985584,
+        "45": -0.27392069292192955,
+        "60": -0.5623674831957532
+      },
+      "minutesObserved": 70,
+      "pathComplete": true,
+      "firstCloseR": -0.022826724410153255,
+      "firstCloseAdverse": false,
+      "peakLiquidationR": 0.510488564081725,
+      "everNetGreen": true,
+      "trackedReleasesOnEntryDate": [],
+      "trackedReleasesWithin30MinutesOfEntry": [],
+      "trackedReleasesDuringTrade": [],
+      "pivotKey": "R1",
+      "pivotPrice": 2640.4733333333334,
+      "confluenceCount": 3,
+      "confluences": [
+        "200 EMA",
+        "Daily Flip",
+        "VWAP"
+      ],
+      "minutesAfterOpen": 40,
+      "market": "Ranging",
+      "advanceAcs": 0.6756756756756673,
+      "bodyAcs": 0.6756756756756673,
+      "distanceFromPivotAcs": 1.4576576576576659,
+      "initialStopAcs": 2.377790834312442,
+      "targetDistanceR": 2.0,
+      "signalAt": "2024-10-11T07:40:00+00:00"
+    },
+    {
+      "tradeId": "trd-4",
+      "entry": "2024-10-16T07:10:00+00:00",
+      "exit": "2024-10-16T07:20:00+00:00",
+      "period": "before 2025",
+      "direction": "BUY",
+      "weekday": "Wednesday",
+      "monthPart": "Days 11\u201320",
+      "volatility": "High",
+      "session": "London",
+      "durationMinutes": 10.0,
+      "pnl": -31.319999999993126,
+      "r": -0.3328884143085156,
+      "exitReason": "setup_invalidated",
+      "checkpointR": {},
+      "minutesObserved": 10,
+      "pathComplete": true,
+      "firstCloseR": -0.2582754938600632,
+      "firstCloseAdverse": true,
+      "peakLiquidationR": -0.10904965296315836,
+      "everNetGreen": false,
+      "trackedReleasesOnEntryDate": [],
+      "trackedReleasesWithin30MinutesOfEntry": [],
+      "trackedReleasesDuringTrade": [],
+      "pivotKey": "R1",
+      "pivotPrice": 2675.076666666667,
+      "confluenceCount": 3,
+      "confluences": [
+        "200 EMA",
+        "Daily Flip",
+        "VWAP"
+      ],
+      "minutesAfterOpen": 10,
+      "market": "Ranging",
+      "advanceAcs": 0.009210223347907845,
+      "bodyAcs": 0.00460511167405863,
+      "distanceFromPivotAcs": 0.5127024330339555,
+      "initialStopAcs": 2.213666472109678,
+      "targetDistanceR": 2.0,
+      "signalAt": "2024-10-16T07:10:00+00:00"
+    },
+    {
+      "tradeId": "trd-5",
+      "entry": "2024-11-06T09:00:00+00:00",
+      "exit": "2024-11-06T12:00:00+00:00",
+      "period": "before 2025",
+      "direction": "SELL",
+      "weekday": "Wednesday",
+      "monthPart": "Days 1\u201310",
+      "volatility": "High",
+      "session": "London",
+      "durationMinutes": 180.0,
+      "pnl": 185.52000000001993,
+      "r": 1.9569620253164677,
+      "exitReason": "take_profit",
+      "checkpointR": {
+        "15": -0.19915611814343664,
+        "30": 0.1248945147678968,
+        "45": 0.5029535864978179,
+        "60": -0.06582278481012299
+      },
+      "minutesObserved": 175,
+      "pathComplete": true,
+      "firstCloseR": 0.11308016877634756,
+      "firstCloseAdverse": false,
+      "peakLiquidationR": 1.870886075949159,
+      "everNetGreen": true,
+      "trackedReleasesOnEntryDate": [],
+      "trackedReleasesWithin30MinutesOfEntry": [],
+      "trackedReleasesDuringTrade": [],
+      "pivotKey": "S1",
+      "pivotPrice": 2729.036666666666,
+      "confluenceCount": 3,
+      "confluences": [
+        "200 EMA",
+        "Daily Flip",
+        "VWAP"
+      ],
+      "minutesAfterOpen": 60,
+      "market": "Ranging",
+      "advanceAcs": 0.1517817861856696,
+      "bodyAcs": 0.14298284205897283,
+      "distanceFromPivotAcs": 1.0177445373220617,
+      "initialStopAcs": 2.514298284206135,
+      "targetDistanceR": 2.0,
+      "signalAt": "2024-11-06T09:00:00+00:00"
+    },
+    {
+      "tradeId": "trd-6",
+      "entry": "2025-03-04T08:35:00+00:00",
+      "exit": "2025-03-04T13:10:00+00:00",
+      "period": "2025",
+      "direction": "BUY",
+      "weekday": "Tuesday",
+      "monthPart": "Days 1\u201310",
+      "volatility": "High",
+      "session": "London",
+      "durationMinutes": 275.0,
+      "pnl": 190.47233009701603,
+      "r": 1.922774984563803,
+      "exitReason": "take_profit",
+      "checkpointR": {
+        "15": -0.3179853576785452,
+        "30": -0.07419658345833115,
+        "45": 0.1574784628503314,
+        "60": 0.8540178177651597
+      },
+      "minutesObserved": 41,
+      "pathComplete": false,
+      "firstCloseR": 0.0242274558231277,
+      "firstCloseAdverse": false,
+      "peakLiquidationR": 0.5905442356886402,
+      "everNetGreen": true,
+      "trackedReleasesOnEntryDate": [],
+      "trackedReleasesWithin30MinutesOfEntry": [],
+      "trackedReleasesDuringTrade": [],
+      "pivotKey": "R1",
+      "pivotPrice": 2907.3233333333333,
+      "confluenceCount": 3,
+      "confluences": [
+        "200 EMA",
+        "Daily Flip",
+        "VWAP"
+      ],
+      "minutesAfterOpen": 35,
+      "market": "Trending",
+      "advanceAcs": 0.042086276867540705,
+      "bodyAcs": 0.039080114234213294,
+      "distanceFromPivotAcs": 2.025151560699459,
+      "initialStopAcs": 1.859034321328916,
+      "targetDistanceR": 2.0,
+      "signalAt": "2025-03-04T08:35:00+00:00"
+    },
+    {
+      "tradeId": "trd-7",
+      "entry": "2025-05-15T07:45:00+00:00",
+      "exit": "2025-05-15T08:05:00+00:00",
+      "period": "2025",
+      "direction": "SELL",
+      "weekday": "Thursday",
+      "monthPart": "Days 11\u201320",
+      "volatility": "High",
+      "session": "London",
+      "durationMinutes": 20.0,
+      "pnl": -94.90645161289535,
+      "r": -0.9999999999999932,
+      "exitReason": "stop_loss",
+      "checkpointR": {
+        "15": -0.774446823697406
+      },
+      "minutesObserved": 19,
+      "pathComplete": true,
+      "firstCloseR": 0.07965738758031259,
+      "firstCloseAdverse": false,
+      "peakLiquidationR": 0.07965738758031259,
+      "everNetGreen": true,
+      "trackedReleasesOnEntryDate": [],
+      "trackedReleasesWithin30MinutesOfEntry": [],
+      "trackedReleasesDuringTrade": [],
+      "pivotKey": "S1",
+      "pivotPrice": 3144.6566666666668,
+      "confluenceCount": 3,
+      "confluences": [
+        "200 EMA",
+        "Daily Flip",
+        "VWAP"
+      ],
+      "minutesAfterOpen": 45,
+      "market": "Ranging",
+      "advanceAcs": 0.7888349514563444,
+      "bodyAcs": 0.8321775312066912,
+      "distanceFromPivotAcs": 2.144012944983846,
+      "initialStopAcs": 2.2777504362219303,
+      "targetDistanceR": 2.0,
+      "signalAt": "2025-05-15T07:45:00+00:00"
+    },
+    {
+      "tradeId": "trd-8",
+      "entry": "2025-07-11T07:25:00+00:00",
+      "exit": "2025-07-11T10:50:00+00:00",
+      "period": "2025",
+      "direction": "BUY",
+      "weekday": "Friday",
+      "monthPart": "Days 11\u201320",
+      "volatility": "High",
+      "session": "London",
+      "durationMinutes": 205.0,
+      "pnl": 192.26123595492726,
+      "r": 1.923466032677388,
+      "exitReason": "take_profit",
+      "checkpointR": {
+        "15": 0.2566138904346477,
+        "30": 0.759337009122469,
+        "45": 0.9424182642864353,
+        "60": 0.9079029456899543
+      },
+      "minutesObserved": 204,
+      "pathComplete": true,
+      "firstCloseR": -0.08103596540046536,
+      "firstCloseAdverse": false,
+      "peakLiquidationR": 1.9193518471693267,
+      "everNetGreen": true,
+      "trackedReleasesOnEntryDate": [],
+      "trackedReleasesWithin30MinutesOfEntry": [],
+      "trackedReleasesDuringTrade": [],
+      "pivotKey": "R1",
+      "pivotPrice": 3332.783333333334,
+      "confluenceCount": 3,
+      "confluences": [
+        "200 EMA",
+        "Daily Flip",
+        "VWAP"
+      ],
+      "minutesAfterOpen": 25,
+      "market": "Ranging",
+      "advanceAcs": 0.18648018648021117,
+      "bodyAcs": 0.16528925619848725,
+      "distanceFromPivotAcs": 0.8801299710387507,
+      "initialStopAcs": 2.646199561417266,
+      "targetDistanceR": 2.0,
+      "signalAt": "2025-07-11T07:25:00+00:00"
+    },
+    {
+      "tradeId": "trd-9",
+      "entry": "2025-09-17T07:15:00+00:00",
+      "exit": "2025-09-17T12:50:00+00:00",
+      "period": "2025",
+      "direction": "SELL",
+      "weekday": "Wednesday",
+      "monthPart": "Days 11\u201320",
+      "volatility": "High",
+      "session": "London",
+      "durationMinutes": 335.0,
+      "pnl": -103.61379310340662,
+      "r": -0.9999999999999868,
+      "exitReason": "stop_loss",
+      "checkpointR": {
+        "15": 0.42851437699700073,
+        "30": 0.004343051118199384,
+        "45": 0.49510782747626514,
+        "60": 0.7629293130993593
+      },
+      "minutesObserved": 333,
+      "pathComplete": true,
+      "firstCloseR": -0.06369808306710162,
+      "firstCloseAdverse": false,
+      "peakLiquidationR": 1.5229632587865556,
+      "everNetGreen": true,
+      "trackedReleasesOnEntryDate": [
+        "FOMC statement"
+      ],
+      "trackedReleasesWithin30MinutesOfEntry": [],
+      "trackedReleasesDuringTrade": [],
+      "pivotKey": "S1",
+      "pivotPrice": 3675.29,
+      "confluenceCount": 3,
+      "confluences": [
+        "200 EMA",
+        "Daily Flip",
+        "VWAP"
+      ],
+      "minutesAfterOpen": 15,
+      "market": "Ranging",
+      "advanceAcs": 1.3467770975872466,
+      "bodyAcs": 1.3503781058696442,
+      "distanceFromPivotAcs": 1.451206337774486,
+      "initialStopAcs": 2.336185166328421,
+      "targetDistanceR": 2.0,
+      "signalAt": "2025-09-17T07:15:00+00:00"
+    },
+    {
+      "tradeId": "trd-10",
+      "entry": "2026-09-01T08:20:00+00:00",
+      "exit": "2026-09-01T12:35:00+00:00",
+      "period": "2026",
+      "direction": "SELL",
+      "weekday": "Tuesday",
+      "monthPart": "Days 1\u201310",
+      "volatility": "High",
+      "session": "London",
+      "durationMinutes": 255.0,
+      "pnl": 185.91479999993507,
+      "r": 1.9676147295829585,
+      "exitReason": "take_profit",
+      "checkpointR": {
+        "15": 1.2725506257981272,
+        "30": 1.1163393214336816,
+        "45": 1.3030308803082926,
+        "60": 1.1690447615241193
+      },
+      "minutesObserved": 252,
+      "pathComplete": true,
+      "firstCloseR": -0.19875665961819924,
+      "firstCloseAdverse": true,
+      "peakLiquidationR": 1.9412112091142617,
+      "everNetGreen": true,
+      "trackedReleasesOnEntryDate": [],
+      "trackedReleasesWithin30MinutesOfEntry": [],
+      "trackedReleasesDuringTrade": [],
+      "pivotKey": "S1",
+      "pivotPrice": 4406.38,
+      "confluenceCount": 3,
+      "confluences": [
+        "200 EMA",
+        "Daily Flip",
+        "VWAP"
+      ],
+      "minutesAfterOpen": 80,
+      "market": "Ranging",
+      "advanceAcs": 1.420403664669054,
+      "bodyAcs": 1.4190259695529532,
+      "distanceFromPivotAcs": 1.53337466418682,
+      "initialStopAcs": 2.1117172969614173,
+      "targetDistanceR": 2.0,
+      "signalAt": "2026-09-01T08:20:00+00:00"
+    },
+    {
+      "tradeId": "trd-11",
+      "entry": "2026-11-12T08:25:00+00:00",
+      "exit": "2026-11-12T13:15:00+00:00",
+      "period": "2026",
+      "direction": "SELL",
+      "weekday": "Thursday",
+      "monthPart": "Days 11\u201320",
+      "volatility": "High",
+      "session": "London",
+      "durationMinutes": 290.0,
+      "pnl": 193.0898019803556,
+      "r": 1.9636936479743228,
+      "exitReason": "take_profit",
+      "checkpointR": {
+        "15": 0.39082720121764924,
+        "30": 1.1304801375840183,
+        "45": 1.3732343736773045,
+        "60": 1.1425822549259181
+      },
+      "minutesObserved": 289,
+      "pathComplete": true,
+      "firstCloseR": -0.007830781809490957,
+      "firstCloseAdverse": false,
+      "peakLiquidationR": 1.8402337252233487,
+      "everNetGreen": true,
+      "trackedReleasesOnEntryDate": [],
+      "trackedReleasesWithin30MinutesOfEntry": [],
+      "trackedReleasesDuringTrade": [],
+      "pivotKey": "S1",
+      "pivotPrice": 3957.9299999999994,
+      "confluenceCount": 3,
+      "confluences": [
+        "200 EMA",
+        "Daily Flip",
+        "VWAP"
+      ],
+      "minutesAfterOpen": 25,
+      "market": "Ranging",
+      "advanceAcs": 1.0954891622730176,
+      "bodyAcs": 1.1052528802968766,
+      "distanceFromPivotAcs": 1.3552040617066188,
+      "initialStopAcs": 2.6610288445386607,
+      "targetDistanceR": 2.0,
+      "signalAt": "2026-11-12T08:25:00+00:00"
+    }
+  ]
+}

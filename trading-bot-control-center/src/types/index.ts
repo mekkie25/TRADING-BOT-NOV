@@ -21,7 +21,7 @@ export type SetupGrade = 'A++' | 'A+' | 'A' | 'B' | 'Bad';
 export type VolatilityRegime = 'Low' | 'Normal' | 'High' | 'Extreme';
 export type MarketStructure = 'Trending' | 'Ranging' | 'Breakout';
 export type TradingSession = 'Asian' | 'London' | 'New York' | 'London/NY Overlap';
-export type Timeframe = 'M5' | 'M15' | 'M30' | 'H1' | 'H4' | 'D1';
+export type Timeframe = 'M1' | 'M3' | 'M5' | 'M15' | 'M30' | 'H1' | 'H4' | 'D1';
 export type HistoryLength = '1y' | '2y' | '5y' | '10y' | 'Max available';
 export type BrokerAccountType = 'Raw Spread / ECN' | 'Standard' | 'Zero Commission';
 
@@ -252,7 +252,7 @@ export interface JournalTrade {
   entryPrice: number;
   exitPrice: number;
   stopLoss: number;
-  takeProfit: number;
+  takeProfit: number | null;
   sizeLots: number;
   pnl: number;
   currency: CurrencyCode;
@@ -265,6 +265,14 @@ export interface JournalTrade {
   entryConversionRate?: number | null;
   exitConversionRate?: number | null;
   exitReason?: string;
+  entryFills?: Array<{ time: string; price: number; sizeLots: number }>;
+  exitFills?: Array<{
+    reason: string;
+    time: string;
+    price: number;
+    sizeLots: number;
+    pnl: number;
+  }>;
   tags: string[];
   screenshotUrl?: string;
   maeR: number;
@@ -523,6 +531,55 @@ export interface AfterExitAnalysis {
   originalTargetReachedAfterStop: boolean | null;
   favorableMoveAcs: number | null;
   averageCandleSize: number | null;
+}
+
+export interface ExitReviewMove {
+  price: number;
+  r: number | null;
+}
+
+export interface ExitReviewTrade {
+  tradeId: string;
+  pair: string;
+  exitReason: string;
+  kind: 'target' | 'stop';
+  hasTarget: boolean;
+  minutesObserved: number;
+  status: 'barrier' | 'window' | 'gap' | 'ambiguous' | 'unavailable';
+  moveBeyondExit: ExitReviewMove | null;
+  moveMinute: number | null;
+  barrierMinute: number | null;
+  beforeExitMove: ExitReviewMove | null;
+  beforeExitComplete: boolean;
+  exitBarBothTouched: boolean;
+}
+
+export interface ExitReviewDistribution {
+  count: number;
+  medianR: number | null;
+  p75R: number | null;
+  p90R: number | null;
+}
+
+export interface ExitReview {
+  windowMinutes: 60 | 120;
+  groups: Array<{
+    pair: string;
+    strategyName: string | null;
+    targetExits: number;
+    originalStopExits: number;
+    stopsCheckedForRecovery: number;
+    stopsRecovered: number;
+    gaps: number;
+    ambiguous: number;
+    unavailable: number;
+    targetExtension: ExitReviewDistribution;
+    recoveredStopOvershoot: ExitReviewDistribution;
+    targetShortfall: ExitReviewDistribution;
+    targetTradeAdverseMove: ExitReviewDistribution;
+  }>;
+  trades: ExitReviewTrade[];
+  otherExits: number;
 }
 
 export interface MaeMfePoint {
@@ -881,6 +938,9 @@ export interface StrategyVersion {
 
 export interface Strategy {
   id: string;
+  strategyGroup?: '2GS';
+  supportedTimeframes?: Timeframe[];
+  primaryPair?: ForexPair;
   name: string;
   description: string;
   isActive: boolean;

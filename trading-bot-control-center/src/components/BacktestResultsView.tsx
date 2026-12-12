@@ -27,6 +27,7 @@ import type {
 import { GradeBadge } from './GradeBadge';
 import { useAppContext } from './AppContext';
 import { TradeInspector } from './TradeInspector';
+import { ExitReviewPanel } from './ExitReviewPanel';
 import {
   downloadFullBacktestJson,
   printBacktestReport,
@@ -45,6 +46,7 @@ type ResultsTab =
   | 'conditions'
   | 'sltp'
   | 'maemfe'
+  | 'exitreview'
   | 'grades'
   | 'robustness'
   | 'trades';
@@ -63,6 +65,7 @@ const TABS: Array<{ id: ResultsTab; label: string }> = [
   { id: 'conditions', label: 'Market Conditions' },
   { id: 'sltp', label: 'SL/TP Optimizer' },
   { id: 'maemfe', label: 'MAE/MFE' },
+  { id: 'exitreview', label: 'Exit Review' },
   { id: 'grades', label: 'Setup Grades' },
   { id: 'robustness', label: 'Robustness' },
   { id: 'trades', label: 'Trades' },
@@ -100,13 +103,13 @@ export const BacktestResultsView = memo(function BacktestResultsView({
   const [heatmapMetric, setHeatmapMetric] = useState<'expectancyR' | 'netReturnPercent' | 'profitFactor'>('expectancyR');
   const [tradePage, setTradePage] = useState(1);
   const [selectedTradeId, setSelectedTradeId] = useState<string | null>(null);
+  const [initialReviewMinutes, setInitialReviewMinutes] = useState<60 | 120>(60);
   const [exportError, setExportError] = useState<string | null>(null);
   const [exportMessage, setExportMessage] = useState<string | null>(null);
 
   const currency = result.config.currency;
   const ov = result.overview;
   const factorRecommendation = result.acsFactorRecommendation;
-  const afterExitAnalysis = result.afterExitAnalysis ?? [];
   const selectedTradeIndex = result.trades.findIndex((trade) => trade.id === selectedTradeId);
   const selectedTrade: JournalTrade | null =
     selectedTradeIndex >= 0 ? result.trades[selectedTradeIndex] : null;
@@ -117,6 +120,7 @@ export const BacktestResultsView = memo(function BacktestResultsView({
 
   useEffect(() => {
     setSelectedTradeId(null);
+    setInitialReviewMinutes(60);
   }, [result.id]);
 
   return (
@@ -170,7 +174,7 @@ export const BacktestResultsView = memo(function BacktestResultsView({
                   return;
                 }
                 void api.getFullBacktestExport(result.id).then((fullExport) => {
-                  printBacktestReport(result, fullExport.fullRunSettings, reportWindow);
+                  printBacktestReport(fullExport, fullExport.fullRunSettings, reportWindow);
                 }).catch((error) => {
                   reportWindow.close();
                   setExportError(error instanceof Error ? error.message : 'Could not prepare the PDF report.');
@@ -215,23 +219,6 @@ export const BacktestResultsView = memo(function BacktestResultsView({
         <p role="status" className="text-xs text-slate-500 dark:text-slate-400">
           {exportMessage}
         </p>
-      )}
-
-      {result.prototypeStatus === 'unverified' && (
-        <div
-          role="alert"
-          className="flex gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-200"
-        >
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-          <div>
-            <p className="font-semibold">Prototype results — unverified; do not treat as proven performance.</p>
-            {result.assumptions && (
-              <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs">
-                {result.assumptions.map((assumption) => <li key={assumption}>{assumption}</li>)}
-              </ul>
-            )}
-          </div>
-        </div>
       )}
 
       {/* Tabs Navigation */}
@@ -674,76 +661,22 @@ export const BacktestResultsView = memo(function BacktestResultsView({
             </div>
           </div>
         </div>
-        <div className="rounded-xl border border-amber-200 bg-slate-50 p-5 dark:border-slate-800/90 dark:bg-[#0B0F17]">
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            Hindsight analysis · after exit
-          </h3>
-          <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
-            Display-only review of the next candles after each exit. It never changes a signal, trade size,
-            stop, target, or result. Favorable movement is measured in the trade’s ACS units.
-          </p>
-          {afterExitAnalysis.length > 0 ? (
-            <div className="mt-3 overflow-x-auto">
-              <table className="w-full text-left text-[10px]">
-                <thead>
-                  <tr className="text-slate-600 dark:text-slate-300">
-                    <th className="p-2">
-                      Trade
-                      <span className="block font-normal text-slate-400">saved trade ID</span>
-                    </th>
-                    <th className="p-2">
-                      Exit
-                      <span className="block font-normal text-slate-400">reason recorded by simulator</span>
-                    </th>
-                    <th className="p-2 text-right">
-                      Candles
-                      <span className="block font-normal text-slate-400">checked / requested</span>
-                    </th>
-                    <th className="p-2 text-right">
-                      Original target later hit?
-                      <span className="block font-normal text-slate-400">only applies after a stop</span>
-                    </th>
-                    <th className="p-2 text-right">
-                      Favorable move
-                      <span className="block font-normal text-slate-400">ACS units after exit</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {afterExitAnalysis.map((point) => (
-                    <tr
-                      key={point.tradeId}
-                      className="border-t border-slate-200 dark:border-slate-800"
-                    >
-                      <td className="p-2 font-mono text-slate-700 dark:text-slate-200">{point.tradeId}</td>
-                      <td className="p-2 text-slate-600 dark:text-slate-300">{point.exitReason}</td>
-                      <td className="p-2 text-right font-mono">
-                        {point.candlesObserved} / {point.candlesRequested}
-                      </td>
-                      <td className="p-2 text-right">
-                        {point.originalTargetReachedAfterStop === null
-                          ? '—'
-                          : point.originalTargetReachedAfterStop
-                          ? 'Yes'
-                          : 'No'}
-                      </td>
-                      <td className="p-2 text-right font-mono">
-                        {point.favorableMoveAcs === null
-                          ? 'Unavailable'
-                          : `${point.favorableMoveAcs.toFixed(2)} ACS`}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-              No after-exit candles are available for this result.
-            </p>
-          )}
         </div>
-        </div>
+      )}
+
+      {activeTab === 'exitreview' && (
+        <ExitReviewPanel
+          key={result.id}
+          backtestId={result.id}
+          onInspect={(tradeId, minutes) => {
+            const index = result.trades.findIndex((trade) => trade.id === tradeId);
+            if (index < 0) return;
+            setTradePage(Math.floor(index / 20) + 1);
+            setSelectedTradeId(tradeId);
+            setInitialReviewMinutes(minutes);
+            setActiveTab('trades');
+          }}
+        />
       )}
 
       {activeTab === 'grades' && (
@@ -1135,6 +1068,7 @@ export const BacktestResultsView = memo(function BacktestResultsView({
               trade={selectedTrade}
               tradeIndex={selectedTradeIndex}
               tradeCount={result.trades.length}
+              initialReviewMinutes={initialReviewMinutes}
               onSelectTrade={setSelectedTradeId}
               onClose={() => setSelectedTradeId(null)}
             />
@@ -1443,6 +1377,7 @@ type PooledResultsTab =
   | 'conditions'
   | 'sltp'
   | 'maemfe'
+  | 'exitreview'
   | 'grades'
   | 'robustness'
   | 'trades';
@@ -1452,6 +1387,7 @@ const POOLED_TABS: Array<{ id: PooledResultsTab; label: string }> = [
   { id: 'conditions', label: 'Market Conditions' },
   { id: 'sltp', label: 'SL/TP Optimizer' },
   { id: 'maemfe', label: 'MAE/MFE' },
+  { id: 'exitreview', label: 'Exit Review' },
   { id: 'grades', label: 'Setup Grades' },
   { id: 'robustness', label: 'Robustness' },
   { id: 'trades', label: 'Trades' },
@@ -1518,7 +1454,7 @@ export function PooledBacktestResultsView({
                   return;
                 }
                 void api.getFullBacktestExport(result.id).then((fullExport) => {
-                  printBacktestReport(result, fullExport.fullRunSettings, reportWindow);
+                  printBacktestReport(fullExport, fullExport.fullRunSettings, reportWindow);
                 }).catch((error) => {
                   reportWindow.close();
                   setExportError(error instanceof Error ? error.message : 'Could not prepare the PDF report.');
@@ -1775,21 +1711,10 @@ export function PooledBacktestResultsView({
               { key: 'setupGrade', label: 'Setup grade' },
             ]} />
           </section>
-          <section className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0B0F17]">
-            <h3 className="text-sm font-semibold">Hindsight after exit (display only)</h3>
-            <p className="my-2 text-xs text-slate-500">This looks only at candles after each exit and never changes trades. The reversal column says whether a stopped trade later touched its original target.</p>
-            <PooledTable rows={result.afterExitAnalysis} columns={[
-              { key: 'tradeId', label: 'Trade ID' },
-              { key: 'pair', label: 'Instrument' },
-              { key: 'exitReason', label: 'Exit reason' },
-              { key: 'candlesRequested', label: 'Candles requested' },
-              { key: 'candlesObserved', label: 'Candles observed' },
-              { key: 'originalTargetReachedAfterStop', label: 'Target later reached' },
-              { key: 'favorableMoveAcs', label: 'Favourable move ACS' },
-            ]} />
-          </section>
         </div>
       )}
+
+      {activeTab === 'exitreview' && <ExitReviewPanel key={result.id} backtestId={result.id} />}
 
       {activeTab === 'grades' && (
         <section className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0B0F17]">
